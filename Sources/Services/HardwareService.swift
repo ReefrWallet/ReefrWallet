@@ -10,11 +10,19 @@ import WalletKit
 
 // MARK: - HardwareServiceError
 
-enum HardwareServiceError: LocalizedError {
+enum HardwareServiceError: LocalizedError, Equatable {
+    /// The device asked the app for its PIN, which the app doesn't take: it's entered on the device.
+    case hostPinUnsupported(vendor: HardwareVendor)
+    /// The device asked the app for a passphrase, which the app doesn't support yet.
+    case passphraseUnsupported(vendor: HardwareVendor)
     case wrongDevice(vendor: HardwareVendor)
 
     var errorDescription: String? {
         switch self {
+        case let .hostPinUnsupported(vendor):
+            String(localized: .hardwareHostPinUnsupported(vendor.displayName))
+        case let .passphraseUnsupported(vendor):
+            String(localized: .hardwarePassphraseUnsupported(vendor.displayName))
         case let .wrongDevice(vendor):
             String(localized: .hardwareWrongDevice(vendor.displayName))
         }
@@ -37,6 +45,10 @@ final class HardwareService {
     /// released — and the confirm prompts then never reach ``promptCenter``.
     private var connectedDevices: [String: HardwareDevice] = [:]
     private let connectedDevicesLock = NSLock()
+
+    /// The last PIN or passphrase request the app declined, reported by ``session(showsWait:_:)``.
+    private var declinedInput: (request: HardwareInputRequest, vendor: HardwareVendor)?
+    private let declinedInputLock = NSLock()
 
     private static let maxConnectAttempts = 5
     private static let maxReconnectAttempts = 3
@@ -148,16 +160,41 @@ final class HardwareService {
     /// - Returns: The result of `operation`.
     /// - Throws: Whatever `operation` throws, including the last
     ///   `WalletKitError.deviceDisconnected` once attempts run out.
+    ///   A cancellation caused by a PIN or passphrase request the app
+    ///   declined becomes ``HardwareServiceError/hostPinUnsupported(vendor:)``
+    ///   or ``HardwareServiceError/passphraseUnsupported(vendor:)``.
     func session<T>(showsWait: Bool = false, _ operation: () async throws -> T) async throws -> T {
         await promptCenter.beginSession(showsWait: showsWait)
+        _ = takeDeclinedInput()
 
         do {
             let result = try await retryingOnDisconnect(operation)
             await promptCenter.endSession(showsWait: showsWait)
             return result
+        } catch WalletKitError.userCancelled {
+            await promptCenter.endSession(showsWait: showsWait)
+
+            switch takeDeclinedInput() {
+            case let (.passphrase, vendor)?:
+                throw HardwareServiceError.passphraseUnsupported(vendor: vendor)
+            case let (.pin, vendor)?:
+                throw HardwareServiceError.hostPinUnsupported(vendor: vendor)
+            case nil:
+                throw WalletKitError.userCancelled
+            }
         } catch {
             await promptCenter.endSession(showsWait: showsWait)
             throw error
+        }
+    }
+
+    private func takeDeclinedInput() -> (request: HardwareInputRequest, vendor: HardwareVendor)? {
+        declinedInputLock.withLock {
+            defer {
+                declinedInput = nil
+            }
+
+            return declinedInput
         }
     }
 }
@@ -285,7 +322,12 @@ private extension HardwareService {
 }
 
 extension HardwareService: HardwareDeviceDelegate {
+    /// Declined: PIN entry happens on the device, and passphrases aren't supported yet.
     func hardwareDevice(_ device: HardwareDevice, needsInput request: HardwareInputRequest) async -> String? {
+        declinedInputLock.withLock {
+            declinedInput = (request, device.info.vendor)
+        }
+
         return nil
     }
 

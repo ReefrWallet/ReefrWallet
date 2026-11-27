@@ -70,6 +70,14 @@ final class RestoreBackupModel {
 
     /// Persists the restored secret; set by the owner of the flow.
     var save: Save = { _ in }
+
+    /// Drops the entered words, shares and passphrase once the secret is saved.
+    func clearSecrets() {
+        encryptedSecret = nil
+        field = SeedPhraseFieldModel(wordCount: wordCount, wordlist: field.wordlist)
+        passphrase = ""
+        shares = Slip39ShareSet()
+    }
 }
 
 // MARK: - State

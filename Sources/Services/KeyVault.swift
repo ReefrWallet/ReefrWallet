@@ -17,10 +17,19 @@ import Security
 protocol KeyVault: Sendable {
     /// Removes the key protecting `sealed`, if any.
     func discard(_ sealed: Data)
-    /// Decrypts `sealed`, asking the user to authenticate with `reason`.
-    func open(_ sealed: Data, reason: String) async throws -> Data
+    /// Decrypts `sealed`, asking the user to authenticate with `reason` on
+    /// `context`. Invalidating `context` or cancelling the task abandons
+    /// the prompt.
+    func open(_ sealed: Data, reason: String, context: LAContext) async throws -> Data
     /// Encrypts `secret` with a new key.
     func seal(_ secret: Data) throws -> Data
+}
+
+extension KeyVault {
+    /// Decrypts `sealed` with a prompt of its own.
+    func open(_ sealed: Data, reason: String) async throws -> Data {
+        try await open(sealed, reason: reason, context: LAContext())
+    }
 }
 
 // MARK: - KeychainKeyVault
@@ -41,15 +50,24 @@ struct KeychainKeyVault: KeyVault {
         SecItemDelete(Self.query(keyId: keyId) as CFDictionary)
     }
 
-    func open(_ sealed: Data, reason: String) async throws -> Data {
+    func open(_ sealed: Data, reason: String, context: LAContext) async throws -> Data {
         guard let keyId = Self.keyId(of: sealed) else {
             throw ReefrError.invalidData
         }
 
         let combined = sealed.dropFirst(1 + Self.keyIdLength)
 
-        return try await Task.detached {
-            let context = LAContext()
+        return try await withTaskCancellationHandler {
+            let secret = try await Self.open(combined, keyId: keyId, reason: reason, context: context)
+            try Task.checkCancellation()
+            return secret
+        } onCancel: {
+            context.invalidate()
+        }
+    }
+
+    private static func open(_ combined: Data, keyId: String, reason: String, context: LAContext) async throws -> Data {
+        try await Task.detached {
             context.localizedReason = reason
 
             // Prompt explicitly: the keychain would also prompt for `.userPresence`
@@ -144,7 +162,7 @@ private extension KeychainKeyVault {
 struct PassthroughKeyVault: KeyVault {
     func discard(_ sealed: Data) {}
 
-    func open(_ sealed: Data, reason: String) async throws -> Data {
+    func open(_ sealed: Data, reason: String, context: LAContext) async throws -> Data {
         sealed
     }
 

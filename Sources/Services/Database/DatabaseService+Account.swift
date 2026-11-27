@@ -93,8 +93,26 @@ extension DatabaseService {
         try modelContext.fetch(FetchDescriptor<AccountModel>()).map { try Account(model: $0) }
     }
 
+    /// Inserts `account`.
+    ///
+    /// - Throws: ``ReefrError/alreadyExists`` when the key store already has
+    ///   its derivation path on its blockchain.
     @discardableResult
     func insertAccount(_ account: Account, keyStore: KeyStore) throws -> PersistentIdentifier {
+        let insertion = try insertAccounts([account], keyStore: keyStore)
+
+        guard let id = insertion.inserted.first?.id else {
+            throw ReefrError.alreadyExists
+        }
+
+        return id
+    }
+
+    /// Inserts `accounts` with one save: all of them or, on any error, none.
+    /// An account whose derivation path the key store already has on its
+    /// blockchain (stored or earlier in `accounts`) is skipped, checked
+    /// inside the same transaction.
+    func insertAccounts(_ accounts: [Account], keyStore: KeyStore) throws -> AccountInsertion {
         guard let keyStoreId = keyStore.id else {
             throw ReefrError.invalidData
         }
@@ -105,20 +123,48 @@ extension DatabaseService {
             throw ReefrError.notFound
         }
 
-        let serializedBlockchain = try account.blockchain.asJSONString()
-        var blockchain = try modelContext
-            .fetch(FetchDescriptor(predicate: #Predicate<BlockchainModel> { $0.serialized == serializedBlockchain }))
-            .first
+        var taken = Set(keyStore.accounts.compactMap { model in
+            model.derivationPath.map { "\(model.blockchain.serialized)|\($0)" }
+        })
+        var blockchains: [String: BlockchainModel] = [:]
+        var inserted: [(account: Account, model: AccountModel)] = []
+        var skipped: [Account] = []
 
-        if blockchain == nil {
-            blockchain = try BlockchainModel(blockchain: account.blockchain)
+        do {
+            for account in accounts {
+                let serialized = try account.blockchain.asJSONString()
+
+                if let path = account.derivationPath?.string, !taken.insert("\(serialized)|\(path)").inserted {
+                    skipped.append(account)
+                    continue
+                }
+
+                let blockchain = try blockchains[serialized]
+                    ?? modelContext
+                        .fetch(FetchDescriptor(predicate: #Predicate<BlockchainModel> { $0.serialized == serialized }))
+                        .first
+                    ?? BlockchainModel(blockchain: account.blockchain)
+                blockchains[serialized] = blockchain
+
+                let model = try AccountModel(account: account, blockchain: blockchain, keyStore: keyStore)
+                modelContext.insert(model)
+                inserted.append((account, model))
+            }
+
+            try modelContext.save()
+        } catch {
+            modelContext.rollback()
+            throw error
         }
 
-        let model = try AccountModel(account: account, blockchain: blockchain!, keyStore: keyStore)
-        modelContext.insert(model)
-        try modelContext.save()
-
-        return model.persistentModelID
+        return AccountInsertion(
+            inserted: inserted.map { entry in
+                var account = entry.account
+                account.id = entry.model.persistentModelID
+                return account
+            },
+            skipped: skipped
+        )
     }
 
     func renameAccount(id: PersistentIdentifier, name: String) throws {
@@ -141,4 +187,12 @@ extension DatabaseService {
 
         return accountModel.usdValue()
     }
+}
+
+/// What ``DatabaseService/insertAccounts(_:keyStore:)`` committed.
+struct AccountInsertion: Sendable {
+    /// The committed accounts, with their ids.
+    let inserted: [Account]
+    /// Accounts left out because their path was taken.
+    let skipped: [Account]
 }

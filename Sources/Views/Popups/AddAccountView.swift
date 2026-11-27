@@ -628,17 +628,21 @@ private extension AddAccountView {
 
         let isBitcoin = if case .bitcoin = blockchain { true } else { false }
 
-        let account = try await accountService.makeAccount(
-            blockchain,
-            keyStore: keyStore,
-            rpcURLOverride: try customEndpointURLOverride(),
-            signatureScheme: signatureScheme,
-            bitcoinScriptType: isBitcoin ? selectedBitcoinScriptType : nil,
-            bitcoinBackend: isBitcoin ? selectedBitcoinBackend : nil,
-            watchOnlyAddress: watchOnlyAddress,
-            accountName: ensName,
-            derivationPath: derivationPathOverride == nil ? nextDerivationPath : try parsedCustomDerivationPath()
-        )
+        let rpcURLOverride = try customEndpointURLOverride()
+        let derivationPath = derivationPathOverride == nil ? nextDerivationPath : try parsedCustomDerivationPath()
+        let account = try await KeyStoreSession.scoped {
+            try await accountService.makeAccount(
+                blockchain,
+                keyStore: keyStore,
+                rpcURLOverride: rpcURLOverride,
+                signatureScheme: signatureScheme,
+                bitcoinScriptType: isBitcoin ? selectedBitcoinScriptType : nil,
+                bitcoinBackend: isBitcoin ? selectedBitcoinBackend : nil,
+                watchOnlyAddress: watchOnlyAddress,
+                accountName: ensName,
+                derivationPath: derivationPath
+            )
+        }
 
         sidebarSelection.wrappedValue = account.id
         dismiss()

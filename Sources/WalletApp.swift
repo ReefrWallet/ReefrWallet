@@ -72,9 +72,16 @@ import WalletKit
 #endif
     }
 
+    @Environment(\.scenePhase) private var scenePhase
+
     var body: some Scene {
         WindowGroup {
             MainView()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background {
+                KeyStoreSession.endAll()
+            }
         }
         .commandsRemoved()
         .modelContainer(databaseService.modelContainer)
@@ -136,9 +143,7 @@ private extension WalletApp {
             do {
                 let mnemonic = try Mnemonic.fromPhrase(seedPhrase)
 
-                guard let keyStore = try await keyStoreService.addLocalKey(mnemonic) else {
-                    fatalError("Cannot add key store.")
-                }
+                let keyStore = try await keyStoreService.addLocalKey(mnemonic)
 
                 printInfo("Initialized testing key store.")
 

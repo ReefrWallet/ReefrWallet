@@ -153,8 +153,10 @@ private struct ApprovalRevokeStep: View {
                         progress = .signing
                     }
 
-                    try await model.submitRevoke(prepared, fees: editedFees) {
-                        progress = .sending
+                    try await KeyStoreSession.scoped {
+                        try await model.submitRevoke(prepared, fees: editedFees) {
+                            progress = .sending
+                        }
                     }
                 }
 

@@ -491,7 +491,9 @@ private extension TronStakingSheet {
         Task { @MainActor in
             do {
                 try await $progress.track {
-                    try await send(action)
+                    try await KeyStoreSession.scoped {
+                        try await send(action)
+                    }
                 }
 
                 dismiss()

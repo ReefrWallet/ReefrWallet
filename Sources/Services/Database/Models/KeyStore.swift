@@ -209,10 +209,15 @@ extension KeyStoreModel {
 
 extension KeyStore {
     /// Decrypts the sealed secret (BIP-39 entropy or a SLIP-39 master
-    /// secret), asking the user to authenticate.
+    /// secret), asking the user to authenticate unless the bound
+    /// ``KeyStoreSession`` has it open already.
     func localEntropy(reason: String = "Authenticate to access your key") async throws -> Data {
         guard kind == .local, let sealedEntropy else {
             throw ReefrError.invalidData
+        }
+
+        if let session = KeyStoreSession.current, id != nil {
+            return try await session.secret(for: self, reason: reason)
         }
 
         return try await DI.injectOrFail(KeyVault.self).open(sealedEntropy, reason: reason)

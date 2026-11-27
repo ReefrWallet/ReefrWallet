@@ -283,8 +283,54 @@ final class AccountService {
         )
 
         account.id = try await databaseService.insertAccount(account, keyStore: keyStore)
+        await startServices(for: account)
 
-        if blockchain.supportsReceiveAddresses {
+        return account
+    }
+
+    /// Inserts accounts found by ``AccountDiscoveryService`` in one save,
+    /// skipping paths `keyStore` already has, and starts sync, approvals and
+    /// balances for the committed ones only.
+    @MainActor
+    func addDiscoveredAccounts(_ discovered: [DiscoveredAccount], keyStore: KeyStore) async throws -> AccountInsertion {
+        guard let keyStoreId = keyStore.id else {
+            throw ReefrError.invalidData
+        }
+
+        let accounts = discovered.map { item in
+            let name = item.blockchain.isMainnet ? item.blockchain.name : item.blockchain.networkName
+            let index = defaultAccountIndex(
+                of: item.path,
+                for: item.blockchain,
+                curve: item.signatureScheme,
+                scriptType: item.bitcoinScriptType
+            )
+
+            return Account(
+                address: item.address,
+                blockchain: item.blockchain,
+                derivationPath: item.path,
+                keyStoreId: keyStoreId,
+                name: index.map { "\(name) #\($0 + 1)" } ?? "\(name) \(item.path.string)",
+                publicKey: item.publicKey,
+                rpcURLOverride: nil,
+                signatureScheme: item.signatureScheme,
+                bitcoinBackend: item.bitcoinBackend
+            )
+        }
+
+        let insertion = try await databaseService.insertAccounts(accounts, keyStore: keyStore)
+
+        for account in insertion.inserted {
+            await startServices(for: account)
+        }
+
+        return insertion
+    }
+
+    /// Receive-address rows, sync, approvals and balances for a committed account.
+    private func startServices(for account: Account) async {
+        if account.blockchain.supportsReceiveAddresses {
             try? await ReceiveAddressService(databaseService: databaseService).ensureBaseRow(for: account)
         }
 
@@ -298,8 +344,6 @@ final class AccountService {
                 printError("Cannot update balances: \(error)")
             }
         }
-
-        return account
     }
 
     /// The derivation path ``makeAccount`` would use for the next account on
@@ -324,7 +368,7 @@ final class AccountService {
     }
 }
 
-private extension AccountService {
+extension AccountService {
     /// The default path of account `accountIndex` on `blockchain`.
     func defaultPath(
         for blockchain: Blockchain,
@@ -350,7 +394,9 @@ private extension AccountService {
             return try DerivationPath(blockchain, accountIndex: accountIndex, curve: curve)
         }
     }
+}
 
+extension AccountService {
     /// The index `N` if `path` is the default path of account `N`, else `nil`.
     /// Without a `scriptType`, a Bitcoin path may be either script type's.
     func defaultAccountIndex(

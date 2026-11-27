@@ -27,7 +27,7 @@ final class SeedPhraseFieldMacUITests: XCTestCase {
         try requireASCIIKeyboardLayout()
 
         app = XCUIApplication(bundleIdentifier: "xyz.reefr.wallet")
-        app.launchArguments = ["--test"]
+        app.launchArguments = ["--test", "--stub-account-discovery"]
         app.launch()
         app.activate()
     }
@@ -79,10 +79,36 @@ final class SeedPhraseFieldMacUITests: XCTestCase {
         XCTAssertTrue(restore.isEnabled, "An exact-length valid paste should enable Restore at once.")
         restore.click()
 
+        let skip = app.buttons["Skip"]
+        XCTAssertTrue(skip.waitForExistence(timeout: 10), "Restoring should offer account discovery.")
+        skip.click()
+
         XCTAssertTrue(
             app.staticTexts["Local Key"].waitForExistence(timeout: 10),
             "Restoring should add a local key store to the sidebar."
         )
+
+        XCTAssertFalse(app.staticTexts["Ethereum #1"].exists, "Skip adds no accounts.")
+    }
+
+    func testFindingAccountsAfterRestoreAddsTheUsedOnes() {
+        openWordsStep()
+
+        let editor = app.firstDescendant(withIdentifier: "seed-phrase-editor")
+        XCTAssertTrue(editor.waitForExistence(timeout: 10))
+        editor.click()
+        paste(Self.valid12)
+        app.buttons["Restore"].click()
+
+        XCTAssertTrue(app.firstDescendant(withIdentifier: "account-discovery-intro").waitForExistence(timeout: 10))
+        app.buttons["Find Accounts"].click()
+
+        XCTAssertTrue(app.firstDescendant(withIdentifier: "account-discovery-review").waitForExistence(timeout: 60))
+        let add = app.buttons["Add 1 Account"]
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        add.click()
+
+        XCTAssertTrue(app.staticTexts["Ethereum #1"].waitForExistence(timeout: 10))
     }
 
     func testAnOverLongPasteIsRejectedWithAMessageAndKeepsTheInput() {

@@ -19,6 +19,7 @@ struct AddKeyStoreView: View {
 
     enum ViewState: Equatable {
         case chooseAction
+        case discover
         case newKey
         case newKeyType
         case restore
@@ -30,6 +31,7 @@ struct AddKeyStoreView: View {
         static let restoreFromBackup = UUID()
     }
 
+    @State private var discovery: AccountDiscoveryModel?
     @State private var error: Swift.Error?
     @State private var isAlertPresented = false
     @State private var isBackButtonDisabled = false
@@ -52,8 +54,11 @@ struct AddKeyStoreView: View {
 
     var body: some View {
         layout
-        .interactiveDismissDisabled(restore.isRestoring)
-        .onDisappear { restore.cancel() }
+        .interactiveDismissDisabled(restore.isRestoring || discovery?.isAdding == true)
+        .onDisappear {
+            restore.cancel()
+            discovery?.close()
+        }
         .onChange(of: selectedOption) { _, newValue in
             switch newValue {
             case Options.connectTrezor:
@@ -98,6 +103,11 @@ private extension AddKeyStoreView {
                     newKeyTypeView
                 case .chooseAction:
                     chooseKeyTypeView
+                case .discover:
+                    if let discovery {
+                        AccountDiscoveryView(model: discovery)
+                    }
+
                 case .restore:
                     RestoreBackupView(model: restore)
                 }
@@ -110,6 +120,26 @@ private extension AddKeyStoreView {
 
     /// iPhone: tappable option cards, then the phrase in an inset card.
     var phoneLayout: some View {
+        Group {
+            if viewState == .discover, let discovery {
+                AccountDiscoveryView(model: discovery)
+                    .padding(discovery.phase == .intro ? 16 : 0)
+            } else {
+                phoneForm
+            }
+        }
+        .phoneSheet(
+            .sidebarAddKeyStore,
+            cancelTitle: backButtonLabel,
+            isCancelDisabled: isBackDisabled,
+            onCancel: onBackButtonPressed,
+            confirmTitle: nextButtonLabel,
+            isConfirmEnabled: !isNextDisabled,
+            onConfirm: onNextButtonPressed
+        )
+    }
+
+    var phoneForm: some View {
         Form {
             switch viewState {
             case .chooseAction:
@@ -147,17 +177,11 @@ private extension AddKeyStoreView {
                         Button("Start Over") { restore.startOver() }
                     }
                 }
+
+            case .discover:
+                EmptyView()
             }
         }
-        .phoneSheet(
-            .sidebarAddKeyStore,
-            cancelTitle: backButtonLabel,
-            isCancelDisabled: isBackButtonDisabled || restore.isPersisting,
-            onCancel: onBackButtonPressed,
-            confirmTitle: nextButtonLabel,
-            isConfirmEnabled: !isNextDisabled,
-            onConfirm: onNextButtonPressed
-        )
     }
 
     func phoneOption(_ option: UUID, title: LocalizedStringResource, detail: LocalizedStringResource) -> some View {
@@ -200,7 +224,7 @@ private extension AddKeyStoreView {
             }
             .focusable(viewState == .chooseAction)
             .focusEffectDisabled()
-            .disabled(isBackButtonDisabled || restore.isPersisting)
+            .disabled(isBackDisabled)
 
             Button {
                 onNextButtonPressed()
@@ -284,9 +308,15 @@ extension AddKeyStoreView {
         switch viewState {
         case .chooseAction:
             .commonCancel
+        case .discover:
+            .accountDiscoverySkip
         case .newKey, .newKeyType, .restore:
             .commonBack
         }
+    }
+
+    var isBackDisabled: Bool {
+        isBackButtonDisabled || restore.isPersisting || discovery?.isAdding == true
     }
 
     var nextButtonLabel: LocalizedStringResource {
@@ -295,6 +325,8 @@ extension AddKeyStoreView {
             .commonDone
         case .chooseAction, .newKeyType:
             .commonNext
+        case .discover:
+            discovery?.primaryTitle ?? .commonDone
         case .restore:
             restore.step == .shares && !restore.sharesCombine ? LocalizedStringResource("Add Share")
                 : restore.nextRestores ? LocalizedStringResource("Restore") : .commonNext
@@ -303,6 +335,7 @@ extension AddKeyStoreView {
 
     var isNextDisabled: Bool {
         switch viewState {
+        case .discover: discovery?.isPrimaryEnabled != true
         case .newKeyType: false
         case .restore: !restore.isNextEnabled
         case .chooseAction, .newKey: isNextButtonDisabled
@@ -322,24 +355,67 @@ extension AddKeyStoreView {
         }
     }
 
-    /// A fresh restore flow that saves the key store and closes the sheet.
+    /// A fresh restore flow that saves the key store, then offers account
+    /// discovery with the restored secret already open (no prompt).
     func makeRestoreModel() -> RestoreBackupModel {
         let model = RestoreBackupModel()
         model.save = { secret in
+            let keyStore: KeyStore
+            let raw: Data
+
             switch secret {
-            case let .bip39(mnemonic): try await keyStoreService.addLocalKey(mnemonic)
-            case let .slip39(masterSecret): try await keyStoreService.addLocalKey(slip39MasterSecret: masterSecret)
+            case let .bip39(mnemonic):
+                keyStore = try await keyStoreService.addLocalKey(mnemonic)
+                raw = mnemonic.entropy
+            case let .slip39(masterSecret):
+                keyStore = try await keyStoreService.addLocalKey(slip39MasterSecret: masterSecret)
+                raw = masterSecret
+            }
+
+            guard let keyStoreId = keyStore.id else {
+                return
+            }
+
+            let session = KeyStoreSession()
+            await session.seed(keyStoreId: keyStoreId, secret: raw)
+            startDiscovery(AccountDiscoveryModel.software(keyStore: keyStore, session: session))
+        }
+
+        model.didSave = { [model] in
+            model.clearSecrets()
+
+            if discovery == nil {
+                dismiss()
             }
         }
 
-        model.didSave = { dismiss() }
         return model
+    }
+
+    /// Shows the discovery step, or closes the sheet without one.
+    func startDiscovery(_ model: AccountDiscoveryModel?) {
+        guard let model else {
+            return
+        }
+
+        model.didFinish = { account in
+            if let id = account?.id {
+                sidebarSelection.wrappedValue = id
+            }
+
+            dismiss()
+        }
+
+        discovery = model
+        viewState = .discover
     }
 
     func onBackButtonPressed() {
         switch viewState {
         case .chooseAction:
             dismiss()
+        case .discover:
+            Task { await discovery?.skip() }
         case .newKey:
             generatedSlip39 = nil
             viewState = .newKeyType
@@ -357,8 +433,12 @@ extension AddKeyStoreView {
         switch option {
         case Options.connectTrezor:
             do {
-                try await keyStoreService.connectTrezor()
-                dismiss()
+                let keyStore = try await keyStoreService.connectTrezor()
+                startDiscovery(AccountDiscoveryModel.trezor(keyStore: keyStore))
+
+                if discovery == nil {
+                    dismiss()
+                }
             } catch {
                 self.error = error
                 isAlertPresented = true
@@ -424,6 +504,9 @@ extension AddKeyStoreView {
                 }
             }
 
+        case .discover:
+            Task { await discovery?.primary() }
+
         case .restore:
             Task { await restore.next() }
         }
@@ -449,4 +532,4 @@ extension AddKeyStoreView {
 
 #Preview {
     AddKeyStoreView()
-}
+} // swiftlint:disable:this file_length
