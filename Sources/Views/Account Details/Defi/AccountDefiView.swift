@@ -28,10 +28,7 @@ struct AccountDefiView: View {
             ForEach(model.pluginsWithPositions, id: \.kindId) { plugin in
                 Section {
                     if !collapsed.contains(plugin.kindId) {
-                        ForEach(model.positions(of: plugin.kindId)) { position in
-                            plugin.row(position)
-                                .listRowSeparator(.hidden)
-                        }
+                        rows(plugin)
                     }
                 } header: {
                     sectionHeader(plugin.kindId)
@@ -77,26 +74,29 @@ struct AccountDefiView: View {
             EmptyStateView(.defiNoPositions)
                 .accessibilityIdentifier("account-no-defi")
         } else {
-            // Cards in a stack, not a `Table`: table rows always draw separators.
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 4) {
-                    ForEach(model.pluginsWithPositions, id: \.kindId) { plugin in
-                        sectionHeader(plugin.kindId)
-                            .padding(.top, 8)
+            // A list, not a `Table`: table rows always draw separators. Headers are rows, not
+            // pinned section headers with a divider; rows animate in like sidebar sections.
+            List {
+                ForEach(model.pluginsWithPositions, id: \.kindId) { plugin in
+                    sectionHeader(plugin.kindId)
+                        .listRowSeparator(.hidden)
 
-                        if !collapsed.contains(plugin.kindId) {
-                            ForEach(model.positions(of: plugin.kindId)) { position in
-                                plugin.row(position)
-                            }
-                        }
+                    if !collapsed.contains(plugin.kindId) {
+                        rows(plugin)
                     }
                 }
-                .padding(.horizontal)
-                .padding(.bottom)
             }
+            .listStyle(.inset)
         }
     }
     #endif
+
+    private func rows(_ plugin: any DefiPlugin) -> some View {
+        ForEach(model.positions(of: plugin.kindId)) { position in
+            plugin.row(position)
+                .listRowSeparator(.hidden)
+        }
+    }
 
     private func isExpanded(_ kind: DefiPluginKind) -> Binding<Bool> {
         Binding {
@@ -119,8 +119,9 @@ struct AccountDefiView: View {
         return Button {
             isExpanded.wrappedValue.toggle()
         } label: {
-            HStack(spacing: 6) {
+            HStack(spacing: 4) {
                 Image(systemName: "chevron.right")
+                    .style(.disclosure)
                     .rotationEffect(.degrees(isExpanded.wrappedValue ? 90 : 0))
                 Text(kind.title)
                 Spacer()

@@ -76,7 +76,9 @@ private extension UniswapV3PositionView {
     func macColumns(_ row: UniswapV3Row) -> some View {
         DefiField {
             HStack(spacing: 4) {
+                // The pair outlasts the status when truncating.
                 pairLabel(row)
+                    .layoutPriority(1)
                 Text(verbatim: "·")
                     .foregroundStyle(.secondary)
                 PositionStatusText(status: row.position.status)

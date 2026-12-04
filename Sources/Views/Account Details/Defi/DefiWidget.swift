@@ -60,6 +60,7 @@ struct DefiField<Value: View, Detail: View>: View {
                 if let title {
                     Text(.defiFieldTitle(String(localized: title)))
                         .style(.medium, foreground: .secondary)
+                        .layoutPriority(1)
                 }
 
                 value
@@ -69,8 +70,9 @@ struct DefiField<Value: View, Detail: View>: View {
             detail
                 .style(.caption, foreground: .secondary)
         }
+
+        // Truncates with "…" rather than shrinking; the title stays whole.
         .lineLimit(1)
-        .minimumScaleFactor(0.8)
     }
 }
 
