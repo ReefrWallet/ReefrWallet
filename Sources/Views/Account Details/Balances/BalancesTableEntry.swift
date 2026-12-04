@@ -51,7 +51,7 @@ enum BalancesTableEntry: Identifiable {
 
     var displayUSDPrice: String {
         if case .balance = self {
-            usdPrice.formatted(.number.precision(.fractionLength(2)))
+            usdPrice.formatted(.number.precision(.fractionLength(4)))
         } else {
             ""
         }
