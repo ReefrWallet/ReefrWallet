@@ -31,7 +31,7 @@ final class SavedAddressModel {
     var title: String = ""
 
     /// Optional only so stores without the relationship migrate; always set on insert.
-    @Relationship(deleteRule: .noAction)
+    @Relationship(deleteRule: .nullify)
     var blockchain: BlockchainModel?
 
     init(address: String, blockchain: BlockchainModel, comment: String, title: String) {

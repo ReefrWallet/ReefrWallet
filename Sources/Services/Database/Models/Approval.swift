@@ -65,7 +65,7 @@ final class ApprovalModel: Identifiable {
     var serializedAllowance: Data
     var spender: String
 
-    @Relationship(deleteRule: .noAction)
+    @Relationship(deleteRule: .nullify)
     var account: AccountModel
 
     @Relationship
@@ -116,7 +116,7 @@ final class ApprovalScanModel {
     var scannedBlock: Int64?
     var tokenAddress: String
 
-    @Relationship(deleteRule: .noAction)
+    @Relationship(deleteRule: .nullify)
     var account: AccountModel
 
     init(account: AccountModel, state: ApprovalScanState, tokenAddress: String) {

@@ -118,20 +118,25 @@ extension DatabaseService {
         let sourceName = source.rawValue
         let fromBlock = scan.fromBlock
 
-        for event in model.nftTransferEvents where event.source == sourceName && event.blockNumber >= fromBlock {
-            modelContext.delete(event)
+        var rescanned = Dictionary(scan.events.map { ($0.key(accountKey: accountKey), $0) }) { first, _ in first }
+        var kept: [NFTTransferEvent] = []
+
+        // Rescanned events keep their rows; only events gone from the window are deleted.
+        for row in model.nftTransferEvents where row.source == sourceName {
+            if let event = rescanned.removeValue(forKey: row.key) {
+                row.update(event)
+            } else if row.blockNumber >= fromBlock {
+                modelContext.delete(row)
+            } else if let event = row.event {
+                kept.append(event)
+            }
         }
 
-        var inserted: Set<String> = []
-
-        for event in scan.events where inserted.insert(event.key(accountKey: accountKey)).inserted {
+        for event in scan.events where rescanned.removeValue(forKey: event.key(accountKey: accountKey)) != nil {
             modelContext.insert(NFTTransferEventModel(account: model, accountKey: accountKey, event: event))
         }
 
-        let ledger = model.nftTransferEvents
-            .filter { $0.source == sourceName && $0.blockNumber < fromBlock }
-            .compactMap(\.event)
-            + scan.events
+        let ledger = kept + scan.events
 
         let holdings = NFTLedger.holdings(events: ledger, owner: account.address).map { reference, quantity in
             let metadata = scan.metadata[NFTLedger.assetKey(reference)]

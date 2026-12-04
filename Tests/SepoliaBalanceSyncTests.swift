@@ -85,9 +85,9 @@ struct SepoliaBalanceSyncTests {
             sender: accounts[0]
         ) { _, _ in try await send(0, 1) }
 
-        // Public endpoints and the indexer lag behind the chain: allow one minute
-        // for a transfer to be mined and indexed (local nodes get 30 seconds).
-        scenario.timeout = .seconds(60)
+        // The indexer lags behind the chain: a transfer it misses on the first scan
+        // arrives with the next idle poll, so allow that poll plus 30 seconds.
+        scenario.timeout = TransactionSyncService.idlePollInterval + .seconds(30)
 
         // 1. Launch: initial balances are saved.
         let firstLaunch = AppSession(databaseService: databaseService)

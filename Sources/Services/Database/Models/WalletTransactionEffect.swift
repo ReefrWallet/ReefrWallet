@@ -56,10 +56,10 @@ final class WalletTransactionEffectModel {
     var recipient: String?
     var rawPayload: Data?
 
-    @Relationship(deleteRule: .noAction)
+    @Relationship(deleteRule: .nullify)
     var transaction: WalletTransactionModel
 
-    @Relationship(deleteRule: .noAction)
+    @Relationship(deleteRule: .nullify)
     var balance: BalanceModel?
 
     init(transaction: WalletTransactionModel, effect: WalletTransactionEffect) {

@@ -142,7 +142,7 @@ final class WalletTransactionModel {
     var fee: String?
     var method: String?
 
-    @Relationship(deleteRule: .noAction)
+    @Relationship(deleteRule: .nullify)
     var account: AccountModel
 
     @Relationship(deleteRule: .cascade, inverse: \WalletTransactionEffectModel.transaction)

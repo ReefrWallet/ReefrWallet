@@ -85,7 +85,7 @@ final class NFTModel {
     /// ownership row's `last_transaction_version`.
     var version: UInt64?
 
-    @Relationship(deleteRule: .noAction)
+    @Relationship(deleteRule: .nullify)
     var account: AccountModel
 
     init(account: AccountModel, key: String, blockchain: String, owned: OwnedNFT, observedAt: Date) {
@@ -142,7 +142,7 @@ final class NFTScanModel {
     var scannedBlock: UInt64?
     var source: String
 
-    @Relationship(deleteRule: .noAction)
+    @Relationship(deleteRule: .nullify)
     var account: AccountModel
 
     init(account: AccountModel, key: String, source: String) {
@@ -174,7 +174,7 @@ final class NFTTransferEventModel {
     var transactionIndex: Int
     var txHash: String
 
-    @Relationship(deleteRule: .noAction)
+    @Relationship(deleteRule: .nullify)
     var account: AccountModel
 
     init(account: AccountModel, accountKey: String, event: NFTTransferEvent) {
@@ -213,6 +213,19 @@ final class NFTTransferEventModel {
                 txHash: txHash
             )
         }
+    }
+
+    /// Rewrites everything but the key, for a rescanned event.
+    func update(_ event: NFTTransferEvent) {
+        blockHash = event.blockHash
+        blockNumber = event.blockNumber
+        contract = event.contract.lowercased()
+        from = event.from.lowercased()
+        serializedAmount = event.amount.serialize()
+        standard = event.standard.rawValue
+        to = event.to.lowercased()
+        tokenId = event.tokenId
+        transactionIndex = event.transactionIndex
     }
 }
 
@@ -269,7 +282,7 @@ final class NFTPendingSendModel {
     var serializedQuantityBefore: Data
     var state: String
 
-    @Relationship(deleteRule: .noAction)
+    @Relationship(deleteRule: .nullify)
     var account: AccountModel
 
     init(account: AccountModel, send: NFTPendingSend) {

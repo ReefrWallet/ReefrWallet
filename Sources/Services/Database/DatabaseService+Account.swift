@@ -41,7 +41,7 @@ extension DatabaseService {
         let unusedTokens = try unusedTokens(blockchainId: account.blockchain.persistentModelID, removingAccountId: id)
 
         do {
-            try modelContext.delete(model: AccountModel.self, where: predicate)
+            modelContext.delete(account)
             unusedTokens.forEach(modelContext.delete)
             try modelContext.save()
         } catch {
@@ -53,9 +53,9 @@ extension DatabaseService {
     #if DEBUG
     /// Deletes all accounts across every key store, keeping the key stores themselves.
     func deleteAllAccounts() throws {
-        try modelContext.delete(model: AccountModel.self)
-        try modelContext.delete(model: TokenSourceStatusModel.self)
-        try modelContext.delete(model: BlockchainModel.self)
+        try deleteEach(AccountModel.self)
+        try deleteEach(TokenSourceStatusModel.self)
+        try deleteEach(BlockchainModel.self)
         try modelContext.save()
     }
     #endif

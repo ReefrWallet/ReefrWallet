@@ -71,7 +71,7 @@ final class WalletTransactionSyncStateModel {
     var jettonBackfillCursor: Data?
     var jettonForwardState: Data?
 
-    @Relationship(deleteRule: .noAction)
+    @Relationship(deleteRule: .nullify)
     var account: AccountModel
 
     init(account: AccountModel, state: WalletTransactionSyncState) {
