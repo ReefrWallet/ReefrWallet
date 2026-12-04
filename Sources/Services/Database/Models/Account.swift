@@ -353,3 +353,25 @@ extension Account {
     }
 }
 #endif */
+
+// MARK: - Display Address
+
+extension Account {
+    /// The address shown to people. Bitcoin and Cardano accounts store descriptors, so this
+    /// derives their first external (index 0) address offline.
+    var displayAddress: String {
+        switch blockchain {
+        case let .bitcoin(network):
+            guard let descriptor = try? BitcoinDescriptor(string: address, network: network),
+                  let derived = try? descriptor.deriveAddress(chain: 0, index: 0) else {
+                return address
+            }
+
+            return derived.string()
+        case .cardano:
+            return (try? CardanoAccountDescriptor(string: address).receiveAddress.string) ?? address
+        default:
+            return address
+        }
+    }
+}

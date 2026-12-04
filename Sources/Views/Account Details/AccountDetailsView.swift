@@ -527,40 +527,18 @@ private extension AccountDetailsView {
         )
     }
 
-    /// `account.address` for Bitcoin is the account's whole descriptor
-    /// (`wpkh(...)`/`tr(...)`/`addr(...)`), not a human-facing address —
-    /// this decodes it to the first external (index 0) address instead.
-    /// A simplification: it always shows index 0, not the first address
-    /// the resolver's gap-limit scan finds unused (which would need a
-    /// live backend call this offline-only computed property avoids).
-    var displayAddress: String {
-        switch account.blockchain {
-        case let .bitcoin(network):
-            guard let descriptor = try? BitcoinDescriptor(string: account.address, network: network),
-                  let address = try? descriptor.deriveAddress(chain: 0, index: 0) else {
-                return account.address
-            }
-
-            return address.string()
-        case .cardano:
-            return (try? CardanoAccountDescriptor(string: account.address).receiveAddress.string) ?? account.address
-        default:
-            return account.address
-        }
-    }
-
     /// Address, chain details and native balance; the account name is the navigation title.
     func header(_ balance: Balance?) -> some View {
         LazyVStack(alignment: .leading) {
             HStack {
-                Text(verbatim: displayAddress)
+                Text(verbatim: account.displayAddress)
                     .lineLimit(1)
                     .truncationMode(.middle)
 
                 Image(systemName: "square.on.square")
                     .symbolEffect(.bounce, value: isCopyWalletAddressButtonActive)
                     .onTapGesture {
-                        copyToClipboard(displayAddress)
+                        copyToClipboard(account.displayAddress)
                         isCopyWalletAddressButtonActive.toggle()
                     }
             }

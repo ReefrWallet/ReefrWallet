@@ -79,15 +79,6 @@ extension TransferParametersView: View {
             cardanoRecipientLovelaceRow
             receiverRow
         }
-        .sheet(isPresented: $isAddressBookPresented) {
-            let selectedAddress = Binding<String?> { nil } set: { address in
-                if let address {
-                    receiverText = address
-                }
-            }
-
-            AddressBookView(blockchain: account.blockchain, selectedAddress: selectedAddress)
-        }
         .onChange(of: selectedBalanceId) {
             onSelectBalance()
         }
@@ -112,7 +103,7 @@ private extension TransferParametersView {
                 Button {
                     decimalAmountText = maxSendableAmount
                 } label: {
-                    Image("max16")
+                    Image(.max16)
                 }
                 .buttonStyle(.borderless)
                 .help(.transferParametersMaximumAmount)
@@ -138,10 +129,15 @@ private extension TransferParametersView {
                 Button {
                     onOpenAddressBook()
                 } label: {
-                    Image("addressBook16")
+                    Image(systemName: "book.closed")
                 }
                 .buttonStyle(.borderless)
                 .help(.transferParametersFillFromAddressBook)
+            }
+
+            // On the row: an iOS `Section` repeats its modifiers on every row.
+            .sheet(isPresented: $isAddressBookPresented) {
+                AddressBookView(account: account) { receiverText = $0 }
             }
         }
     }
@@ -172,7 +168,7 @@ private extension TransferParametersView {
 
 private extension TransferParametersView {
     func onOpenAddressBook() {
-        // TODO: Address boook
+        isAddressBookPresented = true
     }
 
     /// An amount for the previous token is meaningless for the new one.
