@@ -5,6 +5,7 @@
 - To examine animations from a screen recording, extract frames with `Scripts/video_frames.swift <video.mp4> [every-n-frames] [out-dir]` and view the PNGs.
 - Be as succinct and concise as possible in decisions logs and documentation you produce, including source code comments. Don't overexplain.
 - Never check out, copy or link WalletKit inside the ReefrWallet working directory. Work on it only in its own configured directory, and point `TUIST_WALLETKIT_PATH` there.
+- Use the [Reefr Penpot design skill](.agents/skills/reefr-penpot-design/SKILL.md) for screen designs, components, and prototypes.
 ## Memory & System Constraints
 - You are working in a codebase that uses Architectural Decision Records (ADRs).
 - Your shared memory resides in the `Docs/Decisions/` folder.
@@ -14,7 +15,7 @@
 2. **Logging Protocol:** When introducing major logic shifts, database schema changes, or external service integrations, you must document your reasoning.
 3. **Execution Delivery:**
    - Utilize `/plan` mode before executing long-horizon tasks.
-   - Build an `Implement.md` runbook if requested, but always output the finalized technical trade-offs to `Docs/Decisions/ADR-[ID].md` using the project's formatting template.
+   - Build an `Implement.md` runbook if requested, but always output the finalized technical trade-offs to `Docs/Decisions/ADR-[ID].md` using the project's formatting template. When assigning ADR ID, check other branches for their added ADRs and choose serial number so that there is no collision.
    - Update `Docs/Decisions/` continuously as items are shipped.
 ## Swift Code Style
 - Write  `guard/if ... else { return/throw/break/continue }` in 3 lines so that return from scope is on its own line.
@@ -25,16 +26,6 @@
 - Use `whateverId`, not `whateverID` when naming identifier properties.
 - Use `.asJSONString()`/`.encoded()`/`.decoded()` from Codable+Extensions.swift for JSON (de-)serialization.
 - Add strings that face the user should go to Localizable.xcstrings.
-
-## Design
-- Use the Penpot MCP server of the local Penpot instance (http://localhost:9001, MCP at http://localhost:4401/mcp), not design.penpot.app.
-- All template icons in Penpot are magenta to make non-colored images visible early.
-- Screens (`Screens / *` pages) are composed only of component instances from the `Components` page; no raw texts, icons or shapes. Missing control → add a component first.
-- Never scale icon instances. Need another size → add it as an icon component (e.g. `trezor40`) to the `Icons` board on `Foundations` and use that.
-- After editing designs, clean up every touched Penpot page: no overlapping top-level boards or components (re-pack the layout), and check for overlapping siblings inside screens.
-- Every component has Mac and iOS variants (`Platform` property).
-- Components use only colors, fonts, sizes and other values from the `Foundations` page, linked (library colors/typographies/tokens), not hardcoded.
-
 ## Commit messages
 
 Before writing a message, inspect the staged diff and relevant context. Describe only changes included in the commit. Follow explicit repository conventions when they differ from the defaults below.
