@@ -18,6 +18,9 @@ final class BlockchainModel {
     @Relationship(deleteRule: .cascade)
     var nativeToken: TokenModel
 
+    @Relationship(deleteRule: .cascade, inverse: \SavedAddressModel.blockchain)
+    var savedAddresses: [SavedAddressModel] = []
+
     @Relationship(deleteRule: .cascade)
     var tokens: [TokenModel]
 
