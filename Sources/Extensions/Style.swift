@@ -34,6 +34,8 @@ struct StyledView: ViewModifier {
 extension StyledView {
     enum Size {
         case largeHeader
+        /// 16pt semibold, address book row titles.
+        case largeSemibold
         case mediumHeader
         case smallHeader
         case sidebarHeader
@@ -109,6 +111,8 @@ private extension View {
             font(.system(size: 16, weight: .regular))
         case .largeHeader:
             font(.system(size: 16, weight: .bold))
+        case .largeSemibold:
+            font(.system(size: 16, weight: .semibold))
         case .medium:
             font(.system(size: 14, weight: .regular))
         case .mediumHeader:

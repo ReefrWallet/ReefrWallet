@@ -714,14 +714,26 @@
         }
       }
     },
-    "addressBook.addNew" : {
-      "comment" : "AddressBookView",
+    "addressBook.addNewAddress" : {
+      "comment" : "AddSavedAddressSheet title",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add New"
+            "value" : "Add New Address"
+          }
+        }
+      }
+    },
+    "addressBook.addNewAddressRow" : {
+      "comment" : "AddressBookView edit-mode row",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add New Address…"
           }
         }
       }
@@ -738,6 +750,18 @@
         }
       }
     },
+    "addressBook.alreadySaved" : {
+      "comment" : "AddSavedAddressSheet error",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This address is already in the address book."
+          }
+        }
+      }
+    },
     "addressBook.close" : {
       "comment" : "AddressBookView",
       "extractionState" : "manual",
@@ -750,14 +774,74 @@
         }
       }
     },
-    "addressBook.select" : {
-      "comment" : "AddressBookView",
+    "addressBook.comment" : {
+      "comment" : "AddressBookView column and AddSavedAddressSheet field",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Select"
+            "value" : "Comment"
+          }
+        }
+      }
+    },
+    "addressBook.optional" : {
+      "comment" : "AddSavedAddressSheet field prompt",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional"
+          }
+        }
+      }
+    },
+    "addressBook.required" : {
+      "comment" : "AddSavedAddressSheet field prompt",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Required"
+          }
+        }
+      }
+    },
+    "addressBook.title" : {
+      "comment" : "AddressBookView title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Address Book"
+          }
+        }
+      }
+    },
+    "addressBook.titleField" : {
+      "comment" : "AddressBookView column and AddSavedAddressSheet field: the record's name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Title"
+          }
+        }
+      }
+    },
+    "addressBook.useAddress" : {
+      "comment" : "AddressBookView Mac button",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Address"
           }
         }
       }
