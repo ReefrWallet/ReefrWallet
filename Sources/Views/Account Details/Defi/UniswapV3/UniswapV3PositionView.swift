@@ -264,15 +264,12 @@ extension DefiPosition {
     }
     .listStyle(.plain)
     #else
-    Table(of: DefiPosition.self) {
-        TableColumn(.defiUniswapV3Title) { UniswapV3PositionView(position: $0) }
-    } rows: {
-        Section(.defiUniswapV3Title) {
-            ForEach(positions) { TableRow($0) }
+    ScrollView {
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(positions) { UniswapV3PositionView(position: $0) }
         }
+        .padding()
     }
-    .tableColumnHeaders(.hidden)
-    .alternatingRowBackgrounds(.disabled)
     .frame(width: 1_100, height: 640)
     #endif
 }

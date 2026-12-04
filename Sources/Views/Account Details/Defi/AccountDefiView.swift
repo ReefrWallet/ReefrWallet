@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// The DeFi tab: a one-column table with a collapsible section per plugin, one widget per stored record.
+/// The DeFi tab: a collapsible section per plugin, one widget per stored record.
 struct AccountDefiView: View {
     let model: AccountDefiModel
 
@@ -77,30 +77,23 @@ struct AccountDefiView: View {
             EmptyStateView(.defiNoPositions)
                 .accessibilityIdentifier("account-no-defi")
         } else {
-            Table(of: DefiTableEntry.self) {
-                TableColumn(.accountDetailsDefi) { entry in
-                    switch entry {
-                    case let .header(kind):
-                        sectionHeader(kind)
-                    case let .position(position):
-                        model.plugins.first { $0.kindId == position.kind }?.row(position)
-                    }
-                }
-            } rows: {
-                ForEach(model.pluginsWithPositions, id: \.kindId) { plugin in
-                    DisclosureTableRow(DefiTableEntry.header(plugin.kindId), isExpanded: isExpanded(plugin.kindId)) {
-                        Optional<TableRow<DefiTableEntry>>.none
-                    }
+            // Cards in a stack, not a `Table`: table rows always draw separators.
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 4) {
+                    ForEach(model.pluginsWithPositions, id: \.kindId) { plugin in
+                        sectionHeader(plugin.kindId)
+                            .padding(.top, 8)
 
-                    if !collapsed.contains(plugin.kindId) {
-                        ForEach(model.positions(of: plugin.kindId)) { position in
-                            TableRow(DefiTableEntry.position(position))
+                        if !collapsed.contains(plugin.kindId) {
+                            ForEach(model.positions(of: plugin.kindId)) { position in
+                                plugin.row(position)
+                            }
                         }
                     }
                 }
+                .padding(.horizontal)
+                .padding(.bottom)
             }
-            .tableColumnHeaders(.hidden)
-            .alternatingRowBackgrounds(.disabled)
         }
     }
     #endif
@@ -123,7 +116,6 @@ struct AccountDefiView: View {
     private func sectionHeader(_ kind: DefiPluginKind) -> some View {
         let isExpanded = isExpanded(kind)
 
-        #if os(iOS)
         return Button {
             isExpanded.wrappedValue.toggle()
         } label: {
@@ -139,39 +131,12 @@ struct AccountDefiView: View {
         .buttonStyle(.plain)
         .accessibilityValue(Text(isExpanded.wrappedValue ? .defiSectionExpanded : .defiSectionCollapsed))
         .accessibilityIdentifier("defi-section-\(kind.rawValue)")
-        #else
-        return Text(kind.title)
-            .style(.smallHeader, foreground: .secondary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-            .onTapGesture {
-                isExpanded.wrappedValue.toggle()
-            }
-            .accessibilityAddTraits(.isButton)
-            .accessibilityValue(Text(isExpanded.wrappedValue ? .defiSectionExpanded : .defiSectionCollapsed))
-            .accessibilityIdentifier("defi-section-\(kind.rawValue)")
-        #endif
     }
 
     private static func usd(_ value: Decimal) -> String {
         "\(value.formattedAbbreviated()) US$"
     }
 }
-
-#if os(macOS)
-/// A DeFi table row: a plugin's disclosure header or one of its records.
-private enum DefiTableEntry: Identifiable {
-    case header(DefiPluginKind)
-    case position(DefiPosition)
-
-    var id: String {
-        switch self {
-        case let .header(kind): "header:\(kind.rawValue)"
-        case let .position(position): "position:\(position.id)"
-        }
-    }
-}
-#endif
 
 private extension DefiPluginKind {
     var title: LocalizedStringResource {

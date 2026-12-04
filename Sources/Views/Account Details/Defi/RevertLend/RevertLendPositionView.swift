@@ -262,15 +262,12 @@ extension DefiPosition {
     }
     .listStyle(.plain)
     #else
-    Table(of: DefiPosition.self) {
-        TableColumn(.defiRevertLendTitle) { RevertLendPositionView(position: $0) }
-    } rows: {
-        Section(.defiRevertLendTitle) {
-            ForEach(positions) { TableRow($0) }
+    ScrollView {
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(positions) { RevertLendPositionView(position: $0) }
         }
+        .padding()
     }
-    .tableColumnHeaders(.hidden)
-    .alternatingRowBackgrounds(.disabled)
     .frame(width: 1_100, height: 460)
     #endif
 }
