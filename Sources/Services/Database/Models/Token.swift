@@ -115,7 +115,7 @@ final class TokenModel {
     @Relationship(deleteRule: .cascade, inverse: \BalanceModel.token)
     var balances: [BalanceModel]?
 
-    @Relationship(deleteRule: .noAction, inverse: \BlockchainModel.tokens)
+    @Relationship(deleteRule: .nullify, inverse: \BlockchainModel.tokens)
     var blockchain: BlockchainModel?
 
     @Relationship(deleteRule: .cascade, inverse: \TokenSourceStatusModel.token)

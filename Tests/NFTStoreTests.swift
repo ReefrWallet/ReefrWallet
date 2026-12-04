@@ -3,6 +3,7 @@
 
 import BigInt
 import Foundation
+import OSLog
 import Testing
 import WalletKit
 @testable import ReefrWallet
@@ -139,6 +140,25 @@ struct NFTStoreTests {
         try await commit(databaseService, account, .etherscan, [mint], from: 90, scanned: 150)
         #expect(try await ids(databaseService, account) == ["1"])
         #expect(try await databaseService.fetchNFTScanStates(account: account)[.etherscan]?.scannedBlock == 150)
+    }
+
+    @Test func rescansLeaveNoStaleLedgerRows() async throws {
+        let databaseService = try makeDatabaseService()
+        let account = try await evmAccount(databaseService)
+        let mint = event(.etherscan, from: Self.zero, to: Self.owner, block: 100, hash: "0xmint")
+        let reorged = event(.etherscan, from: Self.owner, to: Self.other, block: 140, hash: "0xgone")
+        let start = Date.now
+
+        try await commit(databaseService, account, .etherscan, [mint, reorged], from: 0, scanned: 140)
+        try await commit(databaseService, account, .etherscan, [], from: 108, scanned: 150)
+        try await commit(databaseService, account, .etherscan, [mint], from: 90, scanned: 150)
+
+        let store = try OSLogStore(scope: .currentProcessIdentifier)
+        let repairs = try store.getEntries(
+            at: store.position(date: start),
+            matching: NSPredicate(format: "composedMessage CONTAINS %@", "missing delete propagation")
+        )
+        #expect(Array(repairs).isEmpty)
     }
 
     @Test func fallbackSourceScansFromGenesisAndKeepsAnOldNFT() async throws {

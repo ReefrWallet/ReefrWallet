@@ -13,9 +13,9 @@ extension DatabaseService {
     /// Deletes all non-native tokens on every blockchain, keeping each blockchain's mandatory
     /// native token intact. This respectively deletes all balances from all accounts.
     func deleteAllTokens() throws {
-        try modelContext.delete(model: BalanceModel.self)
-        try modelContext.delete(model: TokenSourceStatusModel.self)
-        try modelContext.delete(model: TokenModel.self, where: #Predicate { !$0.isNativeToken })
+        try deleteEach(BalanceModel.self)
+        try deleteEach(TokenSourceStatusModel.self)
+        try deleteEach(TokenModel.self, where: #Predicate { !$0.isNativeToken })
         try modelContext.save()
     }
     #endif

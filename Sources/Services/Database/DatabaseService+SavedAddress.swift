@@ -10,10 +10,7 @@ import WalletKit
 
 extension DatabaseService {
     func deleteSavedAddresses(ids: Set<PersistentIdentifier>) throws {
-        try modelContext.delete(
-            model: SavedAddressModel.self,
-            where: #Predicate { ids.contains($0.persistentModelID) }
-        )
+        try deleteEach(SavedAddressModel.self, where: #Predicate { ids.contains($0.persistentModelID) })
 
         try modelContext.save()
     }

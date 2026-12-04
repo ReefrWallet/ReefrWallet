@@ -65,7 +65,7 @@ extension DatabaseService {
     #if DEBUG
     /// Deletes all balances across every account, keeping the tokens themselves.
     func deleteAllBalances() throws {
-        try modelContext.delete(model: BalanceModel.self)
+        try deleteEach(BalanceModel.self)
         try modelContext.save()
     }
     #endif

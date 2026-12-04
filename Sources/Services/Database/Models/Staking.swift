@@ -61,10 +61,10 @@ final class StakingModel {
     var serializedStaked: Data
     var stateObservedAt: Date
 
-    @Relationship(deleteRule: .noAction)
+    @Relationship(deleteRule: .nullify)
     var account: AccountModel
 
-    @Relationship(deleteRule: .noAction)
+    @Relationship(deleteRule: .nullify)
     var token: TokenModel
 
     init(account: AccountModel, token: TokenModel, staking: Staking) throws {

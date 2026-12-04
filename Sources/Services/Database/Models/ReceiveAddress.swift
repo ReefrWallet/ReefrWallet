@@ -32,7 +32,7 @@ final class ReceiveAddressModel {
     var isUsed: Bool?
     var serializedLovelace: Data?
 
-    @Relationship(deleteRule: .noAction)
+    @Relationship(deleteRule: .nullify)
     var account: AccountModel
 
     init(account: AccountModel, address: String, index: Int, isUsed: Bool? = nil, lovelace: BigUInt? = nil) {

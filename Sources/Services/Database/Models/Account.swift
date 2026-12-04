@@ -101,10 +101,10 @@ final class AccountModel {
     @Relationship(deleteRule: .cascade, inverse: \WalletTransactionSyncStateModel.account)
     var transactionSyncState: WalletTransactionSyncStateModel?
 
-    @Relationship(deleteRule: .noAction)
+    @Relationship(deleteRule: .nullify)
     var blockchain: BlockchainModel
 
-    @Relationship(deleteRule: .noAction)
+    @Relationship(deleteRule: .nullify)
     var keyStore: KeyStoreModel
 
     init(
