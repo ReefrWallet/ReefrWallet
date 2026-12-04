@@ -44,6 +44,8 @@ extension StyledView {
         case caption
         /// 15pt, iPad table cells.
         case callout
+        /// 15pt semibold, iPhone DeFi widget values.
+        case calloutHeader
         /// 17pt semibold, list row titles and amounts.
         case headline
         /// 18pt medium, HUD popup messages.
@@ -121,6 +123,8 @@ private extension View {
             font(.system(size: 13, weight: .regular))
         case .callout:
             font(.system(size: 15, weight: .regular))
+        case .calloutHeader:
+            font(.system(size: 15, weight: .semibold))
         case .headline:
             font(.system(size: 17, weight: .semibold))
         case .hud:

@@ -83,8 +83,13 @@ struct UniswapV3Row: Identifiable {
         isMinTick && isMaxTick
     }
 
-    /// "1,590.87 → 3,543.94 USDC"; "0" and "∞" for the pool's price limits.
+    /// "1,590.87 – 3,543.94 USDC".
     var rangeText: String {
+        "\(rangeBounds) \(quote.symbol)"
+    }
+
+    /// "1,590.87 – 3,543.94"; "0" and "∞" for the pool's price limits.
+    var rangeBounds: String {
         let lower = isInverted
             ? (isMaxTick ? "0" : Self.price(1 / position.priceUpper))
             : (isMinTick ? "0" : Self.price(position.priceLower))
@@ -92,7 +97,7 @@ struct UniswapV3Row: Identifiable {
             ? (isMinTick ? "∞" : Self.price(1 / position.priceLower))
             : (isMaxTick ? "∞" : Self.price(position.priceUpper))
 
-        return "\(lower) → \(upper) \(quote.symbol)"
+        return "\(lower) – \(upper)"
     }
 
     /// Ticks are multiples of the pool's spacing, so the usable limits sit within one spacing of ±887,272.
@@ -104,28 +109,7 @@ struct UniswapV3Row: Identifiable {
         position.tickLower - UniswapV3Math.minTick < Self.tickSpacing(fee: position.fee)
     }
 
-    // MARK: - Distribution
-
-    /// Each token's share of the deployed value in USD, base first; `nil` if unpriced or empty.
-    /// A one-sided position needs no prices.
-    var distribution: (base: Double, quote: Double)? {
-        let deployed = position.deployed
-
-        if (deployed.amount0 == 0) != (deployed.amount1 == 0) {
-            let share0: Double = deployed.amount0 == 0 ? 0 : 1
-            return isInverted ? (1 - share0, share0) : (share0, 1 - share0)
-        }
-
-        let value0 = position.token0.usdValue(deployed.amount0)
-        let value1 = position.token1.usdValue(deployed.amount1)
-
-        guard let value0, let value1, value0 + value1 > 0 else {
-            return nil
-        }
-
-        let share0 = NSDecimalNumber(decimal: value0 / (value0 + value1)).doubleValue
-        return isInverted ? (1 - share0, share0) : (share0, 1 - share0)
-    }
+    // MARK: - Values
 
     /// "0.5 WETH + 790 USDC": the tokens providing liquidity, base first.
     var pooledText: String {
@@ -134,22 +118,21 @@ struct UniswapV3Row: Identifiable {
         return Self.amounts(isInverted ? pooled.reversed() : pooled)
     }
 
-    // MARK: - Values
-
     /// "1,598.47 US$": the priced parts; "—" when nothing is priced.
     var valueText: String {
         position.token0.usdPrice == nil && position.token1.usdPrice == nil ? "—" : Self.usd(usdValue)
     }
 
-    /// "0.42 US$", or one line per token when unpriced.
-    var feesLines: [String] {
-        if let feesUSD = position.feesUSD {
-            return [Self.usd(feesUSD)]
-        }
+    /// "8.42 US$", or `nil` when a token is unpriced.
+    var feesUSDText: String? {
+        position.feesUSD.map(Self.usd)
+    }
 
+    /// "0.002 WETH + 4.67 USDC", base first.
+    var feeAmountsText: String {
         let fees = position.fees
-        let parts = Self.amountParts([(fees.amount0, position.token0), (fees.amount1, position.token1)])
-        return parts.isEmpty ? ["0"] : parts
+        let amounts = [(fees.amount0, position.token0), (fees.amount1, position.token1)]
+        return Self.amounts(isInverted ? amounts.reversed() : amounts)
     }
 
     /// Owed amounts that may mix principal and fees, shown apart from Fees.
@@ -180,6 +163,10 @@ struct UniswapV3Row: Identifiable {
         position.createdAt?.formatted(date: .numeric, time: .omitted)
     }
 
+    var isRevertCollateral: Bool {
+        position.custodian?.kind == .revertLend
+    }
+
     var unpricedSymbols: String? {
         let symbols = [position.token0, position.token1].filter { $0.usdPrice == nil }.map(\.symbol)
         return symbols.isEmpty ? nil : symbols.formatted(.list(type: .and))
@@ -205,13 +192,8 @@ struct UniswapV3Row: Identifiable {
         Self.amounts([(amounts.amount0, position.token0), (amounts.amount1, position.token1)])
     }
 
-    /// Non-zero amounts joined with "+".
+    /// Non-zero amounts joined with "+"; ones too small to show read "<0.000001".
     private static func amounts(_ amounts: [(BigUInt, UniswapV3Position.Token)]) -> String {
-        amountParts(amounts).joined(separator: " + ").nonEmpty ?? "0"
-    }
-
-    /// Non-zero amounts; ones too small to show read "<0.000001".
-    private static func amountParts(_ amounts: [(BigUInt, UniswapV3Position.Token)]) -> [String] {
         amounts
             .filter { $0.0 > 0 }
             .map { amount, token in
@@ -220,6 +202,8 @@ struct UniswapV3Row: Identifiable {
                     ? "<\(smallestAmount.formatted(symbol: token.symbol))"
                     : value.formatted(symbol: token.symbol)
             }
+            .joined(separator: " + ")
+            .nonEmpty ?? "0"
     }
 
     private static let smallestAmount = Decimal(sign: .plus, exponent: -6, significand: 1)

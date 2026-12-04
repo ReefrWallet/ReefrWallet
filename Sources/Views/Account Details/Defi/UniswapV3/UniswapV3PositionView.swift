@@ -9,135 +9,128 @@ import BigInt
 import SwiftUI
 import WalletKit
 
-/// One Uniswap V3 LP position as a DeFi table row.
+/// One Uniswap V3 LP position as a DeFi widget.
 struct UniswapV3PositionView: View {
-    let blockchain: Blockchain
     let row: UniswapV3Row?
 
-    init(position: DefiPosition, blockchain: Blockchain) {
-        self.blockchain = blockchain
+    init(position: DefiPosition) {
         row = UniswapV3Row(position)
     }
 
     var body: some View {
         if let row {
-            #if os(iOS)
-            phoneRow(row)
-            #else
-            macRow(row)
-            #endif
+            DefiWidget {
+                #if os(iOS)
+                phoneRows(row)
+                #else
+                macColumns(row)
+                #endif
+            }
+            .accessibilityIdentifier("defi-uniswap-row-\(row.position.tokenId)")
         }
     }
 }
 
 private extension UniswapV3PositionView {
     #if os(iOS)
-    func phoneRow(_ row: UniswapV3Row) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            PairIconView(base: row.base, blockchain: blockchain, quote: row.quote, size: 32)
-                .padding(.top, 2)
+    @ViewBuilder
+    func phoneRows(_ row: UniswapV3Row) -> some View {
+        DefiRow(.defiPool) {
+            pairLabel(row)
+                .style(.calloutHeader, foreground: .primary)
+            rangeLabel(row, bounds: row.rangeText)
 
-            VStack(alignment: .leading, spacing: 4) {
-                HStack {
-                    Text(verbatim: row.pairName)
-                        .style(.headline, foreground: .primary)
-                    Spacer()
-                    valueLabel(row)
-                        .style(.large, foreground: .primary)
+            HStack(spacing: 4) {
+                PositionStatusText(status: row.position.status)
+                if row.isRevertCollateral {
+                    Text(verbatim: "·")
+                    custodianLabel(row)
                 }
+            }
+            .style(.calloutHeader)
+        }
 
-                HStack {
-                    Text(verbatim: row.feeTier)
-                    Spacer()
-                    aprLabel(row)
-                }
-                .style(.callout, foreground: .secondary)
+        DefiRow(.defiPosition) {
+            Text(verbatim: row.pooledText)
+                .style(.calloutHeader, foreground: .primary)
+            valueLabel(row)
+        }
 
-                rangeLabel(row)
-                    .style(.callout, foreground: .secondary)
+        DefiRow(.defiUniswapV3Fees) {
+            HStack(spacing: 4) {
+                feesLabel(row)
+                    .style(.calloutHeader, foreground: .primary)
+                Text(verbatim: "·")
+                Text(.defiFieldTitle(String(localized: .defiUniswapV3Apr)))
+                aprLabel(row)
+                    .style(.calloutHeader, foreground: .primary)
+            }
 
-                HStack {
-                    PositionStatusLabel(status: row.position.status)
-                    Spacer()
-                    feesLabel(row)
-                }
-
-                custodianLabel(row)
-
-                LiquidityDistributionBar(row: row)
+            if row.feesUSDText == nil {
+                Text(verbatim: row.feeAmountsText)
             }
         }
-        .padding(.vertical, 6)
-        .accessibilityIdentifier("defi-uniswap-row-\(row.position.tokenId)")
     }
     #else
-    func macRow(_ row: UniswapV3Row) -> some View {
-        HStack(alignment: .center, spacing: 16) {
-            HStack(spacing: 10) {
-                PairIconView(base: row.base, blockchain: blockchain, quote: row.quote)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: row.pairName)
-                        .style(.medium, foreground: .primary)
-                    Text(verbatim: row.feeTier)
-                        .style(.small, foreground: .secondary)
-                }
+    @ViewBuilder
+    func macColumns(_ row: UniswapV3Row) -> some View {
+        DefiField {
+            HStack(spacing: 4) {
+                pairLabel(row)
+                Text(verbatim: "·")
+                    .foregroundStyle(.secondary)
+                PositionStatusText(status: row.position.status)
             }
-            .frame(width: 180, alignment: .leading)
-
-            VStack(alignment: .leading, spacing: 2) {
-                rangeLabel(row)
-                    .style(.medium, foreground: .primary)
-                    .lineLimit(1)
-                PositionStatusLabel(status: row.position.status)
-                custodianLabel(row)
-            }
-            .frame(width: 235, alignment: .leading)
-
-            LiquidityDistributionBar(row: row)
-                .frame(minWidth: 160, maxWidth: 260)
-
-            DefiMetric(.defiUniswapV3Value, width: 100) {
-                valueLabel(row)
-                    .style(.medium, foreground: .primary)
-            }
-
-            DefiMetric(.defiUniswapV3Fees, width: 110) {
-                feesLabel(row)
-            }
-
-            DefiMetric(.defiUniswapV3Apr, width: 60) {
-                aprLabel(row)
-                    .style(.medium, foreground: .primary)
-            }
-
-            DefiMetric(.defiUniswapV3Created, width: 80) {
-                historyLabel(row, text: row.createdText)
-                    .style(.medium, foreground: .secondary)
-            }
+        } detail: {
+            rangeLabel(row, bounds: row.rangeBounds)
         }
-        .padding(.vertical, 4)
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("defi-uniswap-row-\(row.position.tokenId)")
+
+        DefiField {
+            Text(verbatim: row.pooledText)
+        } detail: {
+            valueLabel(row)
+        }
+
+        DefiField(.defiUniswapV3Fees) {
+            feesLabel(row)
+        } detail: {
+            Text(verbatim: row.feeAmountsText)
+        }
+
+        DefiField(.defiUniswapV3Apr) {
+            aprLabel(row)
+        } detail: {
+            custodianLabel(row)
+                .style(.caption)
+                .fontWeight(.semibold)
+        }
     }
     #endif
 
-    /// "Revert Lend collateral" when a protocol holds the NFT.
+    /// "Revert collateral" when a protocol holds the NFT.
     @ViewBuilder
     func custodianLabel(_ row: UniswapV3Row) -> some View {
-        if let custodian = row.position.custodian, custodian.kind == .revertLend {
+        if let custodian = row.position.custodian, row.isRevertCollateral {
             Text(.defiUniswapV3RevertCollateral)
-                .style(.small, foreground: .secondary)
+                .foregroundStyle(Color.caution)
                 .help(String(localized: .defiUniswapV3CustodianHelp(custodian.vault)))
         }
     }
 
+    /// "WETH / USDC"; fee tier and creation date in its help.
+    func pairLabel(_ row: UniswapV3Row) -> some View {
+        let created = row.createdText.map { String(localized: .defiUniswapV3CreatedOn($0)) }
+
+        return Text(verbatim: row.pairName)
+            .help([row.feeTier, created].compactMap(\.self).joined(separator: " · "))
+    }
+
     @ViewBuilder
-    func rangeLabel(_ row: UniswapV3Row) -> some View {
+    func rangeLabel(_ row: UniswapV3Row, bounds: String) -> some View {
         if row.isFullRange {
             Text(.defiUniswapV3FullRange)
         } else {
-            Text(verbatim: row.rangeText)
+            Text(verbatim: bounds)
         }
     }
 
@@ -146,24 +139,17 @@ private extension UniswapV3PositionView {
             .help(row.unpricedSymbols.map { String(localized: .defiUnpricedTokens($0)) } ?? "")
     }
 
+    /// Fees in USD, "—" when unpriced; lifetime and claimable amounts in its help.
     func feesLabel(_ row: UniswapV3Row) -> some View {
-        VStack(alignment: .trailing, spacing: 2) {
-            VStack(alignment: .trailing, spacing: 0) {
-                ForEach(row.feesLines, id: \.self) { line in
-                    Text(verbatim: line)
-                }
+        let help = [
+            row.lifetimeFeesText.map { String(localized: .defiUniswapV3LifetimeFees($0)) },
+            row.claimableText.map {
+                "\(String(localized: .defiUniswapV3Claimable($0))) \(String(localized: .defiUniswapV3ClaimableHelp))"
             }
-            .style(isPhone ? .callout : .medium, foreground: .primary)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-            .help(row.lifetimeFeesText.map { String(localized: .defiUniswapV3LifetimeFees($0)) } ?? "")
+        ]
 
-            if let claimable = row.claimableText {
-                Text(.defiUniswapV3Claimable(claimable))
-                    .style(.small, foreground: .secondary)
-                    .help(String(localized: .defiUniswapV3ClaimableHelp))
-            }
-        }
+        return Text(verbatim: row.feesUSDText ?? "—")
+            .help(help.compactMap(\.self).joined(separator: "\n"))
     }
 
     func aprLabel(_ row: UniswapV3Row) -> some View {
@@ -268,12 +254,10 @@ extension DefiPosition {
         .uniswapPreview(id: "7", custodian: .init(kind: .revertLend, vault: "0x74e6afef5705beb1"))
     ]
 
-    let blockchain = Blockchain.evm(.ethereum(.mainnet))
-
     #if os(iOS)
     List {
         Section {
-            ForEach(positions) { UniswapV3PositionView(position: $0, blockchain: blockchain) }
+            ForEach(positions) { UniswapV3PositionView(position: $0).listRowSeparator(.hidden) }
         } header: {
             Text(.defiUniswapV3Title)
         }
@@ -281,20 +265,21 @@ extension DefiPosition {
     .listStyle(.plain)
     #else
     Table(of: DefiPosition.self) {
-        TableColumn(.defiUniswapV3Title) { UniswapV3PositionView(position: $0, blockchain: blockchain) }
+        TableColumn(.defiUniswapV3Title) { UniswapV3PositionView(position: $0) }
     } rows: {
         Section(.defiUniswapV3Title) {
             ForEach(positions) { TableRow($0) }
         }
     }
     .tableColumnHeaders(.hidden)
-    .frame(width: 1_100, height: 560)
+    .alternatingRowBackgrounds(.disabled)
+    .frame(width: 1_100, height: 640)
     #endif
 }
 #endif
 
 extension UniswapV3Plugin {
     func view(_ position: DefiPosition) -> some View {
-        UniswapV3PositionView(position: position, blockchain: account.blockchain)
+        UniswapV3PositionView(position: position)
     }
 }

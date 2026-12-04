@@ -3450,6 +3450,18 @@
         }
       }
     },
+    "defi.field.title" : {
+      "comment" : "DefiField: widget field title before its value, e.g. \"Fees:\"",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@:"
+          }
+        }
+      }
+    },
     "defi.hyperliquid.partial" : {
       "comment" : "HyperliquidPositionView: help when part of a value that could be negative can't be priced",
       "extractionState" : "manual",
@@ -3469,7 +3481,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Portfolio Value"
+            "value" : "Portfolio value"
           }
         }
       }
@@ -3530,6 +3542,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No DeFi Positions"
+          }
+        }
+      }
+    },
+    "defi.pool" : {
+      "comment" : "DeFi widgets: the pool's token pair",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pool"
+          }
+        }
+      }
+    },
+    "defi.position" : {
+      "comment" : "DeFi widgets: pooled token amounts",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position"
           }
         }
       }
@@ -3601,13 +3637,13 @@
       }
     },
     "defi.revertLend.deposit" : {
-      "comment" : "RevertLendPositionView: token symbol lent to the vault",
+      "comment" : "RevertLendPositionView: amount lent to the vault",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ deposit"
+            "value" : "Deposit"
           }
         }
       }
@@ -3656,18 +3692,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Liquidatable"
-          }
-        }
-      }
-    },
-    "defi.revertLend.ltv" : {
-      "comment" : "RevertLendPositionView: loan to value",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "LTV"
           }
         }
       }
@@ -3816,14 +3840,14 @@
         }
       }
     },
-    "defi.uniswapV3.created" : {
-      "comment" : "UniswapV3PositionView",
+    "defi.uniswapV3.createdOn" : {
+      "comment" : "UniswapV3PositionView: pair help, creation date",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Created"
+            "value" : "Created %@"
           }
         }
       }
@@ -3931,7 +3955,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Revert Lend collateral"
+            "value" : "Revert collateral"
           }
         }
       }
@@ -3944,18 +3968,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uniswap V3"
-          }
-        }
-      }
-    },
-    "defi.uniswapV3.value" : {
-      "comment" : "UniswapV3PositionView",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Value"
           }
         }
       }
@@ -3980,6 +3992,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No USD price for %@"
+          }
+        }
+      }
+    },
+    "defi.value" : {
+      "comment" : "DeFi widgets: USD value",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Value"
           }
         }
       }

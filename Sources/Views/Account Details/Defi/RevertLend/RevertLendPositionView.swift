@@ -9,22 +9,20 @@ import BigInt
 import SwiftUI
 import WalletKit
 
-/// A Revert Lend loan or deposit as a DeFi table row. See ADR-075.
+/// A Revert Lend loan or deposit as a DeFi widget. See ADR-075.
 struct RevertLendPositionView: View {
-    let blockchain: Blockchain
     let position: RevertLendPosition?
 
-    init(position: DefiPosition, blockchain: Blockchain) {
-        self.blockchain = blockchain
+    init(position: DefiPosition) {
         self.position = try? position.payload.decoded()
     }
 
     var body: some View {
         switch position {
         case let .deposit(deposit):
-            depositRow(deposit)
+            depositWidget(deposit)
         case let .loan(loan):
-            loanRow(loan)
+            loanWidget(loan)
         case nil:
             EmptyView()
         }
@@ -34,211 +32,126 @@ struct RevertLendPositionView: View {
 // MARK: - Loan
 
 private extension RevertLendPositionView {
-    func loanRow(_ loan: RevertLendPosition.Loan) -> some View {
-        #if os(iOS)
-        phoneLoanRow(loan, pair: UniswapV3Row.pair(loan.token0, loan.token1))
-        #else
-        macLoanRow(loan, pair: UniswapV3Row.pair(loan.token0, loan.token1))
-        #endif
-    }
-
-    typealias Pair = (base: UniswapV3Position.Token, quote: UniswapV3Position.Token)
-
-    #if os(iOS)
-    func phoneLoanRow(_ loan: RevertLendPosition.Loan, pair: Pair) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            PairIconView(base: pair.base, blockchain: blockchain, quote: pair.quote, size: 32)
-                .padding(.top, 2)
-
-            VStack(alignment: .leading, spacing: 4) {
-                HStack {
-                    Text(verbatim: UniswapV3Row.pairName(loan.token0, loan.token1))
-                        .style(.headline, foreground: .primary)
-                    Spacer()
-                    Text(verbatim: debtText(loan))
-                        .style(.large, foreground: .primary)
-                }
-
-                HStack {
-                    Text(.defiRevertLendPosition(loan.tokenId))
-                    Spacer()
-                    aprText(loan.borrowAPR, title: .defiRevertLendBorrowApr)
-                }
-                .style(.callout, foreground: .secondary)
-
-                HStack {
-                    LoanHealthLabel(loan: loan)
-                    Spacer()
-                    Text(.defiRevertLendHealth)
-                        .style(.callout, foreground: .secondary)
-                    healthValue(loan)
-                        .style(.callout, foreground: .primary)
-                }
+    func loanWidget(_ loan: RevertLendPosition.Loan) -> some View {
+        DefiWidget {
+            #if os(iOS)
+            DefiRow(.defiPool) {
+                pairLabel(loan)
+                    .style(.calloutHeader, foreground: .primary)
             }
-        }
-        .padding(.vertical, 6)
-        .accessibilityIdentifier("defi-revert-loan-\(loan.tokenId)")
-    }
-    #else
-    func macLoanRow(_ loan: RevertLendPosition.Loan, pair: Pair) -> some View {
-        HStack(alignment: .center, spacing: 16) {
-            HStack(spacing: 10) {
-                PairIconView(base: pair.base, blockchain: blockchain, quote: pair.quote)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: UniswapV3Row.pairName(loan.token0, loan.token1))
-                        .style(.medium, foreground: .primary)
-                    Text(verbatim: UniswapV3Row.feeTier(loan.fee))
-                        .style(.small, foreground: .secondary)
-                }
+            DefiRow(.defiRevertLendHealth) {
+                LoanHealthText(loan: loan)
+                    .style(.calloutHeader)
             }
-            .frame(width: 180, alignment: .leading)
 
-            VStack(alignment: .leading, spacing: 2) {
-                Text(.defiRevertLendPosition(loan.tokenId))
-                    .style(.medium, foreground: .primary)
-                LoanHealthLabel(loan: loan)
-            }
-            .frame(width: 235, alignment: .leading)
-
-            Spacer(minLength: 160)
-
-            DefiMetric(.defiRevertLendDebt, width: 100) {
+            DefiRow(.defiRevertLendDebt) {
                 Text(verbatim: debtText(loan))
-                    .style(.medium, foreground: .primary)
+                    .style(.calloutHeader, foreground: .primary)
             }
 
-            DefiMetric(.defiRevertLendHealth, width: 110) {
-                healthValue(loan)
-                    .style(.medium, foreground: .primary)
-            }
-
-            DefiMetric(.defiRevertLendLtv, width: 60) {
-                Text(verbatim: loan.loanToValue.map(Self.percent) ?? "—")
-                    .style(.medium, foreground: .primary)
-            }
-
-            DefiMetric(.defiRevertLendBorrowApr, width: 80) {
+            DefiRow(.defiRevertLendBorrowApr) {
                 Text(verbatim: loan.borrowAPR.map(Self.percent) ?? "—")
-                    .style(.medium, foreground: .primary)
+                    .style(.calloutHeader, foreground: .primary)
             }
+            #else
+            DefiField(.defiPool) {
+                pairLabel(loan)
+            }
+
+            DefiField(.defiRevertLendHealth) {
+                LoanHealthText(loan: loan)
+            }
+
+            DefiField(.defiRevertLendDebt) {
+                Text(verbatim: debtText(loan))
+            }
+
+            DefiField(.defiRevertLendBorrowApr) {
+                Text(verbatim: loan.borrowAPR.map(Self.percent) ?? "—")
+            }
+            #endif
         }
-        .padding(.vertical, 4)
-        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("defi-revert-loan-\(loan.tokenId)")
     }
-    #endif
+
+    /// "WETH / USDC"; fee tier and position number in its help.
+    func pairLabel(_ loan: RevertLendPosition.Loan) -> some View {
+        Text(verbatim: UniswapV3Row.pairName(loan.token0, loan.token1))
+            .help(
+                "\(UniswapV3Row.feeTier(loan.fee)) · \(String(localized: .defiRevertLendPosition(loan.tokenId)))"
+            )
+    }
 
     func debtText(_ loan: RevertLendPosition.Loan) -> String {
         UniswapV3Row.usd(loan.asset.usdValue(loan.debtAmount) ?? loan.asset.decimalAmount(loan.debtAmount))
-    }
-
-    /// "1.85", or "—" without debt; the collateral value in its help.
-    func healthValue(_ loan: RevertLendPosition.Loan) -> some View {
-        let collateral = UniswapV3Row.usd(loan.asset.decimalAmount(loan.collateralValueAmount))
-
-        return Text(verbatim: loan.health.map { $0.formatted(.number.precision(.fractionLength(2))) } ?? "—")
-            .help(String(localized: .defiRevertLendHealthHelp(collateral)))
     }
 }
 
 // MARK: - Deposit
 
 private extension RevertLendPositionView {
-    @ViewBuilder
-    func depositRow(_ deposit: RevertLendPosition.Deposit) -> some View {
+    func depositWidget(_ deposit: RevertLendPosition.Deposit) -> some View {
         let amount = deposit.asset.decimalAmount(deposit.amountValue).formatted(symbol: deposit.asset.symbol)
         let value = UniswapV3Row.usd(deposit.asset.usdValue(deposit.amountValue) ?? 0)
+        let apr = deposit.supplyAPR.map(Self.percent) ?? "—"
 
-        #if os(iOS)
-        HStack(alignment: .top, spacing: 12) {
-            TokenIconView(token: deposit.asset, size: 32)
-                .padding(.top, 2)
-
-            VStack(alignment: .leading, spacing: 4) {
-                HStack {
-                    Text(.defiRevertLendDeposit(deposit.asset.symbol))
-                        .style(.headline, foreground: .primary)
-                    Spacer()
-                    Text(verbatim: value)
-                        .style(.large, foreground: .primary)
-                }
-
-                HStack {
-                    Text(verbatim: amount)
-                    Spacer()
-                    aprText(deposit.supplyAPR, title: .defiRevertLendSupplyApr)
-                }
-                .style(.callout, foreground: .secondary)
+        return DefiWidget {
+            #if os(iOS)
+            DefiRow(.defiRevertLendDeposit) {
+                Text(verbatim: amount)
+                    .style(.calloutHeader, foreground: .primary)
             }
-        }
-        .padding(.vertical, 6)
-        .accessibilityIdentifier("defi-revert-deposit")
-        #else
-        HStack(alignment: .center, spacing: 16) {
-            HStack(spacing: 10) {
-                TokenIconView(token: deposit.asset, size: 28)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(.defiRevertLendDeposit(deposit.asset.symbol))
-                        .style(.medium, foreground: .primary)
-                    Text(verbatim: amount)
-                        .style(.small, foreground: .secondary)
-                }
-            }
-            .frame(width: 180, alignment: .leading)
-
-            Spacer()
-
-            DefiMetric(.defiUniswapV3Value, width: 100) {
+            DefiRow(.defiValue) {
                 Text(verbatim: value)
-                    .style(.medium, foreground: .primary)
+                    .style(.calloutHeader, foreground: .primary)
             }
 
-            DefiMetric(.defiRevertLendSupplyApr, width: 80) {
-                Text(verbatim: deposit.supplyAPR.map(Self.percent) ?? "—")
-                    .style(.medium, foreground: .primary)
+            DefiRow(.defiRevertLendSupplyApr) {
+                Text(verbatim: apr)
+                    .style(.calloutHeader, foreground: .primary)
             }
+            #else
+            DefiField(.defiRevertLendDeposit) {
+                Text(verbatim: amount)
+            }
+
+            DefiField(.defiValue) {
+                Text(verbatim: value)
+            }
+
+            DefiField(.defiRevertLendSupplyApr) {
+                Text(verbatim: apr)
+            }
+            #endif
         }
-        .padding(.vertical, 4)
-        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("defi-revert-deposit")
-        #endif
     }
 }
 
 // MARK: - Shared
 
 private extension RevertLendPositionView {
-    /// "Borrow APR 8.20%".
-    func aprText(_ apr: Decimal?, title: LocalizedStringResource) -> some View {
-        HStack(spacing: 4) {
-            Text(title)
-            Text(verbatim: apr.map(Self.percent) ?? "—")
-        }
-    }
-
     static func percent(_ value: Decimal) -> String {
         value.formatted(.percent.precision(.fractionLength(2)))
     }
 }
 
-/// Healthy, at risk (health below 1.2), liquidatable (below 1), or no debt.
-struct LoanHealthLabel: View {
+/// "5.38 · Healthy", colored: at risk below 1.2, liquidatable below 1; "No debt" without debt.
+struct LoanHealthText: View {
     static let riskThreshold: Decimal = 1.2
 
     let loan: RevertLendPosition.Loan
 
     var body: some View {
-        HStack(spacing: 6) {
-            Circle()
-                .fill(color)
-                .frame(width: 8, height: 8)
+        Text(verbatim: text)
+            .foregroundStyle(color)
+            .help(String(localized: .defiRevertLendHealthHelp(collateral)))
+    }
 
-            Text(title)
-                .style(.callout, foreground: color)
-        }
-        .accessibilityElement(children: .combine)
+    private var collateral: String {
+        UniswapV3Row.usd(loan.asset.decimalAmount(loan.collateralValueAmount))
     }
 
     private var color: Color {
@@ -253,16 +166,20 @@ struct LoanHealthLabel: View {
         return health < Self.riskThreshold ? .caution : .positive
     }
 
-    private var title: LocalizedStringResource {
+    private var text: String {
         guard let health = loan.health else {
-            return .defiRevertLendNoDebt
+            return String(localized: .defiRevertLendNoDebt)
         }
 
-        if health < 1 {
-            return .defiRevertLendLiquidatable
+        let status: LocalizedStringResource = if health < 1 {
+            .defiRevertLendLiquidatable
+        } else if health < Self.riskThreshold {
+            .defiRevertLendAtRisk
+        } else {
+            .defiRevertLendHealthy
         }
 
-        return health < Self.riskThreshold ? .defiRevertLendAtRisk : .defiRevertLendHealthy
+        return "\(health.formatted(.number.precision(.fractionLength(2)))) · \(String(localized: status))"
     }
 }
 
@@ -335,12 +252,10 @@ extension DefiPosition {
         .revertDepositPreview
     ]
 
-    let blockchain = Blockchain.evm(.arbitrum(.mainnet))
-
     #if os(iOS)
     List {
         Section {
-            ForEach(positions) { RevertLendPositionView(position: $0, blockchain: blockchain) }
+            ForEach(positions) { RevertLendPositionView(position: $0).listRowSeparator(.hidden) }
         } header: {
             Text(.defiRevertLendTitle)
         }
@@ -348,13 +263,14 @@ extension DefiPosition {
     .listStyle(.plain)
     #else
     Table(of: DefiPosition.self) {
-        TableColumn(.defiRevertLendTitle) { RevertLendPositionView(position: $0, blockchain: blockchain) }
+        TableColumn(.defiRevertLendTitle) { RevertLendPositionView(position: $0) }
     } rows: {
         Section(.defiRevertLendTitle) {
             ForEach(positions) { TableRow($0) }
         }
     }
     .tableColumnHeaders(.hidden)
+    .alternatingRowBackgrounds(.disabled)
     .frame(width: 1_100, height: 460)
     #endif
 }
@@ -362,6 +278,6 @@ extension DefiPosition {
 
 extension RevertLendPlugin {
     func view(_ position: DefiPosition) -> some View {
-        RevertLendPositionView(position: position, blockchain: account.blockchain)
+        RevertLendPositionView(position: position)
     }
 }

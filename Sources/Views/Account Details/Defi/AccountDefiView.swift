@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// The DeFi tab: a one-column table with a collapsible section per plugin with stored records.
+/// The DeFi tab: a one-column table with a collapsible section per plugin, one widget per stored record.
 struct AccountDefiView: View {
     let model: AccountDefiModel
 
@@ -30,6 +30,7 @@ struct AccountDefiView: View {
                     if !collapsed.contains(plugin.kindId) {
                         ForEach(model.positions(of: plugin.kindId)) { position in
                             plugin.row(position)
+                                .listRowSeparator(.hidden)
                         }
                     }
                 } header: {
@@ -99,6 +100,7 @@ struct AccountDefiView: View {
                 }
             }
             .tableColumnHeaders(.hidden)
+            .alternatingRowBackgrounds(.disabled)
         }
     }
     #endif

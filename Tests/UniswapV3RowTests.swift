@@ -27,16 +27,17 @@ struct UniswapV3RowTests {
         let upper = try #require(UniswapV3Row(.uniswapPreview(id: "2", ticks: (-199_200, Self.maxTick))))
 
         #expect(!lower.isFullRange)
-        #expect(lower.rangeText.hasPrefix("0 → "))
+        #expect(lower.rangeText.hasPrefix("0 – "))
         #expect(!lower.rangeText.contains("∞"))
-        #expect(upper.rangeText.hasSuffix("→ ∞ USDC"))
+        #expect(upper.rangeText.hasSuffix("– ∞ USDC"))
+        #expect(upper.rangeBounds.hasSuffix("– ∞"))
     }
 
     @Test func ticksOneSpacingInsideTheLimitsArePrices() throws {
         let row = try #require(UniswapV3Row(.uniswapPreview(id: "1", ticks: (Self.minTick + 10, Self.maxTick - 10))))
 
         #expect(!row.isFullRange)
-        #expect(!row.rangeText.hasPrefix("0 → "))
+        #expect(!row.rangeText.hasPrefix("0 – "))
         #expect(!row.rangeText.contains("∞"))
     }
 
@@ -56,19 +57,11 @@ struct UniswapV3RowTests {
         #expect(row.valueText == "—")
     }
 
-    @Test func unpricedFeesGetALinePerToken() throws {
+    @Test func unpricedFeesHaveNoUSDText() throws {
         let row = try Self.unpriced { _ in }
 
-        #expect(row.feesLines.count == 2)
-        #expect(row.feesLines.allSatisfy { !$0.contains("+") })
-    }
-
-    @Test func aOneSidedPositionNeedsNoPricesToSplit() throws {
-        let row = try Self.unpriced { $0["deployed"] = ["token0": "0", "token1": "10000000"] }
-        let distribution = try #require(row.distribution)
-
-        #expect(distribution.base == 0)
-        #expect(distribution.quote == 1)
+        #expect(row.feesUSDText == nil)
+        #expect(row.feeAmountsText.contains("WETH + "))
     }
 
     /// The preview position without prices, edited as JSON.
