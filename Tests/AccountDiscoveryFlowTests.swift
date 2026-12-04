@@ -222,6 +222,24 @@ struct AccountDiscoveryModelTests {
         #expect(finishedWith == .some(nil))
     }
 
+    @Test func networksToReviewAreRetryableOrSkipped() throws {
+        typealias Row = AccountDiscoveryModel.Row
+        let account = try discovered(0)
+
+        func row(_ progress: SeriesProgress, found: [DiscoveredAccount] = []) -> Row {
+            Row(coverageLimit: nil, found: found, progress: progress, series: ethereum)
+        }
+
+        #expect(row(.failed("Timeout")).canRetry)
+        #expect(row(.notFinished).canRetry)
+        #expect(row(.completed(partial: true)).canRetry)
+        #expect(!row(.completed(partial: true), found: [account]).canRetry)
+        #expect(!row(.completed(partial: false)).canRetry)
+        #expect(!row(.skipped("No project ID")).canRetry)
+        #expect(row(.skipped("No project ID")).needsReview)
+        #expect(!row(.completed(partial: false), found: [account]).needsReview)
+    }
+
     @Test func restoreSecretsAreClearedAfterSaving() {
         let restore = RestoreBackupModel()
         restore.passphrase = "secret"

@@ -342,6 +342,18 @@
         }
       }
     },
+    "accountDiscovery.addFailed" : {
+      "comment" : "AccountDiscoveryView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t add the selected accounts. Try again."
+          }
+        }
+      }
+    },
     "accountDiscovery.cardanoNeedsProjectId" : {
       "comment" : "AccountActivityChecker",
       "extractionState" : "manual",
@@ -486,6 +498,18 @@
         }
       }
     },
+    "accountDiscovery.networksToReview" : {
+      "comment" : "AccountDiscoveryView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Networks to Review"
+          }
+        }
+      }
+    },
     "accountDiscovery.noneFound" : {
       "comment" : "AccountDiscoveryView",
       "extractionState" : "manual",
@@ -494,6 +518,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No used accounts found"
+          }
+        }
+      }
+    },
+    "accountDiscovery.noneFoundDetail" : {
+      "comment" : "AccountDiscoveryView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your key is saved. You can add accounts later."
           }
         }
       }
@@ -530,6 +566,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retry"
+          }
+        }
+      }
+    },
+    "accountDiscovery.reviewSummary" : {
+      "comment" : "AccountDiscoveryView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select the accounts you want to add."
+          }
+        }
+      }
+    },
+    "accountDiscovery.reviewTitle" : {
+      "comment" : "AccountDiscoveryView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review Accounts"
           }
         }
       }

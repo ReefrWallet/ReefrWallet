@@ -28,6 +28,27 @@ final class AccountDiscoveryModel {
         let series: DiscoverySeries
 
         var id: String { series.id }
+
+        /// Not fully checked and retryable: failed, cut short, or partial with nothing found.
+        var canRetry: Bool {
+            switch progress {
+            case let .completed(partial):
+                partial && found.isEmpty
+            case .failed, .notFinished:
+                true
+            case .scanning, .skipped, .waiting:
+                false
+            }
+        }
+
+        /// Listed under Networks to Review.
+        var needsReview: Bool {
+            if case .skipped = progress {
+                return true
+            }
+
+            return canRetry
+        }
     }
 
     typealias Add = @MainActor ([DiscoveredAccount]) async throws -> AccountInsertion
@@ -70,6 +91,15 @@ final class AccountDiscoveryModel {
     /// Every account found so far, in series order.
     var found: [DiscoveredAccount] {
         rows.flatMap(\.found)
+    }
+
+    /// Nothing found and nothing worth retrying.
+    var isEmptyResult: Bool {
+        found.isEmpty && !rows.contains(where: \.canRetry)
+    }
+
+    var networksToReview: [Row] {
+        rows.filter(\.needsReview)
     }
 
     var selectedAccounts: [DiscoveredAccount] {

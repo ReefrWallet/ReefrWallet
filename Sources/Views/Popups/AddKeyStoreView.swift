@@ -94,6 +94,8 @@ private extension AddKeyStoreView {
     var layout: some View {
         if isIOS {
             phoneLayout
+        } else if viewState == .discover, let discovery {
+            AccountDiscoveryView(model: discovery)
         } else {
             VStack(alignment: .leading) {
                 switch viewState {
@@ -104,10 +106,7 @@ private extension AddKeyStoreView {
                 case .chooseAction:
                     chooseKeyTypeView
                 case .discover:
-                    if let discovery {
-                        AccountDiscoveryView(model: discovery)
-                    }
-
+                    EmptyView()
                 case .restore:
                     RestoreBackupView(model: restore)
                 }
@@ -123,7 +122,6 @@ private extension AddKeyStoreView {
         Group {
             if viewState == .discover, let discovery {
                 AccountDiscoveryView(model: discovery)
-                    .padding(discovery.phase == .intro ? 16 : 0)
             } else {
                 phoneForm
             }
@@ -133,7 +131,7 @@ private extension AddKeyStoreView {
             cancelTitle: backButtonLabel,
             isCancelDisabled: isBackDisabled,
             onCancel: onBackButtonPressed,
-            confirmTitle: nextButtonLabel,
+            confirmTitle: viewState == .discover ? nil : nextButtonLabel,
             isConfirmEnabled: !isNextDisabled,
             onConfirm: onNextButtonPressed
         )
@@ -326,7 +324,7 @@ extension AddKeyStoreView {
         case .chooseAction, .newKeyType:
             .commonNext
         case .discover:
-            discovery?.primaryTitle ?? .commonDone
+            .commonDone
         case .restore:
             restore.step == .shares && !restore.sharesCombine ? LocalizedStringResource("Add Share")
                 : restore.nextRestores ? LocalizedStringResource("Restore") : .commonNext
@@ -335,7 +333,7 @@ extension AddKeyStoreView {
 
     var isNextDisabled: Bool {
         switch viewState {
-        case .discover: discovery?.isPrimaryEnabled != true
+        case .discover: true
         case .newKeyType: false
         case .restore: !restore.isNextEnabled
         case .chooseAction, .newKey: isNextButtonDisabled
@@ -505,8 +503,7 @@ extension AddKeyStoreView {
             }
 
         case .discover:
-            Task { await discovery?.primary() }
-
+            break
         case .restore:
             Task { await restore.next() }
         }
