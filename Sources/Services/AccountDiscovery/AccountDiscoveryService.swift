@@ -10,7 +10,7 @@ import Foundation
 import WalletKit
 
 /// Finds the used accounts of a restored or connected key on every
-/// supported mainnet (ADR-074).
+/// supported mainnet (ADR-079).
 ///
 /// Account-based series stop after ``gapLimit`` unused addresses in a row;
 /// Bitcoin and Cardano stop at the first unused account (BIP-44). Scans are

@@ -10,7 +10,7 @@ import Foundation
 import SwiftData
 import WalletKit
 
-/// The per-chain evidence of ADR-074: node checks first, then for EVM and
+/// The per-chain evidence of ADR-079: node checks first, then for EVM and
 /// Sui addresses the node calls unused, a one-item page from an indexer.
 struct AccountActivityChecker: AccountActivityChecking {
     /// Pages an empty indexer answer with a continuation is followed for.

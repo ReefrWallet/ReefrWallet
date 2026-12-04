@@ -11,7 +11,7 @@ import LocalAuthentication
 import SwiftData
 
 /// Keeps local key-store secrets open for one action flow (a sheet), so the
-/// user authenticates once per flow rather than once per key use (ADR-073).
+/// user authenticates once per flow rather than once per key use (ADR-078).
 ///
 /// Bind it around the flow's work with ``run(_:)``; ``KeyStore/localEntropy(reason:)``
 /// reads ``current``. Concurrent first uses share one prompt. ``end()`` wipes
