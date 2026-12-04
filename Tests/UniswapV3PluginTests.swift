@@ -131,20 +131,13 @@ struct UniswapV3PluginTests {
 
     // MARK: - Fees and withdrawals
 
-    @Test func fullDecreaseBeforeCollectStaysVisibleAsWithdrawnWithoutInventedFees() async throws {
+    @Test func withdrawnPositionIsRemovedEvenWithTokensToCollect() async throws {
         let fixture = try await makeFixture()
         fixture.addPosition(1, liquidity: 0)
         fixture.chain.setPosition(1, .init(liquidity: 0, tokensOwed: (BigUInt(10).power(18), 2_000_000_000)))
         fixture.chain.addDecrease(1, BigUInt(10).power(18), 2_000_000_000, block: 200)
 
-        let (record, position) = try record(try await fixture.fetch([1]), 1)
-
-        #expect(position.status == .withdrawn)
-        #expect(position.fees.isZero)
-        #expect(!position.isFeesExact)
-        #expect(position.lifetimeFees == .zero)
-        #expect(position.historyState == .complete)
-        #expect(record.usdValue == 4_000)
+        #expect(try await fixture.fetch([1]).contains(.removed(key: "1:1")))
     }
 
     @Test func mixedOwedPrincipalAndFeesNeverCountsAsFees() async throws {

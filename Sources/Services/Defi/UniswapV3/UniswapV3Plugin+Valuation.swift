@@ -23,7 +23,7 @@ extension UniswapV3Plugin {
         let pending: UniswapV3Position.Amounts
     }
 
-    /// Builds a position's record from its pinned state and history, or `.removed` when it's empty.
+    /// Builds a position's record from its pinned state and history, or `.removed` once withdrawn.
     static func outcome(
         key: String,
         chainId: UInt64,
@@ -36,7 +36,8 @@ extension UniswapV3Plugin {
         let state = position.state
         let fees = fees(state, history: history)
 
-        if state.liquidity == 0 && (state.tokensOwed + fees.pending).isZero {
+        // Withdrawn positions aren't shown, even with tokens left to collect.
+        if state.liquidity == 0 {
             return .removed(key: key)
         }
 
