@@ -102,6 +102,18 @@
         }
       }
     },
+    "accountDetails.defi" : {
+      "comment" : "AccountTab",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DeFi"
+          }
+        }
+      }
+    },
     "accountDetails.enableFilter" : {
       "comment" : "AccountFiltersView",
       "extractionState" : "manual",
@@ -3518,6 +3530,564 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sign Typed Data"
+          }
+        }
+      }
+    },
+    "defi.field.title" : {
+      "comment" : "DefiField: widget field title before its value, e.g. \"Fees:\"",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@:"
+          }
+        }
+      }
+    },
+    "defi.hyperliquid.partial" : {
+      "comment" : "HyperliquidPositionView: help when part of a value that could be negative can't be priced",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some balances or positions can't be priced, so this value may be higher or lower"
+          }
+        }
+      }
+    },
+    "defi.hyperliquid.portfolioValue" : {
+      "comment" : "HyperliquidPositionView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portfolio value"
+          }
+        }
+      }
+    },
+    "defi.hyperliquid.testnet" : {
+      "comment" : "HyperliquidPositionView: on testnet accounts",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testnet"
+          }
+        }
+      }
+    },
+    "defi.hyperliquid.title" : {
+      "comment" : "HyperliquidPositionView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyperliquid"
+          }
+        }
+      }
+    },
+    "defi.hyperliquid.unavailable" : {
+      "comment" : "HyperliquidPositionView: help when the account's mode can't be valued yet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portfolio Value isn't available for this account's margin mode yet"
+          }
+        }
+      }
+    },
+    "defi.hyperliquid.unrealizedPnl" : {
+      "comment" : "HyperliquidPositionView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unrealized PnL"
+          }
+        }
+      }
+    },
+    "defi.noPositions" : {
+      "comment" : "AccountDefiView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No DeFi Positions"
+          }
+        }
+      }
+    },
+    "defi.pool" : {
+      "comment" : "DeFi widgets: the pool's token pair",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pool"
+          }
+        }
+      }
+    },
+    "defi.position" : {
+      "comment" : "DeFi widgets: pooled token amounts",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position"
+          }
+        }
+      }
+    },
+    "defi.positionCount" : {
+      "comment" : "AccountDefiView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No positions"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld position"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld positions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "defi.revertLend.atRisk" : {
+      "comment" : "RevertLendPositionView: loan health below 1.2",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At risk"
+          }
+        }
+      }
+    },
+    "defi.revertLend.borrowApr" : {
+      "comment" : "RevertLendPositionView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrow APR"
+          }
+        }
+      }
+    },
+    "defi.revertLend.debt" : {
+      "comment" : "RevertLendPositionView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debt"
+          }
+        }
+      }
+    },
+    "defi.revertLend.deposit" : {
+      "comment" : "RevertLendPositionView: amount lent to the vault",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deposit"
+          }
+        }
+      }
+    },
+    "defi.revertLend.health" : {
+      "comment" : "RevertLendPositionView: collateral value ÷ debt",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health"
+          }
+        }
+      }
+    },
+    "defi.revertLend.healthHelp" : {
+      "comment" : "RevertLendPositionView: help of the health value; the argument is a USD value",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collateral value %@ ÷ debt. Below 1 the loan can be liquidated."
+          }
+        }
+      }
+    },
+    "defi.revertLend.healthy" : {
+      "comment" : "RevertLendPositionView: loan health",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Healthy"
+          }
+        }
+      }
+    },
+    "defi.revertLend.liquidatable" : {
+      "comment" : "RevertLendPositionView: loan health below 1",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liquidatable"
+          }
+        }
+      }
+    },
+    "defi.revertLend.noDebt" : {
+      "comment" : "RevertLendPositionView: a position in the vault without a loan",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No debt"
+          }
+        }
+      }
+    },
+    "defi.revertLend.position" : {
+      "comment" : "RevertLendPositionView: the collateral's Uniswap V3 token id",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position #%@"
+          }
+        }
+      }
+    },
+    "defi.revertLend.supplyApr" : {
+      "comment" : "RevertLendPositionView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supply APR"
+          }
+        }
+      }
+    },
+    "defi.revertLend.title" : {
+      "comment" : "AccountDefiView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revert Lend"
+          }
+        }
+      }
+    },
+    "defi.section.collapsed" : {
+      "comment" : "AccountDefiView: accessibility value of a collapsed plugin section",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collapsed"
+          }
+        }
+      }
+    },
+    "defi.section.expanded" : {
+      "comment" : "AccountDefiView: accessibility value of an expanded plugin section",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expanded"
+          }
+        }
+      }
+    },
+    "defi.totalIncomplete" : {
+      "comment" : "USDTotalText: help for a total missing a DeFi value that could be negative",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some DeFi positions can't be valued, so this total may be higher or lower"
+          }
+        }
+      }
+    },
+    "defi.totalIncompleteValue" : {
+      "comment" : "USDTotal: a total missing a DeFi value, e.g. \"1,200 US$ (incomplete)\"",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (incomplete)"
+          }
+        }
+      }
+    },
+    "defi.uniswapV3.apr" : {
+      "comment" : "UniswapV3PositionView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "APR"
+          }
+        }
+      }
+    },
+    "defi.uniswapV3.aprHelp" : {
+      "comment" : "UniswapV3PositionView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lifetime fees since mint at current prices, annualized against current deposits. Estimate; includes previous owners' fees."
+          }
+        }
+      }
+    },
+    "defi.uniswapV3.claimable" : {
+      "comment" : "UniswapV3PositionView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claimable %@"
+          }
+        }
+      }
+    },
+    "defi.uniswapV3.claimableHelp" : {
+      "comment" : "UniswapV3PositionView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Withdrawn principal and credited fees, collectable together. Not split into fees."
+          }
+        }
+      }
+    },
+    "defi.uniswapV3.createdOn" : {
+      "comment" : "UniswapV3PositionView: pair help, creation date",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Created %@"
+          }
+        }
+      }
+    },
+    "defi.uniswapV3.custodianHelp" : {
+      "comment" : "UniswapV3PositionView: help of the collateral badge",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Held by vault %@"
+          }
+        }
+      }
+    },
+    "defi.uniswapV3.fees" : {
+      "comment" : "UniswapV3PositionView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fees"
+          }
+        }
+      }
+    },
+    "defi.uniswapV3.fullRange" : {
+      "comment" : "UniswapV3PositionView: a position covering every pool price",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full range"
+          }
+        }
+      }
+    },
+    "defi.uniswapV3.historyUnavailable" : {
+      "comment" : "UniswapV3PositionView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position history isn't available from this network's node"
+          }
+        }
+      }
+    },
+    "defi.uniswapV3.inRange" : {
+      "comment" : "UniswapV3PositionView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In range"
+          }
+        }
+      }
+    },
+    "defi.uniswapV3.lifetimeFees" : {
+      "comment" : "UniswapV3PositionView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lifetime fees: %@"
+          }
+        }
+      }
+    },
+    "defi.uniswapV3.loadingHistory" : {
+      "comment" : "UniswapV3PositionView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading position history…"
+          }
+        }
+      }
+    },
+    "defi.uniswapV3.outOfRange" : {
+      "comment" : "UniswapV3PositionView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Out of range"
+          }
+        }
+      }
+    },
+    "defi.uniswapV3.revertCollateral" : {
+      "comment" : "UniswapV3PositionView: the position backs a Revert Lend loan",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revert collateral"
+          }
+        }
+      }
+    },
+    "defi.uniswapV3.title" : {
+      "comment" : "UniswapV3PositionView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uniswap V3"
+          }
+        }
+      }
+    },
+    "defi.uniswapV3.withdrawn" : {
+      "comment" : "UniswapV3PositionView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Withdrawn"
+          }
+        }
+      }
+    },
+    "defi.unpricedTokens" : {
+      "comment" : "AccountDefiView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No USD price for %@"
+          }
+        }
+      }
+    },
+    "defi.value" : {
+      "comment" : "DeFi widgets: USD value",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Value"
           }
         }
       }

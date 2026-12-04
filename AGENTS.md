@@ -35,6 +35,7 @@
 - Add strings that face the user should go to Localizable.xcstrings.
 
 ## Design
+- Use the [Reefr Penpot design skill](.agents/skills/reefr-penpot-design/SKILL.md) for screen designs, linked components, and prototypes.
 - Use the Penpot MCP server of the local Penpot instance (http://localhost:9001, MCP at http://localhost:4401/mcp), not design.penpot.app.
 - All template icons in Penpot are magenta to make non-colored images visible early.
 - Screens (`Screens / *` pages) are composed only of component instances from the `Components` page; no raw texts, icons or shapes. Missing control → add a component first.
