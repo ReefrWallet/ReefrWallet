@@ -65,26 +65,24 @@ private extension AccountDiscoveryView {
                 .padding(.top, 22)
                 .padding(.bottom, model.phase == .intro ? 8 : 16)
 
-            VStack(spacing: 0) {
-                Divider()
+            HStack(spacing: 10) {
+                Spacer()
 
-                HStack(spacing: 10) {
-                    Spacer()
-
-                    Button {
-                        Task { await model.skip() }
-                    } label: {
-                        Text(.accountDiscoverySkip)
-                    }
-                    .keyboardShortcut(.cancelAction)
-                    .disabled(model.isAdding)
-
-                    primaryButton
+                Button {
+                    Task { await model.skip() }
+                } label: {
+                    Text(.accountDiscoverySkip)
                 }
-                .controlSize(.large)
-                .padding(.vertical, 16)
+                .buttonStyle(.bordered)
+                .keyboardShortcut(.cancelAction)
+                .disabled(model.isAdding)
+
+                primaryButton
             }
+            .buttonBorderShape(.sheetButton)
+            .controlSize(.large)
             .padding(.horizontal, 24)
+            .padding(.vertical, 16)
         }
         .frame(width: 640)
     }
@@ -118,7 +116,7 @@ private extension AccountDiscoveryView {
                 .frame(maxWidth: isIOS ? .infinity : nil)
         }
         .buttonStyle(.borderedProminent)
-        .buttonBorderShape(isIOS ? .capsule : .automatic)
+        .buttonBorderShape(.sheetButton)
         .controlSize(.large)
         .keyboardShortcut(.defaultAction)
         .disabled(!model.isPrimaryEnabled)
@@ -273,10 +271,10 @@ private extension AccountDiscoveryView {
     func resultRow(_ account: DiscoveredAccount) -> some View {
         Toggle(isOn: binding(for: account)) {
             VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: account.address.count > 24
-                    ? "\(account.address.prefix(12))…\(account.address.suffix(8))"
-                    : account.address)
+                Text(verbatim: account.address)
                     .style(.mono, foreground: .primary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
 
                 Text(verbatim: account.path.string)
                     .style(.caption, foreground: .secondary)
@@ -293,7 +291,7 @@ private extension AccountDiscoveryView {
 
         return DiscoveryCard {
             HStack(spacing: 8) {
-                networkIcon(row.series.blockchain)
+                chainLogo(row.series.blockchain)
 
                 Text(verbatim: row.series.displayName)
                     .style(isIOS ? .headline : .mediumHeader, foreground: .primary)
@@ -362,12 +360,12 @@ private extension AccountDiscoveryView {
         isIOS ? 44 : 36
     }
 
-    func networkIcon(_ blockchain: Blockchain) -> some View {
-        blockchain.networkImage
+    /// The chain's color logo, as in the sidebar.
+    func chainLogo(_ blockchain: Blockchain) -> some View {
+        blockchain.logoImage
             .resizable()
             .scaledToFit()
             .frame(width: isIOS ? 24 : 16, height: isIOS ? 24 : 16)
-            .foregroundStyle(Color.accentColor)
             .accessibilityHidden(true)
     }
 
@@ -375,7 +373,7 @@ private extension AccountDiscoveryView {
         let explanation = explanation(row)
 
         return HStack(spacing: 8) {
-            networkIcon(row.series.blockchain)
+            chainLogo(row.series.blockchain)
 
             VStack(alignment: .leading, spacing: isIOS ? 2 : 1) {
                 Text(verbatim: row.series.displayName)
@@ -407,7 +405,7 @@ private extension AccountDiscoveryView {
                 Text(.accountDiscoveryRetry)
             }
             .buttonStyle(.bordered)
-            .buttonBorderShape(isIOS ? .capsule : .automatic)
+            .buttonBorderShape(.sheetButton)
             .controlSize(.large)
         } else {
             switch row.progress {

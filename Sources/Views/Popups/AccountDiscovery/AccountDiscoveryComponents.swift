@@ -96,6 +96,13 @@ struct TrailingToggleStyle: ToggleStyle {
     }
 }
 
+extension ButtonBorderShape {
+    /// Sheet actions: capsules on iOS, 6 pt rounded rectangles on Mac.
+    static var sheetButton: ButtonBorderShape {
+        isIOS ? .capsule : .roundedRectangle(radius: 6)
+    }
+}
+
 extension ToggleStyle where Self == TrailingToggleStyle {
     static var trailing: TrailingToggleStyle { TrailingToggleStyle() }
 }

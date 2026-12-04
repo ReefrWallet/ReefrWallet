@@ -6,7 +6,7 @@ Use this reference for account discovery sheets on **Screens / Find Accounts**.
 
 - Check the current branch's `AddKeyStoreView`, `AccountDiscoveryModel`, and `AccountDiscoveryView`, plus ADR-078 and ADR-079. The restore flow saves the key first. **Find Accounts** starts discovery after explaining that public addresses are checked with providers. **Skip** keeps the saved key. Software-key restore uses the existing key-store session for discovery.
 - The sheet variants show introduction, searching, review, changed selection, incomplete coverage, no results, and an add failure. Results are selected by default. Adding uses the current selection. Present per-network retry or skip reasons alongside results when relevant, and keep the add error inline so the selection can be retried.
-- Compose sheets with **Find Accounts Sheet**, **Find Accounts Network Row**, and **Find Accounts Result Row** on **Components**. Reuse **Indeterminate Progress** on **Controls**. Keep Mac and iOS versions paired by state. Network icons use the Foundations **Accent / Light** swatch. The empty-state key uses **Sidebar Secondary Label / Light**.
+- Compose sheets with **Find Accounts Sheet**, **Find Accounts Network Row**, and **Find Accounts Result Row** on **Components**. Reuse **Indeterminate Progress** on **Controls**. Keep Mac and iOS versions paired by state. The app shows each chain's full-color logo, as in the sidebar, where the boards show tinted network icons. Mac sheet buttons are 6 pt rounded rectangles with no divider above them. The empty-state key uses **Sidebar Secondary Label / Light**.
 
 ## Show list scrolling
 
