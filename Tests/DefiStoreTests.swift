@@ -1,5 +1,5 @@
 // DeFi record store and scheduler: per-position outcomes, ledger mints,
-// supported blockchains, plugin reuse and run coalescing (ADR-073).
+// supported blockchains, plugin reuse and run coalescing (ADR-075).
 
 import BigInt
 import Foundation

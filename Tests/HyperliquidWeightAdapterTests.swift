@@ -1,5 +1,5 @@
 // Weight pacing of real HTTP attempts through the production provider
-// configuration: WalletKit's gate and retrier, then the weight bucket (ADR-074).
+// configuration: WalletKit's gate and retrier, then the weight bucket (ADR-076).
 
 import Alamofire
 import Foundation

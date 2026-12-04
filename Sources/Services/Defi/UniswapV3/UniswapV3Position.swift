@@ -8,7 +8,7 @@
 import BigInt
 import Foundation
 
-/// The stored payload of one Uniswap V3 LP position. See ADR-073.
+/// The stored payload of one Uniswap V3 LP position. See ADR-075.
 struct UniswapV3Position: Codable, Equatable, Sendable {
     /// Lifetime fees since mint at current prices ÷ deployed value ÷ age, as a fraction.
     let apr: Decimal?
@@ -122,7 +122,7 @@ struct UniswapV3Position: Codable, Equatable, Sendable {
         case withdrawn
     }
 
-    /// A contract holding the position NFT on the account's behalf. See ADR-075.
+    /// A contract holding the position NFT on the account's behalf. See ADR-077.
     struct Custodian: Codable, Equatable, Sendable {
         let kind: DefiPluginKind
         /// The custodian contract's address.

@@ -9,7 +9,7 @@ import Foundation
 
 /// Turns one account's `/info` responses into Portfolio Value and Unrealized
 /// PnL. Formulas per account mode were reconciled against Hyperliquid's own
-/// account value on live accounts (ADR-074).
+/// account value on live accounts (ADR-076).
 enum HyperliquidValuation {
     /// How an account mode's balances add up.
     enum Formula: Equatable {

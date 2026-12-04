@@ -8,7 +8,7 @@
 import Foundation
 import SwiftUI
 
-/// The account's DeFi plugins and their stored positions. See ADR-073.
+/// The account's DeFi plugins and their stored positions. See ADR-075.
 @MainActor
 @Observable
 final class AccountDefiModel {

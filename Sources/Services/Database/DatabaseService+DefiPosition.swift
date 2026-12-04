@@ -9,7 +9,7 @@ import Foundation
 import SwiftData
 import WalletKit
 
-/// DeFi plugin records. See ADR-073.
+/// DeFi plugin records. See ADR-075.
 extension DatabaseService {
     // MARK: - Reading
 

@@ -8,7 +8,7 @@
 import Foundation
 import WalletKit
 
-/// A chain's Revert Lend V3Vault for Uniswap V3 collateral. See ADR-075.
+/// A chain's Revert Lend V3Vault for Uniswap V3 collateral. See ADR-077.
 struct RevertLendDeployment: Sendable {
     /// The vault's lent and borrowed token (USDC).
     let asset: EthereumAddress

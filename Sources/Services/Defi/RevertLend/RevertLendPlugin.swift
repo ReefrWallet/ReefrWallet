@@ -10,7 +10,7 @@ import Foundation
 import WalletKit
 
 /// Revert Lend loans and deposits. Collateral positions are valued by the Uniswap V3
-/// pipeline and saved as `uniswapV3` records held by the vault. See ADR-075.
+/// pipeline and saved as `uniswapV3` records held by the vault. See ADR-077.
 struct RevertLendPlugin: DefiPlugin {
     static let kind = DefiPluginKind.revertLend
 

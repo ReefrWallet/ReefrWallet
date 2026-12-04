@@ -10,7 +10,7 @@ import SwiftData
 
 // MARK: - DefiPosition
 
-/// A DeFi widget's stored state, written by its plugin. See ADR-073.
+/// A DeFi widget's stored state, written by its plugin. See ADR-075.
 struct DefiPosition: Equatable, Identifiable, Sendable {
     let id: String
     /// The plugin-defined key, unique per account and kind.

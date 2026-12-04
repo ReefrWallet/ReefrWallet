@@ -1,6 +1,6 @@
 // Uniswap V3 plugin outcomes against a fake chain: ownership at the pinned
 // block, withdrawn positions, fee labelling, history checkpoints, reorgs and
-// the shared history budget (ADR-073).
+// the shared history budget (ADR-075).
 
 import BigInt
 import Foundation

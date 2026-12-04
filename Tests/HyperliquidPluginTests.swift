@@ -1,4 +1,4 @@
-// Hyperliquid plugin runs, totals and the ADR-073 store migration (ADR-074).
+// Hyperliquid plugin runs, totals and the ADR-075 store migration (ADR-076).
 
 import Foundation
 import SwiftData
@@ -150,9 +150,9 @@ struct HyperliquidPluginTests {
 
     // MARK: - Migration
 
-    @Test func anADR073StoreOpensWithUnpricedRowsAsZero() async throws {
+    @Test func anADR075StoreOpensWithUnpricedRowsAsZero() async throws {
         let source = try #require(
-            Bundle.module.url(forResource: "DefiStore-ADR073", withExtension: "sqlite")
+            Bundle.module.url(forResource: "DefiStore-ADR075", withExtension: "sqlite")
         )
 
         let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).sqlite")

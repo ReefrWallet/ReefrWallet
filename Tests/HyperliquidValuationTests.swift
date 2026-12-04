@@ -1,5 +1,5 @@
 // Hyperliquid Portfolio Value and Unrealized PnL from recorded live accounts
-// (TestVectors/Hyperliquid) and synthetic edge cases (ADR-074).
+// (TestVectors/Hyperliquid) and synthetic edge cases (ADR-076).
 
 import Foundation
 import Testing
@@ -71,7 +71,7 @@ struct HyperliquidValuationTests {
 
     // MARK: - Synthetic
 
-    /// No live standard-mode account had non-USDC collateral to reconcile (ADR-074).
+    /// No live standard-mode account had non-USDC collateral to reconcile (ADR-076).
     @Test func nonUSDCCollateralIsConvertedButNotYetTrusted() async throws {
         var input = try await HyperliquidFixture("hyperliquid-standard-vault").input()
         let usdh = try #require(input.spotMeta.meta.tokens.first { $0.name == "USDH" }?.index)

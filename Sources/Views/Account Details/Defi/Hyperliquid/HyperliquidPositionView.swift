@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// HyperCore Portfolio Value and Unrealized PnL for the account, as a DeFi widget. See ADR-074.
+/// HyperCore Portfolio Value and Unrealized PnL for the account, as a DeFi widget. See ADR-076.
 struct HyperliquidPositionView: View {
     let position: HyperliquidPosition?
 

@@ -10,7 +10,7 @@ import SwiftUI
 import WalletKit
 
 /// One kind of DeFi position for one account: reads the chain, saves records
-/// and shows them. Views read the stored records only. See ADR-073.
+/// and shows them. Views read the stored records only. See ADR-075.
 protocol DefiPlugin: Sendable {
     associatedtype Body: View
 

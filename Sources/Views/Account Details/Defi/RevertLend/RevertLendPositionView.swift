@@ -9,7 +9,7 @@ import BigInt
 import SwiftUI
 import WalletKit
 
-/// A Revert Lend loan or deposit as a DeFi widget. See ADR-075.
+/// A Revert Lend loan or deposit as a DeFi widget. See ADR-077.
 struct RevertLendPositionView: View {
     let position: RevertLendPosition?
 

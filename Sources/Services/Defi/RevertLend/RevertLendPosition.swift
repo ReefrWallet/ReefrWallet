@@ -8,7 +8,7 @@
 import BigInt
 import Foundation
 
-/// The stored payload of a Revert Lend loan or deposit. See ADR-075.
+/// The stored payload of a Revert Lend loan or deposit. See ADR-077.
 enum RevertLendPosition: Codable, Equatable, Sendable {
     case deposit(Deposit)
     case loan(Loan)

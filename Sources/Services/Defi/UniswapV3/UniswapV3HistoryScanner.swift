@@ -11,7 +11,7 @@ import WalletKit
 
 /// Scans a position's mint, Collect and DecreaseLiquidity logs. Progress is
 /// persisted only through the safe block and rechecked by hash every run;
-/// the tail above it is rescanned each time. See ADR-073.
+/// the tail above it is rescanned each time. See ADR-075.
 struct UniswapV3HistoryScanner: Sendable {
     static let collectTopic = topic("Collect(uint256,address,uint256,uint256)")
     static let decreaseTopic = topic("DecreaseLiquidity(uint256,uint128,uint256,uint256)")

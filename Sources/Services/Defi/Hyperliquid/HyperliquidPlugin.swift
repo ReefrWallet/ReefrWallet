@@ -8,7 +8,7 @@
 import Foundation
 import WalletKit
 
-/// A HyperEVM account's HyperCore Portfolio Value and Unrealized PnL. See ADR-074.
+/// A HyperEVM account's HyperCore Portfolio Value and Unrealized PnL. See ADR-076.
 struct HyperliquidPlugin: DefiPlugin {
     static let kind = DefiPluginKind.hyperliquid
     /// Perp dexes queried per run (2 weight each); more leave both metrics partial.

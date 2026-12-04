@@ -9,7 +9,7 @@ import Foundation
 @preconcurrency import Moya
 import WalletKit
 
-/// The HyperCore network behind a HyperEVM account. See ADR-074.
+/// The HyperCore network behind a HyperEVM account. See ADR-076.
 enum HyperliquidNetwork: String, Codable, Sendable {
     case mainnet
     case testnet

@@ -7,7 +7,7 @@
 
 import Foundation
 
-/// The stored payload of an account's HyperCore valuation. See ADR-074.
+/// The stored payload of an account's HyperCore valuation. See ADR-076.
 struct HyperliquidPosition: Codable, Equatable, Sendable {
     /// USD parts of Portfolio Value; `nil` where unpriced.
     struct Breakdown: Codable, Equatable, Sendable {

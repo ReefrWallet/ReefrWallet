@@ -14,7 +14,7 @@ extension UniswapV3Plugin {
 
     typealias TokenPair = (token0: UniswapV3Position.Token, token1: UniswapV3Position.Token)
 
-    /// A position's fee figures; see ADR-073 for what each one means.
+    /// A position's fee figures; see ADR-075 for what each one means.
     struct Fees {
         /// The Fees column: pending fees, plus `tokensOwed` only when it can't hold principal.
         let fees: UniswapV3Position.Amounts

@@ -9,7 +9,7 @@ import BigInt
 import Foundation
 import WalletKit
 
-/// Uniswap V3 LP positions from the account's position-manager NFTs. See ADR-073.
+/// Uniswap V3 LP positions from the account's position-manager NFTs. See ADR-075.
 struct UniswapV3Plugin: DefiPlugin {
     static let kind = DefiPluginKind.uniswapV3
     /// History log queries per run.
@@ -153,7 +153,7 @@ struct UniswapV3Plugin: DefiPlugin {
 
 // MARK: - Shared pipeline
 
-/// Reads and values Uniswap V3 positions held by any owner; also used by custodian plugins. See ADR-075.
+/// Reads and values Uniswap V3 positions held by any owner; also used by custodian plugins. See ADR-077.
 extension UniswapV3Plugin {
     /// A run's pinned reads: everything valued in one run shares these.
     struct Run: Sendable {

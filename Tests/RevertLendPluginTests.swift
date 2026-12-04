@@ -1,6 +1,6 @@
 // Revert Lend plugin runs against a fake vault: loan discovery, collateral rows
 // written through the Uniswap V3 pipeline, net totals, the deposit and row
-// ownership between the two plugins (ADR-075).
+// ownership between the two plugins (ADR-077).
 
 import BigInt
 import Foundation

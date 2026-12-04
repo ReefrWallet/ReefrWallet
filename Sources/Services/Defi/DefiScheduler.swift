@@ -9,7 +9,7 @@ import Foundation
 import SwiftData
 import WalletKit
 
-/// Refreshes every account's DeFi plugins periodically and on demand. See ADR-073.
+/// Refreshes every account's DeFi plugins periodically and on demand. See ADR-075.
 actor DefiScheduler {
     static let interval = Duration.seconds(5 * 60)
 

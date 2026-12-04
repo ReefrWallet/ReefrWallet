@@ -12,7 +12,7 @@ import WalletKit
 
 /// A ``DefiEVMReader`` whose log queries fall back to block-explorer indexers.
 /// Public RPCs serve `eth_getLogs` only for recent blocks ("archive requests
-/// require a token"), while position history goes back to the mint. See ADR-073.
+/// require a token"), while position history goes back to the mint. See ADR-075.
 struct IndexedLogsDefiEVMReader: DefiEVMReader {
     /// Indexers answer any range in one query, so the scanner can ask for wide ones.
     static let indexedLogRange: UInt64 = 50_000_000

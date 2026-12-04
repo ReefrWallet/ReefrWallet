@@ -1,6 +1,6 @@
 # Hyperliquid fixtures
 
-Raw `POST /info` responses for public leaderboard accounts, recorded 2026-11-21 (ADR-074).
+Raw `POST /info` responses for public leaderboard accounts, recorded 2026-11-21 (ADR-076).
 
 - `hyperliquid-<network>-metadata.json`: `perpDexs`, `allPerpMetas`, `spotMetaAndAssetCtxs`, read first.
 - `hyperliquid-<case>.json`: one account's `userAbstraction`, `spotClearinghouseState`, `clearinghouseState` by dex, `borrowLendUserState`, `userVaultEquities` and `delegatorSummary`, read right after the metadata. `referenceAccountValue` is the last `day` point of `portfolio`: Hyperliquid's own account value.

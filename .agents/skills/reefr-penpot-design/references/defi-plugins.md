@@ -6,7 +6,7 @@ Use this reference for DeFi component and screen edits. Follow the user's latest
 
 - **Screens / DeFi Plugins** has one tall Mac board on the left and one iPhone board on the right. Each shows three Uniswap V3 examples (in range, out of range, and Revert Lend collateral), one Revert Lend loan, and one Hyperliquid portfolio position.
 - Reuse the linked Platform variants in **DeFi Uniswap V3 Rows**, **DeFi Revert Lend Rows**, **DeFi Hyperliquid Metrics**, **DeFi Protocol Header**, and **DeFi Account Total** on **Components**. Edit the matching master and check any existing screen-level overrides.
-- For implementation parity, check the current Reefr branch and the shared `AccountDefiView` plus the protocol-specific `*PositionView` files under `Sources/Views/Account Details/Defi/`. ADR-073 through ADR-075 describe the plugins. The original implementation check used `defi-plugins`. The combined boards showcase sample states across protocols. The app shows positions for the selected account and network.
+- For implementation parity, check the current Reefr branch and the shared `AccountDefiView` plus the protocol-specific `*PositionView` files under `Sources/Views/Account Details/Defi/`. ADR-075 through ADR-077 describe the plugins. The original implementation check used `defi-plugins`. The combined boards showcase sample states across protocols. The app shows positions for the selected account and network.
 
 ## Mac widgets
 
