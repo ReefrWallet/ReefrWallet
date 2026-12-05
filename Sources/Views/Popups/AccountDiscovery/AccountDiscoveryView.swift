@@ -344,7 +344,7 @@ private extension AccountDiscoveryView {
 
         return DiscoveryCard {
             HStack(spacing: 8) {
-                chainLogo(row.series.blockchain)
+                ChainLogo(blockchain: row.series.blockchain)
 
                 Text(verbatim: row.series.displayName)
                     .style(isIOS ? .headline : .mediumHeader, foreground: .primary)
@@ -393,93 +393,18 @@ private extension AccountDiscoveryView {
 // MARK: - Networks
 
 private extension AccountDiscoveryView {
-    func explanation(_ row: AccountDiscoveryModel.Row) -> (text: Text, color: Color)? {
-        switch row.progress {
-        case .completed(partial: true):
-            (Text(.accountDiscoveryPartial), .caution)
-        case let .failed(reason):
-            (Text(verbatim: reason), .negative)
-        case .notFinished:
-            (Text(.accountDiscoveryNotFinished), .secondary)
-        case let .skipped(reason):
-            (Text(verbatim: reason), .secondary)
-        case .completed, .scanning, .waiting:
-            nil
-        }
-    }
-
     /// Separators start under the network name.
     var networkRowInset: CGFloat {
         isIOS ? 44 : 36
     }
 
-    /// The chain's color logo, as in the sidebar.
-    func chainLogo(_ blockchain: Blockchain) -> some View {
-        blockchain.logoImage
-            .resizable()
-            .scaledToFit()
-            .frame(width: isIOS ? 24 : 16, height: isIOS ? 24 : 16)
-            .accessibilityHidden(true)
-    }
-
     func networkRow(_ row: AccountDiscoveryModel.Row) -> some View {
-        let explanation = explanation(row)
-
-        return HStack(spacing: 8) {
-            chainLogo(row.series.blockchain)
-
-            VStack(alignment: .leading, spacing: isIOS ? 2 : 1) {
-                Text(verbatim: row.series.displayName)
-                    .style(isIOS ? .large : nil, foreground: .primary)
-
-                if let explanation {
-                    explanation.text
-                        .style(isIOS ? .caption : .small, foreground: explanation.color)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .accessibilityElement(children: .combine)
-
-            Spacer(minLength: 8)
-
-            status(row)
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
-        .frame(minHeight: explanation == nil ? (isIOS ? 56 : 46) : (isIOS ? 70 : 54))
-    }
-
-    @ViewBuilder
-    func status(_ row: AccountDiscoveryModel.Row) -> some View {
-        if model.phase == .review, row.canRetry {
-            Button {
-                model.retry(row)
-            } label: {
-                Text(.accountDiscoveryRetry)
-            }
-            .buttonStyle(.bordered)
-            .buttonBorderShape(.sheetButton)
-        } else {
-            switch row.progress {
-            case .completed:
-                Text(.accountDiscoveryFoundCount(row.found.count))
-                    .style(isIOS ? .caption : .small, foreground: .secondary)
-            case let .scanning(checked):
-                HStack(spacing: 8) {
-                    Text(.accountDiscoveryChecked(checked))
-                        .style(isIOS ? .caption : .small, foreground: .secondary)
-
-                    ProgressView()
-                        .controlSize(.small)
-                        .frame(width: isIOS ? 20 : 16, height: isIOS ? 20 : 16)
-                }
-
-            case .waiting:
-                Text(.accountDiscoveryWaiting)
-                    .style(isIOS ? .caption : .small, foreground: .secondary)
-            case .failed, .notFinished, .skipped:
-                EmptyView()
-            }
-        }
+        DiscoveryNetworkRow(
+            row: row,
+            canRetry: model.phase == .review && row.canRetry,
+            canStop: model.phase == .scanning && row.canStop,
+            onRetry: { model.retry(row) },
+            onStop: { model.stop(row) }
+        )
     }
 }

@@ -618,6 +618,18 @@
         }
       }
     },
+    "accountDiscovery.stop" : {
+      "comment" : "AccountDiscoveryView: stops checking one network",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop Checking"
+          }
+        }
+      }
+    },
     "accountDiscovery.title" : {
       "comment" : "AccountDiscoveryView",
       "extractionState" : "manual",

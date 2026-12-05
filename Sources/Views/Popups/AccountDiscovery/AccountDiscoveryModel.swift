@@ -41,6 +41,11 @@ final class AccountDiscoveryModel {
             }
         }
 
+        /// Waiting or checking, so the user can stop it.
+        var canStop: Bool {
+            !progress.isFinal
+        }
+
         /// Listed under Networks to Review.
         var needsReview: Bool {
             if case .skipped = progress {
@@ -69,6 +74,7 @@ final class AccountDiscoveryModel {
     private let makeSource: MakeSource
     private let onEnd: @Sendable () async -> Void
     private let service: AccountDiscoveryService
+    private let stops = DiscoveryStops()
     private var source: (any DiscoveryAddressSource)?
     private var tasks: [Task<Void, Never>] = []
 
@@ -158,6 +164,7 @@ final class AccountDiscoveryModel {
 
         rows[index].found = []
         rows[index].progress = .waiting
+        stops.reset(row.series)
         phase = .scanning
         run([row.series], preparingSource: false)
     }
@@ -165,6 +172,11 @@ final class AccountDiscoveryModel {
     /// Ends the flow without adding accounts.
     func skip() async {
         await finish(nil)
+    }
+
+    /// Stops checking `row`'s series; it ends as not finished, keeping what it found.
+    func stop(_ row: Row) {
+        stops.stop(row.series)
     }
 }
 
@@ -206,7 +218,7 @@ private extension AccountDiscoveryModel {
                     self.source = source
                 }
 
-                for await update in service.discover(series, source: source) {
+                for await update in service.discover(series, source: source, stops: stops) {
                     apply(update)
                 }
             } catch {

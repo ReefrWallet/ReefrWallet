@@ -39,12 +39,16 @@ struct AccountDiscoveryService: Sendable {
         series.stopsAtFirstUnused ? accountCap : indexCap
     }
 
-    /// Scans `series`, reporting every change. Series past ``deadline`` end
-    /// as ``SeriesProgress/notFinished``.
-    func discover(_ series: [DiscoverySeries], source: any DiscoveryAddressSource) -> AsyncStream<SeriesUpdate> {
+    /// Scans `series`, reporting every change. Series past ``deadline`` or
+    /// stopped through `stops` end as ``SeriesProgress/notFinished``.
+    func discover(
+        _ series: [DiscoverySeries],
+        source: any DiscoveryAddressSource,
+        stops: DiscoveryStops = DiscoveryStops()
+    ) -> AsyncStream<SeriesUpdate> {
         AsyncStream { continuation in
             let task = Task {
-                await run(series, source: source) { continuation.yield($0) }
+                await run(series, source: source, stops: stops) { continuation.yield($0) }
                 continuation.finish()
             }
 
@@ -57,21 +61,36 @@ struct AccountDiscoveryService: Sendable {
     private func run(
         _ series: [DiscoverySeries],
         source: any DiscoveryAddressSource,
+        stops: DiscoveryStops,
         report: @escaping @Sendable (SeriesUpdate) -> Void
     ) async {
         let finished = FinishedSeries()
 
+        // Each scan runs in its own task so `stops` can cancel it alone.
         @Sendable func scanReporting(_ item: DiscoverySeries) async -> ScanChild {
-            await RequestLane.$current.withValue(.interactive) {
-                await scan(item, source: source) { update in
-                    if update.progress.isFinal {
-                        finished.insert(update.series)
-                    }
+            let task = Task {
+                await RequestLane.$current.withValue(.interactive) {
+                    await scan(item, source: source) { update in
+                        if update.progress.isFinal {
+                            finished.insert(update.series)
+                        }
 
-                    report(update)
+                        report(update)
+                    }
                 }
             }
 
+            if !stops.start(item, task: task) {
+                task.cancel()
+            }
+
+            await withTaskCancellationHandler {
+                await task.value
+            } onCancel: {
+                task.cancel()
+            }
+
+            stops.end(item, task: task)
             return .scanned
         }
 
@@ -173,6 +192,7 @@ struct AccountDiscoveryService: Sendable {
 
         do {
             scanning: while index < cap {
+                try Task.checkCancellation()
                 let indices = index..<min(index + Self.window(of: series), cap)
                 let candidates = try await source.candidates(of: series, indices: indices)
 
@@ -222,6 +242,48 @@ struct AccountDiscoveryService: Sendable {
 private enum ScanChild {
     case deadline
     case scanned
+}
+
+/// Stops single series of a running ``AccountDiscoveryService/discover(_:source:stops:)``.
+final class DiscoveryStops: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stopped: Set<DiscoverySeries> = []
+    private var tasks: [DiscoverySeries: Task<Void, Never>] = [:]
+
+    /// Lets `series` run again.
+    func reset(_ series: DiscoverySeries) {
+        lock.withLock { _ = stopped.remove(series) }
+    }
+
+    /// Ends a running scan of `series` as not finished; a queued one doesn't start.
+    func stop(_ series: DiscoverySeries) {
+        let task = lock.withLock {
+            stopped.insert(series)
+            return tasks[series]
+        }
+
+        task?.cancel()
+    }
+
+    fileprivate func end(_ series: DiscoverySeries, task: Task<Void, Never>) {
+        lock.withLock {
+            if tasks[series] == task {
+                tasks[series] = nil
+            }
+        }
+    }
+
+    /// Registers the scan of `series`; `false` when the series is stopped.
+    fileprivate func start(_ series: DiscoverySeries, task: Task<Void, Never>) -> Bool {
+        lock.withLock {
+            guard !stopped.contains(series) else {
+                return false
+            }
+
+            tasks[series] = task
+            return true
+        }
+    }
 }
 
 /// The series that reached a final state, shared across scan tasks.

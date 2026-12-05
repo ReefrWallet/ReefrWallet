@@ -23,6 +23,8 @@ private struct FakeSource: DiscoveryAddressSource {
 /// Used, inconclusive and failing addresses by name; counts checked addresses.
 private final class FakeChecker: AccountActivityChecking, @unchecked Sendable {
     var delay: Duration?
+    /// Chains `delay` applies to, by name; every chain when `nil`.
+    var delayed: Set<String>?
     var failing: Set<String> = []
     var inconclusive: Set<Int> = []
     var unavailable: Set<String> = []
@@ -40,7 +42,7 @@ private final class FakeChecker: AccountActivityChecking, @unchecked Sendable {
     }
 
     func evidence(_ addresses: [String], on blockchain: Blockchain) async throws -> [ActivityEvidence] {
-        if let delay {
+        if let delay, delayed?.contains(blockchain.displayName) ?? true {
             try await Task.sleep(for: delay)
         }
 
@@ -170,6 +172,32 @@ struct AccountDiscoveryTests {
 
         #expect(final[ethereum] == .notFinished)
         #expect(final[solana] == .notFinished)
+    }
+
+    @Test func aStoppedSeriesEndsAloneAsNotFinished() async {
+        let checker = FakeChecker()
+        checker.delay = .seconds(30)
+        checker.delayed = [ethereum.blockchain.displayName]
+        let stops = DiscoveryStops()
+        stops.stop(bitcoin)
+
+        var final: [DiscoverySeries: SeriesProgress] = [:]
+        let updates = AccountDiscoveryService(checker: checker)
+            .discover([ethereum, solana, bitcoin], source: FakeSource(), stops: stops)
+
+        for await update in updates {
+            if update.series == ethereum, update.progress == .scanning(checked: 0) {
+                stops.stop(ethereum)
+            }
+
+            if update.progress.isFinal {
+                final[update.series] = update.progress
+            }
+        }
+
+        #expect(final[ethereum] == .notFinished)
+        #expect(final[bitcoin] == .notFinished)
+        #expect(final[solana] == .completed(partial: false))
     }
 
     @Test func seriesCoverEveryMainnetVariant() {
