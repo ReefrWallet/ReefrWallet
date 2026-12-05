@@ -75,11 +75,9 @@ private extension DiscoveryNetworkRow {
             (Text(.accountDiscoveryPartial), .caution)
         case let .failed(reason):
             (Text(verbatim: reason), .negative)
-        case .notFinished:
-            (Text(.accountDiscoveryNotFinished), .secondary)
         case let .skipped(reason):
             (Text(verbatim: reason), .secondary)
-        case .completed, .scanning, .waiting:
+        case .completed, .notFinished, .scanning, .waiting:
             nil
         }
     }
@@ -88,14 +86,28 @@ private extension DiscoveryNetworkRow {
         canStop && (isIOS || isHovered)
     }
 
+    var retryButton: some View {
+        Button(action: onRetry) {
+            Text(.accountDiscoveryRetry)
+        }
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.sheetButton)
+    }
+
+    /// Not finished shows a caution label here, with Retry in review.
     @ViewBuilder
     var status: some View {
-        if canRetry {
-            Button(action: onRetry) {
-                Text(.accountDiscoveryRetry)
+        if row.progress == .notFinished {
+            HStack(spacing: 8) {
+                Text(.accountDiscoveryNotFinished)
+                    .style(isIOS ? .caption : .small, foreground: .caution)
+
+                if canRetry {
+                    retryButton
+                }
             }
-            .buttonStyle(.bordered)
-            .buttonBorderShape(.sheetButton)
+        } else if canRetry {
+            retryButton
         } else {
             switch row.progress {
             case .completed:
