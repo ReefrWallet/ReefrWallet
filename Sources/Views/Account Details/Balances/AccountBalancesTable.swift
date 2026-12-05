@@ -75,6 +75,23 @@ struct AccountBalancesTable: View {
 }
 
 private extension AccountBalancesTable {
+    /// Loads the first hidden page before expanding, so its rows animate in like sidebar sections.
+    var hiddenExpansion: Binding<Bool> {
+        Binding {
+            isHiddenBalancesExpanded
+        } set: { isExpanded in
+            Task {
+                if isExpanded {
+                    await onOpenHidden()
+                }
+
+                withAnimation {
+                    isHiddenBalancesExpanded = isExpanded
+                }
+            }
+        }
+    }
+
     var selectedBalance: Balance? {
         guard let selection else {
             return nil
@@ -123,9 +140,7 @@ private extension AccountBalancesTable {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())
                         .onTapGesture {
-                            withAnimation {
-                                isHiddenBalancesExpanded.toggle()
-                            }
+                            hiddenExpansion.wrappedValue.toggle()
                         }
                         .accessibilityAddTraits(.isButton)
                         .accessibilityIdentifier("balances-table-hidden-disclosure-row")
@@ -163,10 +178,11 @@ private extension AccountBalancesTable {
             }
 
             if hasHiddenBalances {
-                DisclosureTableRow(.hiddenBalancesTitle, isExpanded: $isHiddenBalancesExpanded) {
+                DisclosureTableRow(.hiddenBalancesTitle, isExpanded: hiddenExpansion) {
                     Optional<TableRow<BalancesTableEntry>>.none
                 }
 
+                // Siblings, not children: children would be indented.
                 if isHiddenBalancesExpanded {
                     ForEach(hidden) { balance in
                         TableRow(balance)
@@ -175,11 +191,6 @@ private extension AccountBalancesTable {
             }
         }
         .focused($isBalancesTableFocused)
-        .task(id: isHiddenBalancesExpanded) {
-            if isHiddenBalancesExpanded {
-                await onOpenHidden()
-            }
-        }
         .onChange(of: sortOrder) {
             onSort(sortOrder.map { comparator in
                 let field: BalanceListSort.Field = switch comparator.keyPath {

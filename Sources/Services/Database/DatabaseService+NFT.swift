@@ -17,6 +17,12 @@ struct NFTScanState: Equatable, Sendable {
     var isSnapshotSource: Bool
 }
 
+/// A mint (`from == 0x0`) transfer seen in an account's NFT ledger.
+struct NFTMint: Equatable, Sendable {
+    let blockHash: String?
+    let blockNumber: UInt64
+}
+
 /// An NFT whose metadata URI hasn't been resolved yet.
 struct NFTMetadataRequest: Sendable {
     let key: String
@@ -76,6 +82,35 @@ extension DatabaseService {
         }
     }
 
+    /// The earliest ledger mint of each NFT, by NFT key.
+    func fetchNFTMints(account: Account) throws -> [String: NFTMint] {
+        let model = try accountModel(for: account)
+        let accountKey = try model.persistentModelID.stableKey()
+        let zero = "0x" + String(repeating: "0", count: 40)
+
+        return model.nftTransferEvents.reduce(into: [:]) { result, row in
+            guard row.from == zero, let event = row.event else {
+                return
+            }
+
+            let reference = NFTReference(
+                collection: event.contract,
+                isTransferable: true,
+                standard: event.standard,
+                tokenId: event.tokenId
+            )
+
+            let key = NFTKey.make(accountKey: accountKey, reference: reference)
+            let mint = NFTMint(blockHash: event.blockHash, blockNumber: event.blockNumber)
+
+            if let existing = result[key], existing.blockNumber <= mint.blockNumber {
+                return
+            }
+
+            result[key] = mint
+        }
+    }
+
     func fetchNFTPendingSends(account: Account) throws -> [NFTPendingSend] {
         try accountModel(for: account).nftPendingSends.map(\.pendingSend)
     }
@@ -118,20 +153,25 @@ extension DatabaseService {
         let sourceName = source.rawValue
         let fromBlock = scan.fromBlock
 
-        for event in model.nftTransferEvents where event.source == sourceName && event.blockNumber >= fromBlock {
-            modelContext.delete(event)
+        var rescanned = Dictionary(scan.events.map { ($0.key(accountKey: accountKey), $0) }) { first, _ in first }
+        var kept: [NFTTransferEvent] = []
+
+        // Rescanned events keep their rows; only events gone from the window are deleted.
+        for row in model.nftTransferEvents where row.source == sourceName {
+            if let event = rescanned.removeValue(forKey: row.key) {
+                row.update(event)
+            } else if row.blockNumber >= fromBlock {
+                modelContext.delete(row)
+            } else if let event = row.event {
+                kept.append(event)
+            }
         }
 
-        var inserted: Set<String> = []
-
-        for event in scan.events where inserted.insert(event.key(accountKey: accountKey)).inserted {
+        for event in scan.events where rescanned.removeValue(forKey: event.key(accountKey: accountKey)) != nil {
             modelContext.insert(NFTTransferEventModel(account: model, accountKey: accountKey, event: event))
         }
 
-        let ledger = model.nftTransferEvents
-            .filter { $0.source == sourceName && $0.blockNumber < fromBlock }
-            .compactMap(\.event)
-            + scan.events
+        let ledger = kept + scan.events
 
         let holdings = NFTLedger.holdings(events: ledger, owner: account.address).map { reference, quantity in
             let metadata = scan.metadata[NFTLedger.assetKey(reference)]

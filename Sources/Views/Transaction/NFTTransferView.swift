@@ -211,6 +211,7 @@ struct NFTTransferParametersView: View {
     @Binding var parameters: NFTTransferParameters?
 
     @State private var cardanoRecipientLovelaceText = ""
+    @State private var isAddressBookPresented = false
     @State private var quantityText = "1"
     @State private var receiverText = ""
 
@@ -249,8 +250,23 @@ struct NFTTransferParametersView: View {
             }
 
             ParameterRow(String(localized: .transferParametersReceiver)) {
-                TextField("", text: $receiverText, prompt: Text(verbatim: account.blockchain.recipientPrompt))
-                    .accessibilityIdentifier("nft-transfer-receiver-field")
+                HStack {
+                    TextField("", text: $receiverText, prompt: Text(verbatim: account.blockchain.recipientPrompt))
+                        .accessibilityIdentifier("nft-transfer-receiver-field")
+
+                    Button {
+                        isAddressBookPresented = true
+                    } label: {
+                        Image(systemName: "book.closed")
+                    }
+                    .buttonStyle(.borderless)
+                    .help(.transferParametersFillFromAddressBook)
+                }
+
+                // On the row: an iOS `Section` repeats its modifiers on every row.
+                .sheet(isPresented: $isAddressBookPresented) {
+                    AddressBookView(account: account) { receiverText = $0 }
+                }
             }
         }
         .onChange(of: validated, initial: true) { _, newValue in

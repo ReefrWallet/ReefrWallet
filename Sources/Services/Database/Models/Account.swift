@@ -80,6 +80,9 @@ final class AccountModel {
     @Relationship(deleteRule: .cascade, inverse: \BalanceModel.account)
     var balances: [BalanceModel]
 
+    @Relationship(deleteRule: .cascade, inverse: \DefiPositionModel.account)
+    var defiPositions: [DefiPositionModel] = []
+
     @Relationship(deleteRule: .cascade, inverse: \NFTModel.account)
     var nfts: [NFTModel] = []
 
@@ -101,10 +104,10 @@ final class AccountModel {
     @Relationship(deleteRule: .cascade, inverse: \WalletTransactionSyncStateModel.account)
     var transactionSyncState: WalletTransactionSyncStateModel?
 
-    @Relationship(deleteRule: .noAction)
+    @Relationship(deleteRule: .nullify)
     var blockchain: BlockchainModel
 
-    @Relationship(deleteRule: .noAction)
+    @Relationship(deleteRule: .nullify)
     var keyStore: KeyStoreModel
 
     init(
@@ -219,8 +222,11 @@ extension AccountModel {
     /// property, so call sites don't treat it as a cheap accessor — calling
     /// it once per balance in the account (instead of once per account)
     /// turns an O(N) sum into an O(N²) fault storm.
+    /// Visible balances, staked funds and DeFi positions.
     func usdValue() -> Decimal {
-        balances.reduce(into: staking?.stakedUSDValue ?? 0) { partialResult, balance in
+        let defi = defiPositions.reduce(0) { $0 + $1.usdValue }
+
+        return balances.reduce(into: (staking?.stakedUSDValue ?? 0) + defi) { partialResult, balance in
             // Unidentified tokens keep any stale price but don't count.
             if !balance.token.isHidden {
                 partialResult += balance.usdValue
@@ -229,127 +235,24 @@ extension AccountModel {
     }
 }
 
-// MARK: - Mocks
-
-/* #if DEBUG
+// MARK: - Display Address
 
 extension Account {
-    static func mockEth(keyStore: KeyStoreModel) -> Account {
-        do {
-            let nativeToken = TokenModel(
-                address: nil,
-                blockchain: nil,
-                decimalsCount: 18,
-                isNativeToken: true,
-                name: "Ether",
-                symbol: "ETH"
-            )
+    /// The address shown to people. Bitcoin and Cardano accounts store descriptors, so this
+    /// derives their first external (index 0) address offline.
+    var displayAddress: String {
+        switch blockchain {
+        case let .bitcoin(network):
+            guard let descriptor = try? BitcoinDescriptor(string: address, network: network),
+                  let derived = try? descriptor.deriveAddress(chain: 0, index: 0) else {
+                return address
+            }
 
-            let blockchain = try BlockchainModel(
-                blockchain: .ethereum(0xaa36a7),
-                displayName: "Ethereum",
-                endpointURL: URL(string: "https://ethereum-sepolia-rpc.publicnode.com")!,
-                isTestnet: true,
-                nativeToken: nativeToken,
-                systemImage: "ethToken16"
-            )
-
-            nativeToken.blockchain = blockchain
-            blockchain.tokens.append(nativeToken)
-
-            let account = AccountModel(
-                address: "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045",
-                blockchain: blockchain,
-                derivationPath: "m/44'/60'/0'/0/0",
-                keyStore: keyStore,
-                name: "Ethereum Sepolia #1"
-            )
-
-            let nativeBalance = BalanceModel(account: account, amount: 100500, token: nativeToken)
-            account.balances.append(nativeBalance)
-
-            let token2Address =
-                "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
-
-            let token = TokenModel(
-                address: token2Address,
-                blockchain: blockchain,
-                decimalsCount: 6,
-                isNativeToken: false,
-                name: "USD Coin",
-                symbol: "USDC"
-            )
-
-            let balance = BalanceModel(
-                account: account,
-                amount: 100500,
-                token: token
-            )
-
-            account.balances.append(balance)
-            return try! Account(model: account) // swiftlint:disable:this force_try
-        } catch {
-            fatalError("Cannot create mock account")
-        }
-    }
-
-    static func mockSui(keyStore: KeyStoreModel) throws -> Account {
-        do {
-            let nativeToken = TokenModel(
-                address: "0x2::sui::SUI",
-                blockchain: nil,
-                decimalsCount: 9,
-                isNativeToken: true,
-                name: "Sui",
-                symbol: "SUI"
-            )
-
-            let blockchain = try BlockchainModel(
-                blockchain: .sui(.testnet),
-                displayName: "Sui",
-                endpointURL: URL(string: "https://fullnode.testnet.sui.io:443")!,
-                isTestnet: true,
-                nativeToken: nativeToken,
-                systemImage: "suiToken16"
-            )
-
-            nativeToken.blockchain = blockchain
-            blockchain.tokens.append(nativeToken)
-
-            let account = AccountModel(
-                address: "0x5525d71aec7ef111b6648b62e451aa218e3a93821f15f70f3d7e465aa975248a",
-                blockchain: blockchain,
-                derivationPath: "m/44'/784'/0'/0'/0'",
-                keyStore: keyStore,
-                name: "Sui Testnet #1"
-            )
-
-            let nativeBalance = BalanceModel(account: account, amount: 100500, token: nativeToken)
-            account.balances.append(nativeBalance)
-
-            let tokenAddress =
-                "0xa1ec7fc00a6f40db9693ad1415d0c193ad3906494428cf252621037bd7117e29::usdc::USDC"
-
-            let token = TokenModel(
-                address: tokenAddress,
-                blockchain: blockchain,
-                decimalsCount: 6,
-                isNativeToken: false,
-                name: "USD Coin",
-                symbol: "USDC"
-            )
-
-            let balance = BalanceModel(
-                account: account,
-                amount: 100500,
-                token: token
-            )
-
-            account.balances.append(balance)
-            return try! Account(model: account) // swiftlint:disable:this force_try
-        } catch {
-            fatalError("Cannot create mock account")
+            return derived.string()
+        case .cardano:
+            return (try? CardanoAccountDescriptor(string: address).receiveAddress.string) ?? address
+        default:
+            return address
         }
     }
 }
-#endif */

@@ -24,6 +24,13 @@ actor DatabaseService {
     }
 }
 
+extension DatabaseService {
+    /// Deletes rows one by one: batch deletes skip delete rules and reject `.nullify` on a mandatory to-one.
+    func deleteEach<Model: PersistentModel>(_: Model.Type, where predicate: Predicate<Model>? = nil) throws {
+        try modelContext.fetch(FetchDescriptor(predicate: predicate)).forEach(modelContext.delete)
+    }
+}
+
 extension ModelContainer {
     /// A fresh context sees the latest saved rows and binds its executor off the main queue.
     func readSnapshot<Value: Sendable>(
