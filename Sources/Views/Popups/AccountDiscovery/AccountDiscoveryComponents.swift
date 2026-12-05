@@ -27,7 +27,7 @@ extension Color {
 #endif
     }
 
-    /// Surface: cards and the iOS footer.
+    /// Surface: cards, and the iOS footer before OS 26.
     static var discoverySurface: Color {
 #if os(iOS)
         Color(uiColor: .secondarySystemGroupedBackground)
@@ -54,28 +54,26 @@ struct DiscoveryCard<Content: View>: View {
     }
 }
 
-/// A scroll view as tall as its content, up to `maxHeight` on Mac and the
-/// space left on iOS, so the chrome around it stays put.
-struct DiscoveryList<Content: View>: View {
-    let maxHeight: CGFloat
-    @ViewBuilder let content: Content
-
-    @State private var contentHeight: CGFloat = 0
-
-    var body: some View {
-        ScrollView {
-            content
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
-        }
-        .frame(height: isIOS ? nil : min(contentHeight, maxHeight))
-        .frame(maxHeight: isIOS ? contentHeight : nil)
-    }
-}
-
 struct DiscoverySeparator: View {
     var body: some View {
         Color.discoverySeparator
             .frame(height: 1)
+    }
+}
+
+extension View {
+    /// A bar scrolling content passes under, with the soft scroll edge effect on OS 26.
+    @ViewBuilder
+    func discoveryBar(edge: VerticalEdge, @ViewBuilder content: () -> some View) -> some View {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            safeAreaBar(edge: edge, spacing: 0, content: content)
+                .scrollEdgeEffectStyle(.soft, for: edge == .top ? .top : .bottom)
+        } else {
+            safeAreaInset(edge: edge, spacing: 0) {
+                content()
+                    .background(isIOS ? Color.discoverySurface : Color.discoveryBackground)
+            }
+        }
     }
 }
 
@@ -97,9 +95,9 @@ struct TrailingToggleStyle: ToggleStyle {
 }
 
 extension ButtonBorderShape {
-    /// Sheet actions: capsules on iOS, 6 pt rounded rectangles on Mac.
+    /// Sheet actions: capsules on iOS, the system shape on Mac.
     static var sheetButton: ButtonBorderShape {
-        isIOS ? .capsule : .roundedRectangle(radius: 6)
+        isIOS ? .capsule : .automatic
     }
 }
 

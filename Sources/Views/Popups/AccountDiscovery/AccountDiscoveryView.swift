@@ -10,10 +10,14 @@ import SwiftUI
 import WalletKit
 
 /// The account discovery step (Penpot: Screens / Find Accounts). On Mac it
-/// draws the whole sheet with its action bar; on iOS the host's navigation
-/// bar carries Skip and this view adds the primary action as a fixed footer.
+/// draws the whole sheet; on iOS the host's navigation bar carries Skip and
+/// this view adds the primary action as a footer. Lists scroll under both.
 struct AccountDiscoveryView: View {
     @Bindable var model: AccountDiscoveryModel
+
+    @State private var buttonsHeight: CGFloat = 0
+    @State private var contentHeight: CGFloat = 0
+    @State private var headerHeight: CGFloat = 0
 
     var body: some View {
         if isIOS {
@@ -58,53 +62,92 @@ extension AccountDiscoveryModel {
 // MARK: - Sheet
 
 private extension AccountDiscoveryView {
+    /// Sized like the app's other sheets (`TransactionSheet`); the list scrolls under the title and buttons.
     var macBody: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            phaseContent
-                .padding(.horizontal, 24)
-                .padding(.top, 22)
-                .padding(.bottom, model.phase == .intro ? 8 : 16)
-
-            HStack(spacing: 10) {
-                Spacer()
-
-                Button {
-                    Task { await model.skip() }
-                } label: {
-                    Text(.accountDiscoverySkip)
-                }
-                .buttonStyle(.bordered)
-                .keyboardShortcut(.cancelAction)
-                .disabled(model.isAdding)
-
-                primaryButton
-            }
-            .buttonBorderShape(.sheetButton)
-            .controlSize(.large)
-            .padding(.horizontal, 24)
-            .padding(.vertical, 16)
+        ScrollView {
+            phaseBody
+                .padding(.horizontal, 20)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
         }
-        .frame(width: 640)
+        .scrollBounceBehavior(.basedOnSize)
+        .discoveryBar(edge: .top) {
+            header
+                .padding(.horizontal, 20)
+                .padding(.top, 20)
+                .padding(.bottom, 16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
+        }
+        .discoveryBar(edge: .bottom) {
+            macButtons
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { buttonsHeight = $0 }
+        }
+        .frame(width: 560, height: min(headerHeight + contentHeight + buttonsHeight, 560))
+    }
+
+    var macButtons: some View {
+        HStack {
+            if model.addFailure != nil {
+                addFailure
+            }
+
+            Spacer()
+
+            Button {
+                Task { await model.skip() }
+            } label: {
+                Text(.accountDiscoverySkip)
+            }
+            .keyboardShortcut(.cancelAction)
+            .disabled(model.isAdding)
+
+            primaryButton
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 16)
+        .padding(.bottom, 20)
     }
 
     var phoneBody: some View {
-        phaseContent
-            .padding(.horizontal, 16)
-            .padding(.top, 17)
-            .padding(.bottom, 10)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .background(Color.discoveryBackground)
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                VStack(spacing: 0) {
-                    Divider()
+        Group {
+            if isNoResults {
+                noResults
+                    .frame(maxHeight: .infinity)
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        header
+                            .padding(.horizontal, 8)
+                            .padding(.bottom, model.phase == .intro ? 13 : 15)
 
-                    primaryButton
-                        .padding(.horizontal, 16)
-                        .padding(.top, 14)
-                        .padding(.bottom, 16)
+                        phaseBody
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 17)
+                    .padding(.bottom, 10)
                 }
-                .background(Color.discoverySurface.ignoresSafeArea(edges: .bottom))
+                .scrollBounceBehavior(.basedOnSize)
             }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(Color.discoveryBackground)
+        .discoveryBar(edge: .bottom) {
+            VStack(spacing: 8) {
+                if model.addFailure != nil {
+                    addFailure
+                }
+
+                primaryButton
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 16)
+        }
+    }
+
+    var addFailure: some View {
+        Text(.accountDiscoveryAddFailed)
+            .style(isIOS ? .caption : .small, foreground: .negative)
+            .help(model.addFailure ?? "")
     }
 
     var primaryButton: some View {
@@ -117,13 +160,40 @@ private extension AccountDiscoveryView {
         }
         .buttonStyle(.borderedProminent)
         .buttonBorderShape(.sheetButton)
-        .controlSize(.large)
+        .controlSize(isIOS ? .large : .regular)
         .keyboardShortcut(.defaultAction)
         .disabled(!model.isPrimaryEnabled)
     }
 
+    var isNoResults: Bool {
+        model.phase == .review && model.isEmptyResult
+    }
+
+    /// The title, plus the summary once accounts are found. Empty when nothing was found.
     @ViewBuilder
-    var phaseContent: some View {
+    var header: some View {
+        switch model.phase {
+        case .intro:
+            title(.accountDiscoveryTitle)
+        case .review:
+            if !model.isEmptyResult {
+                VStack(alignment: .leading, spacing: isIOS ? 7 : 4) {
+                    title(.accountDiscoveryReviewTitle)
+
+                    if !model.found.isEmpty {
+                        Text(.accountDiscoveryReviewSummary)
+                            .style(isIOS ? .callout : nil, foreground: .secondary)
+                    }
+                }
+            }
+
+        case .scanning:
+            title(.accountDiscoverySearching)
+        }
+    }
+
+    @ViewBuilder
+    var phaseBody: some View {
         switch model.phase {
         case .intro:
             intro
@@ -144,16 +214,12 @@ private extension AccountDiscoveryView {
 
 private extension AccountDiscoveryView {
     var intro: some View {
-        VStack(alignment: .leading, spacing: 13) {
-            title(.accountDiscoveryTitle)
-
-            Text(.accountDiscoveryIntro)
-                .style(isIOS ? .large : .medium, foreground: .secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.horizontal, isIOS ? 8 : 0)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityIdentifier("account-discovery-intro")
+        Text(.accountDiscoveryIntro)
+            .style(isIOS ? .large : nil, foreground: .secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, isIOS ? 8 : 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityIdentifier("account-discovery-intro")
     }
 
     var noResults: some View {
@@ -170,78 +236,48 @@ private extension AccountDiscoveryView {
                 .padding(.top, 16)
 
             Text(.accountDiscoveryNoneFoundDetail)
-                .style(isIOS ? .callout : .medium, foreground: .secondary)
+                .style(isIOS ? .callout : nil, foreground: .secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, isIOS ? 8 : 13)
+                .padding(.top, 8)
 
-            Spacer()
-                .frame(height: isIOS ? nil : 18)
+            if isIOS {
+                Spacer()
+            }
         }
-        .padding(.top, isIOS ? 0 : 34)
         .padding(.horizontal, 16)
         .frame(maxWidth: .infinity)
         .accessibilityIdentifier("account-discovery-none")
     }
 
     var review: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: isIOS ? 7 : 6) {
-                title(.accountDiscoveryReviewTitle)
-
-                if !model.found.isEmpty {
-                    Text(.accountDiscoveryReviewSummary)
-                        .style(isIOS ? .callout : .medium, foreground: .secondary)
-                }
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(model.rows.filter { !$0.found.isEmpty }) { row in
+                resultsCard(row)
             }
-            .padding(.horizontal, isIOS ? 8 : 0)
-            .padding(.bottom, isIOS ? 15 : 7)
 
-            DiscoveryList(maxHeight: 377) {
-                VStack(alignment: .leading, spacing: 12) {
-                    ForEach(model.rows.filter { !$0.found.isEmpty }) { row in
-                        resultsCard(row)
-                    }
+            if !model.networksToReview.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(.accountDiscoveryNetworksToReview)
+                        .style(isIOS ? .headline : .smallHeader, foreground: isIOS ? .primary : .secondary)
+                        .padding(.horizontal, isIOS ? 8 : 0)
 
-                    if !model.networksToReview.isEmpty {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(.accountDiscoveryNetworksToReview)
-                                .style(isIOS ? .headline : .mediumHeader, foreground: .primary)
-                                .padding(.horizontal, isIOS ? 8 : 0)
-
-                            DiscoveryCard {
-                                rowsWithSeparators(model.networksToReview, inset: networkRowInset) { row in
-                                    networkRow(row)
-                                }
-                            }
+                    DiscoveryCard {
+                        rowsWithSeparators(model.networksToReview, inset: networkRowInset) { row in
+                            networkRow(row)
                         }
-                        .padding(.top, 4)
                     }
                 }
-            }
-
-            if model.addFailure != nil {
-                Text(.accountDiscoveryAddFailed)
-                    .style(.caption, foreground: .negative)
-                    .padding(.top, 16)
-                    .padding(.horizontal, isIOS ? 8 : 0)
-                    .help(model.addFailure ?? "")
+                .padding(.top, 4)
             }
         }
         .accessibilityIdentifier("account-discovery-review")
     }
 
     var scanning: some View {
-        VStack(alignment: .leading, spacing: isIOS ? 12 : 25) {
-            title(.accountDiscoverySearching)
-                .padding(.horizontal, isIOS ? 8 : 0)
-
-            DiscoveryList(maxHeight: 331) {
-                DiscoveryCard {
-                    rowsWithSeparators(model.rows, inset: networkRowInset) { row in
-                        networkRow(row)
-                    }
-                }
+        DiscoveryCard {
+            rowsWithSeparators(model.rows, inset: networkRowInset) { row in
+                networkRow(row)
             }
         }
         .accessibilityIdentifier("account-discovery-scanning")
@@ -272,12 +308,12 @@ private extension AccountDiscoveryView {
         Toggle(isOn: binding(for: account)) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: account.address)
-                    .style(.mono, foreground: .primary)
+                    .style(isIOS ? .mono : .smallMono, foreground: .primary)
                     .lineLimit(1)
                     .truncationMode(.middle)
 
                 Text(verbatim: account.path.string)
-                    .style(.caption, foreground: .secondary)
+                    .style(isIOS ? .caption : .small, foreground: .secondary)
             }
         }
         .toggleStyle(.trailing)
@@ -311,7 +347,7 @@ private extension AccountDiscoveryView {
 
             if isPartial {
                 Text(.accountDiscoveryPartial)
-                    .style(.caption, foreground: .caution)
+                    .style(isIOS ? .caption : .small, foreground: .caution)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 5)
             }
@@ -377,7 +413,7 @@ private extension AccountDiscoveryView {
 
             VStack(alignment: .leading, spacing: isIOS ? 2 : 1) {
                 Text(verbatim: row.series.displayName)
-                    .style(isIOS ? .large : .medium, foreground: .primary)
+                    .style(isIOS ? .large : nil, foreground: .primary)
 
                 if let explanation {
                     explanation.text
@@ -406,16 +442,15 @@ private extension AccountDiscoveryView {
             }
             .buttonStyle(.bordered)
             .buttonBorderShape(.sheetButton)
-            .controlSize(.large)
         } else {
             switch row.progress {
             case .completed:
                 Text(.accountDiscoveryFoundCount(row.found.count))
-                    .style(.caption, foreground: .secondary)
+                    .style(isIOS ? .caption : .small, foreground: .secondary)
             case let .scanning(checked):
                 HStack(spacing: 8) {
                     Text(.accountDiscoveryChecked(checked))
-                        .style(.caption, foreground: .secondary)
+                        .style(isIOS ? .caption : .small, foreground: .secondary)
 
                     ProgressView()
                         .controlSize(.small)
@@ -424,7 +459,7 @@ private extension AccountDiscoveryView {
 
             case .waiting:
                 Text(.accountDiscoveryWaiting)
-                    .style(.caption, foreground: .secondary)
+                    .style(isIOS ? .caption : .small, foreground: .secondary)
             case .failed, .notFinished, .skipped:
                 EmptyView()
             }
