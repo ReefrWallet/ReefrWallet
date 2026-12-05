@@ -22,8 +22,8 @@ struct ChainLogo: View {
     }
 }
 
-/// A network's scan: logo, name, an explanation when it fell short, and its
-/// status. A running scan offers Stop: always on iOS, on hover on Mac.
+/// A network's scan: logo, name and its status. A running scan offers
+/// Stop: always on iOS, on hover on Mac.
 struct DiscoveryNetworkRow: View {
     let row: AccountDiscoveryModel.Row
     let canRetry: Bool
@@ -37,24 +37,16 @@ struct DiscoveryNetworkRow: View {
         HStack(spacing: 8) {
             ChainLogo(blockchain: row.series.blockchain)
 
-            VStack(alignment: .leading, spacing: isIOS ? 2 : 1) {
-                Text(verbatim: row.series.displayName)
-                    .style(isIOS ? .large : nil, foreground: .primary)
-
-                if let explanation {
-                    explanation.text
-                        .style(isIOS ? .caption : .small, foreground: explanation.color)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityActions {
-                if canStop {
-                    Button(action: onStop) {
-                        Text(.accountDiscoveryStop)
+            Text(verbatim: row.series.displayName)
+                .style(isIOS ? .large : nil, foreground: .primary)
+                .layoutPriority(1)
+                .accessibilityActions {
+                    if canStop {
+                        Button(action: onStop) {
+                            Text(.accountDiscoveryStop)
+                        }
                     }
                 }
-            }
 
             Spacer(minLength: 8)
 
@@ -62,28 +54,41 @@ struct DiscoveryNetworkRow: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
-        .frame(minHeight: explanation == nil ? (isIOS ? 56 : 46) : (isIOS ? 70 : 54))
+        .frame(minHeight: isIOS ? 56 : 46)
         .contentShape(Rectangle())
         .onHover { isHovered = $0 }
     }
 }
 
 private extension DiscoveryNetworkRow {
-    var explanation: (text: Text, color: Color)? {
-        switch row.progress {
-        case .completed(partial: true):
-            (Text(.accountDiscoveryPartial), .caution)
-        case let .failed(reason):
-            (Text(verbatim: reason), .negative)
-        case let .skipped(reason):
-            (Text(verbatim: reason), .secondary)
-        case .completed, .notFinished, .scanning, .waiting:
-            nil
-        }
+    struct Outcome {
+        let text: Text
+        var color = Color.secondary
+        /// Explains the outcome on hover.
+        var help: String?
     }
 
-    var showsStop: Bool {
-        canStop && (isIOS || isHovered)
+    /// The outcome once the scan ends.
+    var outcome: Outcome? {
+        switch row.progress {
+        case .completed(partial: false):
+            Outcome(text: Text(.accountDiscoveryFoundCount(row.found.count)))
+        case .completed(partial: true):
+            Outcome(
+                text: Text(.accountDiscoveryPartlyChecked(row.found.count)),
+                color: .caution,
+                help: String(localized: .accountDiscoveryPartial)
+            )
+
+        case let .failed(reason):
+            Outcome(text: Text(.accountDiscoveryFailed), color: .negative, help: reason)
+        case .notFinished:
+            Outcome(text: Text(.accountDiscoveryNotFinished), color: .caution)
+        case let .skipped(reason):
+            Outcome(text: Text(verbatim: reason))
+        case .scanning, .waiting:
+            nil
+        }
     }
 
     var retryButton: some View {
@@ -94,51 +99,46 @@ private extension DiscoveryNetworkRow {
         .buttonBorderShape(.sheetButton)
     }
 
-    /// Not finished shows a caution label here, with Retry in review.
+    var showsStop: Bool {
+        canStop && (isIOS || isHovered)
+    }
+
     @ViewBuilder
     var status: some View {
-        if row.progress == .notFinished {
+        if let outcome {
             HStack(spacing: 8) {
-                Text(.accountDiscoveryNotFinished)
-                    .style(isIOS ? .caption : .small, foreground: .caution)
+                statusText(outcome.text, color: outcome.color)
+                    .multilineTextAlignment(.trailing)
+                    .lineLimit(2)
+                    .help(outcome.help ?? "")
+                    .accessibilityHint(outcome.help ?? "")
 
                 if canRetry {
                     retryButton
                 }
             }
-        } else if canRetry {
-            retryButton
+        } else if case let .scanning(checked) = row.progress {
+            HStack(spacing: 8) {
+                statusText(Text(.accountDiscoveryChecked(checked)))
+
+                // On Mac Stop takes the spinner's place.
+                if isIOS || !showsStop {
+                    ProgressView()
+                        .controlSize(.small)
+                        .frame(width: isIOS ? 20 : 16, height: isIOS ? 20 : 16)
+                }
+
+                if showsStop {
+                    stopButton
+                }
+            }
         } else {
-            switch row.progress {
-            case .completed:
-                statusText(Text(.accountDiscoveryFoundCount(row.found.count)))
-            case let .scanning(checked):
-                HStack(spacing: 8) {
-                    statusText(Text(.accountDiscoveryChecked(checked)))
+            HStack(spacing: 8) {
+                statusText(Text(.accountDiscoveryWaiting))
 
-                    // On Mac Stop takes the spinner's place.
-                    if isIOS || !showsStop {
-                        ProgressView()
-                            .controlSize(.small)
-                            .frame(width: isIOS ? 20 : 16, height: isIOS ? 20 : 16)
-                    }
-
-                    if showsStop {
-                        stopButton
-                    }
+                if showsStop {
+                    stopButton
                 }
-
-            case .waiting:
-                HStack(spacing: 8) {
-                    statusText(Text(.accountDiscoveryWaiting))
-
-                    if showsStop {
-                        stopButton
-                    }
-                }
-
-            case .failed, .notFinished, .skipped:
-                EmptyView()
             }
         }
     }
@@ -156,8 +156,8 @@ private extension DiscoveryNetworkRow {
         .accessibilityHidden(true)
     }
 
-    func statusText(_ text: Text) -> some View {
+    func statusText(_ text: Text, color: Color = .secondary) -> some View {
         text
-            .style(isIOS ? .caption : .small, foreground: .secondary)
+            .style(isIOS ? .caption : .small, foreground: color)
     }
 }

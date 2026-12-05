@@ -390,6 +390,18 @@
         }
       }
     },
+    "accountDiscovery.failed" : {
+      "comment" : "AccountDiscoveryView: a network's check failed",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed"
+          }
+        }
+      }
+    },
     "accountDiscovery.findAccounts" : {
       "comment" : "AccountDiscoveryView",
       "extractionState" : "manual",
@@ -554,6 +566,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Some addresses couldn’t be checked."
+          }
+        }
+      }
+    },
+    "accountDiscovery.partlyChecked" : {
+      "comment" : "AccountDiscoveryView: some addresses couldn't be checked",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld found, partly checked"
           }
         }
       }
