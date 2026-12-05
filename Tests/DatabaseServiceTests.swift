@@ -246,7 +246,7 @@ struct DatabaseServiceTests { // swiftlint:disable:this type_body_length
         let keyStoreId = try await service.insertKeyStore(makeKeyStore())
         let keyStore = makeKeyStore(id: keyStoreId)
         var firstAccount = makeAccount(keyStoreId: keyStoreId, blockchain: blockchain)
-        var secondAccount = makeAccount(keyStoreId: keyStoreId, blockchain: blockchain)
+        var secondAccount = makeAccount(keyStoreId: keyStoreId, blockchain: blockchain, path: "m/44'/60'/0'/0/1")
         firstAccount.id = try await service.insertAccount(firstAccount, keyStore: keyStore)
         secondAccount.id = try await service.insertAccount(secondAccount, keyStore: keyStore)
 
@@ -819,12 +819,13 @@ extension DatabaseServiceTests {
     func makeAccount(
         keyStoreId: PersistentIdentifier,
         blockchain: Blockchain,
-        name: String = "Test Account"
+        name: String = "Test Account",
+        path: String = "m/44'/60'/0'/0/0"
     ) -> ReefrWallet.Account {
         Account(
             address: "0x0000000000000000000000000000000000000001",
             blockchain: blockchain,
-            derivationPath: try? DerivationPath(string: "m/44'/60'/0'/0/0"),
+            derivationPath: try? DerivationPath(string: path),
             keyStoreId: keyStoreId,
             name: name
         )

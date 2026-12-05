@@ -13,21 +13,23 @@ description: Create, edit, and verify Reefr Wallet designs in its local Penpot f
 
 | Page | What to look for | ID |
 | --- | --- | --- |
-| Foundations | Library colors, typography, spacing and radius tokens, Icons board | `ce180602-f36b-8035-8008-ce3dfc143391` |
+| Foundations | Library colors, typography, design tokens, Icons board | `ce180602-f36b-8035-8008-ce3dfc143391` |
 | Controls | Buttons, forms, list rows, table headers, navigation bars | `661a1601-d8b0-8069-8008-e341528b9010` |
 | Components | Composed features and sheets | `6d3431ab-7cf1-8031-8008-ce3fe8dc2491` |
 | Screens / iPhone | Existing Send sheet and Key Stores editing reference | `6d3431ab-7cf1-8031-8008-ce453c3981d4` |
 | Screens / Mac | Existing Mac sheet and table references | `661a1601-d8b0-8069-8008-ea14e9fd78ea` |
 | Screens / Address Book | Transfer, address picker, iOS editing, and add forms | `637b5aa0-d2d9-8018-8009-0ac77e4b227d` |
 | Screens / DeFi Plugins | Side-by-side Mac and iPhone examples for Uniswap V3, Revert Lend, and Hyperliquid | `7f835e8a-0fe9-8020-8009-0b8a52d177eb` |
+| Screens / Find Accounts | Account discovery sheets and scroll examples for Mac and iPhone | `042c9a7b-ad25-8075-8009-0bc2f55afa03` |
 
 ## Compose with linked assets
 
 - Build screen contents from linked component instances on **Components**. Build those composites from linked **Controls** and existing composites. Put new primitives on **Controls** and give new controls and composites `Platform` values `Mac` and `iOS`. Add state axes when the UI calls for them. Use text overrides for sample content.
 - Start with the closest existing platform sheet. For Send, use the chain's `<Chain> Transaction Parameters` with `Usecase: Transfer`, the matching `Fees`, and the established sheet title and actions. The Mac `Screen Title` and `Sheet Buttons` and the iPhone `iPhone Sheet Header` and `iPhone Sheet Footer` are the relevant parts.
-- Use the linked Foundations icon at its native size. Template masters on the **Icons** board are magenta. Tint the instance through the appropriate Foundations color. Add another size as a separate icon component when needed.
+- Use the linked Foundations icon at its native size. Keep the **Icons** templates magenta so missed tints stand out. Tint each instance in its consuming component with a linked Foundations color. Apply the tint to the painted child paths, including any strokes, and preserve the icon link and existing opacity. Add another size as a separate icon component when needed.
+- Except **MAX** and the blockchain logos (network and token icons), **Icons** templates stand for SF Symbols; the path layer carries the symbol name (e.g. `key.2.on.ring` in `localKey40`). Code renders them with `Image(systemName:)`, not asset-catalog images.
 - Apply Foundations typography with `text.applyTypography(libraryTypography)`. Match family, size, weight, and line height to the role. Use existing roles such as **Headline**, **Medium**, **Caption**, and **Small Mono**. The project uses Inter for interface text and Roboto Mono for read-only address displays where the design calls for it. For mixed emphasis, set `Text.characters` first, then apply typography and linked fills to spans with `getRange()`. The local plugin exposes `TextRange.characters` as read-only.
-- Link color fills to Foundations assets. Find the library color by both `path` and `name` because names such as `Light` recur. Common roles include **Label Primary**, **Label Secondary**, **Surface**, **Surface Grouped**, **Accent**, **Selection**, and **Separator**. Use Foundation spacing and radius tokens for new styling.
+- Link fills and strokes to Foundations colors. Find each asset by both `path` and `name` because names such as `Light` recur. Common roles include **Label Primary**, **Label Secondary**, **Surface**, **Surface Grouped**, **Accent**, **Selection**, and **Separator**. Reuse Foundations spacing, radius, and effect tokens. Apply the `core` shadow tokens `shadow.button.ios` and `shadow.toggle.knob` to the corresponding iOS effects when needed. Check `shape.tokens.shadow` and the resolved opacity after applying the token.
 
 ```js
 const color = penpot.library.local.colors.find(
@@ -68,10 +70,15 @@ Use these details for Address Book work and follow the user's latest design dire
 
 Read [references/defi-plugins.md](references/defi-plugins.md) for the current Mac and iPhone widget layouts, DeFi amount formatting, and implementation-parity pointers.
 
+## Find Accounts reference
+
+Read [references/find-accounts.md](references/find-accounts.md) for implementation parity, sheet states, and the pinned-chrome scroll examples.
+
 ## Verify before delivery
 
 - Inspect every touched page for overlapping top-level boards, then check sibling positions, text fit, and linked component instances on the edited screens. Try `export_shape` on a representative board or widget to review rendering. If export stalls, check the saved canvas through the live component tree, geometry, and `textBounds`, and report the rendering limitation.
-- Audit the visible text and backgrounds through the component tree. A matching hex value alone is insufficient. Check each fill's reference ID and reference file against the Foundations library. Use `applyTypography()` for typography bindings and verify the resolved properties and text bounds after applying them. Use the resulting screen styles and shape exports for verification. A full ZIP export failed on this local instance.
+- Audit fills and strokes through the component tree, including nested icon paths and rows revealed by scrolling. Verify the color reference ID and file as well as the resolved value. Search for `#FF00FF` in screen instances and consuming components, including inherited and overridden layers. Magenta on the Foundations icon templates is the expected marker.
+- The [Penpot plugin API](https://github.com/penpot/penpot/issues/13437) exposes resolved font properties and omits typography reference IDs. Use `applyTypography()` on the owning component and verify the resolved font family, weight, size, line height, and `textBounds`. Use the editor's text-style control when an existing binding needs independent confirmation. SVG and PNG exports help verify appearance.
 - Reopen the screen after changes to a master and verify the final instance text, links, and geometry. A typography update can expose an older text override. Preserve intentional sample overrides and correct stale ones only where the current design requires it. Keep the final report specific to what you verified and link the edited page.
 
 ## Recover the local MCP connection

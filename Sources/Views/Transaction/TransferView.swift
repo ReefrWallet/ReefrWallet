@@ -114,7 +114,9 @@ private extension TransferView {
         Task { @MainActor in
             do {
                 try await $progress.track {
-                    try await sendTransaction(parameters: parameters, fees: fees)
+                    try await KeyStoreSession.scoped {
+                        try await sendTransaction(parameters: parameters, fees: fees)
+                    }
                 }
 
                 dismiss()

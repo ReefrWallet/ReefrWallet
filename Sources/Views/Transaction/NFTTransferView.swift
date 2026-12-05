@@ -99,7 +99,9 @@ private extension NFTTransferView {
         Task { @MainActor in
             do {
                 try await $progress.track {
-                    try await send(parameters: parameters, fees: fees)
+                    try await KeyStoreSession.scoped {
+                        try await send(parameters: parameters, fees: fees)
+                    }
                 }
 
                 dismiss()

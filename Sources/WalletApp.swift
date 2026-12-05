@@ -82,11 +82,18 @@ import WalletKit
 #endif
     }
 
+    @Environment(\.scenePhase) private var scenePhase
+
     var body: some Scene {
 #if os(macOS)
         // A single main window: each would show its own copy of every WalletConnect prompt.
         Window(Text(.appName), id: MainWindow.id) {
             MainView()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background {
+                KeyStoreSession.endAll()
+            }
         }
         .commandsRemoved()
         .defaultLaunchBehavior(.presented)
@@ -158,9 +165,7 @@ private extension WalletApp {
             do {
                 let mnemonic = try Mnemonic.fromPhrase(seedPhrase)
 
-                guard let keyStore = try await keyStoreService.addLocalKey(mnemonic) else {
-                    fatalError("Cannot add key store.")
-                }
+                let keyStore = try await keyStoreService.addLocalKey(mnemonic)
 
                 printInfo("Initialized testing key store.")
 

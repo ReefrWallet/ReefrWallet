@@ -21,7 +21,7 @@ final class SeedPhraseFieldIOSUITests: XCTestCase {
         continueAfterFailure = false
 
         app = XCUIApplication(bundleIdentifier: "xyz.reefr.wallet")
-        app.launchArguments = ["--test"]
+        app.launchArguments = ["--test", "--stub-account-discovery"]
         app.launch()
     }
 
@@ -53,7 +53,27 @@ final class SeedPhraseFieldIOSUITests: XCTestCase {
         XCTAssertTrue(restore.isEnabled)
         restore.tap()
 
+        let skip = app.buttons["Skip"]
+        XCTAssertTrue(skip.waitForExistence(timeout: 10), "Restoring should offer account discovery.")
+        skip.tap()
+
         XCTAssertTrue(app.staticTexts["Local Key"].waitForExistence(timeout: 10))
+    }
+
+    func testFindingAccountsAfterRestoreAddsTheUsedOnes() {
+        openWordsStep()
+        type(Self.valid12)
+        app.buttons["Restore"].tap()
+
+        XCTAssertTrue(app.firstDescendant(withIdentifier: "account-discovery-intro").waitForExistence(timeout: 10))
+        app.buttons["Find Accounts"].tap()
+
+        XCTAssertTrue(app.firstDescendant(withIdentifier: "account-discovery-review").waitForExistence(timeout: 60))
+        let add = app.buttons["Add 1 Account"]
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        add.tap()
+
+        XCTAssertTrue(app.staticTexts["Ethereum #1"].waitForExistence(timeout: 10))
     }
 
     func testAWordBeyondTheCountIsRejectedWithAMessage() {

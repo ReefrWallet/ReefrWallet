@@ -61,7 +61,9 @@ extension SuiStakingSheet {
         Task { @MainActor in
             do {
                 try await $progress.track {
-                    try await run(action)
+                    try await KeyStoreSession.scoped {
+                        try await run(action)
+                    }
                 }
 
                 if outcome == nil {

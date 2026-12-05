@@ -69,8 +69,10 @@ struct WalletConnectRequestRouter {
                 origin: origin, session: session, approving: approving, signingService: signingService
             )
 
-            let result = try await DappRequestScope.run(approving: approving) {
-                try await provider.handle(method: adapted.method, params: adapted.params, context: context)
+            let result = try await DappRequestScope.run(approving: approving) { () async throws(DappError) in
+                try await KeyStoreSession.scoped { () async throws(DappError) in
+                    try await provider.handle(method: adapted.method, params: adapted.params, context: context)
+                }
             }
 
             Logger.verbose("WC route: provider result \(result)")

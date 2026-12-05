@@ -8,19 +8,20 @@ final class KeyStoreService {
     private lazy var keyVault = DI.injectOrFail(KeyVault.self)
 
     @discardableResult @MainActor
-    func addLocalKey(_ mnemonic: Mnemonic) async throws -> KeyStore? {
+    func addLocalKey(_ mnemonic: Mnemonic) async throws -> KeyStore {
         try await saveLocalKey(secret: mnemonic.entropy, kind: .bip39, wordlist: mnemonic.wordlist)
     }
 
     /// Saves a key store restored from SLIP-39 shares; only the master
     /// secret is kept, sealed like BIP-39 entropy.
     @discardableResult @MainActor
-    func addLocalKey(slip39MasterSecret: Data) async throws -> KeyStore? {
+    func addLocalKey(slip39MasterSecret: Data) async throws -> KeyStore {
         try await saveLocalKey(secret: slip39MasterSecret, kind: .slip39, wordlist: nil)
     }
 
-    @MainActor
-    func connectTrezor() async throws {
+    /// Adds the first connected Trezor that has no key store yet.
+    @discardableResult @MainActor
+    func connectTrezor() async throws -> KeyStore {
         let addedIds = try await Set(databaseService.hardwareDeviceIds())
 
         let device = try await hardwareService.session {
@@ -43,7 +44,9 @@ final class KeyStoreService {
             vendor: info.vendor
         )
 
-        try await databaseService.insertKeyStore(keyStore)
+        var saved = keyStore
+        saved.id = try await databaseService.insertKeyStore(keyStore)
+        return saved
     }
 
     /// Deletes `keyStore` with its accounts and disconnects dapps from them.
@@ -63,12 +66,12 @@ final class KeyStoreService {
         Mnemonic.generate(wordCount: wordCount).phrase
     }
 
-    /// Seals and inserts a local key store. A failed or cancelled insert
-    /// discards the vault key and nothing is saved. Once saved the key
-    /// store exists, so a failed re-fetch isn't an error: a retry could
-    /// otherwise save a duplicate.
+    /// Seals and inserts a local key store, returning it with its committed
+    /// id. A failed or cancelled insert discards the vault key and nothing
+    /// is saved; nothing is read back, so a saved key store is never
+    /// reported as a failure.
     @MainActor
-    private func saveLocalKey(secret: Data, kind: KeyStore.SecretKind, wordlist: Wordlist?) async throws -> KeyStore? {
+    private func saveLocalKey(secret: Data, kind: KeyStore.SecretKind, wordlist: Wordlist?) async throws -> KeyStore {
         let sealed = try keyVault.seal(secret)
         let keyStore = KeyStore(
             deviceId: nil,
@@ -81,15 +84,15 @@ final class KeyStoreService {
             vendor: nil
         )
 
-        let keyStoreId: PersistentIdentifier
+        var saved = keyStore
 
         do {
-            keyStoreId = try await databaseService.insertKeyStore(keyStore)
+            saved.id = try await databaseService.insertKeyStore(keyStore)
         } catch {
             keyVault.discard(sealed)
             throw error
         }
 
-        return try? await databaseService.fetchKeyStore(id: keyStoreId)
+        return saved
     }
 }

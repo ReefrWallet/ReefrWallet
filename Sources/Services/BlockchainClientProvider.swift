@@ -187,6 +187,22 @@ struct BlockchainClientProvider: Sendable {
         }
     }
 
+    /// A ``BitcoinClient`` for `network` on `backend`'s default endpoint.
+    func bitcoinClient(network: BitcoinNetwork, backend: BitcoinBackendKind) throws -> BitcoinClient {
+        try makeBitcoinClient(network: network, rpcURL: nil, backend: backend)
+    }
+
+    /// A ``CardanoClient`` for `blockchain`, or `nil` without a Blockfrost project ID.
+    func cardanoClient(blockchain: Blockchain) -> CardanoClient? {
+        guard case .cardano = blockchain,
+              let projectId = blockfrostProjectId(for: blockchain),
+              !projectId.isEmpty else {
+            return nil
+        }
+
+        return CardanoClient(endpoint: blockchain.rpcURL, projectId: projectId)
+    }
+
     /// Resolves the concrete ``BitcoinClient`` for `account`'s Bitcoin
     /// network, honoring its RPC override and backend.
     ///

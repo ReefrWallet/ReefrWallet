@@ -330,6 +330,366 @@
         }
       }
     },
+    "accountDiscovery.addAccounts" : {
+      "comment" : "AccountDiscoveryView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Add %lld Account"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Add %lld Accounts"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "accountDiscovery.addFailed" : {
+      "comment" : "AccountDiscoveryView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t add the selected accounts. Try again."
+          }
+        }
+      }
+    },
+    "accountDiscovery.cardanoNeedsProjectId" : {
+      "comment" : "AccountActivityChecker",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs a Blockfrost project ID in Settings."
+          }
+        }
+      }
+    },
+    "accountDiscovery.checked" : {
+      "comment" : "AccountDiscoveryView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checked %lld"
+          }
+        }
+      }
+    },
+    "accountDiscovery.differentWallet" : {
+      "comment" : "AccountDiscoveryError",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The device now opens a different wallet than when the search started. Reconnect the same wallet and search again."
+          }
+        }
+      }
+    },
+    "accountDiscovery.failed" : {
+      "comment" : "AccountDiscoveryView: a network's check failed",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed"
+          }
+        }
+      }
+    },
+    "accountDiscovery.findAccounts" : {
+      "comment" : "AccountDiscoveryView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find Accounts"
+          }
+        }
+      }
+    },
+    "accountDiscovery.foundCount" : {
+      "comment" : "AccountDiscoveryView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld found"
+          }
+        }
+      }
+    },
+    "accountDiscovery.intro" : {
+      "comment" : "AccountDiscoveryView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reefr can look for accounts this key has already used on every supported network. It asks public blockchain services about addresses derived from the key, so they can see those addresses."
+          }
+        }
+      }
+    },
+    "accountDiscovery.limitAptos" : {
+      "comment" : "AccountActivityChecker",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accounts that only received funds and were emptied aren’t detected."
+          }
+        }
+      }
+    },
+    "accountDiscovery.limitBitcoin" : {
+      "comment" : "AccountActivityChecker",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accounts count as used when a receive address has history."
+          }
+        }
+      }
+    },
+    "accountDiscovery.limitCardano" : {
+      "comment" : "AccountActivityChecker",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Addresses without a staking part aren’t checked."
+          }
+        }
+      }
+    },
+    "accountDiscovery.limitEvm" : {
+      "comment" : "AccountActivityChecker",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Addresses that only received tokens aren’t detected on this network."
+          }
+        }
+      }
+    },
+    "accountDiscovery.limitSolana" : {
+      "comment" : "AccountActivityChecker",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closed token accounts the wallet never signed for aren’t checked."
+          }
+        }
+      }
+    },
+    "accountDiscovery.limitSui" : {
+      "comment" : "AccountActivityChecker",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emptied accounts aren’t detected."
+          }
+        }
+      }
+    },
+    "accountDiscovery.networksToReview" : {
+      "comment" : "AccountDiscoveryView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Networks to Review"
+          }
+        }
+      }
+    },
+    "accountDiscovery.noneFound" : {
+      "comment" : "AccountDiscoveryView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No used accounts found"
+          }
+        }
+      }
+    },
+    "accountDiscovery.noneFoundDetail" : {
+      "comment" : "AccountDiscoveryView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your key is saved. You can add accounts later."
+          }
+        }
+      }
+    },
+    "accountDiscovery.notFinished" : {
+      "comment" : "AccountDiscoveryView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not finished"
+          }
+        }
+      }
+    },
+    "accountDiscovery.partial" : {
+      "comment" : "AccountDiscoveryView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some addresses couldn’t be checked."
+          }
+        }
+      }
+    },
+    "accountDiscovery.partlyChecked" : {
+      "comment" : "AccountDiscoveryView: some addresses couldn't be checked",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld found, partly checked"
+          }
+        }
+      }
+    },
+    "accountDiscovery.retry" : {
+      "comment" : "AccountDiscoveryView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retry"
+          }
+        }
+      }
+    },
+    "accountDiscovery.reviewSummary" : {
+      "comment" : "AccountDiscoveryView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select the accounts you want to add."
+          }
+        }
+      }
+    },
+    "accountDiscovery.reviewTitle" : {
+      "comment" : "AccountDiscoveryView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review Accounts"
+          }
+        }
+      }
+    },
+    "accountDiscovery.searching" : {
+      "comment" : "AccountDiscoveryView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching…"
+          }
+        }
+      }
+    },
+    "accountDiscovery.skip" : {
+      "comment" : "AddKeyStoreView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip"
+          }
+        }
+      }
+    },
+    "accountDiscovery.stop" : {
+      "comment" : "AccountDiscoveryView: stops checking one network",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop Checking"
+          }
+        }
+      }
+    },
+    "accountDiscovery.title" : {
+      "comment" : "AccountDiscoveryView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find Used Accounts"
+          }
+        }
+      }
+    },
+    "accountDiscovery.waiting" : {
+      "comment" : "AccountDiscoveryView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting"
+          }
+        }
+      }
+    },
     "addAccount.accountExists" : {
       "comment" : "AddAccountView",
       "extractionState" : "manual",
@@ -4244,6 +4604,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "An Etherscan API key is required."
+          }
+        }
+      }
+    },
+    "hardware.hostPinUnsupported" : {
+      "comment" : "HardwareService",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the PIN on the %@ itself. Entering it in Reefr isn’t supported."
+          }
+        }
+      }
+    },
+    "hardware.passphraseUnsupported" : {
+      "comment" : "HardwareService",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passphrase-protected %@ wallets aren’t supported yet."
           }
         }
       }
