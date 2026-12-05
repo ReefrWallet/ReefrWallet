@@ -128,20 +128,20 @@ actor TrezorDiscoverySource: DiscoveryAddressSource {
     }
 
     func prepare(_ series: [DiscoverySeries], count: (DiscoverySeries) -> Int) async throws {
-        let requests = try series.flatMap { item in
-            try (0..<count(item)).flatMap { try requests(for: item, index: $0) }
+        let batch = try series.flatMap { item in
+            try (0..<count(item)).flatMap { try self.requests(for: item, index: $0) }
         }
 
-        try await read(requests)
+        try await read(batch)
     }
 
     func candidates(of series: DiscoverySeries, indices: Range<Int>) async throws -> [DiscoveryCandidate] {
         try await read(indices.flatMap { try requests(for: series, index: $0) })
 
         return try indices.map { index in
-            let path = try path(of: series, index: index)
-            let address = try address(of: series, path: path)
-            return DiscoveryCandidate(address: address, index: index, path: path, publicKey: nil)
+            let candidatePath = try self.path(of: series, index: index)
+            let candidateAddress = try self.address(of: series, path: candidatePath)
+            return DiscoveryCandidate(address: candidateAddress, index: index, path: candidatePath, publicKey: nil)
         }
     }
 }
@@ -236,7 +236,7 @@ private extension TrezorDiscoverySource {
     }
 
     func requests(for series: DiscoverySeries, index: Int) throws -> [HardwareKeyRequest] {
-        let path = try path(of: series, index: index)
+        let path = try self.path(of: series, index: index)
 
         switch series.blockchain {
         case .bitcoin:
