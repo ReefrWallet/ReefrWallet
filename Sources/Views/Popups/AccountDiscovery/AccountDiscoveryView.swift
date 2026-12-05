@@ -11,7 +11,7 @@ import WalletKit
 
 /// The account discovery step (Penpot: Screens / Find Accounts). On Mac it
 /// draws the whole sheet; on iOS the host's navigation bar carries Skip and
-/// this view adds the primary action as a footer. Lists scroll under both.
+/// this view adds the primary action as a footer. Network lists scroll under both.
 struct AccountDiscoveryView: View {
     @Bindable var model: AccountDiscoveryModel
 
@@ -62,27 +62,41 @@ extension AccountDiscoveryModel {
 // MARK: - Sheet
 
 private extension AccountDiscoveryView {
-    /// Sized like the app's other sheets (`TransactionSheet`); the list scrolls under the title and buttons.
+    /// Sized like the app's other sheets (`TransactionSheet`). Lists scroll under the title and buttons.
+    @ViewBuilder
     var macBody: some View {
-        ScrollView {
-            phaseBody
-                .padding(.horizontal, 20)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+        if hasList {
+            ScrollView {
+                phaseBody
+                    .padding(.horizontal, 20)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .discoveryBar(edge: .top) {
+                header
+                    .padding(.horizontal, 20)
+                    .padding(.top, 20)
+                    .padding(.bottom, 16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
+            }
+            .discoveryBar(edge: .bottom) {
+                macButtons
+                    .padding(.horizontal, 20)
+                    .padding(.top, 16)
+                    .padding(.bottom, 20)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { buttonsHeight = $0 }
+            }
+            .frame(width: 560, height: min(headerHeight + contentHeight + buttonsHeight, 560))
+        } else {
+            VStack(alignment: .leading, spacing: 16) {
+                header
+                phaseBody
+                macButtons
+            }
+            .padding(20)
+            .frame(width: 560)
         }
-        .scrollBounceBehavior(.basedOnSize)
-        .discoveryBar(edge: .top) {
-            header
-                .padding(.horizontal, 20)
-                .padding(.top, 20)
-                .padding(.bottom, 16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
-        }
-        .discoveryBar(edge: .bottom) {
-            macButtons
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { buttonsHeight = $0 }
-        }
-        .frame(width: 560, height: min(headerHeight + contentHeight + buttonsHeight, 560))
     }
 
     var macButtons: some View {
@@ -103,9 +117,6 @@ private extension AccountDiscoveryView {
 
             primaryButton
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 16)
-        .padding(.bottom, 20)
     }
 
     var phoneBody: some View {
@@ -163,6 +174,11 @@ private extension AccountDiscoveryView {
         .controlSize(isIOS ? .large : .regular)
         .keyboardShortcut(.defaultAction)
         .disabled(!model.isPrimaryEnabled)
+    }
+
+    /// Scanning and review show network lists; intro and no results fit without scrolling.
+    var hasList: Bool {
+        model.phase == .scanning || (model.phase == .review && !model.isEmptyResult)
     }
 
     var isNoResults: Bool {
@@ -246,6 +262,7 @@ private extension AccountDiscoveryView {
             }
         }
         .padding(.horizontal, 16)
+        .padding(.vertical, isIOS ? 0 : 16)
         .frame(maxWidth: .infinity)
         .accessibilityIdentifier("account-discovery-none")
     }
