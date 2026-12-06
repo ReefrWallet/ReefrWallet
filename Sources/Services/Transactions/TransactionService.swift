@@ -36,6 +36,7 @@ final class TransactionService: @unchecked Sendable {
         decimalAmount: String,
         cardanoRecipientLovelace: String? = nil,
         recipient: String,
+        payload: TransferPayload = .init(),
         account: Account,
         fees: Fees? = nil
     ) async throws -> Data {
@@ -43,7 +44,8 @@ final class TransactionService: @unchecked Sendable {
             throw ReefrError.invalidData
         }
 
-        let amount = try token.smallestUnitAmount(from: decimalAmount)
+        // A contract call may send nothing.
+        let amount = try token.smallestUnitAmount(from: decimalAmount, allowsZero: payload.callData != nil)
         // nil token identifier → native asset; non-nil → ERC-20 / Sui coin type.
         let tokenId: String? = token.isNativeToken ? nil : token.address
 
@@ -60,6 +62,8 @@ final class TransactionService: @unchecked Sendable {
         if case .ton = blockchain {
             try await tonSendService.ensureCanSend(account: account)
         }
+
+        options += payload.builderOptions(for: blockchain)
 
         let builder = try clientProvider.makeTransactionBuilder(
             blockchain: blockchain,

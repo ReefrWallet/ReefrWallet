@@ -9,7 +9,8 @@
 import SwiftUI
 
 /// The shared send/sign sheet (ADR-042): a parameters section, an optional
-/// fees section, then Estimate Fees, Cancel and Next/Confirm.
+/// fees section, then Estimate Fees, Cancel and Next/Confirm. Content scrolls
+/// under the title and buttons (ADR-080).
 struct TransactionSheet<Parameters: View, Fees: View>: View {
     let title: String
     let confirmTitle: String
@@ -24,6 +25,8 @@ struct TransactionSheet<Parameters: View, Fees: View>: View {
     var estimateTitle: String?
     /// `nil` hides the Estimate Fees button.
     var onEstimateFees: (() -> Void)?
+    /// Adds items, e.g. Add Recipient: a section after the parameters on iOS, buttons after Estimate Fees on Mac.
+    var secondaryActions: [TransactionSheetAction] = []
     let onCancel: () -> Void
     let onConfirm: () -> Void
 
@@ -32,21 +35,56 @@ struct TransactionSheet<Parameters: View, Fees: View>: View {
     @ViewBuilder let parameters: Parameters
     @ViewBuilder let fees: Fees
 
+#if os(macOS)
+    @State private var buttonsHeight: CGFloat = 0
+    @State private var contentHeight: CGFloat = 0
+    @State private var headerHeight: CGFloat = 0
+#endif
+
     var body: some View {
 #if os(macOS)
-        VStack(alignment: .leading, spacing: 16) {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                parameters
+                fees
+            }
+            .padding(.horizontal, 20)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .sheetBar(edge: .top) {
             header
-            parameters
-            fees
+                .padding(.horizontal, 20)
+                .padding(.top, 20)
+                .padding(.bottom, 16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
+        }
+        .sheetBar(edge: .bottom) {
             buttons
+                .padding(.horizontal, 20)
+                .padding(.top, 16)
+                .padding(.bottom, 20)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { buttonsHeight = $0 }
         }
         .textFieldStyle(.roundedBorder)
-        .padding(20)
-        .frame(width: 480)
+        .frame(width: 530, height: min(headerHeight + contentHeight + buttonsHeight, Self.maxHeight))
 #else
         NavigationStack {
             Form {
                 parameters
+
+                if !secondaryActions.isEmpty {
+                    Section {
+                        ForEach(secondaryActions, id: \.accessibilityId) { secondaryAction in
+                            Button(secondaryAction.title, action: secondaryAction.action)
+                                .frame(maxWidth: .infinity)
+                                .disabled(!secondaryAction.isEnabled || isProcessing)
+                                .accessibilityIdentifier(secondaryAction.accessibilityId)
+                        }
+                    }
+                }
+
                 fees
 
                 if let onEstimateFees {
@@ -84,6 +122,14 @@ struct TransactionSheet<Parameters: View, Fees: View>: View {
     }
 }
 
+/// A sheet button beside the standard ones, e.g. Add Recipient. `accessibilityId` identifies it among others.
+struct TransactionSheetAction {
+    let title: String
+    var isEnabled = true
+    var accessibilityId = "transaction-secondary-button"
+    let action: () -> Void
+}
+
 extension TransactionSheet {
     struct AccessibilityIds {
         var cancel = "transaction-cancel-button"
@@ -104,11 +150,20 @@ extension TransactionSheet {
 
 #if os(macOS)
 private extension TransactionSheet {
+    /// Taller content scrolls between the title and buttons.
+    static var maxHeight: CGFloat { 640 }
+
     var buttons: some View {
         HStack {
             if let onEstimateFees {
                 Button(estimateText, action: onEstimateFees)
                     .disabled(!isEstimateFeesEnabled)
+            }
+
+            ForEach(secondaryActions, id: \.accessibilityId) { secondaryAction in
+                Button(secondaryAction.title, action: secondaryAction.action)
+                    .disabled(!secondaryAction.isEnabled || isProcessing)
+                    .accessibilityIdentifier(secondaryAction.accessibilityId)
             }
 
             Spacer()

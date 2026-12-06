@@ -61,22 +61,6 @@ struct DiscoverySeparator: View {
     }
 }
 
-extension View {
-    /// A bar scrolling content passes under, with the soft scroll edge effect on OS 26.
-    @ViewBuilder
-    func discoveryBar(edge: VerticalEdge, @ViewBuilder content: () -> some View) -> some View {
-        if #available(iOS 26.0, macOS 26.0, *) {
-            safeAreaBar(edge: edge, spacing: 0, content: content)
-                .scrollEdgeEffectStyle(.soft, for: edge == .top ? .top : .bottom)
-        } else {
-            safeAreaInset(edge: edge, spacing: 0) {
-                content()
-                    .background(isIOS ? Color.discoverySurface : Color.discoveryBackground)
-            }
-        }
-    }
-}
-
 /// The label first, the control at the trailing edge: a checkbox on Mac, a switch on iOS.
 struct TrailingToggleStyle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
