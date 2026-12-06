@@ -49,28 +49,31 @@ struct MainView: View {
                 .environment(\.presentSheet, PresentSheetAction(presentedSheet: $presentedSheet))
                 .environment(\.sidebarSelection, $sidebarSelection)
         } detail: {
-            if let accountModel = allAccounts.first(where: { $0.id == sidebarSelection }),
-               let account = try? Account(model: accountModel),
-               let keyStore = try? KeyStore(model: accountModel.keyStore) {
-                AccountDetailsView(account, keyStore: keyStore)
-                    // Per-account state (the staking model, search) must not carry over.
-                    .id(accountModel.id)
-            } else if let keyStoreModel = keyStores.first(where: { $0.id == sidebarSelection }),
-                      let keyStore = try? KeyStore(model: keyStoreModel) {
-                KeyStoreDetailsView(keyStore)
-            } else if let dapp = connectedDapps.first(where: { $0.id == sidebarSelection }) {
-                switch dapp.kind {
-                case .browser:
-                    BrowserDappDetailsView(dapp: dapp)
-                        .environment(\.presentSheet, PresentSheetAction(presentedSheet: $presentedSheet))
-                case .walletConnect:
-                    WalletConnectSessionsView()
-                }
-            } else {
-                EmptyStateView(.mainNoSelection)
-                    .task(id: sidebarSelection) {
-                        clearInvalidSidebarSelection()
+            // Without it, reopening an account on iPhone cancels the detail's tasks and never restarts them.
+            NavigationStack {
+                if let accountModel = allAccounts.first(where: { $0.id == sidebarSelection }),
+                   let account = try? Account(model: accountModel),
+                   let keyStore = try? KeyStore(model: accountModel.keyStore) {
+                    AccountDetailsView(account, keyStore: keyStore)
+                        // Per-account state (the staking model, search) must not carry over.
+                        .id(accountModel.id)
+                } else if let keyStoreModel = keyStores.first(where: { $0.id == sidebarSelection }),
+                          let keyStore = try? KeyStore(model: keyStoreModel) {
+                    KeyStoreDetailsView(keyStore)
+                } else if let dapp = connectedDapps.first(where: { $0.id == sidebarSelection }) {
+                    switch dapp.kind {
+                    case .browser:
+                        BrowserDappDetailsView(dapp: dapp)
+                            .environment(\.presentSheet, PresentSheetAction(presentedSheet: $presentedSheet))
+                    case .walletConnect:
+                        WalletConnectSessionsView()
                     }
+                } else {
+                    EmptyStateView(.mainNoSelection)
+                        .task(id: sidebarSelection) {
+                            clearInvalidSidebarSelection()
+                        }
+                }
             }
         }
         .environment(\.sheetNamespace, sheetNamespace)
