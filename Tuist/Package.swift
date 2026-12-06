@@ -37,7 +37,7 @@ private let walletKitPath = Context.environment["TUIST_WALLETKIT_PATH"] ?? ""
 let walletKit: PackageDescription.Package.Dependency = if !walletKitPath.isEmpty {
     .package(path: walletKitPath)
 } else {
-    .package(url: "https://github.com/ReefrWallet/WalletKit", from: "0.10.0")
+    .package(url: "https://github.com/ReefrWallet/WalletKit", from: "0.11.0")
 }
 
 let package = Package(
