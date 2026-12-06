@@ -21,11 +21,18 @@ description: Create, edit, and verify Reefr Wallet designs in its local Penpot f
 | Screens / Address Book | Transfer, address picker, iOS editing, and add forms | `637b5aa0-d2d9-8018-8009-0ac77e4b227d` |
 | Screens / DeFi Plugins | Side-by-side Mac and iPhone examples for Uniswap V3, Revert Lend, and Hyperliquid | `7f835e8a-0fe9-8020-8009-0b8a52d177eb` |
 | Screens / Find Accounts | Account discovery sheets and scroll examples for Mac and iPhone | `042c9a7b-ad25-8075-8009-0bc2f55afa03` |
+| Screens / Transaction / Cardano | Cardano transaction parameter variants, Fees, and Mac and iPhone Send flows | `8a165752-eff1-8001-8009-0e37b61a33c5` |
+| Screens / Transaction / Tron | Tron transaction parameters, fees, and Send flows with Note and Data | `8e5032e7-aefe-8046-8009-0e58114e7142` |
+| Screens / Transaction / Ethereum | Ethereum transaction parameters, fees, and Send flows with Call Data | `8e5032e7-aefe-8046-8009-0e6599490b65` |
+| Screens / Transaction / Solana | Solana transaction parameters, transfer fees, and staking fees | `8e5032e7-aefe-8046-8009-0e813fdee47f` |
+| Screens / Transaction / Bitcoin | Bitcoin transaction parameters and transfer fees | `8e5032e7-aefe-8046-8009-0e813fe06b66` |
+| Screens / Transaction / Sui | Sui transaction parameters and transfer fees | `8e5032e7-aefe-8046-8009-0e813fe13c75` |
+| Screens / Transaction / Aptos | Aptos transaction parameters and transfer fees | `8e5032e7-aefe-8046-8009-0e813fe1af65` |
 
 ## Compose with linked assets
 
-- Build screen contents from linked component instances on **Components**. Build those composites from linked **Controls** and existing composites. Put new primitives on **Controls** and give new controls and composites `Platform` values `Mac` and `iOS`. Add state axes when the UI calls for them. Use text overrides for sample content.
-- Start with the closest existing platform sheet. For Send, use the chain's `<Chain> Transaction Parameters` with `Usecase: Transfer`, the matching `Fees`, and the established sheet title and actions. The Mac `Screen Title` and `Sheet Buttons` and the iPhone `iPhone Sheet Header` and `iPhone Sheet Footer` are the relevant parts.
+- Build screens from linked composites on **Components** or the feature page that owns them. Build those composites from linked **Controls** and existing composites. Put new primitives on **Controls** and give new controls and composites `Platform` values `Mac` and `iOS`. Add state axes when the UI calls for them. Use text overrides for sample content.
+- Start with the closest existing platform sheet. For Send, use the chain's `<Chain> Transaction Parameters` with `Usecase: Transfer`, the matching `Fees`, and the established sheet title and actions. Compose Mac sheets with `Screen Title` and `Sheet Buttons`. Compose iPhone sheets with `iPhone Sheet Header` and `iPhone Sheet Footer`.
 - Use the linked Foundations icon at its native size. Keep the **Icons** templates magenta so missed tints stand out. Tint each instance in its consuming component with a linked Foundations color. Apply the tint to the painted child paths, including any strokes, and preserve the icon link and existing opacity. Add another size as a separate icon component when needed.
 - Except **MAX** and the blockchain logos (network and token icons), **Icons** templates stand for SF Symbols; the path layer carries the symbol name (e.g. `key.2.on.ring` in `localKey40`). Code renders them with `Image(systemName:)`, not asset-catalog images.
 - Apply Foundations typography with `text.applyTypography(libraryTypography)`. Match family, size, weight, and line height to the role. Use existing roles such as **Headline**, **Medium**, **Caption**, and **Small Mono**. The project uses Inter for interface text and Roboto Mono for read-only address displays where the design calls for it. For mixed emphasis, set `Text.characters` first, then apply typography and linked fills to spans with `getRange()`. The local plugin exposes `TextRange.characters` as read-only.
@@ -49,11 +56,22 @@ Use numeric rounding for displayed values. Omit comparison and approximation mar
 
 ## Edit the canvas and prototype
 
-1. Look up exact variants in the named container on **Controls** or **Components**. The local library component array may expose only one variant representative per set. Read the container's children, then use `child.component().variantProps` to select the match. Create linked copies with `component.instance()` and use `penpotUtils.createVariantContainer()` when building a new set.
+1. Look up exact variants in their owning container. The local library component array may expose only one variant representative per set. Read the container's children, then use `child.component().variantProps` to select the match. Create linked copies with `component.instance()` and use `penpotUtils.createVariantContainer()` when building a new set.
 2. Open the page before mutating it with `await penpot.openPage(page)` and verify the active page ID. Cross-page reads are useful for pulling references. Keep navigation, asset edits, screen assembly, and prototype wiring in small calls. After a timeout, inspect the current canvas before retrying.
 3. Use `penpotUtils.setParentXY()` inside fixed-layout boards. For flex boards, edit the layout properties and child sizing. Use `resize()` for geometry. Inspect `textBounds` on long titles and addresses after the layout settles.
 4. Arrange the requested boards by platform and in flow order. Put alternate states on the canvas when the user wants to see them. Preserve linked components when switching variants and limit cleanup to the requested boards and the prototype links affected by those changes.
 5. Wire prototypes after component edits with `shape.addInteraction("click", action)`. Use `navigate-to` between full boards and `open-overlay` for a modal that fits over its parent. The Address Book page uses local Transfer previews so the icon links can reach same-page targets. Component propagation can clear nested interaction overrides. Reopen the screen page and verify the source control, action type, and destination after each source update or variant swap.
+
+## Move main components between pages
+
+- The plugin API reparents within the active page. For a cross-page move, use Cut and Paste in an authenticated Penpot editor. Select the outer container to move an entire variant set. For a subset, select the exact variant boards by ID and keep the source set in place.
+- Record the component IDs, variant properties, and linked instances before cutting. Save a file version for recovery. Copy the selection first to verify the editor can populate the clipboard. After Cut, check that the source layer is gone and the clipboard still holds the intended selection before pasting. If the clipboard is empty or stale after Cut, undo Cut on the source page and confirm the masters are restored before retrying.
+- Move individual masters one at a time when splitting a set across pages. When folding fee variants into a transaction parameter set, paste into the destination set, keep each `Platform`, and assign the matching `Usecase`. Compare the moved variants against the source inventory, including any staking and revoke fees.
+- Pasting into another variant set can create extra properties. Set the intended values and remove only the properties introduced by the paste. Verify that each original component ID resolves through `component.mainInstance()` on the target page and that existing copies still resolve. Run `penpot.currentFile.validate()` for the moved shapes. If a visible master has an invalid main-instance page, cut and paste that master alone into its intended container on the destination page, then recheck its ID and validation result.
+
+## Transaction design reference
+
+Read [references/transaction-designs.md](references/transaction-designs.md) for transaction and fee ownership, shared Send conventions, Cardano’s recipient sections, Tron and Ethereum’s optional fields, and prototype scrolling.
 
 ## Address Book reference
 
