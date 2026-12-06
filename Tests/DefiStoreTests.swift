@@ -194,6 +194,47 @@ struct DefiStoreTests {
 
         #expect(plugin.refreshes.value == 2)
     }
+
+    // MARK: - New accounts
+
+    @Test func refreshRunsTheAccountsPluginsOnce() async throws {
+        let databaseService = try makeDatabaseService()
+        let account = try await account(databaseService)
+        let made = Made()
+        let scheduler = DefiScheduler(databaseService: databaseService) { account in
+            [made.add(RecordingPlugin(account: account))]
+        }
+
+        await scheduler.refresh(account)
+
+        #expect(made.plugins.map(\.refreshes.value) == [1])
+    }
+
+    /// A new account's DeFi run waits for its NFT scan this way.
+    @Test func waitingForAQueuedRefreshReturnsAfterARunStartedSinceTheRequest() async throws {
+        let databaseService = try makeDatabaseService()
+        let account = try await account(databaseService)
+        let queue = ApprovalRefreshQueue(label: "test")
+        let runs = Counter()
+        let gate = Gate()
+
+        let update: @Sendable (ReefrWallet.Account) async throws -> Void = { _ in
+            runs.increment()
+
+            if runs.value == 1 {
+                await gate.enter()
+            }
+        }
+
+        queue.enqueue(account, update: update)
+        await gate.waitUntilEntered()
+
+        async let waited: Void = queue.enqueueAndWait(account, update: update)
+        await gate.open()
+        await waited
+
+        #expect(runs.value == 2)
+    }
 }
 
 // MARK: - Fakes

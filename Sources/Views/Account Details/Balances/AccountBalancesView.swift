@@ -118,11 +118,11 @@ private struct BalanceRow: View {
             if let tokenImageName = entry.tokenImageName {
                 Image(tokenImageName)
                     .resizable()
+                    .scaledToFit()
             } else {
                 WebImageView(url: balance.token.imageURL)
             }
         }
-        .scaledToFit()
         .frame(width: isPhone ? 40 : 28, height: isPhone ? 40 : 28)
         .clipShape(Circle())
     }

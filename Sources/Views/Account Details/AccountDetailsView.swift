@@ -186,6 +186,14 @@ extension AccountDetailsView: View {
                     .tag(AccountTab.approvals)
                 }
 
+                if account.blockchain.supportsCustomTokens {
+                    AccountTokensView(account)
+                        .tabItem {
+                            Label(.accountDetailsTokens, systemImage: AccountTab.tokens.systemImage)
+                        }
+                        .tag(AccountTab.tokens)
+                }
+
                 if account.blockchain.supportsNFTs {
                     VStack(spacing: 0) {
                         if tab == .nfts {
@@ -208,14 +216,6 @@ extension AccountDetailsView: View {
                         Label(.accountDetailsDefi, systemImage: AccountTab.defi.systemImage)
                     }
                     .tag(AccountTab.defi)
-                }
-
-                if account.blockchain.supportsCustomTokens {
-                    AccountTokensView(account)
-                        .tabItem {
-                            Label(.accountDetailsTokens, systemImage: AccountTab.tokens.systemImage)
-                        }
-                        .tag(AccountTab.tokens)
                 }
 
                 if let staking {
@@ -717,16 +717,16 @@ private extension AccountDetailsView {
             tabs.append(.approvals)
         }
 
+        if account.blockchain.supportsCustomTokens {
+            tabs.append(.tokens)
+        }
+
         if account.blockchain.supportsNFTs {
             tabs.append(.nfts)
         }
 
         if defi.isVisible {
             tabs.append(.defi)
-        }
-
-        if account.blockchain.supportsCustomTokens {
-            tabs.append(.tokens)
         }
 
         if account.blockchain.supportsStaking {

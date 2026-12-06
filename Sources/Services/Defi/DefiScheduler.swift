@@ -61,6 +61,15 @@ actor DefiScheduler {
 
     // MARK: - Runs
 
+    /// Refreshes `account`'s plugins once, e.g. right after it's added.
+    func refresh(_ account: Account) async {
+        await RequestLane.$current.withValue(.balances) {
+            for plugin in plugins(for: account) {
+                await run(plugin)
+            }
+        }
+    }
+
     /// Refreshes every account's plugins once.
     func runAll() async {
         let accounts: [Account]

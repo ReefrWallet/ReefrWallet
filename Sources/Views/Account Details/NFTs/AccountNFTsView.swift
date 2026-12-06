@@ -31,7 +31,7 @@ struct AccountNFTsView: View {
             .accessibilityIdentifier("account-nfts-count")
             .accessibilityHidden(!showsCount)
             .task { await model.observe() }
-            .task { await model.refresh() }
+            .onAppear { model.refresh() }
 
         if model.isSui {
             AccountCountLabel(text: String(localized: .nftsSuiCaption))
@@ -59,7 +59,7 @@ struct AccountNFTsView: View {
                 .padding(.bottom, 8)
             }
             .task { await model.observe() }
-            .task { await model.refresh() }
+            .onAppear { model.refresh() }
             #endif
             .confirmationDialog(
                 Text(.nftsForgetTitle),

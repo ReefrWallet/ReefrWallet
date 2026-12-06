@@ -12,7 +12,6 @@ import SwiftUI
 @Observable
 final class AccountNFTsModel {
     private(set) var isLoaded = false
-    private(set) var isRefreshing = false
     private(set) var nfts: [NFT] = []
     var selection: NFT.ID?
 
@@ -58,19 +57,9 @@ final class AccountNFTsModel {
         }
     }
 
-    func refresh() async {
-        guard isCovered, !isRefreshing else {
-            return
-        }
-
-        isRefreshing = true
-        defer { isRefreshing = false }
-
-        do {
-            try await nftService.refresh(account)
-        } catch {
-            printError("\(account.name) NFTs: \(error)")
-        }
+    /// Queues a scan that outlives the view, so leaving the tab doesn't cancel it.
+    func refresh() {
+        nftService.enqueueRefresh(account)
     }
 
     func forgetUnconfirmedSend(_ nft: NFT) async {
