@@ -98,12 +98,14 @@ private actor TokenImageCache {
 }
 
 private extension WebImageView {
+    /// Square, so callers' `scaledToFit()` doesn't narrow it; an image rather than text keeps list separators aligned.
     var placeholderView: some View {
         ZStack(alignment: .center) {
             Color.secondary
 
-            Text("?")
+            Image(systemName: "questionmark")
                 .style(.largeHeader, foreground: .secondary)
         }
+        .aspectRatio(1, contentMode: .fit)
     }
 }
