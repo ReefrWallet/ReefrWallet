@@ -74,6 +74,17 @@ actor NFTService {
         }
     }
 
+    /// Like ``enqueueRefresh(_:)``, but returns once the queued refresh is done.
+    nonisolated func enqueueRefreshAndWait(_ account: Account) async {
+        guard isCovered(account) else {
+            return
+        }
+
+        await queue.enqueueAndWait(account) { [self] account in
+            try await refresh(account)
+        }
+    }
+
     /// Resolves unconfirmed sends, scans with the first source that completes,
     /// commits the snapshot and resolves missing metadata.
     func refresh(_ account: Account) async throws {

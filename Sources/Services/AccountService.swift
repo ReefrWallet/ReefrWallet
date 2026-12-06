@@ -328,7 +328,8 @@ final class AccountService {
         return insertion
     }
 
-    /// Receive-address rows, sync, approvals and balances for a committed account.
+    /// Receive-address rows, sync, approvals, balances, NFTs and DeFi for a committed account.
+    /// DeFi waits for the NFT scan, since Uniswap V3 positions come from it.
     private func startServices(for account: Account) async {
         if account.blockchain.supportsReceiveAddresses {
             try? await ReceiveAddressService(databaseService: databaseService).ensureBaseRow(for: account)
@@ -343,6 +344,9 @@ final class AccountService {
             } catch {
                 printError("Cannot update balances: \(error)")
             }
+
+            await DI.injectOrFail(NFTService.self).enqueueRefreshAndWait(account)
+            await DI.injectOrFail(DefiScheduler.self).refresh(account)
         }
     }
 
