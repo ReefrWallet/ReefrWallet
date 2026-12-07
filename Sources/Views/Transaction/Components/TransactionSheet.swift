@@ -49,6 +49,7 @@ struct TransactionSheet<Parameters: View, Fees: View>: View {
                 fees
             }
             .padding(.horizontal, 20)
+            .padding(.bottom, 20)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)
