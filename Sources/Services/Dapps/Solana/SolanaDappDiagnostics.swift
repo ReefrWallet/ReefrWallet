@@ -37,6 +37,12 @@ enum SolanaDappDiagnostics {
 #endif
     }
 
+    /// The `Program log:` lines of the last (failing) top-level instruction.
+    private static func failingLogs(_ logs: [String]) -> [String] {
+        let start = logs.lastIndex { $0.hasSuffix(" invoke [1]") } ?? logs.startIndex
+        return logs[start...].filter { $0.hasPrefix("Program log:") }
+    }
+
     private static func follow(signature: String, recentBlockhash: Data, client: SolanaRPCClient) async {
         let deadline = Date().addingTimeInterval(timeout)
 
@@ -46,8 +52,7 @@ enum SolanaDappDiagnostics {
             do {
                 switch try await client.transactionOutcome(signature: signature, recentBlockhash: recentBlockhash) {
                 case let .failed(error, logs):
-                    let errorLogs = logs.filter { $0.contains("Error") || $0.contains("failed") }
-                    Logger.error("Solana dapp tx \(signature) failed on-chain: \(error)\n\(errorLogs.joined(separator: "\n"))")
+                    Logger.error("Solana dapp tx \(signature) failed on-chain: \(error)\n\(failingLogs(logs).joined(separator: "\n"))")
                     return
                 case .notFound(blockhashValid: false):
                     Logger.error("Solana dapp tx \(signature) expired: blockhash no longer valid, never landed")
