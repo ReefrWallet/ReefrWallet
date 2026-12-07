@@ -83,10 +83,7 @@ extension TransferParametersView: View {
                     }
                 }
             } else if let draft = $drafts.first {
-                // Penpot drops the title above the Data section.
-                ParameterSection(
-                    account.blockchain.supportsTransferCallData ? nil : String(localized: .transferParametersTransfer)
-                ) {
+                ParameterSection {
                     FromRow(account: account)
                     recipientRows(draft)
                 }

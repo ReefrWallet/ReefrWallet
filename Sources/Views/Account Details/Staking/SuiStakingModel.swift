@@ -172,10 +172,6 @@ final class SuiStakingModel {
     }
 
     /// `Next epoch in about 6 h`: Sui epochs last a day. `nil` when the node reported no timing.
-    func nextEpochText(now: Date = Date()) -> String? {
-        details.flatMap { Self.nextEpochText(details: $0, now: now) }
-    }
-
     nonisolated static func nextEpochText(details: SuiStakingDetails, now: Date) -> String? {
         guard let next = details.nextEpochDate else {
             return nil

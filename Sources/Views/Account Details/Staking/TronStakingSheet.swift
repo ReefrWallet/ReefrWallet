@@ -109,21 +109,21 @@ private extension TronStakingSheet {
     var parameters: some View {
         switch kind {
         case .cancelUnstaking:
-            section(.tronStakingGroupCancel, note: .tronStakingNoteCancel) {
+            section(note: .tronStakingNoteCancel) {
                 FromRow(account: model.account)
                 amountRow(model.pendingUnstakeTotal())
                 valueRow(model.pendingUnstakeTotal())
             }
 
         case .claim:
-            section(.tronStakingSummaryRewards, note: .tronStakingNoteClaim) {
+            section(note: .tronStakingNoteClaim) {
                 FromRow(account: model.account)
                 amountRow(model.state?.rewards ?? 0)
                 valueRow(model.state?.rewards ?? 0)
             }
 
         case .stake:
-            section(.tronStakingGroupStake, note: .tronStakingNoteStake) {
+            section(note: .tronStakingNoteStake) {
                 FromRow(account: model.account)
                 balanceRow(String(localized: .tronStakingRowAvailable), balance)
                 resourceRow
@@ -131,7 +131,7 @@ private extension TronStakingSheet {
             }
 
         case .unstake:
-            section(.tronStakingGroupUnstake, note: .tronStakingNoteUnstake) {
+            section(note: .tronStakingNoteUnstake) {
                 FromRow(account: model.account)
                 balanceRow(String(localized: .tronStakingSummaryStaked), model.state?.staked(for: resource) ?? 0)
                 resourceRow
@@ -140,10 +140,7 @@ private extension TronStakingSheet {
             }
 
         case .vote:
-            ParameterSection(
-                String(localized: .tronStakingVote),
-                footer: String(localized: .tronStakingNoteVote(TronStakingService.maxRepresentatives))
-            ) {
+            ParameterSection(footer: String(localized: .tronStakingNoteVote(TronStakingService.maxRepresentatives))) {
                 FromRow(account: model.account)
                 remainingVotesRow
                 ForEach(selected) { representative in
@@ -161,7 +158,7 @@ private extension TronStakingSheet {
             }
 
         case .withdraw:
-            section(.tronStakingGroupWithdraw, note: .tronStakingNoteWithdraw) {
+            section(note: .tronStakingNoteWithdraw) {
                 FromRow(account: model.account)
                 amountRow(model.withdrawable())
                 valueRow(model.withdrawable())
@@ -169,12 +166,8 @@ private extension TronStakingSheet {
         }
     }
 
-    func section(
-        _ title: LocalizedStringResource,
-        note: LocalizedStringResource,
-        @ViewBuilder rows: () -> some View
-    ) -> some View {
-        ParameterSection(title.string, footer: note.string) {
+    func section(note: LocalizedStringResource, @ViewBuilder rows: () -> some View) -> some View {
+        ParameterSection(footer: note.string) {
             rows()
         }
     }

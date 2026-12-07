@@ -144,7 +144,7 @@ private extension SolanaStakingSheet {
     var parameters: some View {
         switch kind {
         case .stake:
-            ParameterSection(String(localized: .solanaStakingGroupStake), footer: stakeNote) {
+            ParameterSection(footer: stakeNote) {
                 FromRow(account: model.account)
                 ParameterRow(
                     String(localized: .tronStakingRowAvailable),
@@ -158,14 +158,14 @@ private extension SolanaStakingSheet {
             }
 
         case .unstake:
-            ParameterSection(String(localized: .solanaStakingGroupUnstake), footer: unstakeNote) {
+            ParameterSection(footer: unstakeNote) {
                 FromRow(account: model.account)
                 accountList
                 unstakeTotals
             }
 
         case .withdraw:
-            ParameterSection(String(localized: .solanaStakingGroupWithdraw), footer: withdrawNote) {
+            ParameterSection(footer: withdrawNote) {
                 FromRow(account: model.account)
                 accountList
                 ParameterRow(String(localized: .tronStakingWithdraw), value: SolanaStakingFormat.sol(selectedLamports))
@@ -317,7 +317,7 @@ private extension SolanaStakingSheet {
     }
 
     func outcomeSection(_ outcome: SolanaStakingSheetOutcome) -> some View {
-        ParameterSection(String(localized: .solanaStakingGroupTransaction), footer: outcomeNote(outcome)) {
+        ParameterSection(footer: outcomeNote(outcome)) {
             FromRow(account: model.account)
 
             if let action = action ?? prepared?.action {

@@ -308,11 +308,9 @@ private extension TransactionFeesView {
     var footer: String? {
         switch blockchain {
         case .cardano where cardanoStaking != nil:
-            warning ?? String(localized: .cardanoStakingFeesNote)
+            warning
         case .cardano:
             warning ?? String(localized: .transactionFeesFeeSizeNote)
-        case .sui where isSuiStaking:
-            warning ?? String(localized: .suiStakingNoteFees)
         case .tron:
             tronFooter
         case .ton where isTonJetton:
@@ -343,7 +341,7 @@ private extension TransactionFeesView {
             warning == nil ? .secondary : .caution
         case .cardano:
             warning == nil ? .secondary : .caution
-        case .sui where isSuiStaking, .ton where isTonJetton, .tron:
+        case .ton where isTonJetton, .tron:
             warning == nil ? .secondary : .caution
         default:
             .caution

@@ -2250,18 +2250,6 @@
         }
       }
     },
-    "cardanoStaking.feesNote" : {
-      "comment" : "Fees footnote",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The deposit is refunded when you stop staking."
-          }
-        }
-      }
-    },
     "cardanoStaking.feesRefund" : {
       "comment" : "Fees: refund and withdrawn rewards received",
       "extractionState" : "manual",
@@ -2270,18 +2258,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Refund"
-          }
-        }
-      }
-    },
-    "cardanoStaking.groupStake" : {
-      "comment" : "Stake sheet group header",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stake ADA"
           }
         }
       }
@@ -6087,54 +6063,6 @@
         }
       }
     },
-    "solanaStaking.group.stake" : {
-      "comment" : "Sheet section",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stake SOL"
-          }
-        }
-      }
-    },
-    "solanaStaking.group.transaction" : {
-      "comment" : "Outcome sheet section",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Transaction"
-          }
-        }
-      }
-    },
-    "solanaStaking.group.unstake" : {
-      "comment" : "Sheet section",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unstake SOL"
-          }
-        }
-      }
-    },
-    "solanaStaking.group.withdraw" : {
-      "comment" : "Sheet section",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Withdraw SOL"
-          }
-        }
-      }
-    },
     "solanaStaking.nextEpoch" : {
       "comment" : "Time to the next epoch boundary, approximate",
       "extractionState" : "manual",
@@ -7143,42 +7071,6 @@
         }
       }
     },
-    "suiStaking.group.stake" : {
-      "comment" : "Stake sheet group",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stake SUI"
-          }
-        }
-      }
-    },
-    "suiStaking.group.transaction" : {
-      "comment" : "Outcome group",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Transaction"
-          }
-        }
-      }
-    },
-    "suiStaking.group.unstake" : {
-      "comment" : "Unstake sheet group",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unstake SUI"
-          }
-        }
-      }
-    },
     "suiStaking.kind.unstakePartial" : {
       "comment" : "Unresolved transaction: what it does",
       "extractionState" : "manual",
@@ -7203,14 +7095,14 @@
         }
       }
     },
-    "suiStaking.note.fees" : {
-      "comment" : "Fees footer",
+    "suiStaking.note.commission" : {
+      "comment" : "SuiStakingSheet: the validator's commission, e.g. 5%",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The fee after the storage rebate, paid from your SUI."
+            "value" : "The validator keeps %@ of rewards as commission."
           }
         }
       }
@@ -7223,30 +7115,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This stake is too small to split: each part must be at least %@. Unstake it in full."
-          }
-        }
-      }
-    },
-    "suiStaking.note.gasLeft" : {
-      "comment" : "Stake note",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You will have %@ left for gas; you may need to top up to unstake."
-          }
-        }
-      }
-    },
-    "suiStaking.note.keepsReserve" : {
-      "comment" : "Stake note",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MAX keeps about %@ for gas to unstake."
           }
         }
       }
@@ -7282,7 +7150,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Minimum %@. Earning starts with the next epoch. There is no cooldown when you unstake."
+            "value" : "Minimum %@. There is no cooldown when you unstake."
           }
         }
       }
@@ -9107,54 +8975,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Only Bandwidth and Energy can be staked."
-          }
-        }
-      }
-    },
-    "tronStaking.groupCancel" : {
-      "comment" : "Cancel Unstaking sheet section title",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pending TRX"
-          }
-        }
-      }
-    },
-    "tronStaking.groupStake" : {
-      "comment" : "Stake sheet section title",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stake TRX"
-          }
-        }
-      }
-    },
-    "tronStaking.groupUnstake" : {
-      "comment" : "Unstake sheet section title",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unstake TRX"
-          }
-        }
-      }
-    },
-    "tronStaking.groupWithdraw" : {
-      "comment" : "Withdraw sheet section title",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unstaked TRX"
           }
         }
       }

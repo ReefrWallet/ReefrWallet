@@ -136,7 +136,7 @@ private extension SuiStakingSheet {
     var parameters: some View {
         switch kind {
         case .stake:
-            ParameterSection(String(localized: .suiStakingGroupStake), footer: stakeNote) {
+            ParameterSection(footer: stakeNote) {
                 FromRow(account: model.account)
                 ParameterRow(
                     String(localized: .tronStakingRowAvailable),
@@ -146,13 +146,6 @@ private extension SuiStakingSheet {
 
                 validatorRow
 
-                if let validator {
-                    ParameterRow(
-                        String(localized: .suiStakingRowValidator),
-                        value: String(localized: .suiStakingCommission(SuiValidatorPicker.commissionText(validator)))
-                    )
-                }
-
                 amountField(isEnabled: true)
 
                 if let left = prepared?.leftForGas {
@@ -161,7 +154,7 @@ private extension SuiStakingSheet {
             }
 
         case .unstake:
-            ParameterSection(String(localized: .suiStakingGroupUnstake), footer: unstakeNote) {
+            ParameterSection(footer: unstakeNote) {
                 FromRow(account: model.account)
                 stakeList
                 unstakeTotals
@@ -288,7 +281,7 @@ private extension SuiStakingSheet {
     }
 
     func outcomeSection(_ outcome: SuiStakingSheetOutcome) -> some View {
-        ParameterSection(String(localized: .suiStakingGroupTransaction), footer: outcomeNote(outcome)) {
+        ParameterSection(footer: outcomeNote(outcome)) {
             FromRow(account: model.account)
 
             if let action = action ?? prepared?.action {
@@ -365,16 +358,11 @@ extension SuiStakingSheet {
 
     var stakeNote: String {
         let minimum = String(localized: .suiStakingNoteStake(SuiStakingFormat.sui(SuiStakingFramework.minimumStake)))
-        var parts = [minimum, model.nextEpochText().map { "\($0)." }]
-
-        if let left = prepared?.leftForGas, left < SuiStakingFunding.unstakeReserve {
-            parts.append(String(localized: .suiStakingNoteGasLeft(SuiStakingFormat.sui(left))))
-        } else {
-            let reserve = SuiStakingFormat.sui(SuiStakingFunding.unstakeReserve)
-            parts.append(String(localized: .suiStakingNoteKeepsReserve(reserve)))
+        let commission = validator.map {
+            String(localized: .suiStakingNoteCommission(SuiValidatorPicker.commissionText($0)))
         }
 
-        return parts.compactMap { $0 }.joined(separator: " ")
+        return [minimum, commission].compactMap(\.self).joined(separator: " ")
     }
 
     var unstakeNote: String {

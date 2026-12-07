@@ -32,7 +32,6 @@ struct SuiValidatorPicker: View {
                 accessibilityId: "validators-search-field"
             ),
             scrollsContent: isIOS,
-            note: isIOS ? nil : String(localized: .suiStakingNoteValidators),
             onCancel: onCancel,
             onConfirm: onDone,
             accessibilityIds: .init(confirm: "validators-done-button", title: "validators-sheet-title")
