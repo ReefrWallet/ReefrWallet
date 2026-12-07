@@ -264,7 +264,12 @@ private extension FeeEstimationService {
         let recipientAddress = try EthereumAddress(string: recipient)
 
         guard !token.isNativeToken else {
-            return try await estimateFees(to: recipientAddress, value: amount, data: callData ?? Data(), account: account)
+            return try await estimateFees(
+                to: recipientAddress,
+                value: amount,
+                data: callData ?? Data(),
+                account: account
+            )
         }
 
         guard let tokenAddress = token.address else {

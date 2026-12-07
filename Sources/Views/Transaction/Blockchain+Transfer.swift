@@ -8,7 +8,7 @@
 import WalletKit
 
 extension Blockchain {
-    /// Whether a transfer can carry call data (Penpot: Screens / Transaction / Ethereum, Tron).
+    /// Whether a transfer can carry call data.
     var supportsTransferCallData: Bool {
         switch self {
         case .evm, .tron:
@@ -18,7 +18,7 @@ extension Blockchain {
         }
     }
 
-    /// Whether a transfer can carry a note (Penpot: Screens / Transaction / Tron).
+    /// Whether a transfer can carry a note.
     var supportsTransferNote: Bool {
         if case .tron = self {
             return true
