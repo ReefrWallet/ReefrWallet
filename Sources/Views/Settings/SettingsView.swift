@@ -79,10 +79,13 @@ private extension SettingsView {
     var generalRow: some View {
         Label {
             Text(.settingsGeneral)
-                .style(isIOS ? .large : .medium)
+                .style(isIOS ? .large : nil)
         } icon: {
             Image(systemName: "gearshape.fill")
+                .resizable()
+                .scaledToFit()
                 .foregroundStyle(.secondary)
+                .frame(width: SettingsBlockchainRow.logoSize, height: SettingsBlockchainRow.logoSize)
         }
     }
 
@@ -124,19 +127,24 @@ private extension SettingsView {
 
 /// Logo, "Sui Mainnet", and how many accounts the chain has.
 struct SettingsBlockchainRow: View {
+    /// Matches the main sidebar's logos on Mac.
+    static let logoSize: CGFloat = isIOS ? 20 : 16
+
     let blockchain: Blockchain
     let accountCount: Int
 
     var body: some View {
-        HStack(spacing: isIOS ? 12 : 8) {
-            blockchain.logoImage
-                .resizable()
-                .scaledToFit()
-                .frame(width: isIOS ? 20 : 16, height: isIOS ? 20 : 16)
-
-            Text(verbatim: blockchain.displayName)
-                .style(isIOS ? .large : .medium, foreground: .phoneLabel)
-                .lineLimit(1)
+        HStack(spacing: 4) {
+            Label {
+                Text(verbatim: blockchain.displayName)
+                    .style(isIOS ? .large : nil, foreground: .phoneLabel)
+                    .lineLimit(1)
+            } icon: {
+                blockchain.logoImage
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: Self.logoSize, height: Self.logoSize)
+            }
 
             Spacer()
 
