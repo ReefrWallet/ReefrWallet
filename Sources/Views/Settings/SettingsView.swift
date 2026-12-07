@@ -39,12 +39,12 @@ struct SettingsView: View {
                     blockchainRows
                 }
             }
-            .navigationSplitViewColumnWidth(min: 180, ideal: 200, max: 260)
+            .navigationSplitViewColumnWidth(min: 200, ideal: 230, max: 280)
             .toolbar(removing: .sidebarToggle)
         } detail: {
             page(selection ?? .general)
         }
-        .frame(minWidth: 680, idealWidth: 720, minHeight: 480, idealHeight: 560)
+        .frame(minWidth: 720, idealWidth: 760, minHeight: 480, idealHeight: 560)
         #else
         NavigationStack {
             List {
