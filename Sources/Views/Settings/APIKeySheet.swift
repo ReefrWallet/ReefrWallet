@@ -277,7 +277,7 @@ struct SettingsFootnote: View {
     }
 }
 
-/// A Mac settings page: the form scrolls under its header's material. iOS shows the form alone.
+/// A Mac settings page: the form scrolls under its header's glass bar. iOS shows the form alone.
 struct SettingsPageLayout<Header: View, Content: View>: View {
     private let header: Header
     private let content: Content
@@ -290,13 +290,12 @@ struct SettingsPageLayout<Header: View, Content: View>: View {
     var body: some View {
         #if os(macOS)
         content
-            .safeAreaInset(edge: .top, spacing: 0) {
+            .statusBar(edge: .top) {
                 header
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 28)
                     .padding(.top, 20)
                     .padding(.bottom, 12)
-                    .background(.regularMaterial)
             }
         #else
         content

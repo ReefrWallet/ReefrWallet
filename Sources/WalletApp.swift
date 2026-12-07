@@ -118,6 +118,7 @@ import WalletKit
         Settings {
             SettingsView()
         }
+        .windowResizability(.contentMinSize)
         .modelContainer(databaseService.modelContainer)
 #else
         WindowGroup {

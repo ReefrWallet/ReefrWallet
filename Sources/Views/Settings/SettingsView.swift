@@ -44,7 +44,7 @@ struct SettingsView: View {
         } detail: {
             page(selection ?? .general)
         }
-        .frame(minWidth: 720, idealWidth: 760, minHeight: 480, idealHeight: 560)
+        .frame(minWidth: 720, idealWidth: 760, maxWidth: .infinity, minHeight: 480, idealHeight: 560, maxHeight: .infinity)
         #else
         NavigationStack {
             List {
