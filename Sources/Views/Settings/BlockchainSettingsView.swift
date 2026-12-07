@@ -224,18 +224,23 @@ private extension BlockchainSettingsView {
                         Button {
                             isExplorerSheetPresented = true
                         } label: {
-                            HStack(spacing: 6) {
-                                explorerLabel
+                            VStack(alignment: .leading, spacing: 2) {
+                                HStack(spacing: 6) {
+                                    Text(.settingsPreferredExplorer)
+                                        .foregroundStyle(Color.phoneLabel)
 
-                                Spacer(minLength: 8)
+                                    Spacer(minLength: 8)
 
-                                Text(verbatim: explorer.wrappedValue.name)
-                                    .foregroundStyle(Color.phoneSecondaryLabel)
-                                    .lineLimit(1)
-                                    .fixedSize()
+                                    Text(verbatim: explorer.wrappedValue.name)
+                                        .foregroundStyle(Color.phoneSecondaryLabel)
+                                        .lineLimit(1)
 
-                                Image(systemName: "chevron.right")
-                                    .style(.smallIcon, foreground: .phoneSecondaryLabel)
+                                    Image(systemName: "chevron.right")
+                                        .style(.smallIcon, foreground: .phoneSecondaryLabel)
+                                }
+
+                                Text(.settingsPreferredExplorerNote)
+                                    .style(.caption, foreground: .phoneSecondaryLabel)
                             }
                             .contentShape(Rectangle())
                         }
@@ -507,8 +512,6 @@ private struct ExplorerSheet: View {
                     }
                     .buttonStyle(.plain)
                 }
-            } footer: {
-                Text(.settingsPreferredExplorerNote)
             }
         }
         .phoneSheet(.settingsPreferredExplorer, onCancel: { dismiss() })

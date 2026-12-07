@@ -219,16 +219,16 @@ extension SidebarView: View {
         }
         .toolbar {
 #if os(iOS)
-            if isListEditing {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        presentSheet?(.settings)
-                    } label: {
-                        Label(.commonSettings, systemImage: "gearshape")
-                    }
-                    .sheetSource(PresentedSheet.settings.id)
+            ToolbarItem(placement: .topBarLeading) {
+                Button {
+                    presentSheet?(.settings)
+                } label: {
+                    Label(.commonSettings, systemImage: "gearshape")
                 }
+                .sheetSource(PresentedSheet.settings.id)
+            }
 
+            if isListEditing {
                 ToolbarItem(placement: .topBarTrailing) {
                     if isPhone {
                         doneButton.buttonStyle(.borderedProminent)

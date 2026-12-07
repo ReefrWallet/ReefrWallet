@@ -14,9 +14,6 @@ import WalletKit
 // MARK: - AddAccountView
 
 struct AddAccountView {
-    /// Whether the key store is picked in the sheet rather than fixed by the caller.
-    private let allowsKeyStoreChoice: Bool
-
     @Query private var keyStoreModels: [KeyStoreModel]
 
     @State private var keyStore: KeyStore
@@ -53,10 +50,9 @@ struct AddAccountView {
     private let accountService = DI.injectOrFail(AccountService.self)
 
     /// - Parameters:
-    ///   - keyStore: The key store to add to; `nil` lets the user pick one, the default first.
+    ///   - keyStore: The key store to preselect; `nil` picks the first that supports `blockchain`.
     ///   - blockchain: The network to preselect.
     init(keyStore: KeyStore? = nil, blockchain: Blockchain? = nil) {
-        allowsKeyStoreChoice = keyStore == nil
         _keyStoreModels = Query(sort: \KeyStoreModel.name)
 
         let keyStore = keyStore ?? Self.placeholderKeyStore
@@ -117,9 +113,7 @@ extension AddAccountView: View {
         .onAppear(perform: selectDefaultKeyStore)
         .task {
             // The watch-only key store is created on first use; list it as a choice.
-            if allowsKeyStoreChoice {
-                _ = try? await DI.injectOrFail(DatabaseService.self).watchOnlyKeyStore()
-            }
+            _ = try? await DI.injectOrFail(DatabaseService.self).watchOnlyKeyStore()
         }
         .onChange(of: selectedBlockchain, initial: true) { _, newValue in
             didSelectBlockchain(newValue)
@@ -199,9 +193,7 @@ private extension AddAccountView {
     var accountForm: some View {
         Form {
             Section {
-                if allowsKeyStoreChoice {
-                    keyStorePicker
-                }
+                keyStorePicker
 
                 blockchainPicker
 
@@ -285,9 +277,7 @@ private extension AddAccountView {
     var phoneForm: some View {
         Form {
             Section {
-                if allowsKeyStoreChoice {
-                    keyStorePicker
-                }
+                keyStorePicker
 
                 blockchainPicker
 
@@ -832,7 +822,7 @@ private extension AddAccountView {
 
     /// Picks the first key store that supports the preferred chain.
     func selectDefaultKeyStore() {
-        guard allowsKeyStoreChoice, keyStore.id == nil else {
+        guard keyStore.id == nil else {
             return
         }
 
