@@ -18,15 +18,6 @@ struct SettingsAccountEntry: Identifiable {
     let id: PersistentIdentifier
     let isWatchOnly: Bool
     let keyStoreName: String
-
-    /// As much of the address as the design shows: `0x9146…B18E`, `bc1q8f5k…s9y6`, `TQ9w…G8xy`.
-    var shortAddress: String {
-        switch account.blockchain {
-        case .bitcoin, .cardano: account.displayAddress.shortened(prefix: 8)
-        case .aptos, .evm, .sui: account.displayAddress.shortened()
-        case .solana, .ton, .tron: account.displayAddress.shortened(prefix: 4)
-        }
-    }
 }
 
 // MARK: - BlockchainSettingsView
@@ -315,11 +306,14 @@ private extension BlockchainSettingsView {
                     HStack {
                         Text(verbatim: entry.keyStoreName)
                             .style(.caption, foreground: .phoneSecondaryLabel)
+                            .layoutPriority(1)
 
                         Spacer()
 
-                        Text(verbatim: entry.shortAddress)
+                        Text(verbatim: entry.account.displayAddress)
                             .style(.phoneMono, foreground: .phoneSecondaryLabel)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
                     }
                 }
 
@@ -404,8 +398,10 @@ private extension BlockchainSettingsView {
                     }
 
                     TableColumn(.addressBookAddress) { entry in
-                        Text(verbatim: entry.shortAddress)
+                        Text(verbatim: entry.account.displayAddress)
                             .style(.smallMono)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
                             .help(entry.account.displayAddress)
                     }
                 }
