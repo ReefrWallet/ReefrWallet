@@ -98,7 +98,7 @@ private struct BalanceRow: View {
                     }
 
                     HStack {
-                        Text(.accountDetailsUnitPrice(balance.token.displaySymbol ?? balance.token.displayName, entry.displayUSDPrice))
+                        Text("\(entry.displayUSDPrice) US$")
                             .lineLimit(1)
                             .truncationMode(.middle)
 

@@ -318,18 +318,6 @@
         }
       }
     },
-    "accountDetails.unitPrice" : {
-      "comment" : "BalanceRow",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 %1$@ = %2$@"
-          }
-        }
-      }
-    },
     "accountDiscovery.addAccounts" : {
       "comment" : "AccountDiscoveryView",
       "extractionState" : "manual",
