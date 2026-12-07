@@ -1,16 +1,24 @@
 import Foundation
+import WalletKit
 import XCTest
 
-/// Verifies that adding a watch-only Tron mainnet account backfills its
+/// Verifies that adding a watch-only Tron Nile account backfills its
 /// TRC-20 token balances and transaction history from live TronGrid data.
+/// Uses account 0 of `REEFR_TESTNET_MNEMONIC`, which holds Nile TRX and USDT.
 @MainActor
 final class WatchOnlyTronAccountUITests: XCTestCase {
-    private let address = "TLKxBRw8TgeRYanFaML1D4LeVrv2HND22c"
+    private var address = ""
     private var app: XCUIApplication!
 
     override func setUpWithError() throws {
         continueAfterFailure = false
         try requireASCIIKeyboardLayout()
+
+        let mnemonic = ProcessInfo.processInfo.environment["REEFR_TESTNET_MNEMONIC"] ?? ""
+        try XCTSkipIf(mnemonic.isEmpty, "Set REEFR_TESTNET_MNEMONIC to watch its Nile account.")
+        let path = try DerivationPath(string: "m/44'/195'/0'/0/0")
+        let key = try Mnemonic.fromPhrase(mnemonic).toSeed().masterKey(curve: .secp256k1).derive(path).privateKey()
+        address = try TronPKeySigner(network: .testnet, privateKey: key, derivationPath: path).address().string
 
         app = XCUIApplication(bundleIdentifier: "xyz.reefr.wallet")
         app.launchArguments = ["--test"]
@@ -24,14 +32,14 @@ final class WatchOnlyTronAccountUITests: XCTestCase {
         app = nil
     }
 
-    func testWatchOnlyMainnetAccountShowsTokenBalancesAndTransactions() {
+    func testWatchOnlyNileAccountShowsTokenBalancesAndTransactions() {
         app.launch()
         app.activate()
         XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 10))
 
         addWatchOnlyTronAccount()
 
-        let account = app.firstDescendant(withIdentifier: "sidebar-account-label-Tron #1")
+        let account = app.firstDescendant(withIdentifier: "sidebar-account-label-Nile #1")
         XCTAssertTrue(account.waitForExistence(timeout: 20))
         account.click()
 
@@ -58,8 +66,11 @@ private extension WatchOnlyTronAccountUITests {
         blockchainPicker.click()
         app.menuItems["Tron"].click()
 
-        // Tron mainnet is the first entry in the network picker, so selecting
-        // the blockchain above already leaves it selected.
+        let networkPicker = app.popUpButtons["add-account-network-picker"]
+        XCTAssertTrue(networkPicker.waitForExistence(timeout: 10))
+        networkPicker.click()
+        app.menuItems["Nile"].click()
+
         let addressField = app.firstDescendant(withIdentifier: "add-account-watch-address-field")
         XCTAssertTrue(addressField.waitForExistence(timeout: 10))
         addressField.click()
@@ -81,7 +92,7 @@ private extension WatchOnlyTronAccountUITests {
         let balancesContent = app.firstDescendant(withIdentifier: "account-balances-content")
         XCTAssertTrue(
             balancesContent.waitForExistence(timeout: 10),
-            "Expected the Tron mainnet watch-only account to display balances."
+            "Expected the Tron Nile watch-only account to display balances."
         )
 
         let visibleBalances = app.descendants(matching: .any)

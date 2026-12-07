@@ -137,7 +137,8 @@ private let iosUITestExclusions: [String] = [
     "TronTRXTransferUITests.swift",
     "TronUSDTTransferUITests.swift",
     "UniswapConnectionUITests.swift",
-    "WatchOnlySuiAccountUITests.swift"
+    "WatchOnlySuiAccountUITests.swift",
+    "WatchOnlyTronAccountUITests.swift"
 ]
 
 private let iosUITests: Target = .target(

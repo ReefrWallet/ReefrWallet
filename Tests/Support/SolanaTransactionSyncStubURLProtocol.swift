@@ -1,8 +1,10 @@
 import Foundation
 
 final class SolanaTransactionSyncStubURLProtocol: URLProtocol, @unchecked Sendable {
-    static let owner = "EughZHHocZurATvg543M3w3PdT177yfgmLuxL2G4CRWD"
-    static let signature = "32ZRJJGrrmjCyMKyMrSqvWSiNSPWfwq6yLUjwkeUFZXbymyzDDSjxVxDofwfGSCAHwitDQAhxkg6mJJWCfJhqhpV"
+    static let owner = (try? TestnetAddresses.solana(0)) ?? ""
+    static let sender = (try? TestnetAddresses.solana(1)) ?? ""
+    /// Synthetic, not on chain.
+    static let signature = "3VNAzFuLV7Y4ANo23yX2M2HkV17Ec373eiFXgVNvg7utY3RnUp78bx93XATFB6gG7wTS3Psri7K2DoEtRe84mjZm"
 
     private static let lock = NSLock()
     private static var transactionRequestCount = 0
@@ -91,7 +93,7 @@ private extension SolanaTransactionSyncStubURLProtocol {
             }
 
             return json("""
-            {"jsonrpc":"2.0","id":1,"result":{"slot":10,"blockTime":1794231827,"transaction":{"message":{"accountKeys":[{"pubkey":"yhVjQ8ev2dk8NjWY53QiKPdxhTaC4BbqMTuBEXoiMcy","signer":true},{"pubkey":"\(owner)","signer":false}],"instructions":[]}},"meta":{"err":null,"fee":5000,"preBalances":[0,0],"postBalances":[0,10000],"preTokenBalances":[],"postTokenBalances":[]}}}
+            {"jsonrpc":"2.0","id":1,"result":{"slot":10,"blockTime":1794231827,"transaction":{"message":{"accountKeys":[{"pubkey":"\(sender)","signer":true},{"pubkey":"\(owner)","signer":false}],"instructions":[]}},"meta":{"err":null,"fee":5000,"preBalances":[0,0],"postBalances":[0,10000],"preTokenBalances":[],"postTokenBalances":[]}}}
             """)
         default:
             return errorResponse
