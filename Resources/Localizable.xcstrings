@@ -8680,25 +8680,25 @@
       }
     },
     "tronFees.burned" : {
-      "comment" : "TransactionFeesView: TRX burned for the bandwidth or energy the account lacks",
+      "comment" : "TransactionFeesView: TRX burned for the bandwidth or energy the account lacks, then the amount available and the resource",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burns %1$@ (%2$@ available)"
+            "value" : "Burns %1$@ (%2$@ %3$@ available)"
           }
         }
       }
     },
     "tronFees.covered" : {
-      "comment" : "TransactionFeesView: a Tron transaction paid by staked and free bandwidth or energy",
+      "comment" : "TransactionFeesView: a Tron transaction paid by staked and free bandwidth or energy: the amount available and the resource",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Covered by your resources (%@ available)"
+            "value" : "Covered by your resources (%1$@ %2$@ available)"
           }
         }
       }
