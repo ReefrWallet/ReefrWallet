@@ -118,7 +118,7 @@ private extension BlockchainSettingsView {
         .accessibilityElement(children: .combine)
     }
 
-    /// iPhone navigation bar title: logo, chain and network.
+    /// iPhone navigation bar title: logo and "Sui Mainnet", as in the sidebar.
     var navigationHeader: some View {
         HStack(spacing: 8) {
             blockchain.logoImage
@@ -126,13 +126,9 @@ private extension BlockchainSettingsView {
                 .scaledToFit()
                 .frame(width: 24, height: 24)
 
-            VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: blockchain.name)
-                    .style(.largeSemibold, foreground: .phoneLabel)
-
-                Text(verbatim: blockchain.settingsNetworkName)
-                    .style(.caption, foreground: .phoneSecondaryLabel)
-            }
+            Text(verbatim: blockchain.displayName)
+                .style(.large, foreground: .phoneLabel)
+                .lineLimit(1)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
