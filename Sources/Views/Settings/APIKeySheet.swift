@@ -11,8 +11,10 @@ import WalletKit
 
 // MARK: - APIKeySetting
 
-/// An optional API key kept in `UserDefaults`, with its Settings texts.
+/// An optional API key or endpoint kept in `UserDefaults`, with its Settings texts.
 struct APIKeySetting: Identifiable {
+    /// Set for an endpoint: used while none is stored.
+    var defaultURL: URL?
     let defaultsKey: String
     /// Below the row on the settings page.
     let footer: LocalizedStringResource
@@ -28,6 +30,26 @@ struct APIKeySetting: Identifiable {
         note: .settingsCoinGeckoKeyFooter,
         title: .settingsCoingeckoDemoApiKey
     )
+
+    /// The Cardano network's Blockfrost endpoint; `nil` on other chains.
+    static func blockfrostURL(for blockchain: Blockchain) -> APIKeySetting? {
+        guard let key = blockchain.blockfrostURLDefaultsKey else {
+            return nil
+        }
+
+        return APIKeySetting(
+            defaultURL: blockchain.rpcURL,
+            defaultsKey: key,
+            footer: .settingsBlockfrostUrlNote,
+            note: .settingsBlockfrostUrlNote,
+            title: .settingsBlockfrostUrl
+        )
+    }
+
+    /// `blockchain`'s endpoint and API key rows, in display order.
+    static func all(for blockchain: Blockchain) -> [APIKeySetting] {
+        [blockfrostURL(for: blockchain), forBlockchain(blockchain)].compactMap { $0 }
+    }
 
     /// The key `blockchain`'s data sources take; `nil` if they take none.
     static func forBlockchain(_ blockchain: Blockchain) -> APIKeySetting? {
@@ -70,7 +92,7 @@ struct APIKeySetting: Identifiable {
 
 // MARK: - APIKeyRow
 
-/// The key's title, and Configured or Optional; opens its sheet.
+/// The setting's title, and Configured or Optional (Custom or Default for an endpoint); opens its sheet.
 struct APIKeyRow: View {
     let setting: APIKeySetting
     let onEdit: (APIKeySetting) -> Void
@@ -89,7 +111,7 @@ struct APIKeyRow: View {
         } label: {
             LabeledContent {
                 HStack(spacing: 6) {
-                    Text(value.isEmpty ? .settingsOptional : .settingsConfigured)
+                    Text(valueTitle)
 
                     Image(systemName: "chevron.right")
                         .style(isIOS ? .smallIcon : .disclosure, foreground: .phoneSecondaryLabel)
@@ -103,14 +125,24 @@ struct APIKeyRow: View {
         .buttonStyle(.plain)
         .accessibilityIdentifier("settings-api-key-row")
     }
+
+    private var valueTitle: LocalizedStringResource {
+        switch (setting.defaultURL, value.isEmpty) {
+        case (nil, true): .settingsOptional
+        case (nil, false): .settingsConfigured
+        case (_, true): .settingsDefault
+        case (_, false): .settingsCustom
+        }
+    }
 }
 
 // MARK: - APIKeySheet
 
-/// Edits an API key; an empty value removes it.
+/// Edits an API key or endpoint; an empty value, or the default endpoint, removes it.
 struct APIKeySheet: View {
     let setting: APIKeySetting
 
+    @State private var errorMessage: String?
     @State private var value: String
 
     @Environment(\.dismiss) private var dismiss
@@ -121,6 +153,19 @@ struct APIKeySheet: View {
     }
 
     var body: some View {
+        content
+            .alert(
+                setting.title,
+                isPresented: Binding(get: { errorMessage != nil }, set: { _ in errorMessage = nil })
+            ) {
+                Button(.commonOk) {}
+            } message: {
+                Text(verbatim: errorMessage ?? "")
+            }
+    }
+
+    @ViewBuilder
+    private var content: some View {
         if isIOS {
             Form {
                 Section {
@@ -166,10 +211,11 @@ struct APIKeySheet: View {
 
     private var field: some View {
         HStack {
-            TextField(String(localized: setting.title), text: $value, prompt: Text(.settingsOptional))
+            TextField(String(localized: setting.title), text: $value, prompt: prompt)
                 .autocorrectionDisabled()
                 #if os(iOS)
                 .textInputAutocapitalization(.never)
+                .keyboardType(setting.defaultURL == nil ? .default : .URL)
                 #endif
                 .onSubmit(save)
                 .accessibilityIdentifier("api-key-field")
@@ -187,10 +233,25 @@ struct APIKeySheet: View {
         }
     }
 
+    private var prompt: Text {
+        if let defaultURL = setting.defaultURL {
+            Text(verbatim: defaultURL.absoluteString)
+        } else {
+            Text(.settingsOptional)
+        }
+    }
+
     private func save() {
         let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
 
-        if trimmed.isEmpty {
+        if let defaultURL = setting.defaultURL, !trimmed.isEmpty, trimmed != defaultURL.absoluteString {
+            guard let url = URL(string: trimmed), url.scheme?.isEmpty == false, url.host()?.isEmpty == false else {
+                errorMessage = String(localized: .addAccountInvalidRpcUrl)
+                return
+            }
+        }
+
+        if trimmed.isEmpty || trimmed == setting.defaultURL?.absoluteString {
             UserDefaults.standard.removeObject(forKey: setting.defaultsKey)
         } else {
             UserDefaults.standard.set(trimmed, forKey: setting.defaultsKey)

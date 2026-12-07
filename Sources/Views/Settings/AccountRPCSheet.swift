@@ -163,6 +163,6 @@ extension Account {
             return network.defaultEndpoint(for: bitcoinBackend ?? .electrum).absoluteString
         }
 
-        return blockchain.rpcURL.absoluteString
+        return blockchain.configuredRPCURL.absoluteString
     }
 }

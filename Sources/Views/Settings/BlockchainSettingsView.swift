@@ -134,19 +134,30 @@ private extension BlockchainSettingsView {
         .accessibilityAddTraits(.isHeader)
     }
 
-    var hasNetworkSettings: Bool {
-        !explorers.isEmpty || apiKey != nil
+    /// Endpoint and API key rows; the key's note goes below them.
+    var apiSettings: [APIKeySetting] {
+        APIKeySetting.all(for: blockchain)
     }
 
     @ViewBuilder
-    var networkSettingsFooter: some View {
-        if let apiKey {
-            SettingsFootnote(apiKey.footer)
+    var apiSettingsFooter: some View {
+        if let setting = apiSettings.last {
+            SettingsFootnote(setting.footer)
         }
     }
 
-    var apiKey: APIKeySetting? {
-        APIKeySetting.forBlockchain(blockchain)
+    /// "Network Settings" heads the first section: the explorer's, else the API settings'.
+    @ViewBuilder
+    var apiSettingsHeader: some View {
+        if explorers.isEmpty {
+            Text(.settingsNetworkSettings)
+        }
+    }
+
+    var apiSettingRows: some View {
+        ForEach(apiSettings) { setting in
+            APIKeyRow(setting: setting) { editedKey = $0 }
+        }
     }
 
     var explorers: [BlockExplorer] {
@@ -161,16 +172,6 @@ private extension BlockchainSettingsView {
             },
             set: { explorerRawValue = $0.rawValue }
         )
-    }
-
-    var explorerLabel: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(.settingsPreferredExplorer)
-                .foregroundStyle(Color.phoneLabel)
-
-            Text(.settingsPreferredExplorerNote)
-                .style(isIOS ? .caption : .small, foreground: .phoneSecondaryLabel)
-        }
     }
 
     var entries: [SettingsAccountEntry] {
@@ -233,43 +234,42 @@ private extension BlockchainSettingsView {
         let entries = entries
 
         List {
-            if hasNetworkSettings {
+            if !explorers.isEmpty {
                 Section {
-                    if !explorers.isEmpty {
-                        Button {
-                            isExplorerSheetPresented = true
-                        } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                HStack(spacing: 6) {
-                                    Text(.settingsPreferredExplorer)
-                                        .foregroundStyle(Color.phoneLabel)
+                    Button {
+                        isExplorerSheetPresented = true
+                    } label: {
+                        HStack(spacing: 6) {
+                            Text(.settingsPreferredExplorer)
+                                .foregroundStyle(Color.phoneLabel)
 
-                                    Spacer(minLength: 8)
+                            Spacer(minLength: 8)
 
-                                    Text(verbatim: explorer.wrappedValue.name)
-                                        .foregroundStyle(Color.phoneSecondaryLabel)
-                                        .lineLimit(1)
+                            Text(verbatim: explorer.wrappedValue.name)
+                                .foregroundStyle(Color.phoneSecondaryLabel)
+                                .lineLimit(1)
 
-                                    Image(systemName: "chevron.right")
-                                        .style(.smallIcon, foreground: .phoneSecondaryLabel)
-                                }
-
-                                Text(.settingsPreferredExplorerNote)
-                                    .style(.caption, foreground: .phoneSecondaryLabel)
-                            }
-                            .contentShape(Rectangle())
+                            Image(systemName: "chevron.right")
+                                .style(.smallIcon, foreground: .phoneSecondaryLabel)
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("settings-explorer-row")
+                        .contentShape(Rectangle())
                     }
-
-                    if let apiKey {
-                        APIKeyRow(setting: apiKey) { editedKey = $0 }
-                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("settings-explorer-row")
                 } header: {
                     Text(.settingsNetworkSettings)
                 } footer: {
-                    networkSettingsFooter
+                    SettingsFootnote(.settingsPreferredExplorerNote)
+                }
+            }
+
+            if !apiSettings.isEmpty {
+                Section {
+                    apiSettingRows
+                } header: {
+                    apiSettingsHeader
+                } footer: {
+                    apiSettingsFooter
                 }
             }
 
@@ -359,26 +359,30 @@ private extension BlockchainSettingsView {
             header
         } content: {
             Form {
-                if hasNetworkSettings {
+                if !explorers.isEmpty {
                     Section {
-                        if !explorers.isEmpty {
-                            Picker(selection: explorer) {
-                                ForEach(explorers) { explorer in
-                                    Text(verbatim: explorer.name).tag(explorer)
-                                }
-                            } label: {
-                                explorerLabel
+                        Picker(selection: explorer) {
+                            ForEach(explorers) { explorer in
+                                Text(verbatim: explorer.name).tag(explorer)
                             }
-                            .accessibilityIdentifier("settings-explorer-picker")
+                        } label: {
+                            Text(.settingsPreferredExplorer)
                         }
-
-                        if let apiKey {
-                            APIKeyRow(setting: apiKey) { editedKey = $0 }
-                        }
+                        .accessibilityIdentifier("settings-explorer-picker")
                     } header: {
                         Text(.settingsNetworkSettings)
                     } footer: {
-                        networkSettingsFooter
+                        SettingsFootnote(.settingsPreferredExplorerNote)
+                    }
+                }
+
+                if !apiSettings.isEmpty {
+                    Section {
+                        apiSettingRows
+                    } header: {
+                        apiSettingsHeader
+                    } footer: {
+                        apiSettingsFooter
                     }
                 }
 

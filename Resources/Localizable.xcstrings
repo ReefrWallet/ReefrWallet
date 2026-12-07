@@ -5361,6 +5361,30 @@
         }
       }
     },
+    "settings.blockfrostUrl" : {
+      "comment" : "Settings row title for a Cardano network's Blockfrost API endpoint.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blockfrost URL"
+          }
+        }
+      }
+    },
+    "settings.blockfrostUrlNote" : {
+      "comment" : "Note in the Blockfrost URL sheet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accounts without their own RPC URL use this endpoint. Leave empty for the default."
+          }
+        }
+      }
+    },
     "settings.chainId" : {
       "comment" : "SettingsView: custom EVM chain id",
       "extractionState" : "manual",
@@ -5421,6 +5445,18 @@
         }
       }
     },
+    "settings.custom" : {
+      "comment" : "Settings row value when a custom endpoint is set.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom"
+          }
+        }
+      }
+    },
     "settings.customUrl" : {
       "comment" : "AccountRPCSheet",
       "extractionState" : "manual",
@@ -5441,6 +5477,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "dApps"
+          }
+        }
+      }
+    },
+    "settings.default" : {
+      "comment" : "Settings row value when the default endpoint is used.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default"
           }
         }
       }

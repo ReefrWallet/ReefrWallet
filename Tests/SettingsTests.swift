@@ -4,6 +4,26 @@ import WalletKit
 @testable import ReefrWallet
 
 struct SettingsTests {
+    @Test func blockfrostURLComesBeforeTheProjectId() {
+        #expect(APIKeySetting.all(for: .cardano(.preprod)).map(\.defaultsKey) == ["BlockfrostPreprodURL", "BlockfrostPreprodProjectID"])
+        #expect(APIKeySetting.all(for: .tron(.mainnet)).map(\.defaultsKey) == ["TronGridAPIKey"])
+        #expect(APIKeySetting.all(for: .solana(.mainnet)).isEmpty)
+    }
+
+    @Test func cardanoUsesTheConfiguredBlockfrostURL() throws {
+        let defaults = UserDefaults.standard
+        let key = try #require(Blockchain.cardano(.mainnet).blockfrostURLDefaultsKey)
+        let saved = defaults.string(forKey: key)
+        defer { defaults.set(saved, forKey: key) }
+
+        defaults.removeObject(forKey: key)
+        #expect(Blockchain.cardano(.mainnet).configuredRPCURL == Blockchain.cardano(.mainnet).rpcURL)
+
+        defaults.set("https://cardano.example.com/api/v0", forKey: key)
+        #expect(Blockchain.cardano(.mainnet).configuredRPCURL.absoluteString == "https://cardano.example.com/api/v0")
+        #expect(Blockchain.solana(.mainnet).configuredRPCURL == Blockchain.solana(.mainnet).rpcURL)
+    }
+
     @Test func listsMainnetsAndOtherNetworksWithAccounts() {
         let list = Blockchain.settingsList(accountChains: [
             .cardano(.preprod),

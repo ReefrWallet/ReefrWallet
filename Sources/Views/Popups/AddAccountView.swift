@@ -449,7 +449,7 @@ private extension AddAccountView {
         if case let .bitcoin(network) = selectedNetwork {
             network.defaultEndpoint(for: selectedBitcoinBackend).absoluteString
         } else {
-            selectedNetwork?.rpcURL.absoluteString ?? ""
+            selectedNetwork?.configuredRPCURL.absoluteString ?? ""
         }
     }
 
