@@ -18,6 +18,11 @@ struct SettingsAccountEntry: Identifiable {
     let id: PersistentIdentifier
     let isWatchOnly: Bool
     let keyStoreName: String
+
+    /// "Key store · Account", as in transfer sheets.
+    var title: String {
+        "\(keyStoreName) · \(account.name)"
+    }
 }
 
 // MARK: - BlockchainSettingsView
@@ -224,7 +229,7 @@ private extension BlockchainSettingsView {
                         Button {
                             isExplorerSheetPresented = true
                         } label: {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: 4) {
                                 HStack(spacing: 6) {
                                     Text(.settingsPreferredExplorer)
                                         .foregroundStyle(Color.phoneLabel)
@@ -304,23 +309,17 @@ private extension BlockchainSettingsView {
             rpcAccount = entry
         } label: {
             HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: entry.account.name)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(verbatim: entry.title)
                         .style(.largeSemibold, foreground: .phoneLabel)
 
-                    HStack {
-                        Text(verbatim: entry.keyStoreName)
-                            .style(.caption, foreground: .phoneSecondaryLabel)
-                            .layoutPriority(1)
-
-                        Spacer()
-
-                        Text(verbatim: entry.account.displayAddress)
-                            .style(.phoneMono, foreground: .phoneSecondaryLabel)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                    }
+                    Text(verbatim: entry.account.displayAddress)
+                        .style(.caption, foreground: .phoneSecondaryLabel)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
                 }
+
+                Spacer(minLength: 0)
 
                 if !isEditing {
                     Image(systemName: "chevron.right")

@@ -93,12 +93,14 @@ struct AccountRPCSheet: View {
 
 private extension AccountRPCSheet {
     var accountTitle: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: entry.account.name)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(verbatim: entry.title)
                 .style(.largeSemibold, foreground: .phoneLabel)
 
-            Text(verbatim: "\(entry.keyStoreName) · \(entry.account.blockchain.displayName)")
+            Text(verbatim: entry.account.displayAddress)
                 .style(.caption, foreground: .phoneSecondaryLabel)
+                .lineLimit(1)
+                .truncationMode(.middle)
         }
     }
 
