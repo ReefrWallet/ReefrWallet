@@ -98,3 +98,16 @@ private let previewKeyStore = KeyStore(
 }
 
 #endif
+
+// MARK: - KeyStore + Backup
+
+extension KeyStore {
+    /// Authenticates, then returns the recovery phrase for ``BackupKeyStoreView``; empty for SLIP-39 stores.
+    func backupPhrase() async throws -> String {
+        guard secretKind == .bip39 else {
+            return ""
+        }
+
+        return try await localMnemonic(reason: String(localized: .backupKeyStoreAuthenticationReason)).phrase
+    }
+}

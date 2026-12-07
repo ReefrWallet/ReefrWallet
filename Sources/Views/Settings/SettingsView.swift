@@ -16,11 +16,12 @@ import WalletKit
 enum SettingsPage: Hashable {
     case blockchain(Blockchain)
     case general
+    case keyStores
 }
 
 // MARK: - SettingsView
 
-/// General settings, then every mainnet and each other network that has accounts.
+/// General settings and key stores, then every mainnet and each other network that has accounts.
 struct SettingsView: View {
     @Query private var accounts: [AccountModel]
 
@@ -34,6 +35,9 @@ struct SettingsView: View {
             List(selection: $selection) {
                 generalRow
                     .tag(SettingsPage.general)
+
+                keyStoresRow
+                    .tag(SettingsPage.keyStores)
 
                 Section(.settingsBlockchains) {
                     blockchainRows
@@ -53,6 +57,11 @@ struct SettingsView: View {
                         generalRow
                     }
                     .accessibilityIdentifier("settings-general-row")
+
+                    NavigationLink(value: SettingsPage.keyStores) {
+                        keyStoresRow
+                    }
+                    .accessibilityIdentifier("settings-key-stores-row")
                 }
 
                 Section(.settingsBlockchains) {
@@ -91,6 +100,16 @@ private extension SettingsView {
         }
     }
 
+    var keyStoresRow: some View {
+        Label {
+            Text(.sidebarKeyStores)
+                .style(isIOS ? .large : nil)
+        } icon: {
+            KeyStoreKindIcon(kind: .local, size: SettingsBlockchainRow.logoSize)
+                .foregroundStyle(.secondary)
+        }
+    }
+
     @ViewBuilder
     var blockchainRows: some View {
         let counts = accountCounts
@@ -115,6 +134,8 @@ private extension SettingsView {
                 .id(blockchain)
         case .general:
             GeneralSettingsView()
+        case .keyStores:
+            KeyStoresSettingsView()
         }
     }
 

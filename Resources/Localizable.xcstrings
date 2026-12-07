@@ -5301,6 +5301,18 @@
         }
       }
     },
+    "settings.addKeyStoreRow" : {
+      "comment" : "Settings: Key Stores edit-mode row that adds a key store.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Key Store…"
+          }
+        }
+      }
+    },
     "settings.aptosKeyFooter" : {
       "comment" : "APIKeySheet",
       "extractionState" : "manual",
@@ -5321,6 +5333,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aptos Labs API Key"
+          }
+        }
+      }
+    },
+    "settings.backup" : {
+      "comment" : "Settings: Key Stores section header for recovery phrase backup.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup"
+          }
+        }
+      }
+    },
+    "settings.backUpRecoveryPhrase" : {
+      "comment" : "Settings: button that shows a local key store's recovery phrase after authentication.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back Up Recovery Phrase…"
           }
         }
       }
@@ -5553,6 +5589,66 @@
         }
       }
     },
+    "settings.keyStoreHardware" : {
+      "comment" : "Settings: key store type for hardware wallets.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hardware"
+          }
+        }
+      }
+    },
+    "settings.keyStoreOnThisIpad" : {
+      "comment" : "Settings: key store type for a local key on iPad.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On This iPad"
+          }
+        }
+      }
+    },
+    "settings.keyStoreOnThisIphone" : {
+      "comment" : "Settings: key store type for a local key on iPhone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On This iPhone"
+          }
+        }
+      }
+    },
+    "settings.keyStoreOnThisMac" : {
+      "comment" : "Settings: key store type for a local key on Mac.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On This Mac"
+          }
+        }
+      }
+    },
+    "settings.keyStoreWatchOnly" : {
+      "comment" : "Settings: key store type for watch-only accounts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch-only"
+          }
+        }
+      }
+    },
     "settings.marketData" : {
       "comment" : "GeneralSettingsView",
       "extractionState" : "manual",
@@ -5561,6 +5657,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Market Data"
+          }
+        }
+      }
+    },
+    "settings.name" : {
+      "comment" : "Settings: key store name label and table column.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
           }
         }
       }
@@ -5673,6 +5781,42 @@
         }
       }
     },
+    "settings.recoveryPhrase" : {
+      "comment" : "Settings: Backup row label on Mac.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery Phrase"
+          }
+        }
+      }
+    },
+    "settings.rename" : {
+      "comment" : "Settings: Mac button that renames the selected key store.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename…"
+          }
+        }
+      }
+    },
+    "settings.renameKeyStore" : {
+      "comment" : "Settings: title of the sheet that renames a key store.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename Key Store"
+          }
+        }
+      }
+    },
     "settings.rpcNodeUrl" : {
       "comment" : "AccountRPCSheet",
       "extractionState" : "manual",
@@ -5729,6 +5873,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Used for TronGrid account data, history, and transaction requests."
+          }
+        }
+      }
+    },
+    "settings.type" : {
+      "comment" : "Settings: Key Stores table column for the key store's type.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type"
           }
         }
       }

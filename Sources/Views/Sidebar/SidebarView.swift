@@ -760,10 +760,7 @@ extension SidebarView {
     func backUpKeyStore(_ keyStore: KeyStore) {
         Task {
             do {
-                let reason = String(localized: .backupKeyStoreAuthenticationReason)
-                let phrase = keyStore.secretKind == .bip39
-                    ? try await keyStore.localMnemonic(reason: reason).phrase
-                    : ""
+                let phrase = try await keyStore.backupPhrase()
                 presentSheet?(.backUpKeyStore(keyStore, phrase: phrase))
             } catch {
                 printError(error)
