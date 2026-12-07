@@ -1056,6 +1056,6 @@ private extension BitcoinBackendKind {
         vendor: nil
     )
 
-    AddAccountView(keyStore: keyStore)
+    AddAccountView(keyStore: keyStore, blockchain: .evm(.ethereum(.mainnet)))
         .frame(width: 400)
 }
