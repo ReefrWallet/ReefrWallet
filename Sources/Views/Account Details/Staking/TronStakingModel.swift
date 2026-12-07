@@ -170,9 +170,9 @@ final class TronStakingModel {
         stored?.apr
     }
 
-    /// `≈ $0.22`, when the TRX price is known.
+    /// `0.22 US$`, when the TRX price is known.
     func usdText(sun: UInt64) -> String? {
-        usd(sun: sun).map { String(localized: .tronStakingRewardsUsd("\($0.formattedAbbreviated()) US$")) }
+        usd(sun: sun).map { "\($0.formattedAbbreviated()) US$" }
     }
 
     /// USD value of `sun`, when the TRX price is known.

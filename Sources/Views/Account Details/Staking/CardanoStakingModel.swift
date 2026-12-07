@@ -277,11 +277,11 @@ final class CardanoStakingModel {
         return parts.isEmpty ? nil : parts.joined(separator: " \(String.dot) ")
     }
 
-    /// `≈ $0.22`, when the ADA price is known.
+    /// `0.22 US$`, when the ADA price is known.
     func usdText(lovelace: BigUInt) -> String? {
         adaPrice.map {
             let usd = CardanoStakingFormat.decimalAda(lovelace) * $0
-            return String(localized: .tronStakingRewardsUsd("\(usd.formattedAbbreviated()) US$"))
+            return "\(usd.formattedAbbreviated()) US$"
         }
     }
 

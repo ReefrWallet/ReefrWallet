@@ -9255,18 +9255,6 @@
         }
       }
     },
-    "tronStaking.rewardsUsd" : {
-      "comment" : "AccountStakingView: USD value",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "≈ %@"
-          }
-        }
-      }
-    },
     "tronStaking.rowAvailable" : {
       "comment" : "Stake sheet row",
       "extractionState" : "manual",

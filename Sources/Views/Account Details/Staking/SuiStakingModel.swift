@@ -223,11 +223,11 @@ final class SuiStakingModel {
         return "\(line) (\(usd) US$)"
     }
 
-    /// `≈ $0.22`, when the SUI price is known.
+    /// `0.22 US$`, when the SUI price is known.
     func usdText(mist: UInt64) -> String? {
         suiPrice.map {
             let usd = SuiStakingFormat.decimalSui(mist) * $0
-            return String(localized: .tronStakingRewardsUsd("\(usd.formattedAbbreviated()) US$"))
+            return "\(usd.formattedAbbreviated()) US$"
         }
     }
 
