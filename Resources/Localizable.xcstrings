@@ -6975,6 +6975,42 @@
         }
       }
     },
+    "stakingTable.apy" : {
+      "comment" : "StakingValidatorTable",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "APY"
+          }
+        }
+      }
+    },
+    "stakingTable.commission" : {
+      "comment" : "StakingValidatorTable",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commission"
+          }
+        }
+      }
+    },
+    "stakingTable.name" : {
+      "comment" : "StakingValidatorTable",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        }
+      }
+    },
     "suiStaking.commission" : {
       "comment" : "Validator commission",
       "extractionState" : "manual",

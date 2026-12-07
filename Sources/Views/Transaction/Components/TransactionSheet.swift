@@ -29,6 +29,8 @@ struct TransactionSheet<Parameters: View, Fees: View>: View {
     var secondaryActions: [TransactionSheetAction] = []
     /// A search field pinned under the Mac title, so a long list scrolls beneath it.
     var search: TransactionSheetSearch?
+    /// `false` lays the Mac content out at full height without scrolling it, for a table that scrolls itself.
+    var scrollsContent = true
     let onCancel: () -> Void
     let onConfirm: () -> Void
 
@@ -45,16 +47,7 @@ struct TransactionSheet<Parameters: View, Fees: View>: View {
 
     var body: some View {
 #if os(macOS)
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                parameters
-                fees
-            }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 20)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
-        }
-        .scrollBounceBehavior(.basedOnSize)
+        content
         .sheetBar(edge: .top) {
             header
                 .padding(.horizontal, 20)
@@ -71,7 +64,7 @@ struct TransactionSheet<Parameters: View, Fees: View>: View {
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { buttonsHeight = $0 }
         }
         .textFieldStyle(.roundedBorder)
-        .frame(width: 530, height: min(headerHeight + contentHeight + buttonsHeight, Self.maxHeight))
+        .frame(width: 530, height: scrollsContent ? min(headerHeight + contentHeight + buttonsHeight, Self.maxHeight) : Self.maxHeight)
 #else
         NavigationStack {
             Form {
@@ -190,6 +183,26 @@ private extension TransactionSheet {
                 .buttonStyle(.borderedProminent)
                 .disabled(!isConfirmEnabled || isProcessing)
                 .accessibilityIdentifier(accessibilityIds.confirm)
+        }
+    }
+
+    @ViewBuilder
+    var content: some View {
+        let stack = VStack(alignment: .leading, spacing: 16) {
+            parameters
+            fees
+        }
+        .padding(.horizontal, 20)
+        .padding(.bottom, 20)
+
+        if scrollsContent {
+            ScrollView {
+                stack
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        } else {
+            stack
         }
     }
 

@@ -31,6 +31,7 @@ struct SolanaValidatorPicker: View {
                 text: $searchText,
                 accessibilityId: "validators-search-field"
             ),
+            scrollsContent: isIOS,
             onCancel: onCancel,
             onConfirm: onDone,
             accessibilityIds: .init(confirm: "validators-done-button", title: "validators-sheet-title")
@@ -60,14 +61,11 @@ struct SolanaValidatorPicker: View {
 // MARK: - Rows
 
 private extension SolanaValidatorPicker {
-    /// On Mac the rows are part of the sheet's scroll view, so they pass under its title and buttons.
     @ViewBuilder
     var list: some View {
         #if os(macOS)
-        LazyVStack(alignment: .leading, spacing: 2) {
-            ForEach(visible) { validator in
-                row(validator)
-            }
+        StakingValidatorTable(rows: visible.map(Self.tableRow), selection: selectedId) { row in
+            logo(validators.first { $0.id == row.id })
         }
         #else
         ScrollView {
@@ -113,13 +111,13 @@ private extension SolanaValidatorPicker {
         .accessibilityIdentifier("validator-\(validator.id)")
     }
 
-    func logo(_ validator: SolanaValidator) -> some View {
-        let size: CGFloat = isIOS ? 28 : 24
+    func logo(_ validator: SolanaValidator?) -> some View {
+        let size: CGFloat = isIOS ? 28 : 18
 
-        return AsyncImage(url: validator.imageURL) { image in
+        return AsyncImage(url: validator?.imageURL) { image in
             image.resizable().scaledToFill()
         } placeholder: {
-            Text(verbatim: String((validator.name ?? "?").prefix(1)).uppercased())
+            Text(verbatim: String((validator?.name ?? "?").prefix(1)).uppercased())
                 .style(.small, foreground: .secondary)
         }
         .frame(width: size, height: size)
@@ -139,6 +137,25 @@ private extension SolanaValidatorPicker {
         selection = draft
         dismiss()
     }
+
+    #if os(macOS)
+    var selectedId: Binding<String?> {
+        Binding {
+            draft?.id
+        } set: { id in
+            draft = validators.first { $0.id == id }
+        }
+    }
+
+    static func tableRow(_ validator: SolanaValidator) -> StakingValidatorTableRow {
+        StakingValidatorTableRow(
+            id: validator.id,
+            name: validator.name ?? validator.voteAddress.shortened(prefix: 6, suffix: 4),
+            apy: validator.apy.map { $0 / 100 },
+            commission: validator.commission.map { Decimal($0) / 100 }
+        )
+    }
+    #endif
 
     var visible: [SolanaValidator] {
         let votable = validators.filter { !$0.isDelinquent }

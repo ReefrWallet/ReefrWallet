@@ -31,6 +31,7 @@ struct SuiValidatorPicker: View {
                 text: $searchText,
                 accessibilityId: "validators-search-field"
             ),
+            scrollsContent: isIOS,
             onCancel: onCancel,
             onConfirm: onDone,
             accessibilityIds: .init(confirm: "validators-done-button", title: "validators-sheet-title")
@@ -60,14 +61,15 @@ struct SuiValidatorPicker: View {
 // MARK: - Rows
 
 private extension SuiValidatorPicker {
-    /// On Mac the rows are part of the sheet's scroll view, so they pass under its title and buttons.
     @ViewBuilder
     var list: some View {
         #if os(macOS)
-        LazyVStack(alignment: .leading, spacing: 2) {
-            ForEach(visible, id: \.address) { validator in
-                row(validator)
-            }
+        StakingValidatorTable(
+            rows: visible.map(Self.tableRow),
+            showsApy: false,
+            selection: selectedId
+        ) { _ in
+            EmptyView()
         }
         #else
         ScrollView {
@@ -119,6 +121,24 @@ private extension SuiValidatorPicker {
         selection = draft
         dismiss()
     }
+
+    #if os(macOS)
+    var selectedId: Binding<String?> {
+        Binding {
+            draft?.address
+        } set: { address in
+            draft = validators.first { $0.address == address }
+        }
+    }
+
+    static func tableRow(_ validator: SuiValidator) -> StakingValidatorTableRow {
+        StakingValidatorTableRow(
+            id: validator.address,
+            name: validator.name,
+            commission: Decimal(validator.commissionBasisPoints) / 10_000
+        )
+    }
+    #endif
 
     var visible: [SuiValidator] {
         let query = searchText.trimmingCharacters(in: .whitespaces)
