@@ -26,13 +26,20 @@ struct SuiValidatorPicker: View {
             title: String(localized: .suiStakingSelectValidator),
             confirmTitle: String(localized: .commonDone),
             isConfirmEnabled: draft != nil,
+            search: isIOS ? nil : TransactionSheetSearch(
+                prompt: String(localized: .accountDetailsSearch),
+                text: $searchText,
+                accessibilityId: "validators-search-field"
+            ),
             onCancel: onCancel,
             onConfirm: onDone,
             accessibilityIds: .init(confirm: "validators-done-button", title: "validators-sheet-title")
         ) {
             ParameterSection(footer: String(localized: .suiStakingNoteValidators)) {
+                #if os(iOS)
                 TextField(String(localized: .accountDetailsSearch), text: $searchText)
                     .accessibilityIdentifier("validators-search-field")
+                #endif
 
                 if visible.isEmpty {
                     Text(.suiStakingNoValidators)
@@ -53,7 +60,16 @@ struct SuiValidatorPicker: View {
 // MARK: - Rows
 
 private extension SuiValidatorPicker {
+    /// On Mac the rows are part of the sheet's scroll view, so they pass under its title and buttons.
+    @ViewBuilder
     var list: some View {
+        #if os(macOS)
+        LazyVStack(alignment: .leading, spacing: 2) {
+            ForEach(visible, id: \.address) { validator in
+                row(validator)
+            }
+        }
+        #else
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 8) {
                 ForEach(visible, id: \.address) { validator in
@@ -61,9 +77,6 @@ private extension SuiValidatorPicker {
                 }
             }
         }
-        #if os(macOS)
-        .frame(height: 280)
-        #else
         .frame(minHeight: 280)
         #endif
     }
@@ -71,35 +84,19 @@ private extension SuiValidatorPicker {
     func row(_ validator: SuiValidator) -> some View {
         let isSelected = draft?.address == validator.address
 
-        return Button {
+        return StakingPickerRow(isSelected: isSelected) {
             draft = validator
-        } label: {
-            HStack(spacing: 10) {
-                #if os(macOS)
-                Image(systemName: isSelected ? "circle.inset.filled" : "circle")
-                    .style(foreground: isSelected ? .accentColor : .secondary)
-                #endif
+        } content: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: validator.name)
+                    .style(isIOS ? .large : .medium, foreground: .primary)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: validator.name)
-                        .style(isIOS ? .large : .medium, foreground: .primary)
-
-                    Text(.suiStakingCommission(Self.commissionText(validator)))
-                        .style(.small, foreground: .secondary)
-                }
-
-                Spacer()
-
-                #if os(iOS)
-                if isSelected {
-                    Image(systemName: "checkmark")
-                        .style(foreground: .accentColor)
-                }
-                #endif
+                Text(.suiStakingCommission(Self.commissionText(validator)))
+                    .style(.small, foreground: .secondary)
             }
-            .contentShape(Rectangle())
+
+            Spacer()
         }
-        .buttonStyle(.plain)
         .accessibilityIdentifier("validator-\(validator.address)")
     }
 }

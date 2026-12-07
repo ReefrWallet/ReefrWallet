@@ -26,13 +26,20 @@ struct SolanaValidatorPicker: View {
             title: String(localized: .solanaStakingSelectValidator),
             confirmTitle: String(localized: .commonDone),
             isConfirmEnabled: draft != nil,
+            search: isIOS ? nil : TransactionSheetSearch(
+                prompt: String(localized: .accountDetailsSearch),
+                text: $searchText,
+                accessibilityId: "validators-search-field"
+            ),
             onCancel: onCancel,
             onConfirm: onDone,
             accessibilityIds: .init(confirm: "validators-done-button", title: "validators-sheet-title")
         ) {
             ParameterSection(footer: String(localized: .solanaStakingNoteValidators)) {
+                #if os(iOS)
                 TextField(String(localized: .accountDetailsSearch), text: $searchText)
                     .accessibilityIdentifier("validators-search-field")
+                #endif
 
                 if visible.isEmpty {
                     Text(.solanaStakingNoValidators)
@@ -53,7 +60,16 @@ struct SolanaValidatorPicker: View {
 // MARK: - Rows
 
 private extension SolanaValidatorPicker {
+    /// On Mac the rows are part of the sheet's scroll view, so they pass under its title and buttons.
+    @ViewBuilder
     var list: some View {
+        #if os(macOS)
+        LazyVStack(alignment: .leading, spacing: 2) {
+            ForEach(visible) { validator in
+                row(validator)
+            }
+        }
+        #else
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 8) {
                 ForEach(visible) { validator in
@@ -61,9 +77,6 @@ private extension SolanaValidatorPicker {
                 }
             }
         }
-        #if os(macOS)
-        .frame(height: 280)
-        #else
         .frame(minHeight: 280)
         #endif
     }
@@ -71,48 +84,32 @@ private extension SolanaValidatorPicker {
     func row(_ validator: SolanaValidator) -> some View {
         let isSelected = draft?.id == validator.id
 
-        return Button {
+        return StakingPickerRow(isSelected: isSelected) {
             draft = validator
-        } label: {
-            HStack(spacing: 10) {
-                #if os(macOS)
-                Image(systemName: isSelected ? "circle.inset.filled" : "circle")
-                    .style(foreground: isSelected ? .accentColor : .secondary)
-                #endif
+        } content: {
+            logo(validator)
 
-                logo(validator)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: validator.name ?? validator.voteAddress.shortened(prefix: 6, suffix: 4))
+                    .style(isIOS ? .large : .medium, foreground: .primary)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: validator.name ?? validator.voteAddress.shortened(prefix: 6, suffix: 4))
-                        .style(isIOS ? .large : .medium, foreground: .primary)
-
-                    if let commission = validator.commission {
-                        Text(.solanaStakingCommission(
-                            (Double(commission) / 100).formatted(.percent.precision(.fractionLength(0...2)))
-                        ))
-                            .style(.small, foreground: .secondary)
-                    }
-                }
-
-                Spacer()
-
-                if let apy = validator.apy {
-                    Text(.solanaStakingApy(
-                        (apy / 100.0).formatted(.percent.precision(.fractionLength(0...2)))
+                if let commission = validator.commission {
+                    Text(.solanaStakingCommission(
+                        (Double(commission) / 100).formatted(.percent.precision(.fractionLength(0...2)))
                     ))
-                        .style(.medium, foreground: .primary)
+                        .style(.small, foreground: .secondary)
                 }
-
-                #if os(iOS)
-                if isSelected {
-                    Image(systemName: "checkmark")
-                        .style(foreground: .accentColor)
-                }
-                #endif
             }
-            .contentShape(Rectangle())
+
+            Spacer()
+
+            if let apy = validator.apy {
+                Text(.solanaStakingApy(
+                    (apy / 100.0).formatted(.percent.precision(.fractionLength(0...2)))
+                ))
+                    .style(.medium, foreground: .primary)
+            }
         }
-        .buttonStyle(.plain)
         .accessibilityIdentifier("validator-\(validator.id)")
     }
 
@@ -156,4 +153,19 @@ private extension SolanaValidatorPicker {
                 || $0.voteAddress.localizedCaseInsensitiveContains(query)
         }
     }
+}
+
+#Preview {
+    @Previewable @State var selection: SolanaValidator? = SolanaValidator(voteAddress: "PreviewVote3")
+
+    let validators = (1...12).map { index in
+        SolanaValidator(
+            apy: Decimal(480 + index * 5) / 100,
+            commission: 0,
+            name: "Validator \(index)",
+            voteAddress: "PreviewVote\(index)"
+        )
+    }
+
+    SolanaValidatorPicker(validators: validators, selection: $selection)
 }

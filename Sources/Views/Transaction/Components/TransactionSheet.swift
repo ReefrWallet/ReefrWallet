@@ -27,6 +27,8 @@ struct TransactionSheet<Parameters: View, Fees: View>: View {
     var onEstimateFees: (() -> Void)?
     /// Adds items, e.g. Add Recipient: a section after the parameters on iOS, buttons after Estimate Fees on Mac.
     var secondaryActions: [TransactionSheetAction] = []
+    /// A search field pinned under the Mac title, so a long list scrolls beneath it.
+    var search: TransactionSheetSearch?
     let onCancel: () -> Void
     let onConfirm: () -> Void
 
@@ -123,6 +125,13 @@ struct TransactionSheet<Parameters: View, Fees: View>: View {
     }
 }
 
+/// A search field in the sheet's header.
+struct TransactionSheetSearch {
+    let prompt: String
+    let text: Binding<String>
+    var accessibilityId = "transaction-search-field"
+}
+
 /// A sheet button beside the standard ones, e.g. Add Recipient. `accessibilityId` identifies it among others.
 struct TransactionSheetAction {
     let title: String
@@ -185,9 +194,16 @@ private extension TransactionSheet {
     }
 
     var header: some View {
-        Text(verbatim: title)
-            .style(.largeHeader)
-            .accessibilityIdentifier(accessibilityIds.title)
+        VStack(alignment: .leading, spacing: 12) {
+            Text(verbatim: title)
+                .style(.largeHeader)
+                .accessibilityIdentifier(accessibilityIds.title)
+
+            if let search {
+                TextField(search.prompt, text: search.text)
+                    .accessibilityIdentifier(search.accessibilityId)
+            }
+        }
     }
 }
 #endif

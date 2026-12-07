@@ -34,13 +34,20 @@ struct CardanoPoolPicker: View {
             title: String(localized: .cardanoStakingSelectPool),
             confirmTitle: String(localized: .commonDone),
             isConfirmEnabled: draft != nil,
+            search: isIOS ? nil : TransactionSheetSearch(
+                prompt: String(localized: .accountDetailsSearch),
+                text: $searchText,
+                accessibilityId: "pools-search-field"
+            ),
             onCancel: onCancel,
             onConfirm: onDone,
             accessibilityIds: .init(confirm: "pools-done-button", title: "pools-sheet-title")
         ) {
             ParameterSection(footer: failure ?? String(localized: .cardanoStakingNotePools(saturationThreshold))) {
+                #if os(iOS)
                 TextField(String(localized: .accountDetailsSearch), text: $searchText)
                     .accessibilityIdentifier("pools-search-field")
+                #endif
 
                 if isLoading {
                     if !isIOS {
@@ -72,7 +79,16 @@ struct CardanoPoolPicker: View {
 // MARK: - Rows
 
 private extension CardanoPoolPicker {
+    /// On Mac the rows are part of the sheet's scroll view, so they pass under its title and buttons.
+    @ViewBuilder
     var list: some View {
+        #if os(macOS)
+        LazyVStack(alignment: .leading, spacing: 2) {
+            ForEach(visible) { pool in
+                row(pool)
+            }
+        }
+        #else
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 8) {
                 ForEach(visible) { pool in
@@ -80,9 +96,6 @@ private extension CardanoPoolPicker {
                 }
             }
         }
-        #if os(macOS)
-        .frame(height: 280)
-        #else
         .frame(minHeight: 280)
         #endif
     }
@@ -90,47 +103,31 @@ private extension CardanoPoolPicker {
     func row(_ pool: CardanoPool) -> some View {
         let isSelected = draft?.poolId == pool.poolId
 
-        return Button {
+        return StakingPickerRow(isSelected: isSelected) {
             draft = pool
-        } label: {
-            HStack(spacing: 10) {
-                #if os(macOS)
-                Image(systemName: isSelected ? "circle.inset.filled" : "circle")
-                    .style(foreground: isSelected ? .accentColor : .secondary)
-                #endif
+        } content: {
+            logo(pool)
 
-                logo(pool)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: CardanoStakingModel.poolName(
+                    ticker: pool.ticker,
+                    name: pool.name,
+                    poolId: pool.poolId
+                ))
+                    .style(isIOS ? .large : .medium, foreground: .primary)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: CardanoStakingModel.poolName(
-                        ticker: pool.ticker,
-                        name: pool.name,
-                        poolId: pool.poolId
-                    ))
-                        .style(isIOS ? .large : .medium, foreground: .primary)
-
-                    Text(.cardanoStakingPoolTerms(
-                        CardanoStakingFormat.percent(pool.marginCost),
-                        CardanoStakingFormat.ada(pool.fixedCost)
-                    ))
-                    .style(.small, foreground: .secondary)
-                }
-
-                Spacer()
-
-                Text(.cardanoStakingSaturated(CardanoStakingFormat.percent(pool.saturation)))
-                    .style(.medium, foreground: pool.saturation > 1 ? .caution : .primary)
-
-                #if os(iOS)
-                if isSelected {
-                    Image(systemName: "checkmark")
-                        .style(foreground: .accentColor)
-                }
-                #endif
+                Text(.cardanoStakingPoolTerms(
+                    CardanoStakingFormat.percent(pool.marginCost),
+                    CardanoStakingFormat.ada(pool.fixedCost)
+                ))
+                .style(.small, foreground: .secondary)
             }
-            .contentShape(Rectangle())
+
+            Spacer()
+
+            Text(.cardanoStakingSaturated(CardanoStakingFormat.percent(pool.saturation)))
+                .style(.medium, foreground: pool.saturation > 1 ? .caution : .primary)
         }
-        .buttonStyle(.plain)
         .accessibilityIdentifier("pool-\(pool.poolId)")
     }
 

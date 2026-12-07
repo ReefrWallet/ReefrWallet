@@ -70,7 +70,7 @@ struct CardanoDRepPicker: View {
 
 private extension CardanoDRepPicker {
     var list: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: isIOS ? 8 : 2) {
             if isOptional {
                 row(
                     title: String(localized: .cardanoStakingSkipForNow),
@@ -104,35 +104,19 @@ private extension CardanoDRepPicker {
         id: String,
         select: @escaping () -> Void
     ) -> some View {
-        Button(action: select) {
-            HStack(spacing: 10) {
-                #if os(macOS)
-                Image(systemName: isSelected ? "circle.inset.filled" : "circle")
-                    .style(foreground: isSelected ? .accentColor : .secondary)
-                #endif
+        StakingPickerRow(isSelected: isSelected, action: select) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: title)
+                    .style(isIOS ? .large : .medium, foreground: .primary)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: title)
-                        .style(isIOS ? .large : .medium, foreground: .primary)
-
-                    if let subtitle {
-                        Text(verbatim: subtitle)
-                            .style(.small, foreground: .secondary)
-                    }
+                if let subtitle {
+                    Text(verbatim: subtitle)
+                        .style(.small, foreground: .secondary)
                 }
-
-                Spacer()
-
-                #if os(iOS)
-                if isSelected {
-                    Image(systemName: "checkmark")
-                        .style(foreground: .accentColor)
-                }
-                #endif
             }
-            .contentShape(Rectangle())
+
+            Spacer()
         }
-        .buttonStyle(.plain)
         .accessibilityIdentifier(id)
     }
 
