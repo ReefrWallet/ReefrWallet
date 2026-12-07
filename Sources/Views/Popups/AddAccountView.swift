@@ -264,7 +264,7 @@ private extension AddAccountView {
                 Section {
                     TextField(watchOnlyFieldTitle.string, text: $address)
                         .disabled(selectedNetwork == nil)
-                        .padding(.vertical)
+                        .padding(.top)
                         .accessibilityIdentifier("add-account-watch-address-field")
                 } footer: {
                     watchAddressNote
@@ -367,7 +367,7 @@ private extension AddAccountView {
     @ViewBuilder
     var watchAddressNote: some View {
         if case .evm = selectedBlockchain {
-            Text(.addAccountWatchAddressNote)
+            SettingsFootnote(.addAccountWatchAddressNote)
         }
     }
 
