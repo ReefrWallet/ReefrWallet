@@ -62,6 +62,7 @@ struct GeneralSettingsView: View {
 
                 LabeledContent {
                     TextField("", text: $proxyHost, prompt: Text(verbatim: "—"))
+                        .labelsHidden()
                         .multilineTextAlignment(.trailing)
                         .autocorrectionDisabled()
                         #if os(iOS)
@@ -75,6 +76,7 @@ struct GeneralSettingsView: View {
 
                 LabeledContent {
                     TextField("", value: $proxyPort, format: .number.grouping(.never))
+                        .labelsHidden()
                         .multilineTextAlignment(.trailing)
                         #if os(iOS)
                         .keyboardType(.numberPad)
