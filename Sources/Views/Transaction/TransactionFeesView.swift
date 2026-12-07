@@ -311,8 +311,6 @@ private extension TransactionFeesView {
             warning ?? String(localized: .cardanoStakingFeesNote)
         case .cardano:
             warning ?? String(localized: .transactionFeesFeeSizeNote)
-        case .solana where isSolanaStaking:
-            warning ?? String(localized: .solanaStakingNoteFees)
         case .sui where isSuiStaking:
             warning ?? String(localized: .suiStakingNoteFees)
         case .tron:
@@ -345,7 +343,7 @@ private extension TransactionFeesView {
             warning == nil ? .secondary : .caution
         case .cardano:
             warning == nil ? .secondary : .caution
-        case .solana where isSolanaStaking, .sui where isSuiStaking, .ton where isTonJetton, .tron:
+        case .sui where isSuiStaking, .ton where isTonJetton, .tron:
             warning == nil ? .secondary : .caution
         default:
             .caution

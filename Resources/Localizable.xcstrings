@@ -6159,18 +6159,6 @@
         }
       }
     },
-    "solanaStaking.note.fees" : {
-      "comment" : "Fees footnote",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Includes the priority fee. Rent is separate and refunded when you withdraw."
-          }
-        }
-      }
-    },
     "solanaStaking.note.fullOnly" : {
       "comment" : "Unstake sheet footnote",
       "extractionState" : "manual",
