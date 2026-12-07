@@ -85,6 +85,8 @@ private extension SettingsView {
                 .resizable()
                 .scaledToFit()
                 .foregroundStyle(.secondary)
+                // The gear fills its box; the round logos only look as large at this size.
+                .frame(width: SettingsBlockchainRow.logoSize * 0.8, height: SettingsBlockchainRow.logoSize * 0.8)
                 .frame(width: SettingsBlockchainRow.logoSize, height: SettingsBlockchainRow.logoSize)
         }
     }
