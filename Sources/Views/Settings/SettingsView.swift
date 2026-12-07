@@ -79,7 +79,7 @@ private extension SettingsView {
     var generalRow: some View {
         Label {
             Text(.settingsGeneral)
-                .style(isIOS ? .largeSemibold : .medium)
+                .style(isIOS ? .large : .medium)
         } icon: {
             Image(systemName: "gearshape.fill")
                 .foregroundStyle(.secondary)
@@ -122,7 +122,7 @@ private extension SettingsView {
 
 // MARK: - SettingsBlockchainRow
 
-/// Logo, chain and network names, and how many accounts the chain has.
+/// Logo, "Sui Mainnet", and how many accounts the chain has.
 struct SettingsBlockchainRow: View {
     let blockchain: Blockchain
     let accountCount: Int
@@ -134,13 +134,9 @@ struct SettingsBlockchainRow: View {
                 .scaledToFit()
                 .frame(width: isIOS ? 20 : 16, height: isIOS ? 20 : 16)
 
-            VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: blockchain.name)
-                    .style(isIOS ? .largeSemibold : .mediumHeader, foreground: .phoneLabel)
-
-                Text(verbatim: blockchain.settingsNetworkName)
-                    .style(isIOS ? .caption : .small, foreground: .phoneSecondaryLabel)
-            }
+            Text(verbatim: blockchain.displayName)
+                .style(isIOS ? .large : .medium, foreground: .phoneLabel)
+                .lineLimit(1)
 
             Spacer()
 
