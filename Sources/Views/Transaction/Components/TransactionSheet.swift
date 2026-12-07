@@ -67,7 +67,12 @@ struct TransactionSheet<Parameters: View, Fees: View>: View {
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { buttonsHeight = $0 }
         }
         .textFieldStyle(.roundedBorder)
-        .frame(width: 530, height: scrollsContent ? min(headerHeight + contentHeight + buttonsHeight, Self.maxHeight) : Self.maxHeight)
+        .frame(
+            width: 530,
+            height: scrollsContent
+                ? min(headerHeight + contentHeight + buttonsHeight, Self.maxHeight)
+                : Self.maxHeight
+        )
 #else
         NavigationStack {
             Form {

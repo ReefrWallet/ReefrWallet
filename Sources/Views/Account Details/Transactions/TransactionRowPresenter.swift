@@ -304,7 +304,8 @@ private extension TransactionRowModel {
         }
 
         return effects.allSatisfy {
-            $0.kind == BlockchainTransactionEffect.Kind.tokenTransfer.rawValue && !$0.isNFT && $0.assetKey == first.assetKey
+            $0.kind == BlockchainTransactionEffect.Kind.tokenTransfer.rawValue
+                && !$0.isNFT && $0.assetKey == first.assetKey
         }
     }
 
