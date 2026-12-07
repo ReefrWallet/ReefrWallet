@@ -52,6 +52,7 @@ struct SolanaDappProvider: DappProvider {
         case "signTransaction":
             let result = try await validateAndSign(params: params, context: context)
             let signedBytes = try assembleSignedTransaction(result)
+            trace(signedBytes, result: result, context: context)
             return .object(["signedTransaction": .string(signedBytes.base64EncodedString())])
         case "signAndSendTransaction":
             return try await signAndSendTransaction(params: params, context: context)
@@ -256,6 +257,7 @@ private extension SolanaDappProvider {
 private struct SolanaValidatedSignature {
     let account: Account
     let signature: Data
+    let signingStarted: Date
     let transaction: SolanaWireTransaction
 }
 
@@ -272,6 +274,7 @@ private extension SolanaDappProvider {
     func validateAndSign(
         params: JSONValue, context: DappRequestContext
     ) async throws(DappError) -> SolanaValidatedSignature {
+        let signingStarted = Date()
         guard
             let transactionBase64 = params["transaction"]?.stringValue,
             let addressString = params["account"]?["address"]?.stringValue,
@@ -325,7 +328,9 @@ private extension SolanaDappProvider {
         do {
             let envelope = try SolanaUnsignedTransaction(message: transaction.messageBytes).encoded()
             let signature = try await transactionService.signTransaction(envelope, account: account)
-            return SolanaValidatedSignature(account: account, signature: signature, transaction: transaction)
+            return SolanaValidatedSignature(
+                account: account, signature: signature, signingStarted: signingStarted, transaction: transaction
+            )
         } catch {
             throw .internalError("\(error)")
         }
@@ -373,14 +378,31 @@ private extension SolanaDappProvider {
             let client = try clientProvider.solanaClient(for: result.account)
             signatureBase58 = try await client.sendTransaction(signedBytes, options: options)
         } catch {
+            Logger.error("Solana dapp tx send failed: \(error)")
             throw .internalError("\(error)")
         }
+
+        trace(signedBytes, result: result, context: context)
 
         guard let signatureBytes = try? Base58.decode(signatureBase58), signatureBytes.count == 64 else {
             throw .internalError("Solana RPC returned a signature that could not be decoded to 64 bytes")
         }
 
         return .object(["signature": .string(signatureBytes.base64EncodedString())])
+    }
+
+    /// Logs signing latency and follows the transaction on-chain (debug only).
+    func trace(_ signedBytes: Data, result: SolanaValidatedSignature, context: DappRequestContext) {
+        guard let client = try? clientProvider.solanaClient(for: result.account) else {
+            return
+        }
+
+        SolanaDappDiagnostics.trace(
+            signedTransaction: signedBytes,
+            client: client,
+            origin: "\(context.origin)",
+            signingStarted: result.signingStarted
+        )
     }
 
     /// Validates Wallet Standard's `solana:signAndSendTransaction` options
