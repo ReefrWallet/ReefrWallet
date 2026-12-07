@@ -219,13 +219,15 @@ extension SidebarView: View {
         }
         .toolbar {
 #if os(iOS)
-            ToolbarItem(placement: .topBarLeading) {
-                Button {
-                    presentSheet?(.settings)
-                } label: {
-                    Label(.commonSettings, systemImage: "gearshape")
+            if !isListEditing {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        presentSheet?(.settings)
+                    } label: {
+                        Label(.commonSettings, systemImage: "gearshape")
+                    }
+                    .sheetSource(PresentedSheet.settings.id)
                 }
-                .sheetSource(PresentedSheet.settings.id)
             }
 
             if isListEditing {
