@@ -257,7 +257,7 @@ struct NFTTransferParametersView: View {
                     Button {
                         isAddressBookPresented = true
                     } label: {
-                        Image(systemName: "book.closed")
+                        Image(systemName: "book")
                     }
                     .buttonStyle(.borderless)
                     .help(.transferParametersFillFromAddressBook)

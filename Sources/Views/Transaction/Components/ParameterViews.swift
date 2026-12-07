@@ -32,7 +32,7 @@ struct AddressValue: View {
 #else
         VStack(alignment: .trailing, spacing: 4) {
             Text(verbatim: address)
-                .style(.callout, foreground: .secondary)
+                .style(.body, foreground: .secondary)
                 .lineLimit(1)
                 .truncationMode(.middle)
 
@@ -57,14 +57,11 @@ struct FromRow: View {
     @State private var keyStoreName: String?
 
     var body: some View {
-        ParameterRow(title) {
-            AddressValue(accountName: account.name, address: displayAddress, keyStoreName: keyStoreName)
-                .textSelection(.enabled)
-        }
-        .task(id: account.keyStoreId) {
-            let databaseService = DI.injectOrFail(DatabaseService.self)
-            keyStoreName = (try? await databaseService.fetchKeyStore(id: account.keyStoreId))?.name
-        }
+        row
+            .task(id: account.keyStoreId) {
+                let databaseService = DI.injectOrFail(DatabaseService.self)
+                keyStoreName = (try? await databaseService.fetchKeyStore(id: account.keyStoreId))?.name
+            }
     }
 
     /// Cardano accounts are stored as account descriptors; show the receive address.
@@ -74,6 +71,30 @@ struct FromRow: View {
         }
 
         return (try? CardanoAccountDescriptor(string: account.address).receiveAddress.string) ?? account.address
+    }
+
+    @ViewBuilder
+    private var row: some View {
+#if os(iOS)
+        // Not `ParameterRow`: `LabeledContent` wraps a long address under the label.
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(verbatim: title)
+                .fixedSize()
+
+            Spacer(minLength: 0)
+
+            value
+        }
+#else
+        ParameterRow(title) {
+            value
+        }
+#endif
+    }
+
+    private var value: some View {
+        AddressValue(accountName: account.name, address: displayAddress, keyStoreName: keyStoreName)
+            .textSelection(.enabled)
     }
 }
 

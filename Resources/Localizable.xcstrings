@@ -8475,6 +8475,66 @@
         }
       }
     },
+    "transferParameters.addData" : {
+      "comment" : "TransferView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Data"
+          }
+        }
+      }
+    },
+    "transferParameters.addNote" : {
+      "comment" : "TransferView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Note"
+          }
+        }
+      }
+    },
+    "transferParameters.addRecipient" : {
+      "comment" : "TransferView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Recipient"
+          }
+        }
+      }
+    },
+    "transferParameters.data" : {
+      "comment" : "TransferParametersView: Tron call data section title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data"
+          }
+        }
+      }
+    },
+    "transferParameters.dataPrompt" : {
+      "comment" : "TransferParametersView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter call data"
+          }
+        }
+      }
+    },
     "transferParameters.fillFromAddressBook" : {
       "comment" : "TransferParametersView",
       "extractionState" : "manual",
@@ -8523,6 +8583,30 @@
         }
       }
     },
+    "transferParameters.issueCallDataInvalid" : {
+      "comment" : "TransferParametersView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the call data as hexadecimal bytes."
+          }
+        }
+      }
+    },
+    "transferParameters.issueCallDataToken" : {
+      "comment" : "TransferParametersView: the native token symbol",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Call data can only be sent with %@."
+          }
+        }
+      }
+    },
     "transferParameters.issueReceiverInvalid" : {
       "comment" : "TransferParametersView",
       "extractionState" : "manual",
@@ -8559,6 +8643,30 @@
         }
       }
     },
+    "transferParameters.note" : {
+      "comment" : "TransferParametersView: Tron note section title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        }
+      }
+    },
+    "transferParameters.notePrompt" : {
+      "comment" : "TransferParametersView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a note"
+          }
+        }
+      }
+    },
     "transferParameters.receiver" : {
       "comment" : "TransferParametersView",
       "extractionState" : "manual",
@@ -8571,6 +8679,30 @@
         }
       }
     },
+    "transferParameters.recipient" : {
+      "comment" : "TransferParametersView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recipient"
+          }
+        }
+      }
+    },
+    "transferParameters.recipientIssue" : {
+      "comment" : "TransferParametersView: recipient section title, then the issue",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
     "transferParameters.recipientLovelace" : {
       "comment" : "TransferParametersView",
       "extractionState" : "manual",
@@ -8579,6 +8711,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recipient ADA (lovelace)"
+          }
+        }
+      }
+    },
+    "transferParameters.recipientNumber" : {
+      "comment" : "TransferParametersView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recipient %lld"
+          }
+        }
+      }
+    },
+    "transferParameters.removeData" : {
+      "comment" : "TransferParametersView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Data"
+          }
+        }
+      }
+    },
+    "transferParameters.removeNote" : {
+      "comment" : "TransferParametersView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Note"
+          }
+        }
+      }
+    },
+    "transferParameters.removeRecipient" : {
+      "comment" : "TransferParametersView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Recipient"
           }
         }
       }
@@ -8627,6 +8807,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Covered by your resources (%@ available)"
+          }
+        }
+      }
+    },
+    "tronFees.memoNote" : {
+      "comment" : "TransactionFeesView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adding a note increases the network fee."
           }
         }
       }

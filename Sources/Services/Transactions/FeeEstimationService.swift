@@ -23,9 +23,11 @@ final class FeeEstimationService: @unchecked Sendable {
         decimalAmount: String,
         cardanoRecipientLovelace: String? = nil,
         recipient: String,
+        payload: TransferPayload = .init(),
         account: Account
     ) async throws -> Fees {
-        let amount = try token.smallestUnitAmount(from: decimalAmount)
+        // A contract call may send nothing.
+        let amount = try token.smallestUnitAmount(from: decimalAmount, allowsZero: payload.callData != nil)
 
         switch account.blockchain {
         case .aptos:
@@ -44,7 +46,13 @@ final class FeeEstimationService: @unchecked Sendable {
             )
 
         case .evm:
-            return try await estimateEthereumFees(token: token, amount: amount, recipient: recipient, account: account)
+            return try await estimateEthereumFees(
+                token: token,
+                amount: amount,
+                recipient: recipient,
+                callData: payload.callData,
+                account: account
+            )
 
         case .solana:
             return try await estimateSolanaFees(token: token, amount: amount, recipient: recipient, account: account)
@@ -56,7 +64,13 @@ final class FeeEstimationService: @unchecked Sendable {
             return try await estimateTonFees(token: token, amount: amount, recipient: recipient, account: account)
 
         case .tron:
-            return await estimateTronFees(token: token, amount: amount, recipient: recipient, account: account)
+            return await estimateTronFees(
+                token: token,
+                amount: amount,
+                recipient: recipient,
+                payload: payload,
+                account: account
+            )
         }
     }
 
@@ -124,7 +138,13 @@ private extension FeeEstimationService {
     /// What a Tron transfer costs after the account's bandwidth and energy, from the transaction
     /// the node builds for it. When that fails (node unreachable, an address the node refuses) only the fee limit is
     /// returned, with the failure as the estimate's warning.
-    func estimateTronFees(token: Token, amount: BigUInt, recipient: String, account: Account) async -> Fees {
+    func estimateTronFees(
+        token: Token,
+        amount: BigUInt,
+        recipient: String,
+        payload: TransferPayload,
+        account: Account
+    ) async -> Fees {
         let feeLimit = token.isNativeToken ? nil : "100000000"
         let startedAt = Date()
 
@@ -135,7 +155,7 @@ private extension FeeEstimationService {
                 recipient: TronAddress(string: recipient),
                 amount: amount,
                 token: token.isNativeToken ? nil : token.address,
-                options: []
+                options: payload.builderOptions(for: account.blockchain)
             )
 
             let fee = try await client.estimateFee(for: TronRawTransaction(envelope: unsigned))
@@ -232,13 +252,19 @@ private extension FeeEstimationService {
         return Fees(cardanoRecipientLovelace: recipientLovelace, nativeFeeReserve: unsigned.fee)
     }
 
-    /// Runs `eth_estimateGas` against the actual call: a plain value
-    /// transfer for native ETH, or ERC-20 `transfer(address,uint256)`.
-    func estimateEthereumFees(token: Token, amount: BigUInt, recipient: String, account: Account) async throws -> Fees {
+    /// Runs `eth_estimateGas` against the actual call: a value transfer for native ETH, with `callData` if any,
+    /// or ERC-20 `transfer(address,uint256)`.
+    func estimateEthereumFees(
+        token: Token,
+        amount: BigUInt,
+        recipient: String,
+        callData: Data?,
+        account: Account
+    ) async throws -> Fees {
         let recipientAddress = try EthereumAddress(string: recipient)
 
         guard !token.isNativeToken else {
-            return try await estimateFees(to: recipientAddress, value: amount, data: Data(), account: account)
+            return try await estimateFees(to: recipientAddress, value: amount, data: callData ?? Data(), account: account)
         }
 
         guard let tokenAddress = token.address else {

@@ -101,7 +101,7 @@ private extension AddressBookView {
                         .deleteDisabled(true)
                 }
 
-                if editMode.isEditing || savedEntries.isEmpty {
+                if editMode.isEditing {
                     EditModeButton(
                         kind: .add,
                         accessibilityLabel: .addressBookAddNewAddress,
@@ -125,11 +125,21 @@ private extension AddressBookView {
                 }
 
                 ToolbarItem(placement: .primaryAction) {
-                    Button(editMode.isEditing ? .commonDone : .commonEdit) {
-                        editMode = editMode.isEditing ? .inactive : .active
+                    if editMode.isEditing {
+                        Button(.commonDone) { editMode = .inactive }
+                            .buttonStyle(.borderedProminent)
+                            .accessibilityIdentifier("address-book-edit-button")
+                    } else {
+                        Button(.commonEdit) { editMode = .active }
+                            .accessibilityIdentifier("address-book-edit-button")
                     }
-                    .accessibilityIdentifier("address-book-edit-button")
                 }
+            }
+        }
+        // An empty address book opens editing, where Add New Address is.
+        .onAppear {
+            if savedEntries.isEmpty {
+                editMode = .active
             }
         }
         #endif

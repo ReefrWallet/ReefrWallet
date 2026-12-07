@@ -204,15 +204,15 @@ extension Token {
     /// Converts a human-readable decimal amount string to this token's
     /// smallest unit as a `BigUInt`.
     ///
-    /// Example: `"1.5"` with `decimalsCount = 6` → `BigUInt(1_500_000)`.
-    func smallestUnitAmount(from text: String) throws -> BigUInt {
+    /// Example: `"1.5"` with `decimalsCount = 6` → `BigUInt(1_500_000)`. Zero is invalid unless `allowsZero`.
+    func smallestUnitAmount(from text: String, allowsZero: Bool = false) throws -> BigUInt {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
 
         // `Decimal(string:)` stops at the first bad character, so `1,5` alone would read as 1.
         guard
             text.wholeMatch(of: /[0-9]*\.?[0-9]*/) != nil,
             let decimal = Decimal(string: text),
-            decimal > 0
+            decimal > 0 || allowsZero && decimal == 0
         else {
             throw ReefrError.invalidData
         }
@@ -240,7 +240,7 @@ extension Token {
             throw ReefrError.invalidData
         }
 
-        guard let amount = BigUInt(truncated.stringValue), amount > 0 else {
+        guard let amount = BigUInt(truncated.stringValue), amount > 0 || allowsZero else {
             throw ReefrError.invalidData
         }
 

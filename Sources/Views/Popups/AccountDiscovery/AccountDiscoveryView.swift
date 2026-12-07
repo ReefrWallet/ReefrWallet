@@ -72,7 +72,7 @@ private extension AccountDiscoveryView {
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
             }
             .scrollBounceBehavior(.basedOnSize)
-            .discoveryBar(edge: .top) {
+            .sheetBar(edge: .top) {
                 header
                     .padding(.horizontal, 20)
                     .padding(.top, 20)
@@ -80,7 +80,7 @@ private extension AccountDiscoveryView {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
             }
-            .discoveryBar(edge: .bottom) {
+            .sheetBar(edge: .bottom) {
                 macButtons
                     .padding(.horizontal, 20)
                     .padding(.top, 16)
@@ -142,7 +142,7 @@ private extension AccountDiscoveryView {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Color.discoveryBackground)
-        .discoveryBar(edge: .bottom) {
+        .sheetBar(edge: .bottom) {
             VStack(spacing: 8) {
                 if model.addFailure != nil {
                     addFailure

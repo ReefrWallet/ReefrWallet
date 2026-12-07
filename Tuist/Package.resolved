@@ -1,5 +1,5 @@
 {
-  "originHash" : "1d5a5924a083a02c6470ca28e521ecfaf72bc8367b9f0cd1352e715d1c94bd14",
+  "originHash" : "7b02e2d93b06bd163c75d0035e860451ae7c0afdb894cf0e77825728c0b0daf2",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -303,8 +303,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ReefrWallet/WalletKit",
       "state" : {
-        "revision" : "dd62289ecfe12bbb3fb1328035dbbc4d3704500d",
-        "version" : "0.10.0"
+        "revision" : "ab334e5338c1ff8af7eefd5b1558d4b6bed5f21a",
+        "version" : "0.11.0"
       }
     },
     {

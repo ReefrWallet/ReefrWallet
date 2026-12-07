@@ -27,6 +27,8 @@ struct TransactionFeesView {
     /// A token (Jetton) transfer on TON: the Gram it must hold is not its fee, which is what is left after the
     /// excess returns, when that could be estimated.
     var isTonJettonTransfer = false
+    /// A Tron transaction with a note, which the network charges a memo fee for.
+    var isTronMemoIncluded = false
     /// The Penpot `Fees` `Solana Staking` variant: the total instead of its compute budget.
     var isSolanaStaking = false
     /// The `Sui Staking` variant: the fee after the storage rebate, which can't be edited.
@@ -322,15 +324,19 @@ private extension TransactionFeesView {
         }
     }
 
-    /// Why the transaction couldn't be built, else how the fee limit and the account's resources work.
+    /// Why the transaction couldn't be built, else how the note, the fee limit and the account's resources work.
     var tronFooter: String {
         if let warning {
             return warning
         }
 
-        let note = String(localized: .tronFeesNote)
+        let notes: [LocalizedStringResource?] = [
+            isTronMemoIncluded ? .tronFeesMemoNote : nil,
+            isTronFeeLimitEnabled ? .transactionFeesFeeLimitNote : nil,
+            .tronFeesNote
+        ]
 
-        return isTronFeeLimitEnabled ? "\(String(localized: .transactionFeesFeeLimitNote)) \(note)" : note
+        return notes.compactMap { $0.map { String(localized: $0) } }.joined(separator: " ")
     }
 
     var footerColor: Color {
