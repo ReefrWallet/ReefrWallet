@@ -870,6 +870,18 @@
         }
       }
     },
+    "addAccount.keyStore" : {
+      "comment" : "AddAccountView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Key Store"
+          }
+        }
+      }
+    },
     "addAccount.nativeSegwit" : {
       "comment" : "AddAccountView",
       "extractionState" : "manual",
@@ -3546,6 +3558,18 @@
         }
       }
     },
+    "common.save" : {
+      "comment" : "AccountRPCSheet, APIKeySheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        }
+      }
+    },
     "common.send" : {
       "comment" : "AccountDetailsView, TransferView",
       "extractionState" : "manual",
@@ -5211,8 +5235,74 @@
         }
       }
     },
+    "settings.accountCount" : {
+      "comment" : "SettingsView: accounts on a blockchain",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "No accounts"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld account"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld accounts"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "settings.accounts" : {
+      "comment" : "BlockchainSettingsView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accounts"
+          }
+        }
+      }
+    },
+    "settings.accountSettings" : {
+      "comment" : "BlockchainSettingsView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account Settings…"
+          }
+        }
+      }
+    },
+    "settings.addAccountRow" : {
+      "comment" : "BlockchainSettingsView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Account…"
+          }
+        }
+      }
+    },
     "settings.aptosKeyFooter" : {
-      "comment" : "SettingsView",
+      "comment" : "APIKeySheet",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -5224,7 +5314,7 @@
       }
     },
     "settings.aptosLabsApiKey" : {
-      "comment" : "SettingsView",
+      "comment" : "APIKeySheet",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -5235,44 +5325,68 @@
         }
       }
     },
-    "settings.blockfrostMainnetProjectId" : {
+    "settings.blockchains" : {
       "comment" : "SettingsView",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Blockfrost Mainnet Project ID"
+            "value" : "Blockchains"
           }
         }
       }
     },
-    "settings.blockfrostPreprodProjectId" : {
-      "comment" : "SettingsView",
+    "settings.blockfrostFooter" : {
+      "comment" : "APIKeySheet: blockchain and network",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Blockfrost Preprod Project ID"
+            "value" : "Use a Blockfrost project ID for %@."
           }
         }
       }
     },
-    "settings.cardanoKeyFooter" : {
-      "comment" : "SettingsView",
+    "settings.blockfrostProjectId" : {
+      "comment" : "APIKeySheet",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Used for Cardano account data, native assets, and transaction requests."
+            "value" : "Blockfrost Project ID"
+          }
+        }
+      }
+    },
+    "settings.chainId" : {
+      "comment" : "SettingsView: custom EVM chain id",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chain ID %@"
+          }
+        }
+      }
+    },
+    "settings.clear" : {
+      "comment" : "APIKeySheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear"
           }
         }
       }
     },
     "settings.coingeckoDemoApiKey" : {
-      "comment" : "SettingsView",
+      "comment" : "APIKeySheet",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -5284,7 +5398,7 @@
       }
     },
     "settings.coinGeckoKeyFooter" : {
-      "comment" : "SettingsView",
+      "comment" : "APIKeySheet",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -5295,8 +5409,32 @@
         }
       }
     },
+    "settings.configured" : {
+      "comment" : "APIKeySheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configured"
+          }
+        }
+      }
+    },
+    "settings.customUrl" : {
+      "comment" : "AccountRPCSheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom URL"
+          }
+        }
+      }
+    },
     "settings.dapps" : {
-      "comment" : "SettingsView",
+      "comment" : "GeneralSettingsView",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -5308,7 +5446,7 @@
       }
     },
     "settings.etherscanApiKey" : {
-      "comment" : "SettingsView",
+      "comment" : "APIKeySheet",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -5320,19 +5458,55 @@
       }
     },
     "settings.etherscanKeyFooter" : {
-      "comment" : "SettingsView",
+      "comment" : "APIKeySheet",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Used for EVM history backfill. Falls back to Blockscout when empty."
+            "value" : "Used for EVM history. Shared with other supported networks."
+          }
+        }
+      }
+    },
+    "settings.etherscanKeyNote" : {
+      "comment" : "APIKeySheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used for EVM history across supported networks."
+          }
+        }
+      }
+    },
+    "settings.general" : {
+      "comment" : "SettingsView, GeneralSettingsView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "General"
+          }
+        }
+      }
+    },
+    "settings.keyStore" : {
+      "comment" : "BlockchainSettingsView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Key Store"
           }
         }
       }
     },
     "settings.marketData" : {
-      "comment" : "SettingsView",
+      "comment" : "GeneralSettingsView",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -5343,8 +5517,32 @@
         }
       }
     },
+    "settings.networkSettings" : {
+      "comment" : "BlockchainSettingsView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Network Settings"
+          }
+        }
+      }
+    },
+    "settings.noAccountsOnNetwork" : {
+      "comment" : "BlockchainSettingsView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No accounts on this network"
+          }
+        }
+      }
+    },
     "settings.openDappsIn" : {
-      "comment" : "SettingsView",
+      "comment" : "GeneralSettingsView",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -5356,7 +5554,7 @@
       }
     },
     "settings.optional" : {
-      "comment" : "SettingsView",
+      "comment" : "APIKeySheet, GeneralSettingsView",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -5367,32 +5565,56 @@
         }
       }
     },
-    "settings.proxyHostname" : {
-      "comment" : "SettingsView",
+    "settings.preferredExplorer" : {
+      "comment" : "BlockchainSettingsView",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Proxy Hostname"
+            "value" : "Preferred Explorer"
+          }
+        }
+      }
+    },
+    "settings.preferredExplorerNote" : {
+      "comment" : "BlockchainSettingsView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens transaction links in your external browser."
+          }
+        }
+      }
+    },
+    "settings.proxyHostname" : {
+      "comment" : "GeneralSettingsView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hostname"
           }
         }
       }
     },
     "settings.proxyPort" : {
-      "comment" : "SettingsView",
+      "comment" : "GeneralSettingsView",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Proxy Port"
+            "value" : "Port"
           }
         }
       }
     },
     "settings.proxySettings" : {
-      "comment" : "SettingsView",
+      "comment" : "GeneralSettingsView",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -5403,8 +5625,20 @@
         }
       }
     },
+    "settings.rpcNodeUrl" : {
+      "comment" : "AccountRPCSheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RPC Node URL"
+          }
+        }
+      }
+    },
     "settings.systemDefaultBrowser" : {
-      "comment" : "SettingsView",
+      "comment" : "GeneralSettingsView",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -5415,20 +5649,20 @@
         }
       }
     },
-    "settings.transactionHistory" : {
-      "comment" : "SettingsView",
+    "settings.testnetName" : {
+      "comment" : "SettingsView: network name",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Transaction History"
+            "value" : "%@ testnet"
           }
         }
       }
     },
     "settings.trongridApiKey" : {
-      "comment" : "SettingsView",
+      "comment" : "APIKeySheet",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -5440,7 +5674,7 @@
       }
     },
     "settings.tronGridKeyFooter" : {
-      "comment" : "SettingsView",
+      "comment" : "APIKeySheet",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -5452,7 +5686,7 @@
       }
     },
     "settings.useProxy" : {
-      "comment" : "SettingsView",
+      "comment" : "GeneralSettingsView",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {

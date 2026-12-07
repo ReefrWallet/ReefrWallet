@@ -118,6 +118,7 @@ import WalletKit
         Settings {
             SettingsView()
         }
+        .modelContainer(databaseService.modelContainer)
 #else
         WindowGroup {
             MainView()

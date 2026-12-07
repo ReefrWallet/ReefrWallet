@@ -111,6 +111,12 @@ struct DatabaseServiceTests { // swiftlint:disable:this type_body_length
         try await service.renameAccount(id: accountId, name: "Renamed Account")
         #expect(try await service.fetchAccount(id: accountId)?.name == "Renamed Account")
 
+        let rpcURL = try #require(URL(string: "https://rpc.example.com"))
+        #expect(try await service.setRPCURLOverride(id: accountId, url: rpcURL).rpcURLOverride == rpcURL)
+        #expect(try await service.fetchAccount(id: accountId)?.rpcURLOverride == rpcURL)
+        _ = try await service.setRPCURLOverride(id: accountId, url: nil)
+        #expect(try await service.fetchAccount(id: accountId)?.rpcURLOverride == nil)
+
         try await service.deleteAccount(id: accountId)
         #expect(try await service.fetchAccount(id: accountId) == nil)
         #expect(try await service.fetchAccounts(keyStoreId: keyStoreId).isEmpty)

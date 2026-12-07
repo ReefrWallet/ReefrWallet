@@ -14,7 +14,14 @@ import WalletKit
 // MARK: - AddAccountView
 
 struct AddAccountView {
-    let keyStore: KeyStore
+    /// Whether the key store is picked in the sheet rather than fixed by the caller.
+    private let allowsKeyStoreChoice: Bool
+
+    @Query private var keyStoreModels: [KeyStoreModel]
+
+    @State private var keyStore: KeyStore
+    /// The chain the sheet opened for; its network and chain id are preselected.
+    @State private var preferredNetwork: Blockchain?
 
     @State private var address = ""
     @State private var blockchains: [Blockchain]
@@ -45,26 +52,31 @@ struct AddAccountView {
 
     private let accountService = DI.injectOrFail(AccountService.self)
 
-    init(keyStore: KeyStore) {
-        self.keyStore = keyStore
+    /// - Parameters:
+    ///   - keyStore: The key store to add to; `nil` lets the user pick one, the default first.
+    ///   - blockchain: The network to preselect.
+    init(keyStore: KeyStore? = nil, blockchain: Blockchain? = nil) {
+        allowsKeyStoreChoice = keyStore == nil
+        _keyStoreModels = Query(sort: \KeyStoreModel.name)
+
+        let keyStore = keyStore ?? Self.placeholderKeyStore
+        _keyStore = State(initialValue: keyStore)
+        _preferredNetwork = State(initialValue: blockchain)
 
         // "Other EVM" goes last, below a divider in the picker.
         let allMainnets = Blockchain.allMainnets
         let blockchains = allMainnets.filter { !$0.isCustomEVM } + allMainnets.filter(\.isCustomEVM)
+        let preferredBlockchain = blockchain.flatMap { Self.pickerEntry(for: $0, in: blockchains) }
         // Unsupported chains stay listed (disabled), so never preselect one.
-        let selectedBlockchain = blockchains.first { $0.isSupported(by: keyStore) }!
+        let selectedBlockchain = preferredBlockchain.flatMap { $0.isSupported(by: keyStore) ? $0 : nil }
+            ?? blockchains.first { $0.isSupported(by: keyStore) }!
         let networks = selectedBlockchain.allNetworks
 
-        self.blockchains = blockchains
-        self.networks = networks
-        self.selectedNetwork = networks.first
-        self.selectedBlockchain = selectedBlockchain
-
-        if case let .evm(chain) = selectedBlockchain {
-            customChainId = "\(chain.chainId)"
-        } else {
-            customChainId = ""
-        }
+        _blockchains = State(initialValue: blockchains)
+        _networks = State(initialValue: networks)
+        _selectedNetwork = State(initialValue: networks.first { $0 == blockchain } ?? networks.first)
+        _selectedBlockchain = State(initialValue: selectedBlockchain)
+        _customChainId = State(initialValue: Self.chainIdText(network: selectedBlockchain, preferred: blockchain))
     }
 }
 
@@ -81,7 +93,12 @@ extension AddAccountView: View {
             Text(verbatim: alertMessage(error))
         }
         .task(
-            id: PathKey(blockchain: pathBlockchain, keyScheme: selectedKeyScheme, scriptType: selectedBitcoinScriptType)
+            id: PathKey(
+                blockchain: pathBlockchain,
+                keyScheme: selectedKeyScheme,
+                keyStoreId: keyStore.id,
+                scriptType: selectedBitcoinScriptType
+            )
         ) {
             let path = await accountService.nextDerivationPath(
                 pathBlockchain,
@@ -96,6 +113,13 @@ extension AddAccountView: View {
             }
 
             nextDerivationPath = path
+        }
+        .onAppear(perform: selectDefaultKeyStore)
+        .task {
+            // The watch-only key store is created on first use; list it as a choice.
+            if allowsKeyStoreChoice {
+                _ = try? await DI.injectOrFail(DatabaseService.self).watchOnlyKeyStore()
+            }
         }
         .onChange(of: selectedBlockchain, initial: true) { _, newValue in
             didSelectBlockchain(newValue)
@@ -130,11 +154,11 @@ extension AddAccountView: View {
         .onChange(of: selectedBitcoinScriptType) { focusedField = nil }
         .onChange(of: selectedBitcoinBackend) { focusedField = nil }
         .onChange(of: selectedNetwork) {
-            if case let .evm(network) = selectedNetwork {
-                customChainId = "\(network.chainId)"
-            } else {
-                customChainId = ""
-            }
+            customChainId = Self.chainIdText(network: selectedNetwork, preferred: preferredNetwork)
+        }
+        .onChange(of: keyStore) {
+            focusedField = nil
+            didSelectKeyStore()
         }
     }
 }
@@ -175,6 +199,10 @@ private extension AddAccountView {
     var accountForm: some View {
         Form {
             Section {
+                if allowsKeyStoreChoice {
+                    keyStorePicker
+                }
+
                 blockchainPicker
 
                 if !selectedBlockchain.isCustomEVM {
@@ -257,6 +285,10 @@ private extension AddAccountView {
     var phoneForm: some View {
         Form {
             Section {
+                if allowsKeyStoreChoice {
+                    keyStorePicker
+                }
+
                 blockchainPicker
 
                 if !selectedBlockchain.isCustomEVM {
@@ -460,6 +492,27 @@ private extension AddAccountView {
                 isAlertPresented = true
             }
         }
+    }
+
+    var keyStorePicker: some View {
+        Picker(.addAccountKeyStore, selection: keyStoreSelection) {
+            ForEach(sortedKeyStores) { model in
+                Text(verbatim: model.name).tag(Optional(model.persistentModelID))
+            }
+        }
+        .accessibilityIdentifier("add-account-key-store-picker")
+    }
+
+    var keyStoreSelection: Binding<PersistentIdentifier?> {
+        Binding(
+            get: { keyStore.id },
+            set: { id in
+                if let model = keyStoreModels.first(where: { $0.persistentModelID == id }),
+                   let keyStore = try? KeyStore(model: model) {
+                    self.keyStore = keyStore
+                }
+            }
+        )
     }
 
     @ViewBuilder
@@ -724,7 +777,7 @@ private extension AddAccountView {
     func didSelectBlockchain(_ blockchain: Blockchain?) {
         if let blockchain {
             networks = blockchain.allNetworks
-            selectedNetwork = networks.first
+            selectedNetwork = networks.first { $0 == preferredNetwork } ?? networks.first
 
             if blockchain.hasKeySchemeChoice {
                 selectedKeyScheme = .ed25519
@@ -732,11 +785,62 @@ private extension AddAccountView {
                 selectedKeyScheme = nil
             }
 
-            if case let .evm(network) = selectedBlockchain {
-                customChainId = "\(network.chainId)"
-            } else {
-                customChainId = ""
-            }
+            customChainId = Self.chainIdText(network: selectedBlockchain, preferred: preferredNetwork)
+        }
+    }
+
+    /// Keeps the chosen chain only if the new key store supports it.
+    func didSelectKeyStore() {
+        if !selectedBlockchain.isSupported(by: keyStore) {
+            selectedBlockchain = blockchains.first { $0.isSupported(by: keyStore) }!
+        }
+
+        useCustomDerivationPath = false
+        customDerivationPath = ""
+        nextDerivationPath = nil
+    }
+
+    /// The chain id typed for "Other EVM": the preferred custom chain's, else `network`'s.
+    static func chainIdText(network: Blockchain?, preferred: Blockchain?) -> String {
+        if network?.isCustomEVM == true, case let .evm(.custom(chainId)) = preferred {
+            return "\(chainId)"
+        }
+
+        if case let .evm(chain) = network {
+            return "\(chain.chainId)"
+        }
+
+        return ""
+    }
+
+    /// The blockchain picker's entry `blockchain` belongs to.
+    static func pickerEntry(for blockchain: Blockchain, in entries: [Blockchain]) -> Blockchain? {
+        entries.first { entry in
+            entry.isCustomEVM ? blockchain.isCustomEVM : entry.allNetworks.contains(blockchain)
+        }
+    }
+
+    /// Stands in until the key stores load: watch-only, which every chain supports.
+    static var placeholderKeyStore: KeyStore {
+        KeyStore(deviceId: nil, kind: .watchOnly, name: "", transport: nil, vendor: nil)
+    }
+
+    /// Hardware, then local, then watch-only key stores, each by name.
+    var sortedKeyStores: [KeyStoreModel] {
+        keyStoreModels.sorted { ($0.kind, $0.name) < ($1.kind, $1.name) }
+    }
+
+    /// Picks the first key store that supports the preferred chain.
+    func selectDefaultKeyStore() {
+        guard allowsKeyStoreChoice, keyStore.id == nil else {
+            return
+        }
+
+        let entry = preferredNetwork.flatMap { Self.pickerEntry(for: $0, in: blockchains) } ?? selectedBlockchain
+        let keyStores = sortedKeyStores.compactMap { try? KeyStore(model: $0) }
+
+        if let keyStore = keyStores.first(where: entry.isSupported(by:)) ?? keyStores.first {
+            self.keyStore = keyStore
         }
     }
 }
@@ -758,6 +862,7 @@ private struct FieldError: LocalizedError {
 private struct PathKey: Hashable {
     let blockchain: Blockchain
     let keyScheme: Curve?
+    let keyStoreId: PersistentIdentifier?
     let scriptType: BitcoinScriptType
 }
 
