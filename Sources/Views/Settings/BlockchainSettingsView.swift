@@ -118,6 +118,26 @@ private extension BlockchainSettingsView {
         .accessibilityElement(children: .combine)
     }
 
+    /// iPhone navigation bar title: logo, chain and network.
+    var navigationHeader: some View {
+        HStack(spacing: 8) {
+            blockchain.logoImage
+                .resizable()
+                .scaledToFit()
+                .frame(width: 24, height: 24)
+
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: blockchain.name)
+                    .style(.largeSemibold, foreground: .phoneLabel)
+
+                Text(verbatim: blockchain.settingsNetworkName)
+                    .style(.caption, foreground: .phoneSecondaryLabel)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
     var hasNetworkSettings: Bool {
         !explorers.isEmpty || apiKey != nil
     }
@@ -217,12 +237,6 @@ private extension BlockchainSettingsView {
         let entries = entries
 
         List {
-            Section {
-                header
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 0))
-            }
-
             if hasNetworkSettings {
                 Section {
                     if !explorers.isEmpty {
@@ -287,6 +301,10 @@ private extension BlockchainSettingsView {
         .animation(.default, value: editMode)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .principal) {
+                navigationHeader
+            }
+
             ToolbarItem(placement: .primaryAction) {
                 if editMode.isEditing {
                     Button(.commonDone) { editMode = .inactive }
