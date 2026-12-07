@@ -29,8 +29,11 @@ struct TransactionSheet<Parameters: View, Fees: View>: View {
     var secondaryActions: [TransactionSheetAction] = []
     /// A search field pinned under the Mac title, so a long list scrolls beneath it.
     var search: TransactionSheetSearch?
-    /// `false` lays the Mac content out at full height without scrolling it, for a table that scrolls itself.
+    /// `false` fills the Mac sheet with content that scrolls itself, such as a table, which then passes under the
+    /// title and buttons.
     var scrollsContent = true
+    /// A note above the Mac buttons, for a sheet whose content doesn't scroll.
+    var note: String?
     let onCancel: () -> Void
     let onConfirm: () -> Void
 
@@ -157,6 +160,18 @@ private extension TransactionSheet {
     static var maxHeight: CGFloat { 640 }
 
     var buttons: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            if let note {
+                Text(verbatim: note)
+                    .style(.small, foreground: .secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            buttonsRow
+        }
+    }
+
+    var buttonsRow: some View {
         HStack {
             if let onEstimateFees {
                 Button(estimateText, action: onEstimateFees)
@@ -193,11 +208,11 @@ private extension TransactionSheet {
             fees
         }
         .padding(.horizontal, 20)
-        .padding(.bottom, 20)
 
         if scrollsContent {
             ScrollView {
                 stack
+                    .padding(.bottom, 20)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
             }
             .scrollBounceBehavior(.basedOnSize)

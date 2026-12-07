@@ -32,11 +32,12 @@ struct SuiValidatorPicker: View {
                 accessibilityId: "validators-search-field"
             ),
             scrollsContent: isIOS,
+            note: isIOS ? nil : String(localized: .suiStakingNoteValidators),
             onCancel: onCancel,
             onConfirm: onDone,
             accessibilityIds: .init(confirm: "validators-done-button", title: "validators-sheet-title")
         ) {
-            ParameterSection(footer: String(localized: .suiStakingNoteValidators)) {
+            ParameterSection(footer: isIOS ? String(localized: .suiStakingNoteValidators) : nil) {
                 #if os(iOS)
                 TextField(String(localized: .accountDetailsSearch), text: $searchText)
                     .accessibilityIdentifier("validators-search-field")

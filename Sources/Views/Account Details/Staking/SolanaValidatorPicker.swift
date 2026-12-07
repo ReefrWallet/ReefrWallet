@@ -32,11 +32,12 @@ struct SolanaValidatorPicker: View {
                 accessibilityId: "validators-search-field"
             ),
             scrollsContent: isIOS,
+            note: isIOS ? nil : String(localized: .solanaStakingNoteValidators),
             onCancel: onCancel,
             onConfirm: onDone,
             accessibilityIds: .init(confirm: "validators-done-button", title: "validators-sheet-title")
         ) {
-            ParameterSection(footer: String(localized: .solanaStakingNoteValidators)) {
+            ParameterSection(footer: isIOS ? String(localized: .solanaStakingNoteValidators) : nil) {
                 #if os(iOS)
                 TextField(String(localized: .accountDetailsSearch), text: $searchText)
                     .accessibilityIdentifier("validators-search-field")
@@ -88,8 +89,10 @@ private extension SolanaValidatorPicker {
             logo(validator)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: validator.name ?? validator.voteAddress.shortened(prefix: 6, suffix: 4))
+                Text(verbatim: validator.name ?? validator.voteAddress)
                     .style(isIOS ? .large : .medium, foreground: .primary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
 
                 if let commission = validator.commission {
                     Text(.solanaStakingCommission(
@@ -150,7 +153,7 @@ private extension SolanaValidatorPicker {
     static func tableRow(_ validator: SolanaValidator) -> StakingValidatorTableRow {
         StakingValidatorTableRow(
             id: validator.id,
-            name: validator.name ?? validator.voteAddress.shortened(prefix: 6, suffix: 4),
+            name: validator.name ?? validator.voteAddress,
             apy: validator.apy.map { $0 / 100 },
             commission: validator.commission.map { Decimal($0) / 100 }
         )
@@ -173,14 +176,16 @@ private extension SolanaValidatorPicker {
 }
 
 #Preview {
-    @Previewable @State var selection: SolanaValidator? = SolanaValidator(voteAddress: "PreviewVote3")
+    @Previewable @State var selection: SolanaValidator? = SolanaValidator(
+        voteAddress: "PreviewVote3".padding(toLength: 44, withPad: "x", startingAt: 0)
+    )
 
-    let validators = (1...12).map { index in
+    let validators = (1...30).map { index in
         SolanaValidator(
             apy: Decimal(480 + index * 5) / 100,
             commission: 0,
-            name: "Validator \(index)",
-            voteAddress: "PreviewVote\(index)"
+            name: index.isMultiple(of: 4) ? nil : "Validator \(index)",
+            voteAddress: "PreviewVote\(index)".padding(toLength: 44, withPad: "x", startingAt: 0)
         )
     }
 
