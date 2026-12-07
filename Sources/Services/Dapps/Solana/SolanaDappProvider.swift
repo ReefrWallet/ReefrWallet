@@ -271,10 +271,11 @@ private extension SolanaDappProvider {
     /// sponsored transactions (the authorized account need not be the fee
     /// payer) while still rejecting a transaction this account has no
     /// business signing, before any approval prompt.
-    func validateAndSign(
+    func validateAndSign( // swiftlint:disable:this function_body_length
         params: JSONValue, context: DappRequestContext
     ) async throws(DappError) -> SolanaValidatedSignature {
         let signingStarted = Date()
+
         guard
             let transactionBase64 = params["transaction"]?.stringValue,
             let addressString = params["account"]?["address"]?.stringValue,
@@ -297,7 +298,8 @@ private extension SolanaDappProvider {
 
         guard
             let authorizedAddress = try? SolanaAddress(string: account.address),
-            transaction.staticAccountKeys.prefix(Int(transaction.header.numRequiredSignatures))
+            transaction.staticAccountKeys
+                .prefix(Int(transaction.header.numRequiredSignatures))
                 .contains(where: { $0.rawBytes == authorizedAddress.rawBytes })
         else {
             throw .invalidParams("this account is not a required signer of this transaction")
@@ -313,6 +315,7 @@ private extension SolanaDappProvider {
             rawBytes: rawBytes,
             transaction: transaction
         ))
+
         let result = await context.session.withExclusiveApproval {
             await context.approving.approve(
                 .sendTransaction(origin: context.origin, namespace: .solana, account: account, preview: preview)
