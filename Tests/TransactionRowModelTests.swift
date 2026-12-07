@@ -75,7 +75,7 @@ struct TransactionRowModelTests {
         #expect(row.kind == .received)
         #expect(row.direction == .incoming)
         #expect(row.subtitle == "From 0x71C7…976F")
-        #expect(row.fromLabel == "0x71C7…976F")
+        #expect(row.fromLabel == Self.counterparty)
         #expect(row.toLabel == account.name)
         let amount = Decimal(0.25).formatted(.number.precision(.fractionLength(0...6)))
         #expect(row.amountText == "+\(amount) ETH")
@@ -210,7 +210,7 @@ struct TransactionRowModelTests {
         let amount = Decimal(1.5).formatted(.number.precision(.fractionLength(0...6)))
         #expect(row.kind == .sent)
         #expect(row.recipient == Self.counterparty)
-        #expect(row.toLabel == "0x71C7…976F")
+        #expect(row.toLabel == Self.counterparty)
         #expect(row.subtitle == "To 0x71C7…976F")
         #expect(row.amountText == "−\(amount) USDC")
     }

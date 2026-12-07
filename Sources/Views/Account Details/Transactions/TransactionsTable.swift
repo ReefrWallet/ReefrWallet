@@ -48,7 +48,9 @@ struct TransactionsTable: View {
             .width(min: 120, ideal: 198)
 
             TableColumn(schema.hashTitle) { model in
-                Text(verbatim: model.identifier.shortened(prefix: 8, suffix: 6))
+                Text(verbatim: model.identifier)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
                     .style(.mono, foreground: .secondary)
                     .help(model.identifier)
             }
@@ -98,7 +100,9 @@ private extension TransactionsTable {
     @TableColumnBuilder<TransactionRowModel, Never>
     var macColumns: some TableColumnContent<TransactionRowModel, Never> {
         TableColumn(schema.hashTitle) { model in
-            Text(verbatim: model.identifier.shortened(prefix: 8, suffix: 6))
+            Text(verbatim: model.identifier)
+                .lineLimit(1)
+                .truncationMode(.middle)
                 .style(Self.monoSize, foreground: .secondary)
                 .help(model.identifier)
         }
@@ -114,6 +118,7 @@ private extension TransactionsTable {
 
         TableColumn(schema.fromTitle ?? "") { model in
             Text(verbatim: model.fromLabel ?? "—")
+                .lineLimit(1)
                 .truncationMode(.middle)
                 .style(Self.textSize, foreground: .primary)
                 .help(model.sender ?? model.fromLabel ?? "")
@@ -131,6 +136,7 @@ private extension TransactionsTable {
 
         TableColumn(schema.toTitle ?? "") { model in
             Text(verbatim: model.toLabel ?? "—")
+                .lineLimit(1)
                 .truncationMode(.middle)
                 .style(Self.textSize, foreground: .primary)
                 .help(model.recipient ?? model.toLabel ?? "")

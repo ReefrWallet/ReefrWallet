@@ -61,7 +61,7 @@ extension TransactionRowModel {
             effects: kind == .multiAsset ? [effect, previewUSDC] : [effect],
             fee: 0.00021986,
             feeSymbol: "ETH",
-            fromLabel: kind == .received ? "0x18A2…b89A" : "Main Account",
+            fromLabel: kind == .received ? "0x0000000000000000000000000000000000000001" : "Main Account",
             id: identifier,
             identifier: identifier,
             kind: kind,
@@ -72,7 +72,7 @@ extension TransactionRowModel {
             status: status,
             subtitle: kind == .received ? "From 0x71C7…976F" : "To 0x71C7…976F",
             timestamp: .now.addingTimeInterval(-7_200),
-            toLabel: kind == .received ? "Main Account" : "0x71C7…976F"
+            toLabel: kind == .received ? "Main Account" : "0x71C7656EC7ab88b098defB751B7401B5f6d8976F"
         )
     }
 }

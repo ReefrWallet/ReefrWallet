@@ -327,13 +327,13 @@ private extension TransactionRowModel {
         }
     }
 
-    /// Short address, or the account's name when it's the account itself.
+    /// Full address for the table to truncate to fit, or the account's name when it's the account itself.
     static func label(_ address: String?, account: Account) -> String? {
         guard let address else {
             return nil
         }
 
-        return isOwnAddress(address, account.address) ? account.name : address.shortened()
+        return isOwnAddress(address, account.address) ? account.name : address
     }
 
     /// The address on the other side of the transaction, if any.
