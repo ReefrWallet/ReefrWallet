@@ -8079,18 +8079,6 @@
         }
       }
     },
-    "transactionRow.feeWithSymbol" : {
-      "comment" : "TransactionRowPresenter",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fee (%@)"
-          }
-        }
-      }
-    },
     "transactionRow.fromAddress" : {
       "comment" : "TransactionRowPresenter",
       "extractionState" : "manual",

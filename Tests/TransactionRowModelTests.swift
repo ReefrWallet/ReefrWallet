@@ -173,7 +173,46 @@ struct TransactionRowModelTests {
         #expect(TransactionRowPresenters.presenter(for: .sui(.mainnet)).schema.feeTitle == "Gas (SUI)")
         #expect(TransactionRowPresenters.presenter(for: .cardano(.mainnet)).schema.fromTitle == nil)
         #expect(TransactionRowPresenters.presenter(for: .tron(.mainnet)).schema.showsDirection)
-        #expect(TransactionRowPresenters.presenter(for: .evm(.ethereum(.mainnet))).schema.feeTitle == "Fee (ETH)")
+        let evm = TransactionRowPresenters.presenter(for: .evm(.ethereum(.mainnet))).schema
+        #expect(evm.blockTitle == nil)
+        #expect(evm.feeTitle == nil)
+        #expect(!evm.showsDirection)
+    }
+
+    @Test
+    func erc20TransferShowsRecipientAndPayloadSymbol() async throws {
+        let account = try await makeAccount(blockchain: .evm(.ethereum(.mainnet)))
+        let usdc = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+        let payload = try #require(#"{"tokenDecimal":"6","tokenSymbol":"USDC"}"#.data(using: .utf8))
+        let row = try model(
+            BlockchainTransaction(
+                identifier: "0xabc",
+                sender: Self.owner,
+                recipient: usdc,
+                status: .confirmed,
+                effects: [
+                    BlockchainTransactionEffect(
+                        index: 0,
+                        kind: .tokenTransfer,
+                        assetIdentifier: usdc,
+                        amount: "1500000",
+                        from: Self.owner,
+                        to: Self.counterparty,
+                        rawPayload: payload
+                    )
+                ],
+                counterpartyName: "USD Coin",
+                method: "Transfer"
+            ),
+            account
+        )
+
+        let amount = Decimal(1.5).formatted(.number.precision(.fractionLength(0...6)))
+        #expect(row.kind == .sent)
+        #expect(row.recipient == Self.counterparty)
+        #expect(row.toLabel == "0x71C7…976F")
+        #expect(row.subtitle == "To 0x71C7…976F")
+        #expect(row.amountText == "−\(amount) USDC")
     }
 
     @Test
