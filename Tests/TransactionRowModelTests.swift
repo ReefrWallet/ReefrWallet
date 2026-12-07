@@ -170,13 +170,15 @@ struct TransactionRowModelTests {
     @Test
     func schemasDifferPerChain() {
         #expect(TransactionRowPresenters.presenter(for: .solana(.mainnet)).schema.toTitle == "Program")
-        #expect(TransactionRowPresenters.presenter(for: .sui(.mainnet)).schema.feeTitle == "Gas (SUI)")
+        #expect(TransactionRowPresenters.presenter(for: .bitcoin(.mainnet)).schema.feeTitle == "Fee (BTC)")
         #expect(TransactionRowPresenters.presenter(for: .cardano(.mainnet)).schema.fromTitle == nil)
-        #expect(TransactionRowPresenters.presenter(for: .tron(.mainnet)).schema.showsDirection)
-        let evm = TransactionRowPresenters.presenter(for: .evm(.ethereum(.mainnet))).schema
-        #expect(evm.blockTitle == nil)
-        #expect(evm.feeTitle == nil)
-        #expect(!evm.showsDirection)
+
+        for blockchain: Blockchain in [.evm(.ethereum(.mainnet)), .solana(.mainnet), .sui(.mainnet), .tron(.mainnet)] {
+            let schema = TransactionRowPresenters.presenter(for: blockchain).schema
+            #expect(schema.blockTitle == nil)
+            #expect(schema.feeTitle == nil)
+            #expect(!schema.showsDirection)
+        }
     }
 
     @Test

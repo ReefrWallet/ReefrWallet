@@ -7863,18 +7863,6 @@
         }
       }
     },
-    "transactionRow.checkpoint" : {
-      "comment" : "TransactionRowPresenter",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Checkpoint"
-          }
-        }
-      }
-    },
     "transactionRow.checkpointNumber" : {
       "comment" : "TransactionRowPresenter",
       "extractionState" : "manual",
@@ -7947,30 +7935,6 @@
         }
       }
     },
-    "transactionRow.feeSol" : {
-      "comment" : "TransactionRowPresenter",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fee (SOL)"
-          }
-        }
-      }
-    },
-    "transactionRow.feeTrx" : {
-      "comment" : "TransactionRowPresenter",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fee (TRX)"
-          }
-        }
-      }
-    },
     "transactionRow.fromAddress" : {
       "comment" : "TransactionRowPresenter",
       "extractionState" : "manual",
@@ -7991,18 +7955,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gas (APT)"
-          }
-        }
-      }
-    },
-    "transactionRow.gasSui" : {
-      "comment" : "TransactionRowPresenter",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gas (SUI)"
           }
         }
       }
@@ -8159,18 +8111,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Signer"
-          }
-        }
-      }
-    },
-    "transactionRow.slot" : {
-      "comment" : "TransactionRowPresenter",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slot"
           }
         }
       }

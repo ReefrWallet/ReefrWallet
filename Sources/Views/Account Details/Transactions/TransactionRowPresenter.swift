@@ -143,8 +143,8 @@ struct EVMTransactionRowPresenter: TransactionRowPresenter {
 struct SolanaTransactionRowPresenter: TransactionRowPresenter {
     let schema = TransactionTableSchema(
         amountTitle: String(localized: .commonValue),
-        blockTitle: String(localized: .transactionRowSlot),
-        feeTitle: String(localized: .transactionRowFeeSol),
+        blockTitle: nil,
+        feeTitle: nil,
         fromTitle: String(localized: .transactionRowSigner),
         hashTitle: String(localized: .transactionRowSignature),
         methodTitle: String(localized: .commonAction),
@@ -190,8 +190,8 @@ struct TonTransactionRowPresenter: TransactionRowPresenter {
 struct SuiTransactionRowPresenter: TransactionRowPresenter {
     let schema = TransactionTableSchema(
         amountTitle: String(localized: .commonAmount),
-        blockTitle: String(localized: .transactionRowCheckpoint),
-        feeTitle: String(localized: .transactionRowGasSui),
+        blockTitle: nil,
+        feeTitle: nil,
         fromTitle: nil,
         hashTitle: String(localized: .transactionRowDigest),
         methodTitle: String(localized: .commonType),
@@ -213,12 +213,12 @@ struct SuiTransactionRowPresenter: TransactionRowPresenter {
 struct TronTransactionRowPresenter: TransactionRowPresenter {
     let schema = TransactionTableSchema(
         amountTitle: String(localized: .commonAmount),
-        blockTitle: String(localized: .transactionRowBlock),
-        feeTitle: String(localized: .transactionRowFeeTrx),
+        blockTitle: nil,
+        feeTitle: nil,
         fromTitle: String(localized: .commonFrom),
         hashTitle: String(localized: .transactionRowHash),
         methodTitle: String(localized: .commonType),
-        showsDirection: true,
+        showsDirection: false,
         toTitle: String(localized: .commonTo)
     )
 
