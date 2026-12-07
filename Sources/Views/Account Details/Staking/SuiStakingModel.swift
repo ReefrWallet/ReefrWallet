@@ -158,8 +158,8 @@ final class SuiStakingModel {
 
     func name(of position: SuiStakePosition) -> String {
         position.validatorName
-            ?? position.validatorAddress?.shortened(prefix: 6, suffix: 4)
-            ?? position.stake.poolId.shortened(prefix: 6, suffix: 4)
+            ?? position.validatorAddress
+            ?? position.stake.poolId
     }
 
     /// `Earning`, `Starts next epoch` or `Validator left`.

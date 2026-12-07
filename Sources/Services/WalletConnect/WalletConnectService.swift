@@ -35,7 +35,7 @@ struct WalletConnectNamespaceChoice: Identifiable {
         namespace
     }
 
-    /// `"<key> · <account> (<shortened address>)"`, as in the browser's account drop-down.
+    /// `"<key> · <account> (<address>)"`, as in the browser's account drop-down.
     func label(for account: Account) -> String {
         DappAccountChoice(account: account, keyStoreName: keyNames[account.keyStoreId] ?? "").label
     }

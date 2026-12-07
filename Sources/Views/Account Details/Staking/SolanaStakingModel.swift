@@ -199,7 +199,7 @@ final class SolanaStakingModel {
 
         return details?.validators[voter]?.name
             ?? validators.first { $0.voteAddress == voter }?.name
-            ?? voter.shortened(prefix: 6, suffix: 4)
+            ?? voter
     }
 
     /// `Active`, or why this wallet can't act on the account.

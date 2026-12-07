@@ -161,7 +161,7 @@ final class TronStakingModel {
             return name
         }
 
-        return representatives.first { $0.address == address }?.name ?? address.string.shortened(prefix: 6, suffix: 4)
+        return representatives.first { $0.address == address }?.name ?? address.string
     }
 
     /// Annual rate of the rewards: the votes' representatives' rates, weighted by votes.

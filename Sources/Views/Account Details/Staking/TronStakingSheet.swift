@@ -242,7 +242,7 @@ private extension TronStakingSheet {
     }
 
     func voteField(_ representative: TronRepresentative) -> some View {
-        ParameterRow(representative.name ?? representative.address.string.shortened(prefix: 6, suffix: 4)) {
+        ParameterRow(representative.name ?? representative.address.string) {
             HStack {
                 TextField("", text: voteBinding(representative))
                     .accessibilityIdentifier("staking-votes-\(representative.id)")

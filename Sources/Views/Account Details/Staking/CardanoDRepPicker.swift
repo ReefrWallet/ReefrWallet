@@ -112,6 +112,8 @@ private extension CardanoDRepPicker {
                 if let subtitle {
                     Text(verbatim: subtitle)
                         .style(.small, foreground: .secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
                 }
             }
 
@@ -124,7 +126,7 @@ private extension CardanoDRepPicker {
         switch choice.drep {
         case .abstain: String(localized: .cardanoStakingDrepAbstainNote)
         case .noConfidence: String(localized: .cardanoStakingDrepNoConfidenceNote)
-        case let .id(id): id.shortened(prefix: 10, suffix: 4)
+        case let .id(id): id
         }
     }
 }

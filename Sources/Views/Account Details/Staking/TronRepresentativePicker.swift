@@ -91,8 +91,10 @@ private extension TronRepresentativePicker {
             toggle(representative, isOn: !isSelected)
         } content: {
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: representative.name ?? representative.address.string.shortened(prefix: 6, suffix: 4))
+                Text(verbatim: representative.name ?? representative.address.string)
                     .style(isIOS ? .large : .medium, foreground: .primary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
 
                 Text(verbatim: representative.address.string)
                     .style(.smallMono, foreground: .secondary)

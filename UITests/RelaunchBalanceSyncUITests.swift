@@ -133,8 +133,8 @@ final class RelaunchBalanceSyncUITests: XCTestCase {
         // The recipient starts with a small token balance, like the report.
         _ = try await transfer(mint.string, 3_060_000)
 
-        // Mints without Metaplex metadata are shown by their abbreviated address.
-        let mintSymbol = "\(mint.string.prefix(4))…\(mint.string.suffix(4))"
+        // Mints without Metaplex metadata are named by their full address.
+        let mintSymbol = mint.string
 
         try await runScenario(ChainUnderTest(
             launchArguments: ["--solana-rpc-url", node.rpcURL.absoluteString, "--create-solana-accounts"],

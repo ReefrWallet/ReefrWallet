@@ -238,7 +238,7 @@ private extension CardanoStakingView {
                 StakingRow(
                     id: submission.hash,
                     leading: String(localized: .cardanoStakingTransaction),
-                    secondary: submission.hash.shortened(prefix: 4, suffix: 4),
+                    secondary: submission.hash,
                     trailing: isPhone
                         ? String(localized: .solanaStakingExplorerShort)
                         : String(localized: .solanaStakingViewInExplorer),

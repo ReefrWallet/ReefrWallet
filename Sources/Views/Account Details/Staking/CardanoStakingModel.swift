@@ -222,7 +222,7 @@ final class CardanoStakingModel {
         case let (ticker?, name?) where ticker != name: "\(ticker) \(String.dot) \(name)"
         case let (ticker?, _): ticker
         case let (_, name?): name
-        default: poolId.shortened(prefix: 8, suffix: 4)
+        default: poolId
         }
     }
 
@@ -234,7 +234,7 @@ final class CardanoStakingModel {
         switch drep {
         case .abstain: String(localized: .cardanoStakingDrepAbstain)
         case .noConfidence: String(localized: .cardanoStakingDrepNoConfidence)
-        case let .id(id): name ?? id.shortened(prefix: 10, suffix: 4)
+        case let .id(id): name ?? id
         }
     }
 

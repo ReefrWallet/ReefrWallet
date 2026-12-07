@@ -121,6 +121,8 @@ private extension AccountBalancesTable {
                         }
 
                         Text(verbatim: entry.displayName)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
                     }
                     .style(.medium, foreground: .primary)
                     .accessibilityIdentifier(
@@ -215,7 +217,10 @@ private extension AccountBalancesTable {
     @ViewBuilder
     func detailsBar(_ balance: Balance) -> some View {
         HStack {
-            Text("\(balance.decimalAmount.description) \(balance.token.symbol)")
+            Text(verbatim: [balance.decimalAmount.description, balance.token.displaySymbol].compactMap(\.self)
+                .joined(separator: " "))
+                .lineLimit(1)
+                .truncationMode(.middle)
 
             Text(verbatim: .dot)
 

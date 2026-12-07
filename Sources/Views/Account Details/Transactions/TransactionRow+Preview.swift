@@ -70,7 +70,9 @@ extension TransactionRowModel {
             recipient: nil,
             sender: nil,
             status: status,
-            subtitle: kind == .received ? "From 0x71C7…976F" : "To 0x71C7…976F",
+            subtitle: kind == .received
+                ? "From 0x71C7656EC7ab88b098defB751B7401B5f6d8976F"
+                : "To 0x71C7656EC7ab88b098defB751B7401B5f6d8976F",
             timestamp: .now.addingTimeInterval(-7_200),
             toLabel: kind == .received ? "Main Account" : "0x71C7656EC7ab88b098defB751B7401B5f6d8976F"
         )

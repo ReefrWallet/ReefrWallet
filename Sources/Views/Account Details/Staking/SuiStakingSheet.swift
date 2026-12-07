@@ -242,6 +242,8 @@ private extension SuiStakingSheet {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: model.name(of: position))
                         .style(isIOS ? .large : .medium, foreground: .primary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
 
                     Text(verbatim: SuiStakingModel.statusText(position))
                         .style(.small, foreground: .secondary)
@@ -294,7 +296,7 @@ private extension SuiStakingSheet {
             }
 
             ParameterRow(String(localized: .suiStakingRowStatus), value: outcomeStatus(outcome))
-            ParameterRow(String(localized: .suiStakingRowDigest), value: outcome.digest.shortened(prefix: 4, suffix: 4))
+            ParameterRow(String(localized: .suiStakingRowDigest), value: outcome.digest)
         }
     }
 }

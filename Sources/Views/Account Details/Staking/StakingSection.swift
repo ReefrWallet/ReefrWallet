@@ -124,12 +124,16 @@ struct StakingSection: View {
 
     private func leading(_ row: StakingRow) -> some View {
         HStack(spacing: 12) {
+            // Names keep their room; an address standing in for one gives way in the middle.
             Text(verbatim: row.leading)
-                .fixedSize(horizontal: true, vertical: false)
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .layoutPriority(1)
 
             if let secondary = row.secondary {
                 Text(verbatim: secondary)
                     .lineLimit(1)
+                    .truncationMode(.middle)
                     .style(foreground: .secondary)
             }
         }

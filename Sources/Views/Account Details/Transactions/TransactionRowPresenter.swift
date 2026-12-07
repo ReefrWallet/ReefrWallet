@@ -370,12 +370,12 @@ private extension TransactionRowModel {
         }
 
         guard let otherParty else {
-            return identifier.shortened()
+            return identifier
         }
 
         return kind == .received
-            ? String(localized: .transactionRowFromAddress(otherParty.shortened()))
-            : String(localized: .transactionRowToAddress(otherParty.shortened()))
+            ? String(localized: .transactionRowFromAddress(otherParty))
+            : String(localized: .transactionRowToAddress(otherParty))
     }
 
     static func kind(
@@ -472,7 +472,7 @@ private extension TransactionRowEffect {
         sender = effect.sender
         symbol = token?.symbol
             ?? payloadToken?.tokenSymbol
-            ?? effect.assetIdentifier?.shortened()
+            ?? effect.assetIdentifier
             ?? account.blockchain.nativeToken.symbol
     }
 

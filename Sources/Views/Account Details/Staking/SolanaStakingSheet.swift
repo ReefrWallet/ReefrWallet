@@ -187,8 +187,10 @@ private extension SolanaStakingSheet {
                 }
             } label: {
                 HStack {
-                    Text(verbatim: validator?.name ?? validator?.voteAddress.shortened(prefix: 6, suffix: 4)
+                    Text(verbatim: validator?.name ?? validator?.voteAddress
                         ?? String(localized: .solanaStakingSelectValidator))
+                        .lineLimit(1)
+                        .truncationMode(.middle)
 
                     Spacer()
 
@@ -255,6 +257,8 @@ private extension SolanaStakingSheet {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: model.name(of: position.account.delegation?.voter))
                         .style(isIOS ? .large : .medium, foreground: isEligible ? .primary : .secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
 
                     Text(verbatim: reason(position) ?? model.statusText(position))
                         .style(.small, foreground: .secondary)
@@ -325,7 +329,7 @@ private extension SolanaStakingSheet {
             if let signature = outcome.signature {
                 ParameterRow(
                     String(localized: .solanaStakingRowSignature),
-                    value: signature.shortened(prefix: 4, suffix: 4)
+                    value: signature
                 )
             }
         }

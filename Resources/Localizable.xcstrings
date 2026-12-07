@@ -8523,6 +8523,18 @@
         }
       }
     },
+    "transferParameters.balance" : {
+      "comment" : "TransferParametersView: the amount, with the token symbol where it has one",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balance: %@"
+          }
+        }
+      }
+    },
     "transferParameters.data" : {
       "comment" : "TransferParametersView: Tron call data section title",
       "extractionState" : "manual",

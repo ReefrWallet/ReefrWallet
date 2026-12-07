@@ -33,10 +33,10 @@ struct AccountTokensView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
-                        Text(verbatim: token.symbol)
+                        Text(verbatim: token.displaySymbol ?? "")
                             .style(.headline, foreground: token.isHidden ? .secondary : .primary)
 
-                        Text(verbatim: token.name)
+                        Text(verbatim: token.displayName)
                             .style(.callout, foreground: .secondary)
                             .lineLimit(1)
                     }
@@ -78,14 +78,14 @@ struct AccountTokensView: View {
             .width(50)
 
             TableColumn(.tokensSymbol) { token in
-                Text(verbatim: token.symbol)
+                Text(verbatim: token.displaySymbol ?? "")
                     .style(.medium, foreground: .primary)
                     .accessibilityIdentifier("token-row-\(token.id)")
             }
             .width(min: 60, ideal: 90)
 
             TableColumn(.tokensName) { token in
-                Text(verbatim: token.name)
+                Text(verbatim: token.displayName)
                     .style(.medium, foreground: .primary)
             }
             .width(min: 90, ideal: 180)

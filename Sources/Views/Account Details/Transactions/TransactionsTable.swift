@@ -41,6 +41,7 @@ struct TransactionsTable: View {
             #else
             TableColumn(.transactionsTableCounterparty) { model in
                 Text(verbatim: model.subtitle)
+                    .lineLimit(1)
                     .truncationMode(.middle)
                     .style(.callout, foreground: .primary)
                     .help(model.subtitle)

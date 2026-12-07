@@ -185,7 +185,7 @@ extension TransferParametersView {
 
         let picker = Picker(selection: selection) {
             ForEach(accountBalances, id: \.self) { balance in
-                Text(verbatim: balance.token.symbol)
+                Text(verbatim: balance.token.displaySymbol ?? balance.token.displayName)
                     .tag(balance.id as PersistentIdentifier?)
             }
         } label: {
@@ -220,7 +220,9 @@ extension TransferParametersView {
     @ViewBuilder
     func tokenBalance(_ draft: TransferRecipientDraft) -> some View {
         if let balance = balance(for: draft) {
-            Text(verbatim: "Balance: \(balance.decimalAmount) \(balance.token.symbol)")
+            Text(.transferParametersBalance(
+                [balance.decimalAmount.description, balance.token.displaySymbol].compactMap(\.self).joined(separator: " ")
+            ))
                 .style(.small, foreground: .secondary)
         }
     }

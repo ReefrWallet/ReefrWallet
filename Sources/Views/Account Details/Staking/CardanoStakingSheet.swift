@@ -264,7 +264,7 @@ private extension CardanoStakingSheet {
             ParameterRow(String(localized: .solanaStakingRowStatus), value: outcomeStatus(outcome))
 
             if let hash = outcome.hash {
-                ParameterRow(String(localized: .cardanoStakingTransaction), value: hash.shortened(prefix: 4, suffix: 4))
+                ParameterRow(String(localized: .cardanoStakingTransaction), value: hash)
             }
         }
     }

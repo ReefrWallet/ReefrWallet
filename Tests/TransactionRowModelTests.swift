@@ -74,7 +74,7 @@ struct TransactionRowModelTests {
 
         #expect(row.kind == .received)
         #expect(row.direction == .incoming)
-        #expect(row.subtitle == "From 0x71C7…976F")
+        #expect(row.subtitle == "From \(Self.counterparty)")
         #expect(row.fromLabel == Self.counterparty)
         #expect(row.toLabel == account.name)
         let amount = Decimal(0.25).formatted(.number.precision(.fractionLength(0...6)))
@@ -95,12 +95,12 @@ struct TransactionRowModelTests {
     }
 
     @Test
-    func missingCounterpartyFallsBackToShortHash() async throws {
+    func missingCounterpartyFallsBackToHash() async throws {
         let account = try await makeAccount(blockchain: .bitcoin(.mainnet))
         let transaction = BlockchainTransaction(identifier: String(repeating: "f", count: 64), status: .confirmed)
         let row = try model(transaction, account)
 
-        #expect(row.subtitle == "ffffff…ffff")
+        #expect(row.subtitle == String(repeating: "f", count: 64))
     }
 
     @Test
@@ -211,7 +211,7 @@ struct TransactionRowModelTests {
         #expect(row.kind == .sent)
         #expect(row.recipient == Self.counterparty)
         #expect(row.toLabel == Self.counterparty)
-        #expect(row.subtitle == "To 0x71C7…976F")
+        #expect(row.subtitle == "To \(Self.counterparty)")
         #expect(row.amountText == "−\(amount) USDC")
     }
 
