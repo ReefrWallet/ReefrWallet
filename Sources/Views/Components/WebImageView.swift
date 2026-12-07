@@ -104,8 +104,17 @@ private extension WebImageView {
             Color.secondary
 
             Image(systemName: "questionmark")
-                .style(.largeHeader, foreground: .secondary)
+                .style(placeholderSize, foreground: .secondary)
         }
         .aspectRatio(1, contentMode: .fit)
+    }
+
+    /// Mac table icons are 16pt, so the glyph must stay well inside them.
+    var placeholderSize: StyledView.Size {
+        #if os(macOS)
+        .smallIcon
+        #else
+        .largeHeader
+        #endif
     }
 }
