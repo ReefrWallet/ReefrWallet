@@ -472,8 +472,21 @@ private extension TransactionRowEffect {
         sender = effect.sender
         symbol = token?.symbol
             ?? payloadToken?.tokenSymbol
-            ?? effect.assetIdentifier
+            ?? Self.foreignAssetIdentifier(effect.assetIdentifier, blockchain: account.blockchain)
             ?? account.blockchain.nativeToken.symbol
+    }
+
+    /// The effect's asset identifier, or nil when it names the native coin, as Sui's `0x2::sui::SUI` does.
+    static func foreignAssetIdentifier(_ identifier: String?, blockchain: Blockchain) -> String? {
+        guard let identifier,
+              case .sui = blockchain,
+              let canonical = try? MoveTypeTag.canonicalCoinType(identifier),
+              canonical == (try? MoveTypeTag.canonicalCoinType("0x2::sui::SUI"))
+        else {
+            return identifier
+        }
+
+        return nil
     }
 
     /// Only ERC-721 transfers are recognizable: their log indexes the token ID as a 4th topic.

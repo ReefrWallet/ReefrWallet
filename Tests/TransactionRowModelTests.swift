@@ -218,6 +218,60 @@ struct TransactionRowModelTests {
     }
 
     @Test
+    func suiBalanceChangesShowTokenSymbols() async throws {
+        let service = try makeDatabaseService()
+        let account = try await makeAccount(blockchain: .sui(.mainnet), service: service)
+        let usdcPackage = "dba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7"
+        let usdc = Token(
+            address: "0x\(usdcPackage)::usdc::USDC",
+            blockchain: .sui(.mainnet),
+            decimalsCount: 6,
+            imageURL: nil,
+            isHidden: false,
+            isIncludedInBalance: true,
+            isNativeToken: false,
+            name: "USD Coin",
+            symbol: "USDC",
+            usdPrice: nil
+        )
+
+        _ = try await service.insertToken(usdc, blockchain: account.blockchain)
+        try await service.saveBalance(Balance(account: account, amount: 2, token: usdc, usdValue: nil))
+        // Transactions spell coin types differently from balances.
+        let transaction = BlockchainTransaction(
+            identifier: "digest",
+            status: .confirmed,
+            effects: [
+                BlockchainTransactionEffect(
+                    index: 0,
+                    kind: .balanceChange,
+                    assetIdentifier: "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+                    amount: "-1000000000",
+                    to: Self.owner
+                ),
+                BlockchainTransactionEffect(
+                    index: 1,
+                    kind: .balanceChange,
+                    assetIdentifier: "0x\(usdcPackage.uppercased())::usdc::USDC",
+                    amount: "1500000",
+                    to: Self.owner
+                )
+            ]
+        )
+
+        try await service.saveTransactions([transaction], for: account)
+        try await service.linkTransactionTokens(for: account)
+
+        let accountId = try #require(account.id)
+        let stored = try #require(try await service.fetchTransactions(accountId: accountId).first)
+        let row = TransactionRowPresenters.presenter(for: account.blockchain).makeRowModel(stored, account: account)
+        let symbols = row.effects.map(\.symbol)
+        let amounts = row.effects.map(\.amount)
+        #expect(symbols == ["SUI", "USDC"])
+        #expect(amounts == [-1, 1.5])
+    }
+
+    @Test
     func resyncWithoutDetailsKeepsStoredFeeAndMethod() async throws {
         let service = try makeDatabaseService()
         let account = try await makeAccount(blockchain: .evm(.ethereum(.mainnet)), service: service)
