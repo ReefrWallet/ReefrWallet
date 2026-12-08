@@ -173,7 +173,10 @@ struct TransactionRowModelTests {
         #expect(TransactionRowPresenters.presenter(for: .bitcoin(.mainnet)).schema.feeTitle == "Fee (BTC)")
         #expect(TransactionRowPresenters.presenter(for: .cardano(.mainnet)).schema.fromTitle == nil)
 
-        for blockchain: Blockchain in [.evm(.ethereum(.mainnet)), .solana(.mainnet), .sui(.mainnet), .tron(.mainnet)] {
+        let compact: [Blockchain] = [
+            .evm(.ethereum(.mainnet)), .solana(.mainnet), .sui(.mainnet), .ton(.mainnet), .tron(.mainnet)
+        ]
+        for blockchain in compact {
             let schema = TransactionRowPresenters.presenter(for: blockchain).schema
             #expect(schema.blockTitle == nil)
             #expect(schema.feeTitle == nil)

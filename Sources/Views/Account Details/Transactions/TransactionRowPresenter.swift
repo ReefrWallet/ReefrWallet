@@ -167,12 +167,12 @@ struct SolanaTransactionRowPresenter: TransactionRowPresenter {
 struct TonTransactionRowPresenter: TransactionRowPresenter {
     let schema = TransactionTableSchema(
         amountTitle: String(localized: .commonAmount),
-        blockTitle: String(localized: .transactionRowBlock),
-        feeTitle: String(localized: .transactionFeesNetworkFee),
+        blockTitle: nil,
+        feeTitle: nil,
         fromTitle: String(localized: .transactionRowSender),
         hashTitle: String(localized: .transactionRowHash),
         methodTitle: String(localized: .commonType),
-        showsDirection: true,
+        showsDirection: false,
         toTitle: nil
     )
 

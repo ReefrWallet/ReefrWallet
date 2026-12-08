@@ -29,6 +29,15 @@ struct TransactionsTable: View {
             }
             .width(min: 90, ideal: 126)
 
+            TableColumn(schema.hashTitle) { model in
+                Text(verbatim: model.identifier)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .style(Self.monoSize, foreground: .secondary)
+                    .help(model.identifier)
+            }
+            .width(min: 90, ideal: 150)
+
             TableColumn(schema.methodTitle) { model in
                 Text(verbatim: model.method ?? model.title)
                     .style(Self.textSize, foreground: .primary)
@@ -47,15 +56,6 @@ struct TransactionsTable: View {
                     .help(model.subtitle)
             }
             .width(min: 120, ideal: 198)
-
-            TableColumn(schema.hashTitle) { model in
-                Text(verbatim: model.identifier)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                    .style(.mono, foreground: .secondary)
-                    .help(model.identifier)
-            }
-            .width(min: 100, ideal: 140)
             #endif
 
             TableColumn(schema.amountTitle) { model in
@@ -100,15 +100,6 @@ private extension TransactionsTable {
 
     @TableColumnBuilder<TransactionRowModel, Never>
     var macColumns: some TableColumnContent<TransactionRowModel, Never> {
-        TableColumn(schema.hashTitle) { model in
-            Text(verbatim: model.identifier)
-                .lineLimit(1)
-                .truncationMode(.middle)
-                .style(Self.monoSize, foreground: .secondary)
-                .help(model.identifier)
-        }
-        .width(min: 90, ideal: 150)
-
         TableColumn(schema.blockTitle ?? "") { model in
             Text(verbatim: model.blockHeight.map(String.init) ?? "—")
                 .style(Self.textSize, foreground: .primary)
