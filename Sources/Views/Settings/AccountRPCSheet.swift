@@ -105,7 +105,11 @@ private extension AccountRPCSheet {
     }
 
     var field: some View {
-        TextField(String(localized: .settingsCustomUrl), text: $url, prompt: Text(verbatim: entry.account.defaultRPCURL))
+        TextField(
+            String(localized: .settingsCustomUrl),
+            text: $url,
+            prompt: Text(verbatim: entry.account.defaultRPCURL)
+        )
             .autocorrectionDisabled()
             #if os(iOS)
             .textInputAutocapitalization(.never)
@@ -126,7 +130,10 @@ private extension AccountRPCSheet {
         if trimmed.isEmpty || trimmed == entry.account.defaultRPCURL {
             override = nil
         } else {
-            guard let parsed = URL(string: trimmed), parsed.scheme?.isEmpty == false, parsed.host()?.isEmpty == false else {
+            guard let parsed = URL(string: trimmed),
+                  parsed.scheme?.isEmpty == false,
+                  parsed.host()?.isEmpty == false
+            else {
                 errorMessage = String(localized: .addAccountInvalidRpcUrl)
                 return
             }

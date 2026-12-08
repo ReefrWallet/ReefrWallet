@@ -47,7 +47,8 @@ struct AddAccountView {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.sidebarSelection) private var sidebarSelection: Binding<PersistentIdentifier?>
 
-    private let accountService = DI.injectOrFail(AccountService.self)
+    /// Not stored: a non-Sendable property would make the view non-Sendable for `Binding` closures.
+    private var accountService: AccountService { DI.injectOrFail(AccountService.self) }
 
     /// - Parameters:
     ///   - keyStore: The key store to preselect; `nil` picks the first that supports `blockchain`.

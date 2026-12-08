@@ -98,7 +98,6 @@ extension BlockExplorer {
 // MARK: - URLs
 
 extension BlockExplorer {
-    // swiftlint:disable:next cyclomatic_complexity function_body_length
     func transactionURL(_ hash: String, on blockchain: Blockchain) -> URL? {
         switch (self, blockchain) {
         case let (.aptosExplorer, .aptos(network)):

@@ -61,6 +61,7 @@ struct APIKeySetting: Identifiable {
                 note: .settingsAptosKeyFooter,
                 title: .settingsAptosLabsApiKey
             )
+
         case let .cardano(network):
             APIKeySetting(
                 defaultsKey: network == .mainnet ? "BlockfrostMainnetProjectID" : "BlockfrostPreprodProjectID",
@@ -68,6 +69,7 @@ struct APIKeySetting: Identifiable {
                 note: .settingsBlockfrostFooter(blockchain.displayName),
                 title: .settingsBlockfrostProjectId
             )
+
         case .evm(.custom):
             nil
         case .evm:
@@ -77,6 +79,7 @@ struct APIKeySetting: Identifiable {
                 note: .settingsEtherscanKeyNote,
                 title: .settingsEtherscanApiKey
             )
+
         case .tron:
             APIKeySetting(
                 defaultsKey: "TronGridAPIKey",
@@ -84,6 +87,7 @@ struct APIKeySetting: Identifiable {
                 note: .settingsTronGridKeyFooter,
                 title: .settingsTrongridApiKey
             )
+
         case .bitcoin, .solana, .sui, .ton:
             nil
         }

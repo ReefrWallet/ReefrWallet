@@ -5,7 +5,8 @@ import WalletKit
 
 struct SettingsTests {
     @Test func blockfrostURLComesBeforeTheProjectId() {
-        #expect(APIKeySetting.all(for: .cardano(.preprod)).map(\.defaultsKey) == ["BlockfrostPreprodURL", "BlockfrostPreprodProjectID"])
+        let cardanoKeys = APIKeySetting.all(for: .cardano(.preprod)).map(\.defaultsKey)
+        #expect(cardanoKeys == ["BlockfrostPreprodURL", "BlockfrostPreprodProjectID"])
         #expect(APIKeySetting.all(for: .tron(.mainnet)).map(\.defaultsKey) == ["TronGridAPIKey"])
         #expect(APIKeySetting.all(for: .solana(.mainnet)).isEmpty)
     }
