@@ -1,0 +1,192 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: Platforms to build
+        type: choice
+        default: all
+        options: [all, macos, ios]
+      publish:
+        description: Publish the GitHub release and upload to App Store Connect
+        type: boolean
+        default: true
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  ARCHIVE_FLAGS: >-
+    -workspace ReefrWallet.xcworkspace -scheme ReefrWallet -configuration Release
+    -skipMacroValidation -skipPackagePluginValidation
+
+jobs:
+  macos:
+    if: inputs.platforms != 'ios'
+    runs-on: macos-26
+    timeout-minutes: 90
+    outputs:
+      version: ${{ steps.export.outputs.version }}
+    steps:
+    - uses: actions/checkout@v6
+      with:
+        # Version and build number come from tags and commit count.
+        fetch-depth: 0
+
+    - uses: ./.github/actions/setup-tools
+
+    - id: signing
+      uses: ./.github/actions/setup-signing
+      with:
+        api-key-id: ${{ secrets.APPSTORE_API_KEY_ID }}
+        api-private-key: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+        certificates-base64: ${{ secrets.APPSTORE_CERTIFICATES_FILE_BASE64 }}
+        certificates-password: ${{ secrets.APPSTORE_CERTIFICATES_PASSWORD }}
+        issuer-id: ${{ secrets.APPSTORE_ISSUER_ID }}
+        profiles: Reefr macOS Developer ID Application
+
+    - name: Generate project
+      run: make workspace
+
+    - name: Archive
+      run: |
+        xcodebuild archive $ARCHIVE_FLAGS -destination 'generic/platform=macOS' \
+          -archivePath "$RUNNER_TEMP/ReefrWallet-macOS.xcarchive"
+
+    - name: Export
+      id: export
+      run: |
+        xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/ReefrWallet-macOS.xcarchive" \
+          -exportOptionsPlist CI/ExportOptions-macOS.plist -exportPath "$RUNNER_TEMP/export"
+        app="$(find "$RUNNER_TEMP/export" -maxdepth 1 -name '*.app' | head -1)"
+        version="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Contents/Info.plist")"
+        build="$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$app/Contents/Info.plist")"
+        echo "app=$app" >> "$GITHUB_OUTPUT"
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        echo "build=$build" >> "$GITHUB_OUTPUT"
+
+    - name: Notarize
+      env:
+        APP: ${{ steps.export.outputs.app }}
+        API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+        API_KEY_PATH: ${{ steps.signing.outputs.api-key-path }}
+        ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+        VERSION: ${{ steps.export.outputs.version }}
+        BUILD: ${{ steps.export.outputs.build }}
+      run: |
+        notarize() {
+          local result id status
+          result="$(xcrun notarytool submit "$1" --key "$API_KEY_PATH" --key-id "$API_KEY_ID" \
+            --issuer "$ISSUER_ID" --wait --timeout 60m --output-format json)"
+          echo "$result"
+          id="$(plutil -extract id raw - <<< "$result")"
+          status="$(plutil -extract status raw - <<< "$result")"
+          if [[ "$status" != "Accepted" ]]; then
+            xcrun notarytool log "$id" --key "$API_KEY_PATH" --key-id "$API_KEY_ID" --issuer "$ISSUER_ID"
+            exit 1
+          fi
+        }
+
+        mkdir -p dist
+        name="ReefrWallet-$VERSION-$BUILD"
+
+        # The app first, so it carries its own stapled ticket inside the DMG.
+        ditto -c -k --keepParent "$APP" "$RUNNER_TEMP/notarize.zip"
+        notarize "$RUNNER_TEMP/notarize.zip"
+        xcrun stapler staple "$APP"
+        ditto -c -k --keepParent "$APP" "dist/$name.zip"
+
+        staging="$RUNNER_TEMP/dmg"
+        mkdir -p "$staging"
+        ditto "$APP" "$staging/$(basename "$APP")"
+        ln -s /Applications "$staging/Applications"
+        hdiutil create -volname "Reefr Wallet" -srcfolder "$staging" -fs APFS -format UDZO "dist/$name.dmg"
+        codesign --sign "Developer ID Application" --timestamp "dist/$name.dmg"
+        notarize "dist/$name.dmg"
+        xcrun stapler staple "dist/$name.dmg"
+
+        spctl --assess --type execute --verbose "$APP"
+        (cd dist && shasum -a 256 *.dmg *.zip > SHA256SUMS)
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: macos
+        path: dist/
+        if-no-files-found: error
+
+  ios:
+    if: inputs.platforms != 'macos'
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+    - uses: actions/checkout@v6
+      with:
+        fetch-depth: 0
+
+    - uses: ./.github/actions/setup-tools
+
+    - id: signing
+      uses: ./.github/actions/setup-signing
+      with:
+        api-key-id: ${{ secrets.APPSTORE_API_KEY_ID }}
+        api-private-key: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+        certificates-base64: ${{ secrets.APPSTORE_CERTIFICATES_FILE_BASE64 }}
+        certificates-password: ${{ secrets.APPSTORE_CERTIFICATES_PASSWORD }}
+        issuer-id: ${{ secrets.APPSTORE_ISSUER_ID }}
+        profiles: Reefr iOS AppStore Distribution
+
+    - name: Generate project
+      run: make workspace
+
+    - name: Archive
+      run: |
+        xcodebuild archive $ARCHIVE_FLAGS -destination 'generic/platform=iOS' \
+          -archivePath "$RUNNER_TEMP/ReefrWallet-iOS.xcarchive"
+
+    - name: Export
+      id: export
+      run: |
+        xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/ReefrWallet-iOS.xcarchive" \
+          -exportOptionsPlist CI/ExportOptions-iOS.plist -exportPath dist
+        echo "ipa=$(find dist -maxdepth 1 -name '*.ipa' | head -1)" >> "$GITHUB_OUTPUT"
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: ios
+        path: dist/*.ipa
+        if-no-files-found: error
+
+    - name: Upload to App Store Connect
+      if: inputs.publish
+      env:
+        API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+        IPA: ${{ steps.export.outputs.ipa }}
+        ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+      # Finds the key in ~/.appstoreconnect/private_keys.
+      run: xcrun altool --upload-app --type ios --file "$IPA" --apiKey "$API_KEY_ID" --apiIssuer "$ISSUER_ID"
+
+  release:
+    if: inputs.publish && inputs.platforms != 'ios'
+    needs: macos
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/download-artifact@v4
+      with:
+        name: macos
+        path: dist
+
+    - name: Create release
+      env:
+        GH_TOKEN: ${{ github.token }}
+        VERSION: ${{ needs.macos.outputs.version }}
+      # The tag marks this version, so the next build gets the next patch (Scripts/make_versions.sh).
+      run: |
+        gh release create "$VERSION" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+          --title "Reefr Wallet $VERSION" --generate-notes

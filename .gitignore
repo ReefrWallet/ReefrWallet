@@ -82,3 +82,11 @@ WalletKit.prev/
 ### Sui SDK bundle tooling ###
 Scripts/*/node_modules/
 .env
+
+### Signing secrets ###
+*.p8
+*.p12
+*.p12.base64
+*.mobileprovision
+*.password
+*.provisionprofile

@@ -83,7 +83,9 @@ private let wallet: Target = .target(
     ],
     settings: .settings(
         base: [
-            "CODE_SIGN_STYLE": "Manual"
+            "CODE_SIGN_STYLE": "Manual",
+            // Required for notarization.
+            "ENABLE_HARDENED_RUNTIME": true
         ],
         debug: [
             "CODE_SIGN_IDENTITY": "Apple Development",
