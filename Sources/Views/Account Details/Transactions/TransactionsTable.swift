@@ -4,10 +4,12 @@ import WalletKit
 
 /// Regular-width transactions table. iPad shows one fixed column set; Mac follows the chain's `schema`.
 struct TransactionsTable: View {
+    let blockchain: Blockchain
     let rows: [TransactionRowModel]
     let schema: TransactionTableSchema
     var onRowAppear: (TransactionRowModel.ID) -> Void = { _ in }
 
+    @State private var hoveredRowId: TransactionRowModel.ID?
     @State private var selection: TransactionRowModel.ID?
 
     var body: some View {
@@ -18,6 +20,7 @@ struct TransactionsTable: View {
                     .background(alignment: .topLeading) {
                         TransactionAccessibilityData(model: model)
                     }
+                    .rowHover(model.id, in: $hoveredRowId)
             }
             .width(Self.statusColumnWidth)
 
@@ -26,6 +29,7 @@ struct TransactionsTable: View {
                     .style(Self.textSize, foreground: .secondary)
                     .help(model.timestamp?.formatted(date: .complete, time: .standard) ?? "")
                     .onAppear { onRowAppear(model.id) }
+                    .rowHover(model.id, in: $hoveredRowId)
             }
             .width(min: 90, ideal: 126)
 
@@ -33,6 +37,7 @@ struct TransactionsTable: View {
                 Text(verbatim: model.method ?? model.title)
                     .style(Self.textSize, foreground: .primary)
                     .help(model.method ?? model.title)
+                    .rowHover(model.id, in: $hoveredRowId)
             }
             .width(min: 80, ideal: 124)
 
@@ -59,6 +64,7 @@ struct TransactionsTable: View {
                 TransactionAmountText(model: model, size: Self.monoSize)
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .help(model.rawAmountText ?? model.amountText)
+                    .rowHover(model.id, in: $hoveredRowId)
             }
             .width(min: 90, ideal: 140)
 
@@ -67,6 +73,7 @@ struct TransactionsTable: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .style(Self.monoSize, foreground: Self.feeColor)
                     .help(model.fee == nil ? "" : "\(model.feeText) \(model.feeSymbol)")
+                    .rowHover(model.id, in: $hoveredRowId)
             }
             .width(min: 60, ideal: 92)
         }
@@ -97,9 +104,17 @@ private extension TransactionsTable {
     @TableColumnBuilder<TransactionRowModel, Never>
     var macColumns: some TableColumnContent<TransactionRowModel, Never> {
         TableColumn(schema.hashTitle) { model in
-            Text(verbatim: model.identifier.shortened(prefix: 8, suffix: 6))
-                .style(.smallMono, foreground: .primary)
-                .help(model.identifier)
+            HStack(spacing: 4) {
+                Text(verbatim: model.identifier.shortened(prefix: 8, suffix: 6))
+                    .style(.smallMono, foreground: .primary)
+                    .help(model.identifier)
+
+                // Shown on hover only.
+                TransactionExplorerButton(blockchain: blockchain, identifier: model.identifier)
+                    .opacity(hoveredRowId == model.id ? 1 : 0)
+                    .allowsHitTesting(hoveredRowId == model.id)
+            }
+            .rowHover(model.id, in: $hoveredRowId)
         }
         .width(min: 90, ideal: 128)
 
@@ -107,6 +122,7 @@ private extension TransactionsTable {
             Text(verbatim: model.blockHeight.map(String.init) ?? "—")
                 .style(.smallMono, foreground: .primary)
                 .help(model.blockLabel)
+                .rowHover(model.id, in: $hoveredRowId)
         }
         .width(min: 60, ideal: 80)
 
@@ -115,6 +131,7 @@ private extension TransactionsTable {
                 .truncationMode(.middle)
                 .style(.small, foreground: .primary)
                 .help(model.sender ?? model.fromLabel ?? "")
+                .rowHover(model.id, in: $hoveredRowId)
         }
         .width(min: 80, ideal: 130)
         .defaultVisibility(schema.fromTitle == nil ? .hidden : .automatic)
@@ -123,6 +140,7 @@ private extension TransactionsTable {
             Text(verbatim: model.direction.rawValue)
                 .frame(maxWidth: .infinity)
                 .style(.small, foreground: model.direction.color)
+                .rowHover(model.id, in: $hoveredRowId)
         }
         .width(40)
         .defaultVisibility(schema.showsDirection ? .automatic : .hidden)
@@ -132,9 +150,25 @@ private extension TransactionsTable {
                 .truncationMode(.middle)
                 .style(.small, foreground: .primary)
                 .help(model.recipient ?? model.toLabel ?? "")
+                .rowHover(model.id, in: $hoveredRowId)
         }
         .width(min: 80, ideal: 140)
         .defaultVisibility(schema.toTitle == nil ? .hidden : .automatic)
+    }
+}
+
+private extension View {
+    /// Tracks the hovered row: table cells can't observe the whole row, so each cell reports itself.
+    func rowHover(_ id: TransactionRowModel.ID, in hoveredId: Binding<TransactionRowModel.ID?>) -> some View {
+        frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .onHover { isHovering in
+                if isHovering {
+                    hoveredId.wrappedValue = id
+                } else if hoveredId.wrappedValue == id {
+                    hoveredId.wrappedValue = nil
+                }
+            }
     }
 }
 

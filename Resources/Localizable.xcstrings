@@ -8625,6 +8625,18 @@
         }
       }
     },
+    "transactionRow.openInExplorer" : {
+      "comment" : "TransactionExplorerButton: explorer name, e.g. Etherscan",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in %@"
+          }
+        }
+      }
+    },
     "transactionRow.pending" : {
       "comment" : "TransactionRowPresenter",
       "extractionState" : "manual",

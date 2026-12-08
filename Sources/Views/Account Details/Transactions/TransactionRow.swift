@@ -4,6 +4,8 @@ import WalletKit
 /// Mail-style list row: badge, then title/status/time, amount and counterparty lines.
 struct TransactionRow: View {
     let model: TransactionRowModel
+    /// Shows the explorer button when set.
+    var blockchain: Blockchain?
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -34,11 +36,17 @@ struct TransactionRow: View {
                 TransactionAmountText(model: model, size: isPhone ? .large : .medium)
                     .lineLimit(1)
 
-                Text(verbatim: model.subtitle)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                    .style(.callout, foreground: .secondary)
-                    .help(model.sender ?? model.recipient ?? model.subtitle)
+                HStack(spacing: 6) {
+                    Text(verbatim: model.subtitle)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .style(.callout, foreground: .secondary)
+                        .help(model.sender ?? model.recipient ?? model.subtitle)
+
+                    if let blockchain {
+                        TransactionExplorerButton(blockchain: blockchain, identifier: model.identifier)
+                    }
+                }
             }
         }
         .padding(.vertical, 6)

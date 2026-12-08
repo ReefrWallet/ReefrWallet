@@ -48,7 +48,7 @@ struct AccountTransactionsView: View {
 
         if !visibleRows.isEmpty {
             ForEach(visibleRows) { model in
-                TransactionRow(model: model)
+                TransactionRow(model: model, blockchain: account.blockchain)
                     .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
                     .onAppear { loadMore(near: model.id) }
             }
@@ -64,7 +64,12 @@ struct AccountTransactionsView: View {
                 EmptyStateView(.transactionsNoTransactions)
                     .accessibilityIdentifier("account-no-transactions")
             } else {
-                TransactionsTable(rows: visibleRows, schema: presenter.schema, onRowAppear: loadMore)
+                TransactionsTable(
+                    blockchain: account.blockchain,
+                    rows: visibleRows,
+                    schema: presenter.schema,
+                    onRowAppear: loadMore
+                )
             }
         }
         .statusBar(edge: .top) {
