@@ -29,6 +29,17 @@ final class AccountService {
         await disconnectDapps(from: [account])
     }
 
+    /// Points `account` at `url`, or back at its network's default for `nil`, and restarts its sync on it.
+    func setRPCURLOverride(_ url: URL?, for account: Account) async throws {
+        guard let accountId = account.id else {
+            throw ReefrError.invalidData
+        }
+
+        await transactionSyncService.stop(account)
+        let updated = try await databaseService.setRPCURLOverride(id: accountId, url: url)
+        await startServices(for: updated)
+    }
+
     /// Disconnects browser and WalletConnect dapps from the addresses of
     /// deleted `accounts`, unless a remaining account still uses them.
     ///

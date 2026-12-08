@@ -219,7 +219,7 @@ extension SidebarView: View {
         }
         .toolbar {
 #if os(iOS)
-            if isListEditing {
+            if !isListEditing {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
                         presentSheet?(.settings)
@@ -228,7 +228,9 @@ extension SidebarView: View {
                     }
                     .sheetSource(PresentedSheet.settings.id)
                 }
+            }
 
+            if isListEditing {
                 ToolbarItem(placement: .topBarTrailing) {
                     if isPhone {
                         doneButton.buttonStyle(.borderedProminent)
@@ -758,10 +760,7 @@ extension SidebarView {
     func backUpKeyStore(_ keyStore: KeyStore) {
         Task {
             do {
-                let reason = String(localized: .backupKeyStoreAuthenticationReason)
-                let phrase = keyStore.secretKind == .bip39
-                    ? try await keyStore.localMnemonic(reason: reason).phrase
-                    : ""
+                let phrase = try await keyStore.backupPhrase()
                 presentSheet?(.backUpKeyStore(keyStore, phrase: phrase))
             } catch {
                 printError(error)

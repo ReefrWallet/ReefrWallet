@@ -220,9 +220,8 @@ extension TransferParametersView {
     @ViewBuilder
     func tokenBalance(_ draft: TransferRecipientDraft) -> some View {
         if let balance = balance(for: draft) {
-            Text(.transferParametersBalance(
-                [balance.decimalAmount.description, balance.token.displaySymbol].compactMap(\.self).joined(separator: " ")
-            ))
+            let amount = [balance.decimalAmount.description, balance.token.displaySymbol].compactMap(\.self)
+            Text(.transferParametersBalance(amount.joined(separator: " ")))
                 .style(.small, foreground: .secondary)
         }
     }

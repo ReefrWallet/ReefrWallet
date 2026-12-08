@@ -65,6 +65,28 @@ struct TransactionBadge: View {
     }
 }
 
+/// Opens the transaction on the chain's preferred explorer, in the browser picked in Settings.
+struct TransactionExplorerButton: View {
+    let blockchain: Blockchain
+    let identifier: String
+
+    var body: some View {
+        if let explorer = BlockExplorer.preferred(for: blockchain),
+           let url = explorer.transactionURL(identifier, on: blockchain) {
+            Button {
+                PreferredBrowser.open(url)
+            } label: {
+                Image(systemName: "arrow.up.right.square")
+                    .style(isIOS ? .smallIcon : .disclosure, foreground: .secondary)
+            }
+            .buttonStyle(.borderless)
+            .help(Text(.transactionRowOpenInExplorer(explorer.name)))
+            .accessibilityLabel(Text(.transactionRowOpenInExplorer(explorer.name)))
+            .accessibilityIdentifier("transaction-explorer-button-\(identifier)")
+        }
+    }
+}
+
 struct TransactionStatusIcon: View {
     let model: TransactionRowModel
     let size: CGFloat

@@ -325,6 +325,7 @@ extension UniswapV3Plugin {
             history: history,
             tokens: (token0, token1),
             pinned: scanner.pinned,
+            previous: previous[key],
             custodian: custodian
         )
     }

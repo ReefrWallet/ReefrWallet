@@ -31,10 +31,12 @@ extension UniswapV3Plugin {
         history: UniswapV3HistoryScanner.Result,
         tokens: TokenPair,
         pinned: BlockRef,
+        previous: UniswapV3Position? = nil,
         custodian: UniswapV3Position.Custodian? = nil
     ) -> DefiPositionOutcome {
         let state = position.state
-        let fees = fees(state, history: history)
+        let settled = settled(previous, history: history, liquidity: state.liquidity)
+        let fees = fees(state, history: history, settled: settled)
 
         // Withdrawn positions aren't shown, even with tokens left to collect.
         if state.liquidity == 0 {
@@ -43,9 +45,9 @@ extension UniswapV3Plugin {
 
         let valuation = Valuation(state: state, fees: fees, history: history, tokens: tokens, pinned: pinned)
         let payload = UniswapV3Position(
-            apr: valuation.apr,
+            apr: valuation.apr ?? settled?.apr,
             chainId: chainId,
-            createdAt: valuation.mint?.timestamp,
+            createdAt: valuation.mint?.timestamp ?? settled?.createdAt,
             custodian: custodian,
             deployed: valuation.deployed,
             deployedUSD: valuation.deployedUSD,
@@ -53,7 +55,7 @@ extension UniswapV3Plugin {
             fees: fees.fees,
             feesUSD: usd(fees.fees, tokens).complete,
             history: history.persisted,
-            historyState: history.state,
+            historyState: settled == nil ? history.state : .complete,
             isFeesExact: fees.isExact,
             lifetimeFees: fees.lifetime,
             liquidity: String(state.liquidity),
@@ -96,7 +98,29 @@ extension UniswapV3Plugin {
 
     // MARK: - Private
 
-    private static func fees(_ state: State, history: UniswapV3HistoryScanner.Result) -> Fees {
+    /// The previous record when this run's history is incomplete but that record's was complete at the
+    /// same liquidity: no principal was withdrawn since, so its fee split and APR still hold.
+    private static func settled(
+        _ previous: UniswapV3Position?,
+        history: UniswapV3HistoryScanner.Result,
+        liquidity: BigUInt
+    ) -> UniswapV3Position? {
+        guard history.state != .complete,
+              let previous,
+              previous.historyState == .complete,
+              BigUInt(previous.liquidity) == liquidity
+        else {
+            return nil
+        }
+
+        return previous
+    }
+
+    private static func fees(
+        _ state: State,
+        history: UniswapV3HistoryScanner.Result,
+        settled: UniswapV3Position?
+    ) -> Fees {
         let inside = UniswapV3Math.feeGrowthInside(
             tickCurrent: state.pool.tick,
             tickLower: state.tickLower,
@@ -115,13 +139,13 @@ extension UniswapV3Plugin {
         let claimable = state.tokensOwed + pending
         let totals = history.state == .complete ? history.totals : nil
         // tokensOwed is pure fees only when no principal was ever withdrawn.
-        let isExact = totals?.decreased.isZero == true
+        let isExact = totals.map { $0.decreased.isZero } ?? settled?.isFeesExact == true
         let lifetime = totals.map { totals in
             UniswapV3Position.Amounts(
                 clampedSub(totals.collected.amount0 + claimable.amount0, totals.decreased.amount0),
                 clampedSub(totals.collected.amount1 + claimable.amount1, totals.decreased.amount1)
             )
-        }
+        } ?? settled?.lifetimeFees
 
         return Fees(fees: isExact ? claimable : pending, isExact: isExact, lifetime: lifetime, pending: pending)
     }

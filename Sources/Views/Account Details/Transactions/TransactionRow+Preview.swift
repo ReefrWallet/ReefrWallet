@@ -81,7 +81,7 @@ extension TransactionRowModel {
 
 #Preview("Rows") {
     List(TransactionRowModel.previews) { model in
-        TransactionRow(model: model)
+        TransactionRow(model: model, blockchain: .evm(.ethereum(.mainnet)))
             .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
     }
     .listStyle(.plain)
@@ -90,6 +90,7 @@ extension TransactionRowModel {
 #if os(macOS)
 #Preview("Table") {
     TransactionsTable(
+        blockchain: .evm(.ethereum(.mainnet)),
         rows: TransactionRowModel.previews,
         schema: TransactionRowPresenters.presenter(for: .evm(.ethereum(.mainnet))).schema
     )

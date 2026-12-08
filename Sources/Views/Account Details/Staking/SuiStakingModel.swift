@@ -229,8 +229,7 @@ final class SuiStakingModel {
 
     /// Where a user can look a transaction up.
     func explorerURL(digest: String) -> URL? {
-        let network = account.blockchain == .sui(.mainnet) ? "mainnet" : "testnet"
-        return URL(string: "https://suiscan.xyz/\(network)/tx/\(digest)")
+        BlockExplorer.transactionURL(digest, on: account.blockchain)
     }
 
     /// `Stake` or `Unstake`: the unresolved transaction's pending action; its amount isn't kept.

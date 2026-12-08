@@ -268,10 +268,8 @@ struct TransactionRowModelTests {
         let accountId = try #require(account.id)
         let stored = try #require(try await service.fetchTransactions(accountId: accountId).first)
         let row = TransactionRowPresenters.presenter(for: account.blockchain).makeRowModel(stored, account: account)
-        let symbols = row.effects.map(\.symbol)
-        let amounts = row.effects.map(\.amount)
-        #expect(symbols == ["SUI", "USDC"])
-        #expect(amounts == [-1, 1.5])
+        let amounts = Dictionary(uniqueKeysWithValues: row.effects.map { ($0.symbol, $0.amount) })
+        #expect(amounts == ["SUI": -1, "USDC": 1.5])
     }
 
     @Test
