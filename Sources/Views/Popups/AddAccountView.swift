@@ -275,6 +275,25 @@ private extension AddAccountView {
 
     /// iPhone: label-left / value-right rows; each toggle sits above the field it unlocks.
     var phoneForm: some View {
+        ScrollViewReader { proxy in
+            phoneFormContent
+                .onChange(of: focusedField) { _, field in
+                    guard field == .watchAddress else {
+                        return
+                    }
+
+                    // The form doesn't scroll its last row above the keyboard by itself.
+                    Task {
+                        try? await Task.sleep(for: .milliseconds(350))
+                        withAnimation {
+                            proxy.scrollTo(Field.watchAddress, anchor: .center)
+                        }
+                    }
+                }
+        }
+    }
+
+    var phoneFormContent: some View {
         Form {
             Section {
                 keyStorePicker
@@ -348,8 +367,10 @@ private extension AddAccountView {
                         watchOnlyFieldTitle,
                         text: $address,
                         field: .watchAddress,
-                        isEnabled: selectedNetwork != nil
+                        isEnabled: selectedNetwork != nil,
+                        canPaste: true
                     )
+                    .id(Field.watchAddress)
                     .accessibilityIdentifier("add-account-watch-address-field")
                 } footer: {
                     watchAddressNote
@@ -372,11 +393,13 @@ private extension AddAccountView {
     }
 
     /// Single-line row: the value is middle-abbreviated until editing starts.
+    /// With `canPaste`, an empty row offers the system Paste button.
     func abbreviatedRow(
         _ title: LocalizedStringResource,
         text: Binding<String>,
         field: Field,
-        isEnabled: Bool
+        isEnabled: Bool,
+        canPaste: Bool = false
     ) -> some View {
         let isEditing = focusedField == field
 
@@ -404,6 +427,23 @@ private extension AddAccountView {
                         .foregroundStyle(isEnabled ? .primary : .secondary)
                         .allowsHitTesting(false)
                 }
+            }
+
+            if canPaste, isEnabled, text.wrappedValue.isEmpty {
+                PasteButton(payloadType: String.self) { strings in
+                    guard let string = strings.first else {
+                        return
+                    }
+
+                    Task { @MainActor in
+                        text.wrappedValue = string.trimmingCharacters(in: .whitespacesAndNewlines)
+                    }
+                }
+                .labelStyle(.iconOnly)
+                .buttonBorderShape(.circle)
+                // Keeps the row as tall as it is with an address.
+                .padding(.vertical, -6)
+                .accessibilityIdentifier("add-account-paste-button")
             }
         }
     }
