@@ -281,7 +281,10 @@ private extension KeyStoresSettingsView {
             Table(entries, selection: $selection) {
                 TableColumn(.settingsName) { entry in
                     HStack(spacing: 8) {
-                        KeyStoreKindIcon(kind: entry.keyStore.kind, model: entry.keyStore.model)
+                        entry.keyStore.icon
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 16, height: 16)
                             .foregroundStyle(.secondary)
 
                         Text(verbatim: entry.keyStore.name)
@@ -389,7 +392,10 @@ private struct SettingsKeyStoreRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            KeyStoreKindIcon(kind: entry.keyStore.kind, model: entry.keyStore.model, size: 20)
+            entry.keyStore.icon
+                .resizable()
+                .scaledToFit()
+                .frame(width: 20, height: 20)
                 .foregroundStyle(Color.phoneSecondaryLabel)
 
             VStack(alignment: .leading, spacing: 4) {

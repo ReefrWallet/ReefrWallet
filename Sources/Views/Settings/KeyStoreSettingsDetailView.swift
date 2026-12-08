@@ -88,7 +88,10 @@ struct KeyStoreSettingsDetailView: View {
     /// Glyph and name on one line, as on a blockchain's page.
     private func navigationHeader(_ entry: SettingsKeyStoreEntry) -> some View {
         HStack(spacing: 8) {
-            KeyStoreKindIcon(kind: entry.keyStore.kind, model: entry.keyStore.model, size: 20)
+            entry.keyStore.icon
+                .resizable()
+                .scaledToFit()
+                .frame(width: 20, height: 20)
                 .foregroundStyle(Color.phoneSecondaryLabel)
 
             Text(verbatim: entry.keyStore.name)

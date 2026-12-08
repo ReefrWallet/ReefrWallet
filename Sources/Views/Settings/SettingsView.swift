@@ -108,7 +108,10 @@ private extension SettingsView {
             Text(.sidebarKeyStores)
                 .style(isIOS ? .large : nil)
         } icon: {
-            KeyStoreKindIcon(kind: .local, size: SettingsBlockchainRow.logoSize)
+            KeyStore.Kind.local.icon()
+                .resizable()
+                .scaledToFit()
+                .frame(width: SettingsBlockchainRow.logoSize, height: SettingsBlockchainRow.logoSize)
                 .foregroundStyle(.secondary)
         }
     }

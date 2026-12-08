@@ -244,7 +244,10 @@ private extension AccountDiscoveryView {
                 Spacer()
             }
 
-            KeyStoreKindIcon(kind: model.keyStore.kind, model: model.keyStore.model, size: 40)
+            model.keyStore.icon
+                .resizable()
+                .scaledToFit()
+                .frame(width: 40, height: 40)
                 .foregroundStyle(Color.sidebarSecondaryLabel)
 
             Text(.accountDiscoveryNoneFound)
