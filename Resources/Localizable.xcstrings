@@ -4375,7 +4375,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reading position history…"
+            "value" : "Position history isn't fully read yet"
           }
         }
       }
