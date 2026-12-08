@@ -152,7 +152,7 @@ private extension SolanaStakingView {
                 StakingRow(
                     id: submission.signature,
                     leading: SolanaStakingModel.actionText(submission.action),
-                    secondary: submission.signature.shortened(prefix: 4, suffix: 4),
+                    secondary: submission.signature,
                     trailing: isPhone
                         ? String(localized: .solanaStakingExplorerShort)
                         : String(localized: .solanaStakingViewInExplorer),

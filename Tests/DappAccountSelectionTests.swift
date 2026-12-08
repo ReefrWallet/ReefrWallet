@@ -358,8 +358,8 @@ struct DappAccountSelectionTests {
         let long = DappAccountChoice(account: fixture.evm, keyStoreName: "Trezor Safe 5").label
         let unnamed = DappAccountChoice(account: fixture.evm, keyStoreName: "").label
 
-        #expect(long == "Trezor Safe 5 · Ethereum #1 (0x00000000…0000aa)")
-        #expect(unnamed == "Ethereum #1 (0x00000000…0000aa)")
+        #expect(long == "Trezor Safe 5 · Ethereum #1 (0x000000000000000000000000000000000000aa)")
+        #expect(unnamed == "Ethereum #1 (0x000000000000000000000000000000000000aa)")
     }
 
     @Test func everyConnectedChainIsServedWhileTheToolbarShowsOne() async throws {
@@ -571,7 +571,8 @@ struct BrowserAccountCapsuleTests {
         let solana = try await choice("Solana #1", .solana(.mainnet), address: "SolanaTestAddress1")
 
         #expect(BrowserAccountSelector.label(for: []) == "Not Connected")
-        #expect(BrowserAccountSelector.label(for: [evm]) == "Trezor 5 · Arbitrum #3 (0x00000000…0000aa)")
+        let evmLabel = "Trezor 5 · Arbitrum #3 (0x000000000000000000000000000000000000aa)"
+        #expect(BrowserAccountSelector.label(for: [evm]) == evmLabel)
         #expect(BrowserAccountSelector.label(for: [evm, solana]) == "2 accounts (Arbitrum, Solana)")
     }
 } // swiftlint:disable:this file_length

@@ -41,11 +41,17 @@ struct LiveStoreTronSyncTests {
     func syncsTronTokenAndInternalTransfersFromLiveStoreCopy() async throws {
         let databaseService = try copyLiveStore()
         try await databaseService.normalizeTransactionStableIds()
-        let account = try #require(
-            try await databaseService.fetchAllAccounts().first {
-                $0.blockchain == .tron(.mainnet) && $0.address == "TMZNJsNex59tEozFeRTLD7sC2ZyENcz69t"
+        var tronAccount: ReefrWallet.Account?
+        for candidate in try await databaseService.fetchAllAccounts() where candidate.blockchain == .tron(.mainnet) {
+            let identifiers = try await databaseService.fetchTransactions(accountId: try #require(candidate.id))
+                .map(\.identifier)
+            if identifiers.contains(tokenTransferId) {
+                tronAccount = candidate
+                break
             }
-        )
+        }
+
+        let account = try #require(tronAccount, "No Tron account in the live store holds the reproducing transfer.")
 
         let accountId = try #require(account.id)
 

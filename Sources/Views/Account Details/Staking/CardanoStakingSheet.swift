@@ -82,7 +82,7 @@ struct CardanoStakingSheet {
 extension CardanoStakingSheet: View {
     var body: some View {
         TransactionSheet(
-            title: title,
+            title: sheetTitle,
             confirmTitle: confirmTitle,
             isConfirmEnabled: isConfirmEnabled,
             isEstimateFeesEnabled: isEstimateEnabled,
@@ -143,7 +143,7 @@ extension CardanoStakingSheet: View {
 private extension CardanoStakingSheet {
     @ViewBuilder
     var parameters: some View {
-        ParameterSection(groupTitle, footer: note, footerColor: noticeText == nil ? .secondary : .caution) {
+        ParameterSection(footer: note, footerColor: noticeText == nil ? .secondary : .caution) {
             FromRow(account: model.account)
 
             switch kind {
@@ -251,7 +251,7 @@ private extension CardanoStakingSheet {
     }
 
     func outcomeSection(_ outcome: CardanoStakingSheetOutcome) -> some View {
-        ParameterSection(String(localized: .cardanoStakingTransaction), footer: outcomeNote(outcome)) {
+        ParameterSection(footer: outcomeNote(outcome)) {
             FromRow(account: model.account)
 
             if let action {
@@ -264,7 +264,7 @@ private extension CardanoStakingSheet {
             ParameterRow(String(localized: .solanaStakingRowStatus), value: outcomeStatus(outcome))
 
             if let hash = outcome.hash {
-                ParameterRow(String(localized: .cardanoStakingTransaction), value: hash.shortened(prefix: 4, suffix: 4))
+                ParameterRow(String(localized: .cardanoStakingTransaction), value: hash)
             }
         }
     }
@@ -283,10 +283,10 @@ private extension CardanoStakingSheet {
         }
     }
 
-    /// The group header: the action, and which of two steps it is.
-    var groupTitle: String {
+    /// The action, and which of two steps it is.
+    var sheetTitle: String {
         switch stage {
-        case .single: kind == .stake ? String(localized: .cardanoStakingGroupStake) : title
+        case .single: title
         case .voteDelegation: String(localized: .cardanoStakingGroupStep(title, 1))
         case .finalStep: String(localized: .cardanoStakingGroupStep(title, 2))
         }
@@ -332,8 +332,12 @@ private extension CardanoStakingSheet {
         prepared.map { Fees(nativeFeeReserve: String($0.fee)) }
     }
 
-    var feeLines: CardanoStakingFeeLines? {
-        prepared.map { CardanoStakingFeeLines(deposit: $0.deposit, refund: $0.refund + $0.withdrawal) }
+    /// Set before fees are estimated too, so the fees section knows it's for staking.
+    var feeLines: CardanoStakingFeeLines {
+        CardanoStakingFeeLines(
+            deposit: prepared?.deposit ?? 0,
+            refund: prepared.map { $0.refund + $0.withdrawal } ?? 0
+        )
     }
 
     /// A withdrawal or deregistration with no DRep delegated needs a vote delegation first.

@@ -216,7 +216,7 @@ struct NFTTransferParametersView: View {
     @State private var receiverText = ""
 
     var body: some View {
-        ParameterSection(String(localized: .transferParametersTransfer)) {
+        ParameterSection {
             FromRow(account: account)
 
             ParameterRow(String(localized: .nftTransferNft)) {

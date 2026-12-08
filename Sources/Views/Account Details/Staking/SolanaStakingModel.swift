@@ -199,7 +199,7 @@ final class SolanaStakingModel {
 
         return details?.validators[voter]?.name
             ?? validators.first { $0.voteAddress == voter }?.name
-            ?? voter.shortened(prefix: 6, suffix: 4)
+            ?? voter
     }
 
     /// `Active`, or why this wallet can't act on the account.
@@ -312,11 +312,11 @@ final class SolanaStakingModel {
         return withDetails(line, lamports: rewards.lamports)
     }
 
-    /// `≈ $0.22`, when the SOL price is known.
+    /// `0.22 US$`, when the SOL price is known.
     func usdText(lamports: UInt64) -> String? {
         solPrice.map {
             let usd = SolanaStakingFormat.decimalSol(lamports) * $0
-            return String(localized: .tronStakingRewardsUsd("\(usd.formattedAbbreviated()) US$"))
+            return "\(usd.formattedAbbreviated()) US$"
         }
     }
 

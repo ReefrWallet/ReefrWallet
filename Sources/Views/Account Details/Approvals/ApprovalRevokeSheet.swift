@@ -54,7 +54,7 @@ private struct ApprovalRevokeStep: View {
 
     var body: some View {
         TransactionSheet(
-            title: String(localized: .approvalsRevokeTitle),
+            title: [String(localized: .approvalsRevokeTitle), stepTitle].compactMap(\.self).joined(separator: " · "),
             confirmTitle: String(localized: .approvalsRevokeConfirm),
             isConfirmEnabled: prepared != nil && editedFees != nil,
             isEstimateFeesEnabled: prepared != nil || errorMessage != nil,
@@ -73,7 +73,7 @@ private struct ApprovalRevokeStep: View {
     }
 
     private var parameters: some View {
-        ParameterSection(stepTitle) {
+        ParameterSection {
             FromRow(account: account, title: String(localized: .commonFrom))
             ParameterRow(String(localized: .commonToken)) {
                 tokenValue

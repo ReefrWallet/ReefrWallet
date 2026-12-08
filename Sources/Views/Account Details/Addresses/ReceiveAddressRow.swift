@@ -26,8 +26,9 @@ struct ReceiveAddressRow: View {
                     .style(isPhone ? .headline : .medium, foreground: .secondary)
                     .frame(minWidth: isPhone ? 20 : 16, alignment: .trailing)
 
-                Text(verbatim: address.address.shortened(prefix: 11, suffix: 7))
+                Text(verbatim: address.address)
                     .lineLimit(1)
+                    .truncationMode(.middle)
                     .style(.phoneMono, foreground: .primary)
 
                 Spacer(minLength: 8)

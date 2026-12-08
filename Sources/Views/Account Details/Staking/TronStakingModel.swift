@@ -161,7 +161,7 @@ final class TronStakingModel {
             return name
         }
 
-        return representatives.first { $0.address == address }?.name ?? address.string.shortened(prefix: 6, suffix: 4)
+        return representatives.first { $0.address == address }?.name ?? address.string
     }
 
     /// Annual rate of the rewards: the votes' representatives' rates, weighted by votes.
@@ -170,9 +170,9 @@ final class TronStakingModel {
         stored?.apr
     }
 
-    /// `≈ $0.22`, when the TRX price is known.
+    /// `0.22 US$`, when the TRX price is known.
     func usdText(sun: UInt64) -> String? {
-        usd(sun: sun).map { String(localized: .tronStakingRewardsUsd("\($0.formattedAbbreviated()) US$")) }
+        usd(sun: sun).map { "\($0.formattedAbbreviated()) US$" }
     }
 
     /// USD value of `sun`, when the TRX price is known.

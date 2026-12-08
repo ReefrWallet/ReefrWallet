@@ -12,8 +12,8 @@ protocol TransactionRowPresenter: Sendable {
 /// Column titles for the iPad/Mac transactions table; a `nil` title hides that column.
 struct TransactionTableSchema: Hashable, Sendable {
     let amountTitle: String
-    let blockTitle: String
-    let feeTitle: String
+    let blockTitle: String?
+    let feeTitle: String?
     let fromTitle: String?
     let hashTitle: String
     let methodTitle: String
@@ -30,8 +30,8 @@ enum TransactionRowPresenters {
             BitcoinTransactionRowPresenter()
         case .cardano:
             CardanoTransactionRowPresenter()
-        case let .evm(chain):
-            EVMTransactionRowPresenter(feeSymbol: chain.nativeToken.symbol)
+        case .evm:
+            EVMTransactionRowPresenter()
         case .solana:
             SolanaTransactionRowPresenter()
         case .sui:
@@ -115,21 +115,18 @@ struct CardanoTransactionRowPresenter: TransactionRowPresenter {
     }
 }
 
+/// EVM rows omit block, direction and fee: the amount's sign and From/To already say enough.
 struct EVMTransactionRowPresenter: TransactionRowPresenter {
-    let schema: TransactionTableSchema
-
-    init(feeSymbol: String = "ETH") {
-        schema = TransactionTableSchema(
-            amountTitle: String(localized: .commonAmount),
-            blockTitle: String(localized: .transactionRowBlock),
-            feeTitle: String(localized: .transactionRowFeeWithSymbol(feeSymbol)),
-            fromTitle: String(localized: .commonFrom),
-            hashTitle: String(localized: .transactionRowHash),
-            methodTitle: String(localized: .transactionRowMethod),
-            showsDirection: true,
-            toTitle: String(localized: .commonTo)
-        )
-    }
+    let schema = TransactionTableSchema(
+        amountTitle: String(localized: .commonAmount),
+        blockTitle: nil,
+        feeTitle: nil,
+        fromTitle: String(localized: .commonFrom),
+        hashTitle: String(localized: .transactionRowHash),
+        methodTitle: String(localized: .transactionRowMethod),
+        showsDirection: false,
+        toTitle: String(localized: .commonTo)
+    )
 
     func makeRowModel(_ transaction: WalletTransaction, account: Account) -> TransactionRowModel {
         TransactionRowModel(
@@ -146,8 +143,8 @@ struct EVMTransactionRowPresenter: TransactionRowPresenter {
 struct SolanaTransactionRowPresenter: TransactionRowPresenter {
     let schema = TransactionTableSchema(
         amountTitle: String(localized: .commonValue),
-        blockTitle: String(localized: .transactionRowSlot),
-        feeTitle: String(localized: .transactionRowFeeSol),
+        blockTitle: nil,
+        feeTitle: nil,
         fromTitle: String(localized: .transactionRowSigner),
         hashTitle: String(localized: .transactionRowSignature),
         methodTitle: String(localized: .commonAction),
@@ -170,12 +167,12 @@ struct SolanaTransactionRowPresenter: TransactionRowPresenter {
 struct TonTransactionRowPresenter: TransactionRowPresenter {
     let schema = TransactionTableSchema(
         amountTitle: String(localized: .commonAmount),
-        blockTitle: String(localized: .transactionRowBlock),
-        feeTitle: String(localized: .transactionFeesNetworkFee),
+        blockTitle: nil,
+        feeTitle: nil,
         fromTitle: String(localized: .transactionRowSender),
         hashTitle: String(localized: .transactionRowHash),
         methodTitle: String(localized: .commonType),
-        showsDirection: true,
+        showsDirection: false,
         toTitle: nil
     )
 
@@ -193,8 +190,8 @@ struct TonTransactionRowPresenter: TransactionRowPresenter {
 struct SuiTransactionRowPresenter: TransactionRowPresenter {
     let schema = TransactionTableSchema(
         amountTitle: String(localized: .commonAmount),
-        blockTitle: String(localized: .transactionRowCheckpoint),
-        feeTitle: String(localized: .transactionRowGasSui),
+        blockTitle: nil,
+        feeTitle: nil,
         fromTitle: nil,
         hashTitle: String(localized: .transactionRowDigest),
         methodTitle: String(localized: .commonType),
@@ -216,12 +213,12 @@ struct SuiTransactionRowPresenter: TransactionRowPresenter {
 struct TronTransactionRowPresenter: TransactionRowPresenter {
     let schema = TransactionTableSchema(
         amountTitle: String(localized: .commonAmount),
-        blockTitle: String(localized: .transactionRowBlock),
-        feeTitle: String(localized: .transactionRowFeeTrx),
+        blockTitle: nil,
+        feeTitle: nil,
         fromTitle: String(localized: .commonFrom),
         hashTitle: String(localized: .transactionRowHash),
         methodTitle: String(localized: .commonType),
-        showsDirection: true,
+        showsDirection: false,
         toTitle: String(localized: .commonTo)
     )
 
@@ -249,11 +246,12 @@ private extension TransactionRowModel {
         }
 
         let primaryEffect = effects.first
-        let (sender, recipient) = Self.parties(
-            transaction: transaction,
-            primaryEffect: primaryEffect,
-            direction: direction
-        )
+        let isTokenTransfer = Self.isTokenTransfer(effects, direction: direction)
+        // Token transfer sources name the token as the counterparty; the transfer's own parties matter instead.
+        let counterpartyName = isTokenTransfer ? nil : transaction.counterpartyName
+        let (sender, recipient) = isTokenTransfer
+            ? (primaryEffect?.sender ?? transaction.sender, primaryEffect?.recipient ?? transaction.recipient)
+            : Self.parties(transaction: transaction, primaryEffect: primaryEffect, direction: direction)
 
         let kind = Self.kind(
             effects: effects,
@@ -288,15 +286,27 @@ private extension TransactionRowModel {
             status: transaction.status,
             subtitle: Self.subtitle(
                 kind: kind,
-                counterpartyName: transaction.counterpartyName,
+                counterpartyName: counterpartyName,
                 otherParty: otherParty,
                 identifier: transaction.identifier
             ),
             timestamp: transaction.timestamp,
             toLabel: isOwnRecipient
                 ? Self.label(recipient, account: account)
-                : transaction.counterpartyName ?? Self.label(recipient ?? otherParty, account: account)
+                : counterpartyName ?? Self.label(recipient ?? otherParty, account: account)
         )
+    }
+
+    /// One fungible token moved: the transaction's `to` is the token contract, not the recipient.
+    static func isTokenTransfer(_ effects: [TransactionRowEffect], direction: Direction) -> Bool {
+        guard case .addresses = direction, let first = effects.first else {
+            return false
+        }
+
+        return effects.allSatisfy {
+            $0.kind == BlockchainTransactionEffect.Kind.tokenTransfer.rawValue
+                && !$0.isNFT && $0.assetKey == first.assetKey
+        }
     }
 
     static func parties(
@@ -318,13 +328,13 @@ private extension TransactionRowModel {
         }
     }
 
-    /// Short address, or the account's name when it's the account itself.
+    /// Full address for the table to truncate to fit, or the account's name when it's the account itself.
     static func label(_ address: String?, account: Account) -> String? {
         guard let address else {
             return nil
         }
 
-        return isOwnAddress(address, account.address) ? account.name : address.shortened()
+        return isOwnAddress(address, account.address) ? account.name : address
     }
 
     /// The address on the other side of the transaction, if any.
@@ -360,12 +370,12 @@ private extension TransactionRowModel {
         }
 
         guard let otherParty else {
-            return identifier.shortened()
+            return identifier
         }
 
         return kind == .received
-            ? String(localized: .transactionRowFromAddress(otherParty.shortened()))
-            : String(localized: .transactionRowToAddress(otherParty.shortened()))
+            ? String(localized: .transactionRowFromAddress(otherParty))
+            : String(localized: .transactionRowToAddress(otherParty))
     }
 
     static func kind(
@@ -438,7 +448,10 @@ private extension TransactionRowEffect {
         direction: TransactionRowModel.Direction
     ) {
         let token = effect.balance?.token
-        let decimals = token?.decimalsCount ?? account.blockchain.nativeToken.decimals
+        let payloadToken: TokenTransferPayload? = token == nil ? try? effect.rawPayload?.decoded() : nil
+        let decimals = token?.decimalsCount
+            ?? payloadToken?.tokenDecimal.flatMap(UInt8.init)
+            ?? account.blockchain.nativeToken.decimals
         let rawAmount = effect.amount.flatMap { Decimal(string: $0) }
 
         let unsignedAmount = rawAmount.map { $0.scaled(by: decimals) }
@@ -457,7 +470,23 @@ private extension TransactionRowEffect {
         kind = effect.kind.rawValue
         recipient = effect.recipient
         sender = effect.sender
-        symbol = token?.symbol ?? effect.assetIdentifier ?? account.blockchain.nativeToken.symbol
+        symbol = token?.symbol
+            ?? payloadToken?.tokenSymbol
+            ?? Self.foreignAssetIdentifier(effect.assetIdentifier, blockchain: account.blockchain)
+            ?? account.blockchain.nativeToken.symbol
+    }
+
+    /// The effect's asset identifier, or nil when it names the native coin, as Sui's `0x2::sui::SUI` does.
+    static func foreignAssetIdentifier(_ identifier: String?, blockchain: Blockchain) -> String? {
+        guard let identifier,
+              case .sui = blockchain,
+              let canonical = try? MoveTypeTag.canonicalCoinType(identifier),
+              canonical == (try? MoveTypeTag.canonicalCoinType("0x2::sui::SUI"))
+        else {
+            return identifier
+        }
+
+        return nil
     }
 
     /// Only ERC-721 transfers are recognizable: their log indexes the token ID as a 4th topic.
@@ -504,6 +533,12 @@ private extension TransactionRowEffect {
 /// `rawPayload` of an EVM log-derived effect.
 private struct EVMLogTopics: Decodable {
     let topics: [String]
+}
+
+/// Token metadata Etherscan and Blockscout keep in a token transfer's `rawPayload`.
+private struct TokenTransferPayload: Decodable {
+    let tokenDecimal: String?
+    let tokenSymbol: String?
 }
 
 private extension Decimal {

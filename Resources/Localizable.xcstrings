@@ -318,18 +318,6 @@
         }
       }
     },
-    "accountDetails.unitPrice" : {
-      "comment" : "BalanceRow",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 %1$@ = %2$@"
-          }
-        }
-      }
-    },
     "accountDiscovery.addAccounts" : {
       "comment" : "AccountDiscoveryView",
       "extractionState" : "manual",
@@ -2262,18 +2250,6 @@
         }
       }
     },
-    "cardanoStaking.feesNote" : {
-      "comment" : "Fees footnote",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The deposit is refunded when you stop staking."
-          }
-        }
-      }
-    },
     "cardanoStaking.feesRefund" : {
       "comment" : "Fees: refund and withdrawn rewards received",
       "extractionState" : "manual",
@@ -2282,18 +2258,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Refund"
-          }
-        }
-      }
-    },
-    "cardanoStaking.groupStake" : {
-      "comment" : "Stake sheet group header",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stake ADA"
           }
         }
       }
@@ -6525,54 +6489,6 @@
         }
       }
     },
-    "solanaStaking.group.stake" : {
-      "comment" : "Sheet section",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stake SOL"
-          }
-        }
-      }
-    },
-    "solanaStaking.group.transaction" : {
-      "comment" : "Outcome sheet section",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Transaction"
-          }
-        }
-      }
-    },
-    "solanaStaking.group.unstake" : {
-      "comment" : "Sheet section",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unstake SOL"
-          }
-        }
-      }
-    },
-    "solanaStaking.group.withdraw" : {
-      "comment" : "Sheet section",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Withdraw SOL"
-          }
-        }
-      }
-    },
     "solanaStaking.nextEpoch" : {
       "comment" : "Time to the next epoch boundary, approximate",
       "extractionState" : "manual",
@@ -6593,18 +6509,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cooldown can span several epochs."
-          }
-        }
-      }
-    },
-    "solanaStaking.note.fees" : {
-      "comment" : "Fees footnote",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Includes the priority fee. Rent is separate and refunded when you withdraw."
           }
         }
       }
@@ -7413,6 +7317,42 @@
         }
       }
     },
+    "stakingTable.apy" : {
+      "comment" : "StakingValidatorTable",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "APY"
+          }
+        }
+      }
+    },
+    "stakingTable.commission" : {
+      "comment" : "StakingValidatorTable",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commission"
+          }
+        }
+      }
+    },
+    "stakingTable.name" : {
+      "comment" : "StakingValidatorTable",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        }
+      }
+    },
     "suiStaking.commission" : {
       "comment" : "Validator commission",
       "extractionState" : "manual",
@@ -7557,42 +7497,6 @@
         }
       }
     },
-    "suiStaking.group.stake" : {
-      "comment" : "Stake sheet group",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stake SUI"
-          }
-        }
-      }
-    },
-    "suiStaking.group.transaction" : {
-      "comment" : "Outcome group",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Transaction"
-          }
-        }
-      }
-    },
-    "suiStaking.group.unstake" : {
-      "comment" : "Unstake sheet group",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unstake SUI"
-          }
-        }
-      }
-    },
     "suiStaking.kind.unstakePartial" : {
       "comment" : "Unresolved transaction: what it does",
       "extractionState" : "manual",
@@ -7617,14 +7521,14 @@
         }
       }
     },
-    "suiStaking.note.fees" : {
-      "comment" : "Fees footer",
+    "suiStaking.note.commission" : {
+      "comment" : "SuiStakingSheet: the validator's commission, e.g. 5%",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The fee after the storage rebate, paid from your SUI."
+            "value" : "The validator keeps %@ of rewards as commission."
           }
         }
       }
@@ -7637,30 +7541,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This stake is too small to split: each part must be at least %@. Unstake it in full."
-          }
-        }
-      }
-    },
-    "suiStaking.note.gasLeft" : {
-      "comment" : "Stake note",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You will have %@ left for gas; you may need to top up to unstake."
-          }
-        }
-      }
-    },
-    "suiStaking.note.keepsReserve" : {
-      "comment" : "Stake note",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MAX keeps about %@ for gas to unstake."
           }
         }
       }
@@ -7696,7 +7576,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Minimum %@. Earning starts with the next epoch. There is no cooldown when you unstake."
+            "value" : "Minimum %@. There is no cooldown when you unstake."
           }
         }
       }
@@ -8409,18 +8289,6 @@
         }
       }
     },
-    "transactionRow.checkpoint" : {
-      "comment" : "TransactionRowPresenter",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Checkpoint"
-          }
-        }
-      }
-    },
     "transactionRow.checkpointNumber" : {
       "comment" : "TransactionRowPresenter",
       "extractionState" : "manual",
@@ -8493,42 +8361,6 @@
         }
       }
     },
-    "transactionRow.feeSol" : {
-      "comment" : "TransactionRowPresenter",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fee (SOL)"
-          }
-        }
-      }
-    },
-    "transactionRow.feeTrx" : {
-      "comment" : "TransactionRowPresenter",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fee (TRX)"
-          }
-        }
-      }
-    },
-    "transactionRow.feeWithSymbol" : {
-      "comment" : "TransactionRowPresenter",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fee (%@)"
-          }
-        }
-      }
-    },
     "transactionRow.fromAddress" : {
       "comment" : "TransactionRowPresenter",
       "extractionState" : "manual",
@@ -8549,18 +8381,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gas (APT)"
-          }
-        }
-      }
-    },
-    "transactionRow.gasSui" : {
-      "comment" : "TransactionRowPresenter",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gas (SUI)"
           }
         }
       }
@@ -8729,18 +8549,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Signer"
-          }
-        }
-      }
-    },
-    "transactionRow.slot" : {
-      "comment" : "TransactionRowPresenter",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slot"
           }
         }
       }
@@ -8957,6 +8765,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add Recipient"
+          }
+        }
+      }
+    },
+    "transferParameters.balance" : {
+      "comment" : "TransferParametersView: the amount, with the token symbol where it has one",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balance: %@"
           }
         }
       }
@@ -9238,25 +9058,25 @@
       }
     },
     "tronFees.burned" : {
-      "comment" : "TransactionFeesView: TRX burned for the bandwidth or energy the account lacks",
+      "comment" : "TransactionFeesView: TRX burned for the bandwidth or energy the account lacks, then the amount available and the resource",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burns %1$@ (%2$@ available)"
+            "value" : "Burns %1$@ (%2$@ %3$@ available)"
           }
         }
       }
     },
     "tronFees.covered" : {
-      "comment" : "TransactionFeesView: a Tron transaction paid by staked and free bandwidth or energy",
+      "comment" : "TransactionFeesView: a Tron transaction paid by staked and free bandwidth or energy: the amount available and the resource",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Covered by your resources (%@ available)"
+            "value" : "Covered by your resources (%1$@ %2$@ available)"
           }
         }
       }
@@ -9537,54 +9357,6 @@
         }
       }
     },
-    "tronStaking.groupCancel" : {
-      "comment" : "Cancel Unstaking sheet section title",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pending TRX"
-          }
-        }
-      }
-    },
-    "tronStaking.groupStake" : {
-      "comment" : "Stake sheet section title",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stake TRX"
-          }
-        }
-      }
-    },
-    "tronStaking.groupUnstake" : {
-      "comment" : "Unstake sheet section title",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unstake TRX"
-          }
-        }
-      }
-    },
-    "tronStaking.groupWithdraw" : {
-      "comment" : "Withdraw sheet section title",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unstaked TRX"
-          }
-        }
-      }
-    },
     "tronStaking.loadFailed" : {
       "comment" : "AccountStakingView",
       "extractionState" : "manual",
@@ -9713,18 +9485,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retry"
-          }
-        }
-      }
-    },
-    "tronStaking.rewardsUsd" : {
-      "comment" : "AccountStakingView: USD value",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "≈ %@"
           }
         }
       }

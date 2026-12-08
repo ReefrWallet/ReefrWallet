@@ -158,8 +158,8 @@ final class SuiStakingModel {
 
     func name(of position: SuiStakePosition) -> String {
         position.validatorName
-            ?? position.validatorAddress?.shortened(prefix: 6, suffix: 4)
-            ?? position.stake.poolId.shortened(prefix: 6, suffix: 4)
+            ?? position.validatorAddress
+            ?? position.stake.poolId
     }
 
     /// `Earning`, `Starts next epoch` or `Validator left`.
@@ -172,10 +172,6 @@ final class SuiStakingModel {
     }
 
     /// `Next epoch in about 6 h`: Sui epochs last a day. `nil` when the node reported no timing.
-    func nextEpochText(now: Date = Date()) -> String? {
-        details.flatMap { Self.nextEpochText(details: $0, now: now) }
-    }
-
     nonisolated static func nextEpochText(details: SuiStakingDetails, now: Date) -> String? {
         guard let next = details.nextEpochDate else {
             return nil
@@ -223,11 +219,11 @@ final class SuiStakingModel {
         return "\(line) (\(usd) US$)"
     }
 
-    /// `≈ $0.22`, when the SUI price is known.
+    /// `0.22 US$`, when the SUI price is known.
     func usdText(mist: UInt64) -> String? {
         suiPrice.map {
             let usd = SuiStakingFormat.decimalSui(mist) * $0
-            return String(localized: .tronStakingRewardsUsd("\(usd.formattedAbbreviated()) US$"))
+            return "\(usd.formattedAbbreviated()) US$"
         }
     }
 

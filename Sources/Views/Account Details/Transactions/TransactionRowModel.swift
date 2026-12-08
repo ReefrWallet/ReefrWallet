@@ -53,7 +53,7 @@ struct TransactionRowModel: Identifiable, Hashable, Sendable {
     let recipient: String?
     let sender: String?
     let status: BlockchainTransactionStatus
-    /// One-line counterparty: "From 0x71C7…976F", "To …" or a contract/program name.
+    /// One-line counterparty: "From <address>", "To <address>" or a contract/program name.
     let subtitle: String
     let timestamp: Date?
     /// Table "To"/"Program"/"Activity With" cell.

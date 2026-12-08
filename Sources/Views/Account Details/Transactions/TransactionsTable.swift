@@ -33,6 +33,23 @@ struct TransactionsTable: View {
             }
             .width(min: 90, ideal: 126)
 
+            TableColumn(schema.hashTitle) { model in
+                HStack(spacing: 4) {
+                    Text(verbatim: model.identifier)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .style(Self.monoSize, foreground: .secondary)
+                        .help(model.identifier)
+
+                    // Shown on hover only.
+                    TransactionExplorerButton(blockchain: blockchain, identifier: model.identifier)
+                        .opacity(hoveredRowId == model.id ? 1 : 0)
+                        .allowsHitTesting(hoveredRowId == model.id)
+                }
+                .rowHover(model.id, in: $hoveredRowId)
+            }
+            .width(min: 90, ideal: 150)
+
             TableColumn(schema.methodTitle) { model in
                 Text(verbatim: model.method ?? model.title)
                     .style(Self.textSize, foreground: .primary)
@@ -46,36 +63,31 @@ struct TransactionsTable: View {
             #else
             TableColumn(.transactionsTableCounterparty) { model in
                 Text(verbatim: model.subtitle)
+                    .lineLimit(1)
                     .truncationMode(.middle)
                     .style(.callout, foreground: .primary)
                     .help(model.subtitle)
             }
             .width(min: 120, ideal: 198)
-
-            TableColumn(schema.hashTitle) { model in
-                Text(verbatim: model.identifier.shortened(prefix: 8, suffix: 6))
-                    .style(.mono, foreground: .secondary)
-                    .help(model.identifier)
-            }
-            .width(min: 100, ideal: 140)
             #endif
 
             TableColumn(schema.amountTitle) { model in
-                TransactionAmountText(model: model, size: Self.monoSize)
+                TransactionAmountText(model: model, size: Self.textSize)
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .help(model.rawAmountText ?? model.amountText)
                     .rowHover(model.id, in: $hoveredRowId)
             }
             .width(min: 90, ideal: 140)
 
-            TableColumn(schema.feeTitle) { model in
+            TableColumn(schema.feeTitle ?? "") { model in
                 Text(verbatim: model.feeText)
                     .frame(maxWidth: .infinity, alignment: .trailing)
-                    .style(Self.monoSize, foreground: Self.feeColor)
+                    .style(Self.textSize, foreground: Self.feeColor)
                     .help(model.fee == nil ? "" : "\(model.feeText) \(model.feeSymbol)")
                     .rowHover(model.id, in: $hoveredRowId)
             }
             .width(min: 60, ideal: 92)
+            .defaultVisibility(schema.feeTitle == nil ? .hidden : .automatic)
         }
     }
 }
@@ -83,10 +95,10 @@ struct TransactionsTable: View {
 #if os(macOS)
 private extension TransactionsTable {
     static let feeColor = Color.secondary
-    static let monoSize = StyledView.Size.smallMono
+    static let monoSize = StyledView.Size.mono
     static let statusColumnWidth: CGFloat = 22
     static let statusIconSize: CGFloat = 12
-    static let textSize = StyledView.Size.small
+    static let textSize = StyledView.Size.medium
 
     static func dateText(_ date: Date) -> String {
         date.formatted(
@@ -103,33 +115,20 @@ private extension TransactionsTable {
 
     @TableColumnBuilder<TransactionRowModel, Never>
     var macColumns: some TableColumnContent<TransactionRowModel, Never> {
-        TableColumn(schema.hashTitle) { model in
-            HStack(spacing: 4) {
-                Text(verbatim: model.identifier.shortened(prefix: 8, suffix: 6))
-                    .style(.smallMono, foreground: .primary)
-                    .help(model.identifier)
-
-                // Shown on hover only.
-                TransactionExplorerButton(blockchain: blockchain, identifier: model.identifier)
-                    .opacity(hoveredRowId == model.id ? 1 : 0)
-                    .allowsHitTesting(hoveredRowId == model.id)
-            }
-            .rowHover(model.id, in: $hoveredRowId)
-        }
-        .width(min: 90, ideal: 128)
-
-        TableColumn(schema.blockTitle) { model in
+        TableColumn(schema.blockTitle ?? "") { model in
             Text(verbatim: model.blockHeight.map(String.init) ?? "—")
-                .style(.smallMono, foreground: .primary)
+                .style(Self.textSize, foreground: .primary)
                 .help(model.blockLabel)
                 .rowHover(model.id, in: $hoveredRowId)
         }
         .width(min: 60, ideal: 80)
+        .defaultVisibility(schema.blockTitle == nil ? .hidden : .automatic)
 
         TableColumn(schema.fromTitle ?? "") { model in
             Text(verbatim: model.fromLabel ?? "—")
+                .lineLimit(1)
                 .truncationMode(.middle)
-                .style(.small, foreground: .primary)
+                .style(Self.textSize, foreground: .primary)
                 .help(model.sender ?? model.fromLabel ?? "")
                 .rowHover(model.id, in: $hoveredRowId)
         }
@@ -139,7 +138,7 @@ private extension TransactionsTable {
         TableColumn("") { model in
             Text(verbatim: model.direction.rawValue)
                 .frame(maxWidth: .infinity)
-                .style(.small, foreground: model.direction.color)
+                .style(Self.textSize, foreground: model.direction.color)
                 .rowHover(model.id, in: $hoveredRowId)
         }
         .width(40)
@@ -147,8 +146,9 @@ private extension TransactionsTable {
 
         TableColumn(schema.toTitle ?? "") { model in
             Text(verbatim: model.toLabel ?? "—")
+                .lineLimit(1)
                 .truncationMode(.middle)
-                .style(.small, foreground: .primary)
+                .style(Self.textSize, foreground: .primary)
                 .help(model.recipient ?? model.toLabel ?? "")
                 .rowHover(model.id, in: $hoveredRowId)
         }

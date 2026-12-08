@@ -102,7 +102,7 @@ private extension SuiStakingView {
                 StakingRow(
                     id: submission.digest,
                     leading: SuiStakingModel.kindText(submission.kind),
-                    secondary: submission.digest.shortened(prefix: 4, suffix: 4),
+                    secondary: submission.digest,
                     trailing: isPhone
                         ? String(localized: .solanaStakingExplorerShort)
                         : String(localized: .solanaStakingViewInExplorer),

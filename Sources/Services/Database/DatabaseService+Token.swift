@@ -294,3 +294,20 @@ extension DatabaseService {
         return tokenModel.persistentModelID
     }
 }
+
+extension DatabaseService {
+    /// Effects that can name a token: Sui reports transfers as balance changes keyed by coin type.
+    static let linkableKinds: Set<BlockchainTransactionEffect.Kind> = [.balanceChange, .tokenTransfer]
+
+    /// One spelling per token: EVM addresses lowercased, Sui coin types with a 64-digit package.
+    static func canonicalTokenAddress(_ address: String, blockchain: Blockchain) -> String {
+        switch blockchain {
+        case .evm:
+            address.lowercased()
+        case .sui:
+            (try? MoveTypeTag.canonicalCoinType(address)) ?? address
+        default:
+            address
+        }
+    }
+}

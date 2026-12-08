@@ -41,7 +41,7 @@ enum BalancesTableEntry: Identifiable {
     var displayName: String {
         switch self {
         case let .balance(balance):
-            balance.token.name
+            balance.token.displayName
         case .hiddenBalancesTitle:
             String(localized: .commonHiddenBalances)
         case .none:

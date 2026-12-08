@@ -91,8 +91,10 @@ private extension AccountApprovalsView {
             Text(verbatim: approval.token.symbol)
                 .style(.headline, foreground: .primary)
 
-            Text(verbatim: approval.spender.shortened(prefix: 8, suffix: 6))
+            Text(verbatim: approval.spender)
                 .style(.mono, foreground: .secondary)
+                .lineLimit(1)
+                .truncationMode(.middle)
 
             LabeledContent {
                 Text(verbatim: allowanceText(approval))
@@ -145,8 +147,10 @@ private extension AccountApprovalsView {
         .width(min: 100, ideal: 140)
 
         TableColumn(.approvalsApprovedSpender) { approval in
-            Text(verbatim: approval.spender.shortened(prefix: 8, suffix: 6))
+            Text(verbatim: approval.spender)
                 .style(.mono, foreground: .secondary)
+                .lineLimit(1)
+                .truncationMode(.middle)
                 .help(approval.spender)
         }
         .width(min: 120, ideal: 180)

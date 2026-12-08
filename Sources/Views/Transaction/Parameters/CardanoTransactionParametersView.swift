@@ -115,7 +115,7 @@ extension CardanoTransactionParametersView {
             amount += " + \(output.assets.count) token\(output.assets.count == 1 ? "" : "s")"
         }
 
-        return "\(amount) → \(shortened(output.address))"
+        return "\(amount) → \(output.address)"
     }
 
     private static func describeMint(_ asset: CardanoDappTransaction.Asset) -> String {
@@ -123,7 +123,7 @@ extension CardanoTransactionParametersView {
         let name = String(data: asset.name, encoding: .utf8).flatMap { $0.isEmpty ? nil : $0 }
             ?? (asset.name.isEmpty ? "(unnamed)" : asset.name.hexEncoded)
 
-        return "\(sign)\(asset.quantity) \(name) · policy \(shortened(asset.policyId.hexEncoded.dropFirst(2).description))"
+        return "\(sign)\(asset.quantity) \(name) · policy \(asset.policyId.hexEncoded.dropFirst(2))"
     }
 
     private static func lovelace(_ text: String) -> Decimal {
@@ -132,13 +132,5 @@ extension CardanoTransactionParametersView {
 
     private static func ada(_ lovelace: Decimal) -> String {
         (lovelace / 1_000_000).formatted(symbol: "ADA")
-    }
-
-    private static func shortened(_ text: String) -> String {
-        guard text.count > 20 else {
-            return text
-        }
-
-        return "\(text.prefix(12))…\(text.suffix(6))"
     }
 }

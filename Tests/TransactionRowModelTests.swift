@@ -74,8 +74,8 @@ struct TransactionRowModelTests {
 
         #expect(row.kind == .received)
         #expect(row.direction == .incoming)
-        #expect(row.subtitle == "From 0x71C7…976F")
-        #expect(row.fromLabel == "0x71C7…976F")
+        #expect(row.subtitle == "From \(Self.counterparty)")
+        #expect(row.fromLabel == Self.counterparty)
         #expect(row.toLabel == account.name)
         let amount = Decimal(0.25).formatted(.number.precision(.fractionLength(0...6)))
         #expect(row.amountText == "+\(amount) ETH")
@@ -95,12 +95,12 @@ struct TransactionRowModelTests {
     }
 
     @Test
-    func missingCounterpartyFallsBackToShortHash() async throws {
+    func missingCounterpartyFallsBackToHash() async throws {
         let account = try await makeAccount(blockchain: .bitcoin(.mainnet))
         let transaction = BlockchainTransaction(identifier: String(repeating: "f", count: 64), status: .confirmed)
         let row = try model(transaction, account)
 
-        #expect(row.subtitle == "ffffff…ffff")
+        #expect(row.subtitle == String(repeating: "f", count: 64))
     }
 
     @Test
@@ -170,10 +170,106 @@ struct TransactionRowModelTests {
     @Test
     func schemasDifferPerChain() {
         #expect(TransactionRowPresenters.presenter(for: .solana(.mainnet)).schema.toTitle == "Program")
-        #expect(TransactionRowPresenters.presenter(for: .sui(.mainnet)).schema.feeTitle == "Gas (SUI)")
+        #expect(TransactionRowPresenters.presenter(for: .bitcoin(.mainnet)).schema.feeTitle == "Fee (BTC)")
         #expect(TransactionRowPresenters.presenter(for: .cardano(.mainnet)).schema.fromTitle == nil)
-        #expect(TransactionRowPresenters.presenter(for: .tron(.mainnet)).schema.showsDirection)
-        #expect(TransactionRowPresenters.presenter(for: .evm(.ethereum(.mainnet))).schema.feeTitle == "Fee (ETH)")
+
+        let compact: [Blockchain] = [
+            .evm(.ethereum(.mainnet)), .solana(.mainnet), .sui(.mainnet), .ton(.mainnet), .tron(.mainnet)
+        ]
+        for blockchain in compact {
+            let schema = TransactionRowPresenters.presenter(for: blockchain).schema
+            #expect(schema.blockTitle == nil)
+            #expect(schema.feeTitle == nil)
+            #expect(!schema.showsDirection)
+        }
+    }
+
+    @Test
+    func erc20TransferShowsRecipientAndPayloadSymbol() async throws {
+        let account = try await makeAccount(blockchain: .evm(.ethereum(.mainnet)))
+        let usdc = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+        let payload = try #require(#"{"tokenDecimal":"6","tokenSymbol":"USDC"}"#.data(using: .utf8))
+        let row = try model(
+            BlockchainTransaction(
+                identifier: "0xabc",
+                sender: Self.owner,
+                recipient: usdc,
+                status: .confirmed,
+                effects: [
+                    BlockchainTransactionEffect(
+                        index: 0,
+                        kind: .tokenTransfer,
+                        assetIdentifier: usdc,
+                        amount: "1500000",
+                        from: Self.owner,
+                        to: Self.counterparty,
+                        rawPayload: payload
+                    )
+                ],
+                counterpartyName: "USD Coin",
+                method: "Transfer"
+            ),
+            account
+        )
+
+        let amount = Decimal(1.5).formatted(.number.precision(.fractionLength(0...6)))
+        #expect(row.kind == .sent)
+        #expect(row.recipient == Self.counterparty)
+        #expect(row.toLabel == Self.counterparty)
+        #expect(row.subtitle == "To \(Self.counterparty)")
+        #expect(row.amountText == "−\(amount) USDC")
+    }
+
+    @Test
+    func suiBalanceChangesShowTokenSymbols() async throws {
+        let service = try makeDatabaseService()
+        let account = try await makeAccount(blockchain: .sui(.mainnet), service: service)
+        let usdcPackage = "dba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7"
+        let usdc = Token(
+            address: "0x\(usdcPackage)::usdc::USDC",
+            blockchain: .sui(.mainnet),
+            decimalsCount: 6,
+            imageURL: nil,
+            isHidden: false,
+            isIncludedInBalance: true,
+            isNativeToken: false,
+            name: "USD Coin",
+            symbol: "USDC",
+            usdPrice: nil
+        )
+
+        _ = try await service.insertToken(usdc, blockchain: account.blockchain)
+        try await service.saveBalance(Balance(account: account, amount: 2, token: usdc, usdValue: nil))
+        // Transactions spell coin types differently from balances.
+        let transaction = BlockchainTransaction(
+            identifier: "digest",
+            status: .confirmed,
+            effects: [
+                BlockchainTransactionEffect(
+                    index: 0,
+                    kind: .balanceChange,
+                    assetIdentifier: "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+                    amount: "-1000000000",
+                    to: Self.owner
+                ),
+                BlockchainTransactionEffect(
+                    index: 1,
+                    kind: .balanceChange,
+                    assetIdentifier: "0x\(usdcPackage.uppercased())::usdc::USDC",
+                    amount: "1500000",
+                    to: Self.owner
+                )
+            ]
+        )
+
+        try await service.saveTransactions([transaction], for: account)
+        try await service.linkTransactionTokens(for: account)
+
+        let accountId = try #require(account.id)
+        let stored = try #require(try await service.fetchTransactions(accountId: accountId).first)
+        let row = TransactionRowPresenters.presenter(for: account.blockchain).makeRowModel(stored, account: account)
+        let amounts = Dictionary(uniqueKeysWithValues: row.effects.map { ($0.symbol, $0.amount) })
+        #expect(amounts == ["SUI": -1, "USDC": 1.5])
     }
 
     @Test

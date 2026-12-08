@@ -50,12 +50,9 @@ struct DappAccountChoice: Identifiable, Hashable, Sendable {
         return (try? CardanoAccountDescriptor(string: account.address).receiveAddress.string) ?? account.address
     }
 
-    /// `"<key store> · <account> (<shortened address>)"`.
+    /// `"<key store> · <account> (<address>)"`.
     var label: String {
-        let address = displayAddress
-        let short = address.count > 20 ? "\(address.prefix(10))…\(address.suffix(6))" : address
-
-        let account = "\(account.name) (\(short))"
+        let account = "\(account.name) (\(displayAddress))"
 
         return keyStoreName.isEmpty ? account : "\(keyStoreName) · \(account)"
     }

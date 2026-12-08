@@ -215,6 +215,7 @@ private extension TransactionFeesView {
                 String(localized: .tronTransactionParametersBandwidth),
                 value: fee.bandwidth.formatted(.number),
                 subtitle: tronCoverage(
+                    String(localized: .tronTransactionParametersBandwidth),
                     isCovered: fee.isBandwidthCovered,
                     burnSun: fee.bandwidthBurnSun,
                     available: fee.availableBandwidth
@@ -226,6 +227,7 @@ private extension TransactionFeesView {
                     String(localized: .tronTransactionParametersEnergy),
                     value: fee.energy.formatted(.number),
                     subtitle: tronCoverage(
+                        String(localized: .tronTransactionParametersEnergy),
                         isCovered: fee.isEnergyCovered,
                         burnSun: fee.energyBurnSun,
                         available: fee.availableEnergy
@@ -239,13 +241,13 @@ private extension TransactionFeesView {
         TransactionCostRow(value: transactionCost)
     }
 
-    /// "Covered by your resources (810 available)", or what burning the shortfall costs.
-    func tronCoverage(isCovered: Bool, burnSun: UInt64, available: UInt64) -> String {
+    /// "Covered by your resources (810 Bandwidth available)", or what burning the shortfall costs.
+    func tronCoverage(_ resource: String, isCovered: Bool, burnSun: UInt64, available: UInt64) -> String {
         let available = available.formatted(.number)
 
         return isCovered
-            ? String(localized: .tronFeesCovered(available))
-            : String(localized: .tronFeesBurned(TronTransactionParametersView.trx(burnSun), available))
+            ? String(localized: .tronFeesCovered(available, resource))
+            : String(localized: .tronFeesBurned(TronTransactionParametersView.trx(burnSun), available, resource))
     }
 
     /// An editable field, or its value as text when `isEditable` is `false`.
@@ -308,13 +310,9 @@ private extension TransactionFeesView {
     var footer: String? {
         switch blockchain {
         case .cardano where cardanoStaking != nil:
-            warning ?? String(localized: .cardanoStakingFeesNote)
+            warning
         case .cardano:
             warning ?? String(localized: .transactionFeesFeeSizeNote)
-        case .solana where isSolanaStaking:
-            warning ?? String(localized: .solanaStakingNoteFees)
-        case .sui where isSuiStaking:
-            warning ?? String(localized: .suiStakingNoteFees)
         case .tron:
             tronFooter
         case .ton where isTonJetton:
@@ -345,7 +343,7 @@ private extension TransactionFeesView {
             warning == nil ? .secondary : .caution
         case .cardano:
             warning == nil ? .secondary : .caution
-        case .solana where isSolanaStaking, .sui where isSuiStaking, .ton where isTonJetton, .tron:
+        case .ton where isTonJetton, .tron:
             warning == nil ? .secondary : .caution
         default:
             .caution

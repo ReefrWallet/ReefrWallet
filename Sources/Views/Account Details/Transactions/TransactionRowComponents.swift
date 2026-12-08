@@ -48,6 +48,8 @@ struct TransactionAmountText: View {
     var body: some View {
         Text(verbatim: model.amountText)
             .style(size, foreground: model.amountColor)
+            .lineLimit(1)
+            .truncationMode(.middle)
     }
 }
 

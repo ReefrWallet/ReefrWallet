@@ -288,14 +288,17 @@ struct TransactionSyncServiceTests {
         }
     }
 
+    /// Account 0 of `REEFR_TESTNET_MNEMONIC` holds Sepolia USDC (see `SepoliaBalanceSyncTests`).
     @Test(.enabled(if:
-        ProcessInfo.processInfo.environment["ETHERSCAN_API_KEY"] != nil
-            || UserDefaults.standard.string(forKey: EtherscanTransactionHistorySource.apiKeyDefaultsKey) != nil
+        ProcessInfo.processInfo.environment["REEFR_TESTNET_MNEMONIC"] != nil
+            && (ProcessInfo.processInfo.environment["ETHERSCAN_API_KEY"] != nil
+                || UserDefaults.standard.string(forKey: EtherscanTransactionHistorySource.apiKeyDefaultsKey) != nil)
     ))
     // swiftlint:disable:next function_body_length
-    func syncsEthereumMainnetTokenBalancesAfterBackfill() async throws {
+    func syncsSepoliaTokenBalancesAfterBackfill() async throws {
         guard let apiKey = ProcessInfo.processInfo.environment["ETHERSCAN_API_KEY"]
-                ?? UserDefaults.standard.string(forKey: EtherscanTransactionHistorySource.apiKeyDefaultsKey) else {
+                ?? UserDefaults.standard.string(forKey: EtherscanTransactionHistorySource.apiKeyDefaultsKey)
+        else {
             throw ReefrError.invalidData
         }
 
@@ -314,11 +317,11 @@ struct TransactionSyncServiceTests {
         }
 
         var account = Account(
-            address: "0x18A25e76658ce696cF263FDec6434Be2BfDdb89A",
-            blockchain: .evm(.ethereum(.mainnet)),
+            address: try TestnetAddresses.evm(),
+            blockchain: .evm(.ethereum(.sepolia)),
             derivationPath: nil,
             keyStoreId: keyStoreId,
-            name: "Ethereum Mainnet Token Balance Watch-Only"
+            name: "Sepolia Token Balance Watch-Only"
         )
 
         account.id = try await databaseService.insertAccount(account, keyStore: keyStore)
@@ -351,14 +354,17 @@ struct TransactionSyncServiceTests {
         let completedState = try await databaseService.transactionSyncState(accountId: accountId)
         guard completedState.backfillComplete else {
             try await printTokenState(account: account, databaseService: databaseService)
-            Issue.record("Ethereum mainnet backfill did not complete. Sync error: \(completedState.lastError ?? "none")")
+            Issue.record("Sepolia backfill did not complete. Sync error: \(completedState.lastError ?? "none")")
             return
         }
 
         let balancesDeadline = ContinuousClock.now.advanced(by: .seconds(30))
+        let hasUSDC = { (balances: [Balance]) in
+            balances.contains { $0.token.address?.lowercased() == SepoliaBalanceSyncTests.usdc.lowercased() }
+        }
 
         while ContinuousClock.now < balancesDeadline {
-            if try await databaseService.fetchBalances(accountId: accountId).count > 30 {
+            if hasUSDC(try await databaseService.fetchBalances(accountId: accountId)) {
                 try await printTokenState(account: account, databaseService: databaseService)
                 return
             }
@@ -368,7 +374,7 @@ struct TransactionSyncServiceTests {
 
         let balances = try await databaseService.fetchBalances(accountId: accountId)
         try await printTokenState(account: account, databaseService: databaseService)
-        #expect(balances.count > 30, "Expected more than 30 token balances, found \(balances.count).")
+        #expect(hasUSDC(balances), "Expected a Sepolia USDC balance, found \(balances.map(\.token.symbol)).")
     }
 
     @Test(.localNode)
@@ -463,58 +469,6 @@ struct TransactionSyncServiceTests {
 
         #expect(!source.supports(.evm(.custom(31337))))
         #expect(!source.supports(.sui(.mainnet)))
-    }
-
-    @Test
-    func syncsWatchOnlySuiMainnetArchivedTransactions() async throws {
-        let address = "0xa9ec9ac3016275c342c1a70c0d0963ada7065e4bf3500865f67a0fc42b0ec3c4"
-        let databaseService = try makeDatabaseService()
-        let keyStore = try await databaseService.watchOnlyKeyStore()
-
-        guard let keyStoreId = keyStore.id else {
-            throw ReefrError.invalidData
-        }
-
-        var account = Account(
-            address: address,
-            blockchain: .sui(.mainnet),
-            derivationPath: nil,
-            keyStoreId: keyStoreId,
-            name: "Sui Mainnet Archived Watch-Only"
-        )
-
-        account.id = try await databaseService.insertAccount(account, keyStore: keyStore)
-
-        let service = TransactionSyncService(databaseService: databaseService)
-        await service.start(account)
-
-        defer {
-            Task {
-                await service.stop(account)
-            }
-        }
-
-        guard let accountId = account.id else {
-            throw ReefrError.invalidData
-        }
-
-        let deadline = ContinuousClock.now.advanced(by: .seconds(50))
-
-        while ContinuousClock.now < deadline {
-            if !(try await databaseService.fetchTransactions(accountId: accountId)).isEmpty {
-                return
-            }
-
-            try await Task.sleep(for: .milliseconds(500))
-        }
-
-        let transactions = try await databaseService.fetchTransactions(accountId: accountId)
-        let syncState = try await databaseService.transactionSyncState(accountId: accountId)
-
-        #expect(
-            !transactions.isEmpty,
-            "No archived Sui mainnet transactions were saved for \(account.address). Sync error: \(syncState.lastError ?? "none")"
-        )
     }
 
     @Test

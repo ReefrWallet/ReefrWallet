@@ -26,6 +26,11 @@ struct TronRepresentativePicker: View {
             title: String(localized: .tronStakingSelectRepresentatives),
             confirmTitle: String(localized: .commonDone),
             isConfirmEnabled: true,
+            search: isIOS ? nil : TransactionSheetSearch(
+                prompt: String(localized: .accountDetailsSearch),
+                text: $searchText,
+                accessibilityId: "representatives-search-field"
+            ),
             onCancel: onCancel,
             onConfirm: onDone,
             accessibilityIds: .init(confirm: "representatives-done-button", title: "representatives-sheet-title")
@@ -33,8 +38,10 @@ struct TronRepresentativePicker: View {
             ParameterSection(
                 footer: String(localized: .tronStakingNoteSelect(TronStakingService.maxRepresentatives))
             ) {
+                #if os(iOS)
                 TextField(String(localized: .accountDetailsSearch), text: $searchText)
                     .accessibilityIdentifier("representatives-search-field")
+                #endif
 
                 if visible.isEmpty {
                     Text(.tronStakingNoRepresentatives)
@@ -55,7 +62,16 @@ struct TronRepresentativePicker: View {
 // MARK: - Rows
 
 private extension TronRepresentativePicker {
+    /// On Mac the rows are part of the sheet's scroll view, so they pass under its title and buttons.
+    @ViewBuilder
     var list: some View {
+        #if os(macOS)
+        LazyVStack(alignment: .leading, spacing: 2) {
+            ForEach(visible) { representative in
+                row(representative)
+            }
+        }
+        #else
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 8) {
                 ForEach(visible) { representative in
@@ -63,9 +79,6 @@ private extension TronRepresentativePicker {
                 }
             }
         }
-        #if os(macOS)
-        .frame(height: 280)
-        #else
         .frame(minHeight: 280)
         #endif
     }
@@ -74,31 +87,32 @@ private extension TronRepresentativePicker {
         let isSelected = draft.contains { $0.id == representative.id }
         let isDisabled = !isSelected && draft.count >= TronStakingService.maxRepresentatives
 
-        return Toggle(isOn: Binding(get: { isSelected }, set: { toggle(representative, isOn: $0) })) {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: representative.name ?? representative.address.string.shortened(prefix: 6, suffix: 4))
-                        .style(isIOS ? .large : .medium, foreground: .primary)
+        return StakingPickerRow(isSelected: isSelected, isDisabled: isDisabled) {
+            toggle(representative, isOn: !isSelected)
+        } content: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: representative.name ?? representative.address.string)
+                    .style(isIOS ? .large : .medium, foreground: .primary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
 
-                    Text(verbatim: representative.address.string)
-                        .style(.smallMono, foreground: .secondary)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                }
+                Text(verbatim: representative.address.string)
+                    .style(.smallMono, foreground: .secondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
 
-                Spacer()
+            Spacer()
 
-                if let apr = representative.apr {
-                    Text(
-                        .tronStakingApr(
-                            (apr / 100.0).formatted(.percent.precision(.fractionLength(0...2)))
-                        )
+            if let apr = representative.apr {
+                Text(
+                    .tronStakingApr(
+                        (apr / 100.0).formatted(.percent.precision(.fractionLength(0...2)))
                     )
-                    .style(.medium, foreground: .secondary)
-                }
+                )
+                .style(.medium, foreground: .secondary)
             }
         }
-        .disabled(isDisabled)
         .accessibilityIdentifier("representative-\(representative.id)")
     }
 }

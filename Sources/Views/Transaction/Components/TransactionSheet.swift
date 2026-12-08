@@ -27,6 +27,13 @@ struct TransactionSheet<Parameters: View, Fees: View>: View {
     var onEstimateFees: (() -> Void)?
     /// Adds items, e.g. Add Recipient: a section after the parameters on iOS, buttons after Estimate Fees on Mac.
     var secondaryActions: [TransactionSheetAction] = []
+    /// A search field pinned under the Mac title, so a long list scrolls beneath it.
+    var search: TransactionSheetSearch?
+    /// `false` fills the Mac sheet with content that scrolls itself, such as a table, which then passes under the
+    /// title and buttons.
+    var scrollsContent = true
+    /// A note above the Mac buttons, for a sheet whose content doesn't scroll.
+    var note: String?
     let onCancel: () -> Void
     let onConfirm: () -> Void
 
@@ -43,15 +50,7 @@ struct TransactionSheet<Parameters: View, Fees: View>: View {
 
     var body: some View {
 #if os(macOS)
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                parameters
-                fees
-            }
-            .padding(.horizontal, 20)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
-        }
-        .scrollBounceBehavior(.basedOnSize)
+        content
         .sheetBar(edge: .top) {
             header
                 .padding(.horizontal, 20)
@@ -68,7 +67,12 @@ struct TransactionSheet<Parameters: View, Fees: View>: View {
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { buttonsHeight = $0 }
         }
         .textFieldStyle(.roundedBorder)
-        .frame(width: 530, height: min(headerHeight + contentHeight + buttonsHeight, Self.maxHeight))
+        .frame(
+            width: 530,
+            height: scrollsContent
+                ? min(headerHeight + contentHeight + buttonsHeight, Self.maxHeight)
+                : Self.maxHeight
+        )
 #else
         NavigationStack {
             Form {
@@ -122,6 +126,13 @@ struct TransactionSheet<Parameters: View, Fees: View>: View {
     }
 }
 
+/// A search field in the sheet's header.
+struct TransactionSheetSearch {
+    let prompt: String
+    let text: Binding<String>
+    var accessibilityId = "transaction-search-field"
+}
+
 /// A sheet button beside the standard ones, e.g. Add Recipient. `accessibilityId` identifies it among others.
 struct TransactionSheetAction {
     let title: String
@@ -154,6 +165,18 @@ private extension TransactionSheet {
     static var maxHeight: CGFloat { 640 }
 
     var buttons: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            if let note {
+                Text(verbatim: note)
+                    .style(.small, foreground: .secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            buttonsRow
+        }
+    }
+
+    var buttonsRow: some View {
         HStack {
             if let onEstimateFees {
                 Button(estimateText, action: onEstimateFees)
@@ -183,10 +206,37 @@ private extension TransactionSheet {
         }
     }
 
+    @ViewBuilder
+    var content: some View {
+        let stack = VStack(alignment: .leading, spacing: 16) {
+            parameters
+            fees
+        }
+        .padding(.horizontal, 20)
+
+        if scrollsContent {
+            ScrollView {
+                stack
+                    .padding(.bottom, 20)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        } else {
+            stack
+        }
+    }
+
     var header: some View {
-        Text(verbatim: title)
-            .style(.largeHeader)
-            .accessibilityIdentifier(accessibilityIds.title)
+        VStack(alignment: .leading, spacing: 12) {
+            Text(verbatim: title)
+                .style(.largeHeader)
+                .accessibilityIdentifier(accessibilityIds.title)
+
+            if let search {
+                TextField(search.prompt, text: search.text)
+                    .accessibilityIdentifier(search.accessibilityId)
+            }
+        }
     }
 }
 #endif

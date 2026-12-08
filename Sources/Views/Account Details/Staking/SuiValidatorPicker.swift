@@ -26,13 +26,21 @@ struct SuiValidatorPicker: View {
             title: String(localized: .suiStakingSelectValidator),
             confirmTitle: String(localized: .commonDone),
             isConfirmEnabled: draft != nil,
+            search: isIOS ? nil : TransactionSheetSearch(
+                prompt: String(localized: .accountDetailsSearch),
+                text: $searchText,
+                accessibilityId: "validators-search-field"
+            ),
+            scrollsContent: isIOS,
             onCancel: onCancel,
             onConfirm: onDone,
             accessibilityIds: .init(confirm: "validators-done-button", title: "validators-sheet-title")
         ) {
-            ParameterSection(footer: String(localized: .suiStakingNoteValidators)) {
+            ParameterSection(footer: isIOS ? String(localized: .suiStakingNoteValidators) : nil) {
+                #if os(iOS)
                 TextField(String(localized: .accountDetailsSearch), text: $searchText)
                     .accessibilityIdentifier("validators-search-field")
+                #endif
 
                 if visible.isEmpty {
                     Text(.suiStakingNoValidators)
@@ -53,7 +61,17 @@ struct SuiValidatorPicker: View {
 // MARK: - Rows
 
 private extension SuiValidatorPicker {
+    @ViewBuilder
     var list: some View {
+        #if os(macOS)
+        StakingValidatorTable(
+            rows: visible.map(Self.tableRow),
+            showsApy: false,
+            selection: selectedId
+        ) { _ in
+            EmptyView()
+        }
+        #else
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 8) {
                 ForEach(visible, id: \.address) { validator in
@@ -61,9 +79,6 @@ private extension SuiValidatorPicker {
                 }
             }
         }
-        #if os(macOS)
-        .frame(height: 280)
-        #else
         .frame(minHeight: 280)
         #endif
     }
@@ -71,35 +86,19 @@ private extension SuiValidatorPicker {
     func row(_ validator: SuiValidator) -> some View {
         let isSelected = draft?.address == validator.address
 
-        return Button {
+        return StakingPickerRow(isSelected: isSelected) {
             draft = validator
-        } label: {
-            HStack(spacing: 10) {
-                #if os(macOS)
-                Image(systemName: isSelected ? "circle.inset.filled" : "circle")
-                    .style(foreground: isSelected ? .accentColor : .secondary)
-                #endif
+        } content: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: validator.name)
+                    .style(isIOS ? .large : .medium, foreground: .primary)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: validator.name)
-                        .style(isIOS ? .large : .medium, foreground: .primary)
-
-                    Text(.suiStakingCommission(Self.commissionText(validator)))
-                        .style(.small, foreground: .secondary)
-                }
-
-                Spacer()
-
-                #if os(iOS)
-                if isSelected {
-                    Image(systemName: "checkmark")
-                        .style(foreground: .accentColor)
-                }
-                #endif
+                Text(.suiStakingCommission(Self.commissionText(validator)))
+                    .style(.small, foreground: .secondary)
             }
-            .contentShape(Rectangle())
+
+            Spacer()
         }
-        .buttonStyle(.plain)
         .accessibilityIdentifier("validator-\(validator.address)")
     }
 }
@@ -122,6 +121,24 @@ private extension SuiValidatorPicker {
         selection = draft
         dismiss()
     }
+
+    #if os(macOS)
+    var selectedId: Binding<String?> {
+        Binding {
+            draft?.address
+        } set: { address in
+            draft = validators.first { $0.address == address }
+        }
+    }
+
+    static func tableRow(_ validator: SuiValidator) -> StakingValidatorTableRow {
+        StakingValidatorTableRow(
+            id: validator.address,
+            name: validator.name,
+            commission: Decimal(validator.commissionBasisPoints) / 10_000
+        )
+    }
+    #endif
 
     var visible: [SuiValidator] {
         let query = searchText.trimmingCharacters(in: .whitespaces)

@@ -35,7 +35,7 @@ struct CardanoTransactionParametersRowsTests {
         #expect(rows.map(\.label) == ["Signs with", "Inputs", "Outputs"])
         #expect(value("Signs with", in: rows) == "Payment #0")
         #expect(value("Inputs", in: rows) == "1")
-        // A 1 ADA payment and the change, each with a shortened address.
+        // A 1 ADA payment and the change, each with its full address.
         #expect(value("Outputs", in: rows)?.components(separatedBy: "\n").count == 2)
         #expect(value("Outputs", in: rows)?.hasPrefix("1 ADA → addr_test1") == true)
     }

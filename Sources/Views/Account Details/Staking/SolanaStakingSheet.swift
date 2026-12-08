@@ -144,7 +144,7 @@ private extension SolanaStakingSheet {
     var parameters: some View {
         switch kind {
         case .stake:
-            ParameterSection(String(localized: .solanaStakingGroupStake), footer: stakeNote) {
+            ParameterSection(footer: stakeNote) {
                 FromRow(account: model.account)
                 ParameterRow(
                     String(localized: .tronStakingRowAvailable),
@@ -158,14 +158,14 @@ private extension SolanaStakingSheet {
             }
 
         case .unstake:
-            ParameterSection(String(localized: .solanaStakingGroupUnstake), footer: unstakeNote) {
+            ParameterSection(footer: unstakeNote) {
                 FromRow(account: model.account)
                 accountList
                 unstakeTotals
             }
 
         case .withdraw:
-            ParameterSection(String(localized: .solanaStakingGroupWithdraw), footer: withdrawNote) {
+            ParameterSection(footer: withdrawNote) {
                 FromRow(account: model.account)
                 accountList
                 ParameterRow(String(localized: .tronStakingWithdraw), value: SolanaStakingFormat.sol(selectedLamports))
@@ -187,8 +187,10 @@ private extension SolanaStakingSheet {
                 }
             } label: {
                 HStack {
-                    Text(verbatim: validator?.name ?? validator?.voteAddress.shortened(prefix: 6, suffix: 4)
+                    Text(verbatim: validator?.name ?? validator?.voteAddress
                         ?? String(localized: .solanaStakingSelectValidator))
+                        .lineLimit(1)
+                        .truncationMode(.middle)
 
                     Spacer()
 
@@ -255,6 +257,8 @@ private extension SolanaStakingSheet {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: model.name(of: position.account.delegation?.voter))
                         .style(isIOS ? .large : .medium, foreground: isEligible ? .primary : .secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
 
                     Text(verbatim: reason(position) ?? model.statusText(position))
                         .style(.small, foreground: .secondary)
@@ -313,7 +317,7 @@ private extension SolanaStakingSheet {
     }
 
     func outcomeSection(_ outcome: SolanaStakingSheetOutcome) -> some View {
-        ParameterSection(String(localized: .solanaStakingGroupTransaction), footer: outcomeNote(outcome)) {
+        ParameterSection(footer: outcomeNote(outcome)) {
             FromRow(account: model.account)
 
             if let action = action ?? prepared?.action {
@@ -325,7 +329,7 @@ private extension SolanaStakingSheet {
             if let signature = outcome.signature {
                 ParameterRow(
                     String(localized: .solanaStakingRowSignature),
-                    value: signature.shortened(prefix: 4, suffix: 4)
+                    value: signature
                 )
             }
         }

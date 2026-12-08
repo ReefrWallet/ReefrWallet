@@ -222,7 +222,7 @@ final class CardanoStakingModel {
         case let (ticker?, name?) where ticker != name: "\(ticker) \(String.dot) \(name)"
         case let (ticker?, _): ticker
         case let (_, name?): name
-        default: poolId.shortened(prefix: 8, suffix: 4)
+        default: poolId
         }
     }
 
@@ -234,7 +234,7 @@ final class CardanoStakingModel {
         switch drep {
         case .abstain: String(localized: .cardanoStakingDrepAbstain)
         case .noConfidence: String(localized: .cardanoStakingDrepNoConfidence)
-        case let .id(id): name ?? id.shortened(prefix: 10, suffix: 4)
+        case let .id(id): name ?? id
         }
     }
 
@@ -277,11 +277,11 @@ final class CardanoStakingModel {
         return parts.isEmpty ? nil : parts.joined(separator: " \(String.dot) ")
     }
 
-    /// `≈ $0.22`, when the ADA price is known.
+    /// `0.22 US$`, when the ADA price is known.
     func usdText(lovelace: BigUInt) -> String? {
         adaPrice.map {
             let usd = CardanoStakingFormat.decimalAda(lovelace) * $0
-            return String(localized: .tronStakingRewardsUsd("\(usd.formattedAbbreviated()) US$"))
+            return "\(usd.formattedAbbreviated()) US$"
         }
     }
 

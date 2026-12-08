@@ -84,19 +84,23 @@ private struct BalanceRow: View {
                     HStack {
                         Text(verbatim: entry.displayName)
                             .lineLimit(1)
+                            .truncationMode(.middle)
                             .style(.headline, foreground: .primary)
 
                         Spacer()
 
-                        Text("\(entry.displayAmount) \(balance.token.symbol)")
+                        Text(verbatim: [entry.displayAmount, balance.token.displaySymbol].compactMap(\.self)
+                            .joined(separator: " "))
                             .lineLimit(1)
+                            .truncationMode(.middle)
                             .style(isPhone ? .large : .medium, foreground: .primary)
                             .accessibilityIdentifier(entry.amountAccessibilityIdentifier)
                     }
 
                     HStack {
-                        Text(.accountDetailsUnitPrice(balance.token.symbol, entry.displayUSDPrice))
+                        Text("\(entry.displayUSDPrice) US$")
                             .lineLimit(1)
+                            .truncationMode(.middle)
 
                         Spacer()
 

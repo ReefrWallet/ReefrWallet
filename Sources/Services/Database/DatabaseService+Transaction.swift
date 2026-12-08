@@ -190,7 +190,7 @@ extension DatabaseService {
         let tokenAddresses = Set(
             walletTransactions
                 .flatMap(\.effects)
-                .filter { $0.kind == .tokenTransfer }
+                .filter { Self.linkableKinds.contains($0.kind) }
                 .compactMap(\.assetIdentifier)
         )
 
@@ -254,7 +254,7 @@ extension DatabaseService {
 
                 effectIndex[effect.stableId] = effectModel
 
-                if effect.kind == .tokenTransfer,
+                if Self.linkableKinds.contains(effect.kind),
                    let tokenAddress = effect.assetIdentifier,
                    let balance = balanceIndex[tokenAddress] {
                     effectModel.balance = balance
@@ -327,21 +327,20 @@ extension DatabaseService {
             blockchain: account.blockchain
         )
 
-        // EVM contract addresses are case-insensitive; older effects store the
-        // lowercase spelling while balances use the checksummed one.
-        var caseInsensitiveIndex: [String: BalanceModel] = [:]
+        // Some chains spell one token several ways: EVM effects may store a
+        // lowercase contract address, Sui a short or a 64-digit coin type.
+        var canonicalIndex: [String: BalanceModel] = [:]
 
-        if case .evm = account.blockchain {
-            for balance in try fetchBalanceModels(accountId: accountId) {
-                if let address = balance.token.address {
-                    caseInsensitiveIndex[address.lowercased()] = balance
-                }
+        for balance in try fetchBalanceModels(accountId: accountId) {
+            if let address = balance.token.address {
+                canonicalIndex[Self.canonicalTokenAddress(address, blockchain: account.blockchain)] = balance
             }
         }
 
         for effect in effects {
             guard let tokenAddress = effect.assetIdentifier,
-                  let balance = balanceIndex[tokenAddress] ?? caseInsensitiveIndex[tokenAddress.lowercased()]
+                  let balance = balanceIndex[tokenAddress]
+                    ?? canonicalIndex[Self.canonicalTokenAddress(tokenAddress, blockchain: account.blockchain)]
             else {
                 continue
             }
@@ -358,10 +357,11 @@ extension DatabaseService {
         accountId: PersistentIdentifier,
         onlyUnlinked: Bool = false
     ) -> FetchDescriptor<WalletTransactionEffectModel> {
-        let kind = BlockchainTransactionEffect.Kind.tokenTransfer.rawValue
+        let tokenTransfer = BlockchainTransactionEffect.Kind.tokenTransfer.rawValue
+        let balanceChange = BlockchainTransactionEffect.Kind.balanceChange.rawValue
         return FetchDescriptor(predicate: #Predicate {
             $0.transaction.account.persistentModelID == accountId
-                && $0.kind == kind
+                && ($0.kind == tokenTransfer || $0.kind == balanceChange)
                 && $0.assetIdentifier != nil
                 && (!onlyUnlinked || $0.balance == nil)
         })

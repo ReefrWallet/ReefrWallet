@@ -198,6 +198,44 @@ extension TokenModel {
     }
 }
 
+// MARK: - Display
+
+/// A token's name and symbol as views show them.
+protocol TokenDisplaying {
+    var address: String? { get }
+    var isNativeToken: Bool { get }
+    var name: String { get }
+    var symbol: String { get }
+}
+
+extension TokenDisplaying {
+    /// The name, or the full address where the address stands in for a missing one.
+    var displayName: String {
+        isAddressStandIn(name) ? address ?? name : name
+    }
+
+    /// `nil` where the address stands in for a missing symbol.
+    var displaySymbol: String? {
+        isAddressStandIn(symbol) ? nil : symbol
+    }
+
+    /// Whether `text` is the address, whole or abbreviated like `7gKK…vaU5` as older versions stored it.
+    private func isAddressStandIn(_ text: String) -> Bool {
+        guard let address, !isNativeToken else {
+            return false
+        }
+
+        let parts = text.split(separator: "…", omittingEmptySubsequences: false)
+
+        return text == address
+            || parts.count == 2 && address.hasPrefix(parts[0]) && address.hasSuffix(parts[1])
+    }
+}
+
+extension Token: TokenDisplaying {}
+
+extension TokenModel: TokenDisplaying {}
+
 // MARK: - Helpers
 
 extension Token {
