@@ -1,0 +1,22 @@
+name: Set up tools
+description: Installs the mise tools and links mise where Xcode build scripts expect it.
+
+runs:
+  using: composite
+  steps:
+    - uses: jdx/mise-action@v2
+      env:
+        MISE_GITHUB_TOKEN: ${{ github.token }}
+
+    - name: Install tools
+      shell: bash
+      run: mise install
+      env:
+        MISE_GITHUB_TOKEN: ${{ github.token }}
+
+    - name: Link mise for Xcode build scripts
+      # SwiftLint phases call $HOME/.local/bin/mise; mise-action installs elsewhere.
+      shell: bash
+      run: |
+        mkdir -p "$HOME/.local/bin"
+        ln -sf "$(command -v mise)" "$HOME/.local/bin/mise"
