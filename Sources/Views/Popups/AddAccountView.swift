@@ -367,8 +367,7 @@ private extension AddAccountView {
                         watchOnlyFieldTitle,
                         text: $address,
                         field: .watchAddress,
-                        isEnabled: selectedNetwork != nil,
-                        canPaste: true
+                        isEnabled: selectedNetwork != nil
                     )
                     .id(Field.watchAddress)
                     .accessibilityIdentifier("add-account-watch-address-field")
@@ -393,13 +392,11 @@ private extension AddAccountView {
     }
 
     /// Single-line row: the value is middle-abbreviated until editing starts.
-    /// With `canPaste`, an empty row offers the system Paste button.
     func abbreviatedRow(
         _ title: LocalizedStringResource,
         text: Binding<String>,
         field: Field,
-        isEnabled: Bool,
-        canPaste: Bool = false
+        isEnabled: Bool
     ) -> some View {
         let isEditing = focusedField == field
 
@@ -427,23 +424,6 @@ private extension AddAccountView {
                         .foregroundStyle(isEnabled ? .primary : .secondary)
                         .allowsHitTesting(false)
                 }
-            }
-
-            if canPaste, isEnabled, text.wrappedValue.isEmpty {
-                PasteButton(payloadType: String.self) { strings in
-                    guard let string = strings.first else {
-                        return
-                    }
-
-                    Task { @MainActor in
-                        text.wrappedValue = string.trimmingCharacters(in: .whitespacesAndNewlines)
-                    }
-                }
-                .labelStyle(.iconOnly)
-                .buttonBorderShape(.circle)
-                // Keeps the row as tall as it is with an address.
-                .padding(.vertical, -6)
-                .accessibilityIdentifier("add-account-paste-button")
             }
         }
     }
