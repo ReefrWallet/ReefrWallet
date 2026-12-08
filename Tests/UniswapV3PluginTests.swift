@@ -244,6 +244,35 @@ struct UniswapV3PluginTests {
         #expect(record.usdValue > 0)
     }
 
+    @Test func incompleteRunKeepsTheLastCompleteFigures() async throws {
+        let fixture = try await makeFixture()
+        fixture.addPosition(1)
+        fixture.chain.setPosition(1, .init(liquidity: 1_000, tokensOwed: (7, 9)))
+        let first = try await fixture.fetch([1])
+
+        let (_, position) = try record(try await fixture.fetch([1], previous: previous(first), budget: 0), 1)
+
+        #expect(position.historyState == .complete)
+        #expect(position.isFeesExact)
+        #expect(position.fees == .init(7, 9))
+        #expect(position.lifetimeFees == .init(7, 9))
+        #expect(position.createdAt == Date(timeIntervalSince1970: 100 * 12))
+    }
+
+    @Test func incompleteRunAfterALiquidityChangeDropsTheLastFigures() async throws {
+        let fixture = try await makeFixture()
+        fixture.addPosition(1)
+        fixture.chain.setPosition(1, .init(liquidity: 1_000, tokensOwed: (7, 9)))
+        let first = try await fixture.fetch([1])
+        fixture.chain.setPosition(1, .init(liquidity: 500, tokensOwed: (7, 9)))
+
+        let (_, position) = try record(try await fixture.fetch([1], previous: previous(first), budget: 0), 1)
+
+        #expect(position.historyState == .loading)
+        #expect(!position.isFeesExact)
+        #expect(position.lifetimeFees == nil)
+    }
+
     @Test func mintAboveTheSafeBlockIsNotPersistedAndFollowsAReorg() async throws {
         let fixture = try await makeFixture()
         // Safe block is head − 10 = 990.

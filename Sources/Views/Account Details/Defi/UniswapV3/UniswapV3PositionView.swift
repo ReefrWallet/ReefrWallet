@@ -154,27 +154,18 @@ private extension UniswapV3PositionView {
             .help(help.compactMap(\.self).joined(separator: "\n"))
     }
 
+    /// The stored APR, else "—" with why it's missing in its help.
     func aprLabel(_ row: UniswapV3Row) -> some View {
-        historyLabel(row, text: row.aprText)
-            .help(String(localized: .defiUniswapV3AprHelp))
-    }
-
-    @ViewBuilder
-    func historyLabel(_ row: UniswapV3Row, text: String?) -> some View {
-        if let text {
-            Text(verbatim: text)
-        } else if row.position.historyState == .loading {
-            ProgressView()
-                .controlSize(.mini)
-                .help(String(localized: .defiUniswapV3LoadingHistory))
-        } else {
-            let help = row.position.historyState == .unavailable
-                ? String(localized: .defiUniswapV3HistoryUnavailable)
-                : ""
-
-            Text(verbatim: "—")
-                .help(help)
+        let reason: LocalizedStringResource? = switch row.position.historyState {
+        case .complete: nil
+        case .loading: .defiUniswapV3LoadingHistory
+        case .unavailable: .defiUniswapV3HistoryUnavailable
         }
+
+        let help = [String(localized: .defiUniswapV3AprHelp), reason.map { String(localized: $0) }].compactMap(\.self)
+
+        return Text(verbatim: row.aprText ?? "—")
+            .help(help.joined(separator: "\n"))
     }
 }
 
