@@ -20,6 +20,7 @@ description: Create, edit, and verify Reefr Wallet designs in its local Penpot f
 | Screens / Mac | Existing Mac sheet and table references | `661a1601-d8b0-8069-8008-ea14e9fd78ea` |
 | Screens / Address Book | Transfer, address picker, iOS editing, and add forms | `637b5aa0-d2d9-8018-8009-0ac77e4b227d` |
 | Screens / DeFi Plugins | Side-by-side Mac and iPhone examples for Uniswap V3, Revert Lend, and Hyperliquid | `7f835e8a-0fe9-8020-8009-0b8a52d177eb` |
+| Screens / Settings | General, Key Stores, and per-network settings | `8e5032e7-aefe-8046-8009-0fd614d7269b` |
 | Screens / Find Accounts | Account discovery sheets and scroll examples for Mac and iPhone | `042c9a7b-ad25-8075-8009-0bc2f55afa03` |
 | Screens / Transaction / Cardano | Cardano transaction parameter variants, Fees, and Mac and iPhone Send flows | `8a165752-eff1-8001-8009-0e37b61a33c5` |
 | Screens / Transaction / Tron | Tron transaction parameters, fees, and Send flows with Note and Data | `8e5032e7-aefe-8046-8009-0e58114e7142` |
@@ -91,6 +92,10 @@ Read [references/defi-plugins.md](references/defi-plugins.md) for the current Ma
 ## Find Accounts reference
 
 Read [references/find-accounts.md](references/find-accounts.md) for implementation parity, sheet states, and the pinned-chrome scroll examples.
+
+## Settings reference
+
+Read [references/settings.md](references/settings.md) for Settings navigation, platform editing controls, explorer and RPC fields, and which prototype states belong on the canvas.
 
 ## Verify before delivery
 

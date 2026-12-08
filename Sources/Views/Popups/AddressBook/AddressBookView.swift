@@ -136,6 +136,7 @@ private extension AddressBookView {
                 }
             }
         }
+
         // An empty address book opens editing, where Add New Address is.
         .onAppear {
             if savedEntries.isEmpty {

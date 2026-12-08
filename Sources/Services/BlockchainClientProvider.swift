@@ -33,7 +33,7 @@ struct BlockchainClientProvider: Sendable {
         case let .bitcoin(network):
             return try makeBitcoinClient(network: network, rpcURL: rpcURL, backend: backend)
         case .cardano:
-            let endpoint = rpcURL ?? blockchain.rpcURL
+            let endpoint = rpcURL ?? blockchain.configuredRPCURL
             return CardanoClient(endpoint: endpoint, projectId: blockfrostProjectId(for: blockchain))
         case .tron:
             return try tronClient(blockchain: blockchain, rpcURL: rpcURL)
@@ -70,7 +70,7 @@ struct BlockchainClientProvider: Sendable {
             let client = try makeBitcoinClient(network: network, rpcURL: rpcURL, backend: backend)
             return BitcoinTransactionBuilder(client: client)
         case .cardano:
-            let endpoint = rpcURL ?? blockchain.rpcURL
+            let endpoint = rpcURL ?? blockchain.configuredRPCURL
             let client = CardanoClient(endpoint: endpoint, projectId: blockfrostProjectId(for: blockchain))
             return CardanoTransactionBuilder(client: client)
         case .tron:
@@ -200,7 +200,7 @@ struct BlockchainClientProvider: Sendable {
             return nil
         }
 
-        return CardanoClient(endpoint: blockchain.rpcURL, projectId: projectId)
+        return CardanoClient(endpoint: blockchain.configuredRPCURL, projectId: projectId)
     }
 
     /// Resolves the concrete ``BitcoinClient`` for `account`'s Bitcoin
@@ -356,5 +356,29 @@ struct BlockchainClientProvider: Sendable {
         }
 
         return apiKey(setting: "TronGridAPIKey", environmentKey: "TRONGRID_API_KEY")
+    }
+}
+
+// MARK: - Blockchain + Configured RPC URL
+
+extension Blockchain {
+    /// `UserDefaults` key of the Cardano network's Blockfrost URL; `nil` on other chains.
+    var blockfrostURLDefaultsKey: String? {
+        guard case let .cardano(network) = self else {
+            return nil
+        }
+
+        return network == .mainnet ? "BlockfrostMainnetURL" : "BlockfrostPreprodURL"
+    }
+
+    /// The endpoint for accounts without an RPC override: the Blockfrost URL from Settings, else `rpcURL`.
+    var configuredRPCURL: URL {
+        guard let key = blockfrostURLDefaultsKey,
+              let string = UserDefaults.standard.string(forKey: key),
+              let url = URL(string: string) else {
+            return rpcURL
+        }
+
+        return url
     }
 }

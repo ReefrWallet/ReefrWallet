@@ -184,6 +184,19 @@ extension DatabaseService {
         try modelContext.save()
     }
 
+    /// Sets the account's RPC endpoint; `nil` restores the network default.
+    func setRPCURLOverride(id: PersistentIdentifier, url: URL?) throws -> Account {
+        let predicate = #Predicate<AccountModel> { $0.persistentModelID == id }
+
+        guard let account = try modelContext.fetch(FetchDescriptor(predicate: predicate)).first else {
+            throw ReefrError.notFound
+        }
+
+        account.rpcURLOverride = url?.absoluteString
+        try modelContext.save()
+        return try Account(model: account)
+    }
+
     func usdValue(accountId: PersistentIdentifier) throws -> Decimal {
         let predicate = #Predicate<AccountModel> { $0.persistentModelID == accountId }
 

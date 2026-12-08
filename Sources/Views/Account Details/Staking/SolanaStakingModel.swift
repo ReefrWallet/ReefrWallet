@@ -322,13 +322,7 @@ final class SolanaStakingModel {
 
     /// Where a user can look a transaction up.
     func explorerURL(signature: String) -> URL? {
-        var components = URLComponents(string: "https://solscan.io/tx/\(signature)")
-
-        if case let .solana(network) = account.blockchain, network != .mainnet {
-            components?.queryItems = [URLQueryItem(name: "cluster", value: network == .devnet ? "devnet" : "testnet")]
-        }
-
-        return components?.url
+        BlockExplorer.transactionURL(signature, on: account.blockchain)
     }
 
     /// What the Unstake inputs describe; `nil` until they are complete. An account this wallet can

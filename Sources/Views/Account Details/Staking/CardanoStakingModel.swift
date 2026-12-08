@@ -287,12 +287,7 @@ final class CardanoStakingModel {
 
     /// Where a user can look a transaction up.
     func explorerURL(hash: String) -> URL? {
-        guard case let .cardano(network) = account.blockchain else {
-            return nil
-        }
-
-        let host = network == .mainnet ? "cardanoscan.io" : "\(network.name.lowercased()).cardanoscan.io"
-        return URL(string: "https://\(host)/transaction/\(hash)")
+        BlockExplorer.transactionURL(hash, on: account.blockchain)
     }
 
     /// `Stake EVER · Everstake`, for the Outcome's Action row.
