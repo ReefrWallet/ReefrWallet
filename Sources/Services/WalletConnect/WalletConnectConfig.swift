@@ -13,7 +13,7 @@ enum WalletConnectConfig {
     static let appIconURL = "https://reefr.xyz/icon.png"
     static let appName = "Reefr Wallet"
     static let appURL = "https://reefr.xyz"
-    static let groupIdentifier = "group.xyz.reefr.wallet"
+    static let groupIdentifier = "group.xyz.reefr"
     static let projectId = "3f07bcd9cf18798c32c28c03889707ba"
     static let redirectScheme = "reefr://"
 }

@@ -69,7 +69,7 @@ private let wallet: Target = .target(
     ],
     buildableFolders: ["Sources"],
     entitlements: .dictionary([
-        "com.apple.security.application-groups": .array([.string("group.xyz.reefr.wallet")])
+        "com.apple.security.application-groups": .array([.string("group.xyz.reefr")])
     ]),
     scripts: [
         .trustMise,
@@ -80,7 +80,25 @@ private let wallet: Target = .target(
         .external(name: "WalletConnect"),
         .external(name: "SwiftyBeaver"),
         .external(name: "WalletKit")
-    ]
+    ],
+    settings: .settings(
+        base: [
+            "CODE_SIGN_STYLE": "Manual"
+        ],
+        debug: [
+            "CODE_SIGN_IDENTITY": "Apple Development",
+            "CODE_SIGN_IDENTITY[sdk=iphoneos*]": "iPhone Developer",
+            "CODE_SIGN_IDENTITY[sdk=macosx*]": "Mac Developer",
+            "PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]": "Reefr iOS Apple Development",
+            "PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]": "Reefr macOS App Development"
+        ],
+        release: [
+            "CODE_SIGN_IDENTITY[sdk=iphoneos*]": "iPhone Distribution",
+            "CODE_SIGN_IDENTITY[sdk=macosx*]": "Developer ID Application",
+            "PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]": "Reefr iOS AppStore Distribution",
+            "PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]": "Reefr macOS Developer ID Application"
+        ]
+    )
 )
 
 /// Tests that need WalletKitTesting, which is macOS-only for now.
@@ -249,7 +267,7 @@ let project = Project(
     organizationName: Project.organizationName,
     settings: .settings(base: [
         "CODE_SIGN_STYLE": "Automatic",
-        "DEVELOPMENT_TEAM": "V785L3L8JT",
+        "DEVELOPMENT_TEAM": "5K3Q883WHX",
         "ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS": true,
         "ENABLE_MODULE_VERIFIER": true,
         "ENABLE_USER_SCRIPT_SANDBOXING": true,
