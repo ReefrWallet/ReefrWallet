@@ -1,7 +1,7 @@
 #!/usr/bin/env swift
 // Generates Tuist/ProjectDescriptionHelpers/Project+Version.swift from git:
-// build number is the commit count, version is the last tag.
-// Usage: Scripts/make_versions.swift
+// build number is the commit count, version is RELEASE_TAG or else the last tag.
+// Usage: [RELEASE_TAG=x.y.z] Scripts/make_versions.swift
 
 import Foundation
 
@@ -52,7 +52,8 @@ guard let buildNumber = git("rev-list", "--count", "HEAD") else {
     fail("can't count git commits")
 }
 
-let version = marketingVersion(from: git("describe", "--tags", "--abbrev=0") ?? "0.0.0")
+let releaseTag = ProcessInfo.processInfo.environment["RELEASE_TAG"].flatMap { $0.isEmpty ? nil : $0 }
+let version = marketingVersion(from: releaseTag ?? git("describe", "--tags", "--abbrev=0") ?? "0.0.0")
 
 let contents = """
 // This file is auto-generated. Any changes will be lost.
