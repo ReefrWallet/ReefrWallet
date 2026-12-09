@@ -172,6 +172,22 @@ jobs:
         xcrun stapler staple "dist/$name.dmg"
 
         spctl --assess --type execute --verbose "$APP"
+
+    # Sparkle's feed, an asset of the release: the app reads it from the latest release.
+    - name: Make appcast
+      env:
+        SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        TAG: ${{ needs.prepare.outputs.tag }}
+      run: |
+        [[ -n "$SPARKLE_PRIVATE_KEY" ]] || { echo "::error::SPARKLE_PRIVATE_KEY isn't set"; exit 1; }
+        feed="$RUNNER_TEMP/appcast"
+        mkdir -p "$feed"
+        cp dist/*.zip "$feed/"
+        Tuist/.build/artifacts/sparkle/Sparkle/bin/generate_appcast "$feed" --ed-key-file - \
+          --download-url-prefix "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/" \
+          --full-release-notes-url "https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG" \
+          <<< "$SPARKLE_PRIVATE_KEY"
+        cp "$feed/appcast.xml" dist/
         (cd dist && shasum -a 256 *.dmg *.zip > SHA256SUMS)
 
     - uses: actions/upload-artifact@v4

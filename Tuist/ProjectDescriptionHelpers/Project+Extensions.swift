@@ -24,6 +24,11 @@ public extension Project {
     static let developmentTeam = "5K3Q883WHX"
     static let organizationName = "Reefr Wallet"
 
+    /// Sparkle's appcast, an asset of the latest GitHub release (ADR-084).
+    static let sparkleFeedURL = "https://github.com/ReefrWallet/ReefrWallet/releases/latest/download/appcast.xml"
+    /// Verifies update signatures; its private key is the `SPARKLE_PRIVATE_KEY` secret.
+    static let sparklePublicEDKey = "A4jng24fo9PW4xoyt2OOXnkNdS/BjfSw+Vd0+yg60lg="
+
     static let commonInfoPlist: [String: Plist.Value] = [
         "CFBundleIdentifier": "$(PRODUCT_BUNDLE_IDENTIFIER)",
         "CFBundleShortVersionString": "$(MARKETING_VERSION)",
