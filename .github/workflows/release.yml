@@ -186,7 +186,7 @@ jobs:
       env:
         GH_TOKEN: ${{ github.token }}
         VERSION: ${{ needs.macos.outputs.version }}
-      # The tag marks this version, so the next build gets the next patch (Scripts/make_versions.sh).
+      # The version is the latest tag (Scripts/make_versions.swift), so the release reuses that tag.
       run: |
         gh release create "$VERSION" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
           --title "Reefr Wallet $VERSION" --generate-notes

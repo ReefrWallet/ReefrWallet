@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Usage: NETWORKS="..." TOKENS="..." node build.mjs [resources-dir]
 // Builds Networks.xcassets (16pt magenta template icons) and Tokens.xcassets
-// (16pt color circles) from @web3icons/core SVGs. Run via ../make_web3icons.sh.
+// (16pt color circles) from @web3icons/core SVGs. Run via ../make_icons.swift.
 //
 // NETWORKS entries: "<network-id>[=<name>]"           -> "<name>Network16"
 // TOKENS entries:   "<SYMBOL>[=network:<network-id>[:fit]]" -> "<symbol>Token16"

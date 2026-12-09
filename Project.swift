@@ -31,8 +31,16 @@ private let testEnvironmentVariables: [String: EnvironmentVariable] = {
 
 // MARK: Targets
 
+private let allOrientations: [Plist.Value] = [
+    "UIInterfaceOrientationPortrait",
+    "UIInterfaceOrientationPortraitUpsideDown",
+    "UIInterfaceOrientationLandscapeLeft",
+    "UIInterfaceOrientationLandscapeRight"
+]
+
 private let walletInfoPlist: [String: Plist.Value] = Project.commonInfoPlist.merging([
     "CFBundleDevelopmentRegion": "$(DEVELOPMENT_LANGUAGE)",
+    "CFBundleDisplayName": "$(INFOPLIST_KEY_CFBundleDisplayName)",
     "CFBundleExecutable": "$(EXECUTABLE_NAME)",
     "CFBundleInfoDictionaryVersion": "6.0",
     "CFBundleName": "$(PRODUCT_NAME)",
@@ -40,28 +48,25 @@ private let walletInfoPlist: [String: Plist.Value] = Project.commonInfoPlist.mer
     "CFBundleURLTypes": .array([
         .dictionary([
             "CFBundleTypeRole": "Viewer",
-            "CFBundleURLName": "xyz.reefr.wallet.walletconnect",
+            "CFBundleURLName": .string(Project.appBundleId + ".walletconnect"),
             "CFBundleURLSchemes": .array(["wc", "reefr"])
         ])
     ]),
+    "LSApplicationCategoryType": "$(INFOPLIST_KEY_LSApplicationCategoryType)",
     "NSCameraUsageDescription": "Reefr Wallet uses the camera to scan WalletConnect QR codes.",
     "NSFaceIDUsageDescription": "Reefr Wallet uses Face ID to unlock your local keys.",
     "UIApplicationSceneManifest": .dictionary(["UIApplicationSupportsMultipleScenes": true]),
     "UILaunchStoryboardName": "LaunchScreen",
-    "UISupportedInterfaceOrientations~ipad": .array([
-        "UIInterfaceOrientationPortrait",
-        "UIInterfaceOrientationPortraitUpsideDown",
-        "UIInterfaceOrientationLandscapeLeft",
-        "UIInterfaceOrientationLandscapeRight"
-    ])
+    "UISupportedInterfaceOrientations~ipad": .array(allOrientations),
+    "UISupportedInterfaceOrientations~iphone": .array(allOrientations)
 ]) { $1 }
 
 private let wallet: Target = .target(
     name: "ReefrWallet",
     destinations: [.mac, .iPhone, .iPad],
     product: .app,
-    bundleId: "xyz.reefr.wallet",
-    deploymentTargets: .multiplatform(iOS: "18.0", macOS: "15.0"),
+    bundleId: Project.appBundleId,
+    deploymentTargets: Project.deploymentTargets,
     infoPlist: .dictionary(walletInfoPlist),
     resources: [
         .glob(pattern: "Resources/**/*", excluding: ["Resources/LaunchScreen.storyboard"]),
@@ -69,7 +74,7 @@ private let wallet: Target = .target(
     ],
     buildableFolders: ["Sources"],
     entitlements: .dictionary([
-        "com.apple.security.application-groups": .array([.string("group.xyz.reefr")])
+        "com.apple.security.application-groups": .array([.string(Project.appGroup)])
     ]),
     scripts: [
         .trustMise,
@@ -84,8 +89,9 @@ private let wallet: Target = .target(
     settings: .settings(
         base: [
             "CODE_SIGN_STYLE": "Manual",
-            // Required for notarization.
-            "ENABLE_HARDENED_RUNTIME": true
+            "ENABLE_HARDENED_RUNTIME": true,
+            "INFOPLIST_KEY_CFBundleDisplayName": "Reefr Wallet",
+            "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.finance"
         ],
         debug: [
             "CODE_SIGN_IDENTITY": "Apple Development",
@@ -121,11 +127,13 @@ private let iosTests: Target = .target(
     name: "ReefrWalletTests-iOS",
     destinations: [.iPhone, .iPad],
     product: .unitTests,
-    bundleId: "xyz.reefr.wallet.tests",
-    deploymentTargets: .iOS("18.0"),
+    bundleId: Project.appBundleId + ".tests",
+    deploymentTargets: Project.iOSDeploymentTargets,
     infoPlist: .default,
     resources: ["TestVectors/**/*"],
-    buildableFolders: [.folder("Tests", exceptions: .exceptions([.exception(excluded: iosTestExclusions)]))],
+    buildableFolders: [
+        .folder("Tests", exceptions: .exceptions([.exception(excluded: iosTestExclusions)]))
+    ],
     scripts: [
         .trustMise,
         .swiftLint("Tests")
@@ -165,11 +173,13 @@ private let iosUITests: Target = .target(
     name: "ReefrWalletUITests-iOS",
     destinations: [.iPhone, .iPad],
     product: .uiTests,
-    bundleId: "xyz.reefr.wallet.uitests",
-    deploymentTargets: .iOS("18.0"),
+    bundleId: Project.appBundleId + ".uitests",
+    deploymentTargets: Project.iOSDeploymentTargets,
     infoPlist: .default,
     resources: ["TestVectors/**/*"],
-    buildableFolders: [.folder("UITests", exceptions: .exceptions([.exception(excluded: iosUITestExclusions)]))],
+    buildableFolders: [
+        .folder("UITests", exceptions: .exceptions([.exception(excluded: iosUITestExclusions)]))
+    ],
     scripts: [
         .trustMise,
         .swiftLint("UITests")
@@ -192,8 +202,8 @@ private let macOSTests: Target = .target(
     name: "ReefrWalletTests-macOS",
     destinations: [.mac],
     product: .unitTests,
-    bundleId: "xyz.reefr.wallet.tests",
-    deploymentTargets: .macOS("15.0"),
+    bundleId: Project.appBundleId + ".tests",
+    deploymentTargets: Project.macOSDeploymentTargets,
     infoPlist: .default,
     resources: ["TestVectors/**/*"],
     buildableFolders: ["Tests"],
@@ -212,8 +222,8 @@ private let macOSUITests: Target = .target(
     name: "ReefrWalletUITests-macOS",
     destinations: [.mac],
     product: .uiTests,
-    bundleId: "xyz.reefr.wallet.uitests",
-    deploymentTargets: .macOS("15.0"),
+    bundleId: Project.appBundleId + ".uitests",
+    deploymentTargets: Project.macOSDeploymentTargets,
     infoPlist: .default,
     resources: ["TestVectors/**/*"],
     buildableFolders: ["UITests"],
@@ -267,20 +277,22 @@ private let walletScheme: Scheme = .scheme(
 let project = Project(
     name: "ReefrWallet",
     organizationName: Project.organizationName,
-    settings: .settings(base: [
+    settings: .settings(base: Project.versionSettings.merging([
         "CODE_SIGN_STYLE": "Automatic",
-        "DEVELOPMENT_TEAM": "5K3Q883WHX",
+        "DEVELOPMENT_TEAM": .string(Project.developmentTeam),
         "ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS": true,
         "ENABLE_MODULE_VERIFIER": true,
         "ENABLE_USER_SCRIPT_SANDBOXING": true,
         "REGISTER_APP_GROUPS": true,
         "STRING_CATALOG_GENERATE_SYMBOLS": true
-    ]),
+    ]) { $1 }),
     targets: [wallet, macOSTests, iosTests, iosUITests, macOSUITests],
     schemes: [walletScheme],
     additionalFiles: [
         ".github/**/*",
-        "docs/**/*",
+        "Docs/**/*",
+        "Scripts/**/*.swift",
+        "Tuist/**/*.swift",
         "Makefile",
         "Project.swift",
         "*.md"
