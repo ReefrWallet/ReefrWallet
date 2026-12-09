@@ -290,7 +290,9 @@ let project = Project(
     schemes: [walletScheme],
     additionalFiles: [
         ".github/**/*",
-        "docs/**/*",
+        "Docs/**/*",
+        "Scripts/**/*.swift",
+        "Tuist/**/*.swift",
         "Makefile",
         "Project.swift",
         "*.md"

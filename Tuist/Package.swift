@@ -1,4 +1,5 @@
 // swift-tools-version: 6.0
+
 import PackageDescription
 
 #if TUIST
@@ -10,6 +11,7 @@ import PackageDescription
         "Atomics", "NIO", "NIOConcurrencyHelpers", "NIOCore", "NIOEmbedded", "NIOHPACK", "NIOHTTP1",
         "NIOHTTP2", "NIOPosix", "NIOTLS", "_NIOBase64", "_NIODataStructures"
     ]
+
     let unoptimizedSettings: Settings = .settings(base: [
         "SWIFT_COMPILATION_MODE": "singlefile",
         "SWIFT_OPTIMIZATION_LEVEL": "-Onone"
