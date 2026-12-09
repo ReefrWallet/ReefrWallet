@@ -1,5 +1,5 @@
 name: Set up tools
-description: Selects the latest stable Xcode, installs the mise tools and links mise where Xcode build scripts expect it.
+description: Selects the latest stable Xcode, installs the mise tools, links mise where Xcode build scripts expect it and restores Tuist dependencies.
 
 runs:
   using: composite
@@ -29,3 +29,10 @@ runs:
       run: |
         mkdir -p "$HOME/.local/bin"
         ln -sf "$(command -v mise)" "$HOME/.local/bin/mise"
+
+    # `tuist install` fetches every package and binary in ~3 minutes; jobs and runs share them.
+    - uses: actions/cache@v6
+      with:
+        path: Tuist/.build
+        key: tuist-deps-${{ runner.os }}-${{ hashFiles('Tuist/Package.swift', 'Tuist/Package.resolved', '.mise.toml', 'mise.toml') }}
+        restore-keys: tuist-deps-${{ runner.os }}-
