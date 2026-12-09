@@ -42,7 +42,7 @@ vendor-js-upgrade:
 	@$(MAKE) vendor-js
 
 versions: | trust
-	Scripts/make_versions.sh
+	Scripts/make_versions.swift
 
 # Builds the local WalletKit checkout at TUIST_WALLETKIT_PATH (see Tuist/Package.swift).
 walletkit: | trust
