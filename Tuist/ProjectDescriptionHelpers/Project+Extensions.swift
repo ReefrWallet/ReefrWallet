@@ -17,8 +17,8 @@ public extension Project {
     static let iOSTargetVersion = "18.0"
     static let macOSTargetVersion = "15.0"
 
-    static let iOSDepoymnetTargets = DeploymentTargets.iOS(iOSTargetVersion)
-    static let macOSDepoymentTargets = DeploymentTargets.macOS(macOSTargetVersion)
+    static let iOSDeploymentTargets = DeploymentTargets.iOS(iOSTargetVersion)
+    static let macOSDeploymentTargets = DeploymentTargets.macOS(macOSTargetVersion)
     static let deploymentTargets = DeploymentTargets.multiplatform(iOS: iOSTargetVersion, macOS: macOSTargetVersion)
 
     static let developmentTeam = "5K3Q883WHX"
