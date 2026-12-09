@@ -115,15 +115,32 @@ private extension BlockchainSettingsView {
         networks.contains(selectedNetwork) ? selectedNetwork : networks.first ?? blockchain
     }
 
+    /// Mac page header.
     var title: some View {
         HStack(spacing: 12) {
             blockchain.logoImage
                 .resizable()
                 .scaledToFit()
-                .frame(width: isIOS ? 28 : 32, height: isIOS ? 28 : 32)
+                .frame(width: 32, height: 32)
 
             Text(verbatim: blockchain.name)
                 .style(.title, foreground: .phoneLabel)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    /// iPhone navigation bar title: logo and name, between Back and Edit.
+    var navigationTitle: some View {
+        HStack(spacing: 8) {
+            blockchain.logoImage
+                .resizable()
+                .scaledToFit()
+                .frame(width: 24, height: 24)
+
+            Text(verbatim: blockchain.name)
+                .style(.headline, foreground: .phoneLabel)
+                .lineLimit(1)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
@@ -237,16 +254,6 @@ private extension BlockchainSettingsView {
         let entries = entries
 
         List {
-            Section {
-                VStack(alignment: .leading, spacing: 16) {
-                    title
-                    networkPicker
-                }
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-            }
-            .listSectionSpacing(16)
-
             if !explorers.isEmpty {
                 Section {
                     explorerRow
@@ -287,11 +294,19 @@ private extension BlockchainSettingsView {
                 }
             }
         }
-        .contentMargins(.top, 8, for: .scrollContent)
+        .sheetBar(edge: .top) {
+            networkPicker
+                .padding(.horizontal, 20)
+                .padding(.vertical, 8)
+        }
         .environment(\.editMode, $editMode)
         .animation(.default, value: editMode)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .principal) {
+                navigationTitle
+            }
+
             ToolbarItem(placement: .primaryAction) {
                 if editMode.isEditing {
                     Button(.commonDone) { editMode = .inactive }
