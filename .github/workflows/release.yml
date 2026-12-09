@@ -3,13 +3,16 @@ name: Release
 on:
   workflow_dispatch:
     inputs:
+      version:
+        description: Version to tag and release (major.minor.patch[-suffix]); empty rebuilds the latest tag
+        type: string
       platforms:
         description: Platforms to build
         type: choice
         default: all
         options: [all, macos, ios]
       publish:
-        description: Publish the GitHub release and upload to App Store Connect
+        description: Push the tag, publish the GitHub release and upload to App Store Connect
         type: boolean
         default: true
 
@@ -26,17 +29,73 @@ env:
     -skipMacroValidation -skipPackagePluginValidation
 
 jobs:
-  macos:
-    if: inputs.platforms != 'ios'
-    runs-on: macos-26
-    timeout-minutes: 90
+  # Picks the tag to build: a new version tagged on main, or the latest tag.
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
     outputs:
-      version: ${{ steps.export.outputs.version }}
+      prerelease: ${{ steps.tag.outputs.prerelease }}
+      sha: ${{ steps.tag.outputs.sha }}
+      tag: ${{ steps.tag.outputs.tag }}
     steps:
     - uses: actions/checkout@v6
       with:
-        # Version and build number come from tags and commit count.
         fetch-depth: 0
+
+    - name: Resolve tag
+      id: tag
+      env:
+        PUBLISH: ${{ inputs.publish }}
+        VERSION: ${{ inputs.version }}
+      run: |
+        fail() {
+          echo "::error::$*"
+          exit 1
+        }
+
+        if [[ -z "$VERSION" ]]; then
+          tag="$(git -c versionsort.suffix=- tag --list '[0-9]*' --sort=-v:refname | head -1)"
+          [[ -n "$tag" ]] || fail "no tag to rebuild; set a version"
+          sha="$(git rev-parse "$tag^{commit}")"
+        else
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || fail "$VERSION isn't major.minor.patch[-suffix]"
+          [[ "$GITHUB_REF" == refs/heads/main ]] || fail "new versions are tagged on main, not $GITHUB_REF"
+          ! git rev-parse --quiet --verify "refs/tags/$VERSION" >/dev/null ||
+            fail "tag $VERSION exists; leave the version empty to rebuild the latest tag"
+          tag="$VERSION"
+          sha="$GITHUB_SHA"
+
+          # Pushed before building, so a failed build can be rebuilt from the tag.
+          if [[ "$PUBLISH" == true ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "$tag" -m "Reefr Wallet $tag" "$sha"
+            git push origin "refs/tags/$tag"
+          fi
+        fi
+
+        prerelease=false
+        [[ "$tag" != *-* ]] || prerelease=true
+        echo "Building $tag at $sha" >> "$GITHUB_STEP_SUMMARY"
+        {
+          echo "prerelease=$prerelease"
+          echo "sha=$sha"
+          echo "tag=$tag"
+        } >> "$GITHUB_OUTPUT"
+
+  macos:
+    if: inputs.platforms != 'ios'
+    needs: prepare
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+    - uses: actions/checkout@v6
+      with:
+        # The build number is the commit count.
+        fetch-depth: 0
+        ref: ${{ needs.prepare.outputs.sha }}
 
     - uses: ./.github/actions/setup-tools
 
@@ -51,6 +110,8 @@ jobs:
         profiles: Reefr macOS Developer ID Application
 
     - name: Generate project
+      env:
+        RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
       run: make workspace
 
     - name: Archive
@@ -121,12 +182,14 @@ jobs:
 
   ios:
     if: inputs.platforms != 'macos'
+    needs: prepare
     runs-on: macos-26
     timeout-minutes: 90
     steps:
     - uses: actions/checkout@v6
       with:
         fetch-depth: 0
+        ref: ${{ needs.prepare.outputs.sha }}
 
     - uses: ./.github/actions/setup-tools
 
@@ -141,6 +204,8 @@ jobs:
         profiles: Reefr iOS AppStore Distribution
 
     - name: Generate project
+      env:
+        RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
       run: make workspace
 
     - name: Archive
@@ -172,7 +237,7 @@ jobs:
 
   release:
     if: inputs.publish && inputs.platforms != 'ios'
-    needs: macos
+    needs: [prepare, macos]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -182,11 +247,18 @@ jobs:
         name: macos
         path: dist
 
-    - name: Create release
+    - name: Publish release
       env:
         GH_TOKEN: ${{ github.token }}
-        VERSION: ${{ needs.macos.outputs.version }}
-      # The version is the latest tag (Scripts/make_versions.swift), so the release reuses that tag.
+        PRERELEASE: ${{ needs.prepare.outputs.prerelease }}
+        TAG: ${{ needs.prepare.outputs.tag }}
+      # A rebuild replaces the assets of the tag's existing release.
       run: |
-        gh release create "$VERSION" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-          --title "Reefr Wallet $VERSION" --generate-notes
+        if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+        else
+          flags=()
+          [[ "$PRERELEASE" != true ]] || flags+=(--prerelease)
+          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Reefr Wallet $TAG" --generate-notes "${flags[@]}"
+        fi
