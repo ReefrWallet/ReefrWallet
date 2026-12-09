@@ -48,7 +48,7 @@ private let walletInfoPlist: [String: Plist.Value] = Project.commonInfoPlist.mer
     "CFBundleURLTypes": .array([
         .dictionary([
             "CFBundleTypeRole": "Viewer",
-            "CFBundleURLName": Project.appBundleId + ".walletconnect",
+            "CFBundleURLName": .string(Project.appBundleId + ".walletconnect"),
             "CFBundleURLSchemes": .array(["wc", "reefr"])
         ])
     ]),
@@ -279,7 +279,7 @@ let project = Project(
     organizationName: Project.organizationName,
     settings: .settings(base: Project.versionSettings.merging([
         "CODE_SIGN_STYLE": "Automatic",
-        "DEVELOPMENT_TEAM": Project.developmentTeam,
+        "DEVELOPMENT_TEAM": .string(Project.developmentTeam),
         "ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS": true,
         "ENABLE_MODULE_VERIFIER": true,
         "ENABLE_USER_SCRIPT_SANDBOXING": true,
