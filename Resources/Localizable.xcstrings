@@ -5637,6 +5637,18 @@
         }
       }
     },
+    "settings.network" : {
+      "comment" : "BlockchainSettingsView network tabs",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Network"
+          }
+        }
+      }
+    },
     "settings.networkSettings" : {
       "comment" : "BlockchainSettingsView",
       "extractionState" : "manual",
@@ -5801,18 +5813,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "System Default Browser"
-          }
-        }
-      }
-    },
-    "settings.testnetName" : {
-      "comment" : "SettingsView: network name",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ testnet"
           }
         }
       }
