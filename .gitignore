@@ -90,3 +90,5 @@ Scripts/*/node_modules/
 *.mobileprovision
 *.password
 *.provisionprofile
+# Release packages (make release)
+dist/
