@@ -55,6 +55,9 @@ private let walletInfoPlist: [String: Plist.Value] = Project.commonInfoPlist.mer
     "LSApplicationCategoryType": "$(INFOPLIST_KEY_LSApplicationCategoryType)",
     "NSCameraUsageDescription": "Reefr Wallet uses the camera to scan WalletConnect QR codes.",
     "NSFaceIDUsageDescription": "Reefr Wallet uses Face ID to unlock your local keys.",
+    "SUEnableAutomaticChecks": true,
+    "SUFeedURL": .string(Project.sparkleFeedURL),
+    "SUPublicEDKey": .string(Project.sparklePublicEDKey),
     "UIApplicationSceneManifest": .dictionary(["UIApplicationSupportsMultipleScenes": true]),
     "UILaunchStoryboardName": "LaunchScreen",
     "UISupportedInterfaceOrientations~ipad": .array(allOrientations),
@@ -83,6 +86,7 @@ private let wallet: Target = .target(
     dependencies: [
         .external(name: "Moya"),
         .external(name: "WalletConnect"),
+        .external(name: "Sparkle", condition: .when([.macos])),
         .external(name: "SwiftyBeaver"),
         .external(name: "WalletKit")
     ],

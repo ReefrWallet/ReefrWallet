@@ -8,13 +8,17 @@
 
 import SwiftUI
 
-/// dApp browser (Mac), market data key and proxy.
+/// Updates and dApp browser (Mac), market data key and proxy.
 struct GeneralSettingsView: View {
     @AppStorage("ProxyHost") private var proxyHost: String = ""
     @AppStorage("ProxyPort") private var proxyPort: Int = 9090
     @AppStorage("UseProxy") private var useProxy: Bool = false
 
     @AppStorage(PreferredBrowser.bundleIdKey) private var preferredBrowserBundleId: String = ""
+
+    #if os(macOS)
+    @Environment(AppUpdater.self) private var updater: AppUpdater?
+    #endif
 
     @State private var editedKey: APIKeySetting?
 
@@ -37,6 +41,19 @@ struct GeneralSettingsView: View {
     private var form: some View {
         Form {
             #if os(macOS)
+            if let updater {
+                Section(header: Text(.settingsUpdates)) {
+                    Toggle(.settingsCheckForUpdatesAutomatically, isOn: Bindable(updater).automaticallyChecksForUpdates)
+                        .accessibilityIdentifier("settings-automatic-updates-toggle")
+
+                    LabeledContent {
+                        CheckForUpdatesButton(updater: updater)
+                    } label: {
+                        Text(.settingsVersion(Bundle.main.versionDescription))
+                    }
+                }
+            }
+
             Section(header: Text(.settingsDapps)) {
                 Picker(.settingsOpenDappsIn, selection: $preferredBrowserBundleId) {
                     Text(.settingsSystemDefaultBrowser).tag("")

@@ -13,6 +13,9 @@ import WalletKit
 @main struct WalletApp: App {
     var databaseService: DatabaseService!
     var transactionSyncService: TransactionSyncService!
+#if os(macOS)
+    let updater = AppUpdater()
+#endif
 #if DEBUG
     var accountService: AccountService!
     var keyStoreService: KeyStoreService!
@@ -117,6 +120,12 @@ import WalletKit
 
         Settings {
             SettingsView()
+                .environment(updater)
+        }
+        .commands {
+            CommandGroup(after: .appInfo) {
+                CheckForUpdatesButton(updater: updater)
+            }
         }
         .windowResizability(.contentMinSize)
         .modelContainer(databaseService.modelContainer)

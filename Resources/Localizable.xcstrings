@@ -1410,6 +1410,18 @@
         }
       }
     },
+    "app.checkForUpdates" : {
+      "comment" : "WalletApp menu, GeneralSettingsView: Sparkle update check",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check for Updates…"
+          }
+        }
+      }
+    },
     "app.name" : {
       "comment" : "WalletApp: main window title",
       "extractionState" : "manual",
@@ -5397,6 +5409,18 @@
         }
       }
     },
+    "settings.checkForUpdatesAutomatically" : {
+      "comment" : "GeneralSettingsView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check for Updates Automatically"
+          }
+        }
+      }
+    },
     "settings.clear" : {
       "comment" : "APIKeySheet",
       "extractionState" : "manual",
@@ -5853,6 +5877,18 @@
         }
       }
     },
+    "settings.updates" : {
+      "comment" : "GeneralSettingsView: section header",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updates"
+          }
+        }
+      }
+    },
     "settings.useProxy" : {
       "comment" : "GeneralSettingsView",
       "extractionState" : "manual",
@@ -5861,6 +5897,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Use Proxy"
+          }
+        }
+      }
+    },
+    "settings.version" : {
+      "comment" : "GeneralSettingsView: app version and build, e.g. Version 1.2.0 (345)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@"
           }
         }
       }

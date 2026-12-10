@@ -57,6 +57,7 @@ let package = Package(
         .package(url: "https://github.com/grpc/grpc-swift-nio-transport", from: "2.9.0"),
         .package(url: "https://github.com/grpc/grpc-swift-protobuf", from: "2.4.0"),
         .package(url: "https://github.com/kervich/reown-swift", branch: "reefr/macos-walletkit"),
+        .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.10.1"),
         walletKit
     ]
 )
