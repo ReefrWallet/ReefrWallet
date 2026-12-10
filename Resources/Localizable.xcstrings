@@ -3523,7 +3523,7 @@
       }
     },
     "common.save" : {
-      "comment" : "AccountRPCSheet, APIKeySheet",
+      "comment" : "AccountSettingsSheet, APIKeySheet",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -5253,6 +5253,18 @@
         }
       }
     },
+    "settings.accountSettingsTitle" : {
+      "comment" : "AccountSettingsSheet title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account Settings"
+          }
+        }
+      }
+    },
     "settings.addAccountRow" : {
       "comment" : "BlockchainSettingsView",
       "extractionState" : "manual",
@@ -5457,18 +5469,6 @@
         }
       }
     },
-    "settings.customUrl" : {
-      "comment" : "AccountRPCSheet",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Custom URL"
-          }
-        }
-      }
-    },
     "settings.dapps" : {
       "comment" : "GeneralSettingsView",
       "extractionState" : "manual",
@@ -5626,7 +5626,7 @@
       }
     },
     "settings.name" : {
-      "comment" : "Settings: key store name label and table column.",
+      "comment" : "Settings: key store and account name label and table column.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -5794,7 +5794,7 @@
       }
     },
     "settings.rpcNodeUrl" : {
-      "comment" : "AccountRPCSheet",
+      "comment" : "AccountSettingsSheet",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -5873,6 +5873,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accounts"
+          }
+        }
+      }
+    },
+    "sidebar.accountSettingsItem" : {
+      "comment" : "SidebarView account context menu; %@ is the account name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Settings…"
           }
         }
       }

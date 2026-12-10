@@ -19,6 +19,17 @@ struct SettingsAccountEntry: Identifiable {
     let isWatchOnly: Bool
     let keyStoreName: String
 
+    init?(model: AccountModel) {
+        guard let account = try? Account(model: model) else {
+            return nil
+        }
+
+        self.account = account
+        id = model.persistentModelID
+        isWatchOnly = model.keyStore.isWatchOnly
+        keyStoreName = model.keyStore.name
+    }
+
     /// "Key store · Account", as in transfer sheets.
     var title: String {
         "\(keyStoreName) · \(account.name)"
@@ -71,7 +82,7 @@ extension BlockchainSettingsView: View {
             APIKeySheet(setting: setting)
         }
         .sheet(item: $rpcAccount) { entry in
-            AccountRPCSheet(entry: entry)
+            AccountSettingsSheet(entry: entry)
         }
         .onChange(of: network) {
             selection = nil
@@ -195,18 +206,7 @@ private extension BlockchainSettingsView {
     }
 
     var entries: [SettingsAccountEntry] {
-        allAccounts.filter { $0.blockchain.blockchain == network }.sorted().compactMap { model in
-            guard let account = try? Account(model: model) else {
-                return nil
-            }
-
-            return SettingsAccountEntry(
-                account: account,
-                id: model.persistentModelID,
-                isWatchOnly: model.keyStore.isWatchOnly,
-                keyStoreName: model.keyStore.name
-            )
-        }
+        allAccounts.filter { $0.blockchain.blockchain == network }.sorted().compactMap(SettingsAccountEntry.init(model:))
     }
 
     var isErrorPresented: Binding<Bool> {
