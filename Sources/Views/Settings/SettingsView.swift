@@ -12,7 +12,7 @@ import WalletKit
 
 // MARK: - SettingsPage
 
-/// A Settings page: General or one blockchain's.
+/// A Settings page: General, Key Stores or one blockchain's.
 enum SettingsPage: Hashable {
     case blockchain(Blockchain)
     case general
@@ -21,7 +21,7 @@ enum SettingsPage: Hashable {
 
 // MARK: - SettingsView
 
-/// General settings and key stores, then every mainnet and each other network that has accounts.
+/// General settings and key stores, then every blockchain, and "Other EVM" if it has accounts.
 struct SettingsView: View {
     @Query private var accounts: [AccountModel]
 
@@ -47,6 +47,12 @@ struct SettingsView: View {
             .toolbar(removing: .sidebarToggle)
         } detail: {
             page(selection ?? .general)
+        }
+        // "Other EVM" leaves the list with its last account.
+        .onChange(of: Blockchain.settingsList(accountChains: accountChains)) { _, list in
+            if case let .blockchain(blockchain) = selection, !list.contains(blockchain) {
+                selection = .general
+            }
         }
         .frame(
             minWidth: 720, idealWidth: 760, maxWidth: .infinity,
@@ -116,17 +122,14 @@ private extension SettingsView {
         }
     }
 
-    @ViewBuilder
     var blockchainRows: some View {
-        let counts = accountCounts
-
-        ForEach(Blockchain.settingsList(accountChains: Set(counts.keys)), id: \.self) { blockchain in
+        ForEach(Blockchain.settingsList(accountChains: accountChains), id: \.self) { blockchain in
             #if os(macOS)
-            SettingsBlockchainRow(blockchain: blockchain, accountCount: counts[blockchain, default: 0])
+            SettingsBlockchainRow(blockchain: blockchain)
                 .tag(SettingsPage.blockchain(blockchain))
             #else
             NavigationLink(value: SettingsPage.blockchain(blockchain)) {
-                SettingsBlockchainRow(blockchain: blockchain, accountCount: counts[blockchain, default: 0])
+                SettingsBlockchainRow(blockchain: blockchain)
             }
             #endif
         }
@@ -136,8 +139,11 @@ private extension SettingsView {
     func page(_ page: SettingsPage) -> some View {
         switch page {
         case let .blockchain(blockchain):
-            BlockchainSettingsView(blockchain: blockchain)
-                .id(blockchain)
+            BlockchainSettingsView(
+                blockchain: blockchain,
+                networks: blockchain.settingsNetworks(accountChains: accountChains)
+            )
+            .id(blockchain)
         case .general:
             GeneralSettingsView()
         case .keyStores:
@@ -145,46 +151,30 @@ private extension SettingsView {
         }
     }
 
-    var accountCounts: [Blockchain: Int] {
-        accounts.reduce(into: [:]) { counts, account in
-            counts[account.blockchain.blockchain, default: 0] += 1
-        }
+    var accountChains: Set<Blockchain> {
+        Set(accounts.map(\.blockchain.blockchain))
     }
 }
 
 // MARK: - SettingsBlockchainRow
 
-/// Logo, "Sui Mainnet", and how many accounts the chain has.
+/// Logo and "Sui".
 struct SettingsBlockchainRow: View {
     /// Matches the main sidebar's logos on Mac.
     static let logoSize: CGFloat = isIOS ? 20 : 16
 
     let blockchain: Blockchain
-    let accountCount: Int
 
     var body: some View {
-        HStack(spacing: 4) {
-            Label {
-                Text(verbatim: blockchain.displayName)
-                    .style(isIOS ? .large : nil, foreground: .phoneLabel)
-                    .lineLimit(1)
-            } icon: {
-                blockchain.logoImage
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: Self.logoSize, height: Self.logoSize)
-            }
-
-            Spacer()
-
-            Group {
-                if isIOS {
-                    Text(.settingsAccountCount(accountCount))
-                } else {
-                    Text(verbatim: "\(accountCount)")
-                }
-            }
-            .style(isIOS ? .caption : .small, foreground: .phoneSecondaryLabel)
+        Label {
+            Text(verbatim: blockchain.name)
+                .style(isIOS ? .large : nil, foreground: .phoneLabel)
+                .lineLimit(1)
+        } icon: {
+            blockchain.logoImage
+                .resizable()
+                .scaledToFit()
+                .frame(width: Self.logoSize, height: Self.logoSize)
         }
         .accessibilityIdentifier("settings-blockchain-row")
     }
@@ -193,24 +183,42 @@ struct SettingsBlockchainRow: View {
 // MARK: - Blockchain + Settings
 
 extension Blockchain {
-    /// Every mainnet, plus the testnets and other EVM chains in `accountChains`, by name.
+    /// Every blockchain by its mainnet, by name; "Other EVM" last if `accountChains` has a custom chain.
     static func settingsList(accountChains: Set<Blockchain>) -> [Blockchain] {
-        let mainnets = allMainnets.filter { !$0.isCustomEVM }
-        let others = accountChains.subtracting(mainnets)
-        return (mainnets + others).sorted()
-    }
+        let blockchains = allMainnets
+            .filter { !$0.isCustomEVM }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
 
-    /// `Mainnet`, `Preprod testnet` or `Chain ID 8217`.
-    var settingsNetworkName: String {
-        if case let .evm(.custom(chainId)) = self {
-            return String(localized: .settingsChainId(String(chainId)))
+        guard accountChains.contains(where: \.isCustomEVM) else {
+            return blockchains
         }
 
-        guard !isMainnet, !networkName.localizedCaseInsensitiveContains("testnet") else {
+        return blockchains + [.evm(.custom(1))]
+    }
+
+    /// The settings list entry this network belongs to: its blockchain's mainnet, or "Other EVM".
+    var settingsFamily: Blockchain {
+        isCustomEVM ? .evm(.custom(1)) : allNetworks.first(where: \.isMainnet) ?? self
+    }
+
+    /// `Mainnet`, `Preprod` or `Chain ID 8217`.
+    var settingsNetworkName: String {
+        guard case let .evm(.custom(chainId)) = self else {
             return networkName
         }
 
-        return String(localized: .settingsTestnetName(networkName))
+        return String(localized: .settingsChainId(String(chainId)))
+    }
+
+    /// The network tabs of this settings list entry: every network, or for "Other EVM" the custom chains in `accountChains`.
+    func settingsNetworks(accountChains: Set<Blockchain>) -> [Blockchain] {
+        guard isCustomEVM else {
+            return allNetworks
+        }
+
+        return accountChains
+            .filter(\.isCustomEVM)
+            .sorted { $0.settingsNetworkName.localizedStandardCompare($1.settingsNetworkName) == .orderedAscending }
     }
 }
 

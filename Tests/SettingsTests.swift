@@ -25,28 +25,39 @@ struct SettingsTests {
         #expect(Blockchain.solana(.mainnet).configuredRPCURL == Blockchain.solana(.mainnet).rpcURL)
     }
 
-    @Test func listsMainnetsAndOtherNetworksWithAccounts() {
-        let list = Blockchain.settingsList(accountChains: [
-            .cardano(.preprod),
-            .evm(.custom(8_217)),
-            .evm(.ethereum(.mainnet))
-        ])
-
-        #expect(list.contains(.cardano(.preprod)))
-        #expect(list.contains(.evm(.custom(8_217))))
-        #expect(!list.contains(.evm(.custom(1))))
-        #expect(!list.contains(.evm(.ethereum(.sepolia))))
-        #expect(list.filter { $0 == .evm(.ethereum(.mainnet)) }.count == 1)
+    @Test func listsBlockchainsAndOtherEVMWithAccounts() {
+        let list = Blockchain.settingsList(accountChains: [.cardano(.preprod), .evm(.ethereum(.mainnet))])
+        #expect(!list.contains { $0.isCustomEVM })
+        #expect(!list.contains(.cardano(.preprod)))
         #expect(Blockchain.allMainnets.filter { !$0.isCustomEVM }.allSatisfy(list.contains))
-        #expect(list == list.sorted())
+        let names = list.map(\.name)
+        let sortedNames = names.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+        #expect(names == sortedNames)
+
+        let withCustom = Blockchain.settingsList(accountChains: [.evm(.custom(8_217))])
+        #expect(withCustom.last == .evm(.custom(1)))
+        #expect(!withCustom.contains(.evm(.custom(8_217))))
+    }
+
+    @Test func groupsNetworksUnderTheirBlockchain() {
+        #expect(Blockchain.cardano(.preprod).settingsFamily == .cardano(.mainnet))
+        #expect(Blockchain.evm(.base(.sepolia)).settingsFamily == .evm(.base(.mainnet)))
+        #expect(Blockchain.evm(.avalanche(.fuji)).settingsFamily == .evm(.avalanche(.mainnet)))
+        #expect(Blockchain.evm(.custom(8_217)).settingsFamily == .evm(.custom(1)))
+
+        let accountChains: Set<Blockchain> = [.evm(.custom(8_217)), .evm(.custom(100)), .bitcoin(.mainnet)]
+        #expect(Blockchain.bitcoin(.mainnet).settingsNetworks(accountChains: accountChains) == BitcoinNetwork.allNetworks)
+        #expect(
+            Blockchain.evm(.custom(1)).settingsNetworks(accountChains: accountChains)
+                == [.evm(.custom(100)), .evm(.custom(8_217))]
+        )
     }
 
     @Test func namesNetworks() {
-        #expect(Blockchain.cardano(.preprod).settingsNetworkName == "Preprod testnet")
+        #expect(Blockchain.cardano(.preprod).settingsNetworkName == "Preprod")
         #expect(Blockchain.evm(.ethereum(.mainnet)).settingsNetworkName == "Mainnet")
         #expect(Blockchain.evm(.custom(8_217)).settingsNetworkName == "Chain ID 8217")
-        #expect(Blockchain.tron(.testnet).settingsNetworkName == "Nile testnet")
-        #expect(Blockchain.solana(.testnet).settingsNetworkName == "Testnet")
+        #expect(Blockchain.tron(.testnet).settingsNetworkName == "Nile")
     }
 
     @Test func explorerOptionsLeadWithTheChainsScanner() {
