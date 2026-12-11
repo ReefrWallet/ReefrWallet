@@ -158,7 +158,13 @@ private extension BlockchainSettingsView {
     }
 
     var networkPicker: some View {
-        Picker(selection: Binding(get: { network }, set: { selectedNetwork = $0 })) {
+        let selection = Binding(get: { network }, set: { selectedNetwork = $0 })
+
+        #if os(iOS)
+        return NetworkTabs(networks: networks, selection: selection)
+            .accessibilityIdentifier("settings-network-picker")
+        #else
+        return Picker(selection: selection) {
             ForEach(networks, id: \.self) { network in
                 Text(verbatim: network.settingsNetworkName)
                     .tag(network)
@@ -168,6 +174,7 @@ private extension BlockchainSettingsView {
         }
         .pickerStyle(.segmented)
         .accessibilityIdentifier("settings-network-picker")
+        #endif
     }
 
     /// Endpoint and API key rows; the key's note goes below them.
@@ -503,6 +510,56 @@ private extension BlockchainSettingsView {
         .frame(height: 26)
     }
 }
+
+// MARK: - NetworkTabs
+
+#if os(iOS)
+/// Segmented network tabs with the selection in the accent color, which the system control doesn't take on iOS 26.
+private struct NetworkTabs: View {
+    let networks: [Blockchain]
+
+    @Binding var selection: Blockchain
+
+    @Namespace private var namespace
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(networks, id: \.self) { network in
+                tab(network)
+            }
+        }
+        .padding(3)
+        .background(.secondary.opacity(0.15), in: .capsule)
+        .animation(.snappy, value: selection)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(.settingsNetwork))
+    }
+
+    private func tab(_ network: Blockchain) -> some View {
+        let isSelected = network == selection
+
+        return Button {
+            selection = network
+        } label: {
+            Text(verbatim: network.settingsNetworkName)
+                .style(.calloutHeader, foreground: isSelected ? .white : .primary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity, minHeight: 34)
+                .background {
+                    if isSelected {
+                        Capsule()
+                            .fill(Color.accentColor)
+                            .matchedGeometryEffect(id: "selection", in: namespace)
+                    }
+                }
+                .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+#endif
 
 // MARK: - PreferredExplorerRow
 
