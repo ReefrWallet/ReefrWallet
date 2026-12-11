@@ -122,17 +122,14 @@ private extension SettingsView {
         }
     }
 
-    @ViewBuilder
     var blockchainRows: some View {
-        let counts = accountCounts
-
         ForEach(Blockchain.settingsList(accountChains: accountChains), id: \.self) { blockchain in
             #if os(macOS)
-            SettingsBlockchainRow(blockchain: blockchain, accountCount: counts[blockchain, default: 0])
+            SettingsBlockchainRow(blockchain: blockchain)
                 .tag(SettingsPage.blockchain(blockchain))
             #else
             NavigationLink(value: SettingsPage.blockchain(blockchain)) {
-                SettingsBlockchainRow(blockchain: blockchain, accountCount: counts[blockchain, default: 0])
+                SettingsBlockchainRow(blockchain: blockchain)
             }
             #endif
         }
@@ -157,48 +154,27 @@ private extension SettingsView {
     var accountChains: Set<Blockchain> {
         Set(accounts.map(\.blockchain.blockchain))
     }
-
-    /// Accounts across each blockchain's networks.
-    var accountCounts: [Blockchain: Int] {
-        accounts.reduce(into: [:]) { counts, account in
-            counts[account.blockchain.blockchain.settingsFamily, default: 0] += 1
-        }
-    }
 }
 
 // MARK: - SettingsBlockchainRow
 
-/// Logo, "Sui", and how many accounts the blockchain has across its networks.
+/// Logo and "Sui".
 struct SettingsBlockchainRow: View {
     /// Matches the main sidebar's logos on Mac.
     static let logoSize: CGFloat = isIOS ? 20 : 16
 
     let blockchain: Blockchain
-    let accountCount: Int
 
     var body: some View {
-        HStack(spacing: 4) {
-            Label {
-                Text(verbatim: blockchain.name)
-                    .style(isIOS ? .large : nil, foreground: .phoneLabel)
-                    .lineLimit(1)
-            } icon: {
-                blockchain.logoImage
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: Self.logoSize, height: Self.logoSize)
-            }
-
-            Spacer()
-
-            Group {
-                if isIOS {
-                    Text(.settingsAccountCount(accountCount))
-                } else {
-                    Text(verbatim: "\(accountCount)")
-                }
-            }
-            .style(isIOS ? .caption : .small, foreground: .phoneSecondaryLabel)
+        Label {
+            Text(verbatim: blockchain.name)
+                .style(isIOS ? .large : nil, foreground: .phoneLabel)
+                .lineLimit(1)
+        } icon: {
+            blockchain.logoImage
+                .resizable()
+                .scaledToFit()
+                .frame(width: Self.logoSize, height: Self.logoSize)
         }
         .accessibilityIdentifier("settings-blockchain-row")
     }

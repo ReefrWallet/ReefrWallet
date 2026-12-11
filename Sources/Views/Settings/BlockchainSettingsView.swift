@@ -296,7 +296,7 @@ private extension BlockchainSettingsView {
                     .deleteDisabled(true)
                     .accessibilityIdentifier("settings-add-account-button")
                 } else if entries.isEmpty {
-                    Text(.settingsNoAccountsOnNetwork)
+                    Text(.settingsNoAccountsOnNetwork(blockchain.name, network.settingsNetworkName))
                         .style(.body, foreground: .phoneSecondaryLabel)
                 }
             }
@@ -416,7 +416,7 @@ private extension BlockchainSettingsView {
 
         VStack(spacing: 0) {
             if entries.isEmpty {
-                Text(.settingsNoAccountsOnNetwork)
+                Text(.settingsNoAccountsOnNetwork(blockchain.name, network.settingsNetworkName))
                     .style(.medium, foreground: .secondary)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .padding(.horizontal, 10)

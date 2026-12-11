@@ -5200,7 +5200,7 @@
       }
     },
     "settings.accountCount" : {
-      "comment" : "SettingsView: accounts on a blockchain",
+      "comment" : "KeyStoresSettingsView: accounts on a key store",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -5662,13 +5662,13 @@
       }
     },
     "settings.noAccountsOnNetwork" : {
-      "comment" : "BlockchainSettingsView",
+      "comment" : "BlockchainSettingsView; %1$@ is the blockchain name, %2$@ the network name, e.g. \"No accounts on Monad Mainnet\".",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No accounts on this network"
+            "value" : "No accounts on %1$@ %2$@"
           }
         }
       }
