@@ -3535,7 +3535,7 @@
       }
     },
     "common.save" : {
-      "comment" : "AccountRPCSheet, APIKeySheet",
+      "comment" : "AccountSettingsSheet, APIKeySheet",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -5212,7 +5212,7 @@
       }
     },
     "settings.accountCount" : {
-      "comment" : "SettingsView: accounts on a blockchain",
+      "comment" : "KeyStoresSettingsView: accounts on a key store",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -5261,6 +5261,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Account Settings…"
+          }
+        }
+      }
+    },
+    "settings.accountSettingsTitle" : {
+      "comment" : "AccountSettingsSheet title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account Settings"
           }
         }
       }
@@ -5481,18 +5493,6 @@
         }
       }
     },
-    "settings.customUrl" : {
-      "comment" : "AccountRPCSheet",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Custom URL"
-          }
-        }
-      }
-    },
     "settings.dapps" : {
       "comment" : "GeneralSettingsView",
       "extractionState" : "manual",
@@ -5650,13 +5650,25 @@
       }
     },
     "settings.name" : {
-      "comment" : "Settings: key store name label and table column.",
+      "comment" : "Settings: key store and account name label and table column.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Name"
+          }
+        }
+      }
+    },
+    "settings.network" : {
+      "comment" : "BlockchainSettingsView network tabs",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Network"
           }
         }
       }
@@ -5674,13 +5686,13 @@
       }
     },
     "settings.noAccountsOnNetwork" : {
-      "comment" : "BlockchainSettingsView",
+      "comment" : "BlockchainSettingsView; %1$@ is the blockchain name, %2$@ the network name, e.g. \"No accounts on Monad Mainnet\".",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No accounts on this network"
+            "value" : "No accounts on %1$@ %2$@"
           }
         }
       }
@@ -5806,7 +5818,7 @@
       }
     },
     "settings.rpcNodeUrl" : {
-      "comment" : "AccountRPCSheet",
+      "comment" : "AccountSettingsSheet",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -5825,18 +5837,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "System Default Browser"
-          }
-        }
-      }
-    },
-    "settings.testnetName" : {
-      "comment" : "SettingsView: network name",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ testnet"
           }
         }
       }
@@ -5921,6 +5921,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accounts"
+          }
+        }
+      }
+    },
+    "sidebar.accountSettingsItem" : {
+      "comment" : "SidebarView account context menu; %@ is the account name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Settings…"
           }
         }
       }

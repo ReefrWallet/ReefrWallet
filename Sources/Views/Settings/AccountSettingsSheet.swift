@@ -1,5 +1,5 @@
 //
-//  AccountRPCSheet.swift
+//  AccountSettingsSheet.swift
 //  Reefr Wallet
 //
 //  Created by Andrey Yurkevich on 08.12.26.
@@ -9,18 +9,20 @@
 import SwiftUI
 import WalletKit
 
-/// Edits an account's RPC node URL. The network's default, or an empty field, clears the override.
-struct AccountRPCSheet: View {
+/// Edits an account's name and RPC node URL. The network's default, or an empty URL field, clears the override.
+struct AccountSettingsSheet: View {
     let entry: SettingsAccountEntry
 
     @State private var errorMessage: String?
     @State private var isSaving = false
+    @State private var name: String
     @State private var url: String
 
     @Environment(\.dismiss) private var dismiss
 
     init(entry: SettingsAccountEntry) {
         self.entry = entry
+        _name = State(initialValue: entry.account.name)
         _url = State(initialValue: entry.account.rpcURLOverride?.absoluteString ?? entry.account.defaultRPCURL)
     }
 
@@ -33,32 +35,46 @@ struct AccountRPCSheet: View {
                     }
 
                     Section {
-                        field
+                        nameField
                     } header: {
-                        Text(.settingsCustomUrl)
+                        Text(.settingsName)
+                    }
+
+                    Section {
+                        urlField
+                    } header: {
+                        Text(.settingsRpcNodeUrl)
                     }
                 }
                 .phoneSheet(
-                    .settingsRpcNodeUrl,
+                    .settingsAccountSettingsTitle,
                     onCancel: { dismiss() },
                     confirmTitle: .commonSave,
-                    confirmId: "rpc-url-save-button",
-                    isConfirmEnabled: !isSaving,
+                    confirmId: "account-settings-save-button",
+                    isConfirmEnabled: !isSaving && !trimmedName.isEmpty,
                     onConfirm: save
                 )
-                .presentationDetents([.medium])
+                .presentationDetents([.medium, .large])
             } else {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text(.settingsRpcNodeUrl)
+                    Text(.settingsAccountSettingsTitle)
                         .style(.largeHeader, foreground: .primary)
 
                     accountTitle
 
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(.settingsCustomUrl)
+                        Text(.settingsName)
                             .style(.mediumHeader, foreground: .primary)
 
-                        field
+                        nameField
+                            .textFieldStyle(.roundedBorder)
+                    }
+
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(.settingsRpcNodeUrl)
+                            .style(.mediumHeader, foreground: .primary)
+
+                        urlField
                             .textFieldStyle(.roundedBorder)
                     }
 
@@ -70,8 +86,8 @@ struct AccountRPCSheet: View {
 
                         Button(.commonSave, action: save)
                             .keyboardShortcut(.defaultAction)
-                            .disabled(isSaving)
-                            .accessibilityIdentifier("rpc-url-save-button")
+                            .disabled(isSaving || trimmedName.isEmpty)
+                            .accessibilityIdentifier("account-settings-save-button")
                     }
                 }
                 .padding(20)
@@ -79,7 +95,7 @@ struct AccountRPCSheet: View {
             }
         }
         .alert(
-            .settingsRpcNodeUrl,
+            .settingsAccountSettingsTitle,
             isPresented: Binding(get: { errorMessage != nil }, set: { _ in errorMessage = nil })
         ) {
             Button(.commonOk) {}
@@ -91,10 +107,10 @@ struct AccountRPCSheet: View {
 
 // MARK: - Subviews
 
-private extension AccountRPCSheet {
+private extension AccountSettingsSheet {
     var accountTitle: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(verbatim: entry.title)
+            Text(verbatim: entry.keyStoreName)
                 .style(.largeSemibold, foreground: .phoneLabel)
 
             Text(verbatim: entry.account.displayAddress)
@@ -104,12 +120,21 @@ private extension AccountRPCSheet {
         }
     }
 
-    var field: some View {
+    var nameField: some View {
+        TextField(String(localized: .settingsName), text: $name)
+            .labelsHidden()
+            .autocorrectionDisabled()
+            .onSubmit(save)
+            .accessibilityIdentifier("account-name-field")
+    }
+
+    var urlField: some View {
         TextField(
-            String(localized: .settingsCustomUrl),
+            String(localized: .settingsRpcNodeUrl),
             text: $url,
             prompt: Text(verbatim: entry.account.defaultRPCURL)
         )
+            .labelsHidden()
             .autocorrectionDisabled()
             #if os(iOS)
             .textInputAutocapitalization(.never)
@@ -122,15 +147,24 @@ private extension AccountRPCSheet {
 
 // MARK: - Logic
 
-private extension AccountRPCSheet {
+private extension AccountSettingsSheet {
+    var trimmedName: String {
+        name.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     func save() {
-        let trimmed = url.trimmingCharacters(in: .whitespacesAndNewlines)
+        let name = trimmedName
+        guard !name.isEmpty else {
+            return
+        }
+
+        let trimmedURL = url.trimmingCharacters(in: .whitespacesAndNewlines)
         let override: URL?
 
-        if trimmed.isEmpty || trimmed == entry.account.defaultRPCURL {
+        if trimmedURL.isEmpty || trimmedURL == entry.account.defaultRPCURL {
             override = nil
         } else {
-            guard let parsed = URL(string: trimmed),
+            guard let parsed = URL(string: trimmedURL),
                   parsed.scheme?.isEmpty == false,
                   parsed.host()?.isEmpty == false
             else {
@@ -141,7 +175,9 @@ private extension AccountRPCSheet {
             override = parsed
         }
 
-        guard override != entry.account.rpcURLOverride else {
+        let isNameChanged = name != entry.account.name
+        let isURLChanged = override != entry.account.rpcURLOverride
+        guard isNameChanged || isURLChanged else {
             dismiss()
             return
         }
@@ -152,7 +188,14 @@ private extension AccountRPCSheet {
             defer { isSaving = false }
 
             do {
-                try await DI.injectOrFail(AccountService.self).setRPCURLOverride(override, for: entry.account)
+                if isNameChanged {
+                    try await DI.injectOrFail(DatabaseService.self).renameAccount(id: entry.id, name: name)
+                }
+
+                if isURLChanged {
+                    try await DI.injectOrFail(AccountService.self).setRPCURLOverride(override, for: entry.account)
+                }
+
                 dismiss()
             } catch {
                 errorMessage = error.localizedDescription

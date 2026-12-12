@@ -70,6 +70,7 @@ private struct SidebarTotalValueFooter: View {
 // MARK: - SidebarView
 
 struct SidebarView {
+    @State private var accountSettingsEntry: SettingsAccountEntry?
     @State private var deleteAccountAlertPresented = false
     @State private var deleteAccountError: String?
     @State private var deleteAccountErrorPresented = false
@@ -125,6 +126,9 @@ extension SidebarView: View {
                 Button(.commonOk) {}
             } message: {
                 Text(verbatim: deleteAccountError ?? "")
+            }
+            .sheet(item: $accountSettingsEntry) { entry in
+                AccountSettingsSheet(entry: entry)
             }
             .sheet(isPresented: isDeleteKeyStoreSheetPresented) {
                 if let deletingKeyStore {
@@ -429,11 +433,9 @@ private extension SidebarView {
         }
 
         Button {
-            sidebarSelection.wrappedValue = account.id
-            editingName = account.name
-            editingId = account.id
+            accountSettingsEntry = SettingsAccountEntry(model: account)
         } label: {
-            Label(.sidebarRenameItem(account.name), systemImage: "pencil")
+            Label(.sidebarAccountSettingsItem(account.name), systemImage: "gearshape")
         }
 
         Divider()
