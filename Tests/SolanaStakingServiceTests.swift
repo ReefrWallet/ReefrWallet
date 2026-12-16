@@ -323,6 +323,18 @@ struct SolanaStakingSubmitTests {
         #expect(stored.first?.slotAtBuild == 1)
     }
 
+    @Test func aRefusedRepeatKeepsTheRecordOfAnEarlierSend() async throws {
+        let setup = try await setup()
+        setup.source.update { $0.statuses = [.notFound] }
+        _ = try await setup.service.submit(solanaPrepared(), signature: signature, account: setup.account)
+        setup.source.update { $0.broadcastError = BroadcastError.rejected(URLError(.badServerResponse)) }
+
+        let outcome = try await setup.service.submit(solanaPrepared(), signature: signature, account: setup.account)
+
+        #expect(outcome == .submitted(signature: SolanaRPCClient.signatureString(signature)))
+        #expect(try await pending(setup).count == 1)
+    }
+
     @Test func aTakenTooLongSignatureIsNeverSent() async throws {
         let setup = try await setup()
         setup.source.update { $0.blockHeight = 1_001 }

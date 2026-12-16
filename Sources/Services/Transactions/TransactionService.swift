@@ -137,10 +137,27 @@ final class TransactionService: @unchecked Sendable {
 
     /// Saves `identifier` to the account's history, then runs `broadcast`. The entry is removed only if the
     /// transaction definitely wasn't accepted, so one with an unknown outcome survives a failure or a restart and
-    /// history sync settles it. See ADR-085.
+    /// history sync settles it. Sends of the same transaction run one after another. See ADR-085.
     ///
     /// - Throws: ``BroadcastError/notSent(_:)``, also if the entry can't be saved, or ``BroadcastError/rejected(_:)``.
     func submit(
+        identifier: String,
+        account: Account,
+        broadcast: () async throws(BroadcastError) -> Void
+    ) async throws(BroadcastError) -> SentTransaction {
+        do {
+            return try await SubmissionLock.hold(identifier) {
+                try await submitLocked(identifier: identifier, account: account, broadcast: broadcast)
+            }
+        } catch let error as BroadcastError {
+            throw error
+        } catch {
+            // Cancelled while waiting for another send.
+            throw .notSent(error)
+        }
+    }
+
+    private func submitLocked(
         identifier: String,
         account: Account,
         broadcast: () async throws(BroadcastError) -> Void

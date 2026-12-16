@@ -226,13 +226,21 @@ actor SolanaStakingPositionLoader: StakingPositionLoading {
     }
 
     /// Adds `submission` to the record. Throwing means it must not be broadcast.
-    func addPending(_ submission: SolanaPendingSubmission, accountId: PersistentIdentifier) async throws {
+    /// - Returns: whether it was added; `false` if it is there from an earlier send of the same transaction.
+    @discardableResult
+    func addPending(_ submission: SolanaPendingSubmission, accountId: PersistentIdentifier) async throws -> Bool {
         let pending = try await pendingSubmissions(accountId: accountId)
+
+        guard !pending.contains(where: { $0.signature == submission.signature }) else {
+            return false
+        }
 
         try await databaseService.saveSolanaPendingSubmissions(
             accountId: accountId,
             submissions: pending + [submission]
         )
+
+        return true
     }
 
     func removePending(signature: String, accountId: PersistentIdentifier) async throws {

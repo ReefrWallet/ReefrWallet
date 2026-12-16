@@ -170,13 +170,21 @@ actor CardanoStakingPositionLoader: StakingPositionLoading {
     }
 
     /// Adds `submission` to the record. Throwing means it must not be broadcast.
-    func addPending(_ submission: CardanoPendingSubmission, accountId: PersistentIdentifier) async throws {
+    /// - Returns: whether it was added; `false` if it is there from an earlier send of the same transaction.
+    @discardableResult
+    func addPending(_ submission: CardanoPendingSubmission, accountId: PersistentIdentifier) async throws -> Bool {
         let pending = try await pendingSubmissions(accountId: accountId)
+
+        guard !pending.contains(where: { $0.hash == submission.hash }) else {
+            return false
+        }
 
         try await databaseService.saveCardanoPendingSubmissions(
             accountId: accountId,
             submissions: pending + [submission]
         )
+
+        return true
     }
 
     func removePending(hash: String, accountId: PersistentIdentifier) async throws {

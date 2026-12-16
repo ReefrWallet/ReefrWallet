@@ -244,27 +244,34 @@ final class CardanoStakingService: @unchecked Sendable {
         }
 
         let pending = prepared.pendingSubmission ?? CardanoPendingSubmission(hash: hash, ttl: ttl)
-        try await positionLoader.addPending(pending, accountId: accountId)
 
-        do {
-            try await markPending(hash, role: role, accountId: accountId)
-        } catch {
-            try? await positionLoader.removePending(hash: hash, accountId: accountId)
-            throw error
-        }
+        try await SubmissionLock.hold(hash) {
+            let isNew = try await positionLoader.addPending(pending, accountId: accountId)
 
-        do {
-            _ = try await source.broadcast(prepared, signed: signed, account: account)
-        } catch let error as BroadcastError where !error.isOutcomeUnknown {
-            try await positionLoader.resolve(hash: hash, accountId: accountId) { Self.failed($0, role: role) }
+            do {
+                try await markPending(hash, role: role, accountId: accountId)
+            } catch {
+                if isNew {
+                    try? await positionLoader.removePending(hash: hash, accountId: accountId)
+                }
 
-            guard case .rejected = error else {
-                throw error.underlying
+                throw error
             }
 
-            throw CardanoStakingFailure.rejected(Self.reason(error.underlying))
-        } catch {
-            printError("\(account.name): outcome of \(hash) unknown: \(error)")
+            do {
+                _ = try await source.broadcast(prepared, signed: signed, account: account)
+            } catch let error as BroadcastError where !error.isOutcomeUnknown && isNew {
+                try await positionLoader.resolve(hash: hash, accountId: accountId) { Self.failed($0, role: role) }
+
+                guard case .rejected = error else {
+                    throw error.underlying
+                }
+
+                throw CardanoStakingFailure.rejected(Self.reason(error.underlying))
+            } catch {
+                // Also if this send was refused, but not the first one of this transaction.
+                printError("\(account.name): outcome of \(hash) unknown: \(error)")
+            }
         }
 
         return await follow(hash, ttl: ttl, inputs: pending.inputs, account: account, accountId: accountId)

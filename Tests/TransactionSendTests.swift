@@ -187,6 +187,98 @@ struct TransactionSendTests {
         #expect(try await fixture.history().count == 1)
     }
 
+    // MARK: - Overlapping sends
+
+    /// The first send created the entry, and the second relies on it.
+    @Test(arguments: [false, true])
+    func aRefusedSendKeepsTheEntryOfTheNextOne(isSecondDropped: Bool) async throws {
+        let fixture = try await SendFixture.make { attempt, request in
+            switch attempt {
+            case 1: SendTestNode.rejecting(request).delayed(by: .milliseconds(500))
+            case _ where isSecondDropped: .dropped
+            default: SendTestNode.accepting(request)
+            }
+        }
+
+        defer { stop(fixture) }
+
+        let first = Task { try await fixture.send() }
+        try await fixture.waitForAttempts(1)
+        let second = Task { try await fixture.send() }
+
+        await expect(.rejected, fixture) { try await first.value }
+        #expect(try await second.value.isOutcomeUnknown == isSecondDropped)
+        #expect(try await fixture.history().map(\.identifier) == [fixture.identifier])
+    }
+
+    @Test func aCancelledSendKeepsTheEntryOfTheNextOne() async throws {
+        let fixture = try await SendFixture.make { SendTestNode.accepting($1) }
+        let busy = try await holdSlots(of: fixture)
+        defer { stop(fixture) }
+
+        let first = Task { try await fixture.send() }
+        try await waitForEntry(in: fixture)
+        let second = Task { try await fixture.send() }
+        try await Task.sleep(for: .milliseconds(200))
+
+        first.cancel()
+        await expect(.notSent, fixture) { try await first.value }
+        busy.cancel()
+
+        #expect(try await second.value == SentTransaction(identifier: fixture.identifier))
+        #expect(try await fixture.history().map(\.identifier) == [fixture.identifier])
+    }
+
+    @Test func cancellingASendThatWaitsForAnotherSendsNothing() async throws {
+        let fixture = try await SendFixture.make { SendTestNode.accepting($1).delayed(by: .seconds(1)) }
+        defer { stop(fixture) }
+
+        let first = Task { try await fixture.send() }
+        try await fixture.waitForAttempts(1)
+        let second = Task { try await fixture.send() }
+        try await Task.sleep(for: .milliseconds(200))
+        second.cancel()
+
+        await expect(.notSent, fixture) { try await second.value }
+        #expect(try await first.value == SentTransaction(identifier: fixture.identifier))
+        #expect(await fixture.node.attempts == 1)
+        #expect(try await fixture.history().count == 1)
+    }
+
+    @Test func overlappingNFTSendsKeepTheRecordOfTheOneThatMayHaveLanded() async throws {
+        let fixture = try await SendFixture.make { attempt, request in
+            attempt == 1 ? SendTestNode.rejecting(request).delayed(by: .milliseconds(500)) : .dropped
+        }
+
+        defer { stop(fixture) }
+
+        let first = Task { try await sendNFT(fixture) }
+        try await fixture.waitForAttempts(1)
+        let second = Task { try await sendNFT(fixture) }
+
+        await expect(.rejected, fixture) { try await first.value }
+        #expect(try await second.value.isOutcomeUnknown)
+        #expect(try await fixture.history().count == 1)
+
+        let records = try await fixture.databaseService.fetchNFTPendingSends(account: fixture.account)
+        #expect(records.map(\.txHash) == [fixture.identifier])
+    }
+
+    @Test func aRefusedRepeatKeepsTheRecordOfAnEarlierNFTSend() async throws {
+        let fixture = try await SendFixture.make { attempt, request in
+            attempt == 1 ? SendTestNode.accepting(request) : SendTestNode.rejecting(request)
+        }
+
+        defer { stop(fixture) }
+
+        _ = try await sendNFT(fixture)
+        await expect(.rejected, fixture) { try await sendNFT(fixture) }
+
+        let records = try await fixture.databaseService.fetchNFTPendingSends(account: fixture.account)
+        #expect(records.map(\.txHash) == [fixture.identifier])
+        #expect(try await fixture.history().count == 1)
+    }
+
     // MARK: - Restart
 
     @Test func historySettlesASendWhoseReplyTheAppNeverSaw() async throws {
@@ -265,33 +357,7 @@ struct TransactionSendTests {
 
             defer { stop(fixture) }
 
-            let nftService = NFTService(databaseService: fixture.databaseService)
-            let record = NFTPendingSend(
-                broadcastAt: .now,
-                confirmedAt: nil,
-                confirmedPosition: nil,
-                consumedOutpoints: [],
-                expiry: nil,
-                expirySlot: nil,
-                nftKey: "nft",
-                nonce: nil,
-                objectVersion: nil,
-                quantity: 1,
-                quantityBefore: 1,
-                state: .broadcast,
-                txHash: ""
-            )
-
-            let sent = try? await fixture.pool.channel("sender").run("send", priority: .interactive) {
-                try await nftService.send(
-                    fixture.transaction,
-                    signature: fixture.signature,
-                    record: record,
-                    account: fixture.account,
-                    using: fixture.service
-                )
-            }
-
+            let sent = try? await sendNFT(fixture)
             let records = try await fixture.databaseService.fetchNFTPendingSends(account: fixture.account)
             #expect(sent?.isOutcomeUnknown == (isRefused ? nil : true))
             #expect(records.map(\.txHash) == (isRefused ? [] : [fixture.identifier]))
@@ -379,8 +445,42 @@ private extension TransactionSendTests {
         })
     }
 
+    /// The node as WalletKit's JSON-RPC client sees it: same slots, same scope, same policy.
     func endpoint(of fixture: SendFixture) -> RequestEndpoint {
-        ProviderEndpoints.anyHost(fixture.account.rpcURLOverride ?? Blockchain.solana(.devnet).rpcURL)
+        RequestEndpoint(
+            url: fixture.account.rpcURLOverride ?? Blockchain.solana(.devnet).rpcURL,
+            rate: .adaptive(largestCost: 20, oversize: .split)
+        )
+    }
+
+    /// Sends the transfer as an NFT's.
+    func sendNFT(_ fixture: SendFixture) async throws -> SentTransaction {
+        let nftService = NFTService(databaseService: fixture.databaseService)
+        let record = NFTPendingSend(
+            broadcastAt: .now,
+            confirmedAt: nil,
+            confirmedPosition: nil,
+            consumedOutpoints: [],
+            expiry: nil,
+            expirySlot: nil,
+            nftKey: "nft",
+            nonce: nil,
+            objectVersion: nil,
+            quantity: 1,
+            quantityBefore: 1,
+            state: .broadcast,
+            txHash: ""
+        )
+
+        return try await fixture.pool.channel("sender").run("send", priority: .interactive) {
+            try await nftService.send(
+                fixture.transaction,
+                signature: fixture.signature,
+                record: record,
+                account: fixture.account,
+                using: fixture.service
+            )
+        }
     }
 
     func stop(_ fixture: SendFixture) {

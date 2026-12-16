@@ -223,24 +223,26 @@ final class SolanaStakingService: @unchecked Sendable {
 
         let identifier = SolanaRPCClient.signatureString(signature)
 
-        try await positionLoader.addPending(
-            SolanaPendingSubmission(
-                action: prepared.action,
-                lastValidBlockHeight: prepared.lastValidBlockHeight,
-                recentBlockhash: prepared.recentBlockhash,
-                signature: identifier,
-                slotAtBuild: prepared.slotAtBuild
-            ),
-            accountId: accountId
+        let submission = SolanaPendingSubmission(
+            action: prepared.action,
+            lastValidBlockHeight: prepared.lastValidBlockHeight,
+            recentBlockhash: prepared.recentBlockhash,
+            signature: identifier,
+            slotAtBuild: prepared.slotAtBuild
         )
 
-        do {
-            _ = try await source.broadcast(prepared, signature: signature, account: account)
-        } catch let error as BroadcastError where !error.isOutcomeUnknown {
-            try await positionLoader.removePending(signature: identifier, accountId: accountId)
-            throw error.underlying
-        } catch {
-            printError("\(account.name): outcome of \(identifier) unknown: \(error)")
+        try await SubmissionLock.hold(identifier) {
+            let isNew = try await positionLoader.addPending(submission, accountId: accountId)
+
+            do {
+                _ = try await source.broadcast(prepared, signature: signature, account: account)
+            } catch let error as BroadcastError where !error.isOutcomeUnknown && isNew {
+                try await positionLoader.removePending(signature: identifier, accountId: accountId)
+                throw error.underlying
+            } catch {
+                // Also if this send was refused, but not the first one of this transaction.
+                printError("\(account.name): outcome of \(identifier) unknown: \(error)")
+            }
         }
 
         return await follow(identifier, account: account, accountId: accountId)

@@ -172,7 +172,7 @@ actor NFTService {
     // MARK: - Sending
 
     /// Saves `record` under the transaction's identifier, then sends the transaction. The record is dropped only if
-    /// the transaction definitely wasn't accepted.
+    /// the transaction definitely wasn't accepted and this send added it.
     func send(
         _ transaction: Data,
         signature: Data,
@@ -181,13 +181,22 @@ actor NFTService {
         using transactionService: TransactionService
     ) async throws -> SentTransaction {
         let identifier = try transactionService.identifier(of: transaction, signature, account: account)
-        try await databaseService.insertNFTPendingSend(account: account, send: record.withHash(identifier))
 
-        do {
-            return try await transactionService.sendTransaction(transaction, signature, account: account)
-        } catch {
-            try? await databaseService.deleteNFTPendingSend(txHash: identifier)
-            throw error
+        return try await SubmissionLock.hold(identifier) {
+            let isNew = try await databaseService.insertNFTPendingSend(
+                account: account,
+                send: record.withHash(identifier)
+            )
+
+            do {
+                return try await transactionService.sendTransaction(transaction, signature, account: account)
+            } catch {
+                if isNew {
+                    try? await databaseService.deleteNFTPendingSend(txHash: identifier)
+                }
+
+                throw error
+            }
         }
     }
 
