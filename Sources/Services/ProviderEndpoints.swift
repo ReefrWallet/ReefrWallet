@@ -7,35 +7,27 @@
 
 import Foundation
 import RequestPool
+import WalletKit
 
 /// The quotas of the web APIs the app calls itself; WalletKit has those of blockchain nodes. See ADR-085.
 ///
 /// A scope keeps the first policy it is used with, so everything that names the same scope must set the same one.
+/// Servers that WalletKit may call too get theirs from `KnownEndpoints`.
 enum ProviderEndpoints {
-    /// Instances known to allow this rate. Others go unlimited until they refuse.
-    private static let blockscoutRates: [String: Double] = [
-        "https://arbitrum-sepolia.blockscout.com": 2,
-        "https://arbitrum.blockscout.com": 2,
-        "https://eth-sepolia.blockscout.com": 2,
-        "https://eth.blockscout.com": 2
-    ]
-
     /// CoinGecko's free plan counts successful calls per calendar month.
     static let coinGeckoMonthlyCalls = 10_000
 
     /// A host nothing is known about, such as one that serves NFT metadata.
     static func anyHost(_ url: URL) -> RequestEndpoint {
-        let origin = RequestEndpoint.origin(of: url)
-        return RequestEndpoint(id: EndpointId(origin), rateScope: RateScope(ScopeId(origin), .adaptive()))
+        RequestEndpoint(id: EndpointId(RequestEndpoint.origin(of: url)), rateScope: KnownEndpoints.restScope(of: url))
     }
 
     /// A Blockscout instance. Its Etherscan-compatible API may refuse with status 200.
     static func blockscout(_ url: URL) -> RequestEndpoint {
-        let origin = RequestEndpoint.origin(of: url)
-        let rate = blockscoutRates[origin].map { RatePolicy.known(perSecond: $0, burst: 1) } ?? .adaptive()
+        let scope = KnownEndpoints.restScope(of: url)
 
-        return RequestEndpoint(id: EndpointId(origin), rateScope: RateScope(ScopeId(origin), rate)) { reply in
-            refusal(in: reply).flatMap { isThrottling($0) ? .rate(ScopeId(origin)) : nil }
+        return RequestEndpoint(id: EndpointId(RequestEndpoint.origin(of: url)), rateScope: scope) { reply in
+            refusal(in: reply).flatMap { isThrottling($0) ? .rate(scope.id) : nil }
         }
     }
 

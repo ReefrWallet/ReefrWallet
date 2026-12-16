@@ -4,10 +4,83 @@ import Foundation
 import RequestPool
 import RequestPoolTestServer
 import Testing
+import WalletKit
 @testable import ReefrWallet
 
 @Suite(.timeLimit(.minutes(1)))
 struct ProviderEndpointsTests {
+    // MARK: - Servers shared with WalletKit
+
+    enum Caller: CaseIterable {
+        case app, node
+    }
+
+    /// One server that has NFT metadata and is an RPC node, whichever comes first.
+    @Test(arguments: [[Caller.app, .node], [.node, .app]])
+    func metadataAndNodeRequestsToOneServerDontDependOnTheirOrder(order: [Caller]) async throws {
+        // Without Multicall3, balances are asked for in a batch.
+        let server = TestServer { request in
+            switch request.rpcCallCount {
+            case 0: TestReply(body: "{}")
+            case 2...: .rpcResult(#""0x1""#, to: request)
+            default: .rpcError(code: -32_000, message: "execution reverted", to: request)
+            }
+        }
+
+        let url = try await server.start()
+        let channel = RequestPool(storage: .none).channel("test")
+        let client = EthereumRPCClient(endpoint: url, chainId: 1)
+        let owner = try EthereumAddress(string: "0x" + String(repeating: "1", count: 40))
+        let tokens = try ["2", "3"].map { try EthereumAddress(string: "0x" + String(repeating: $0, count: 40)) }
+
+        for caller in order {
+            switch caller {
+            case .app:
+                _ = try await channel.data(URLRequest(url: url), from: ProviderEndpoints.anyHost(url))
+            case .node:
+                let balances = try await channel.run("balances", priority: .balances) {
+                    try await client.erc20Balances(tokens: tokens, owner: owner)
+                }
+
+                #expect(balances.count == 2)
+            }
+        }
+
+        await server.stop()
+    }
+
+    /// The scope of a server is the same for every kind of request, so the first one can't set another rate.
+    @Test(arguments: [
+        "https://arbitrum-sepolia.blockscout.com",
+        "https://arbitrum.blockscout.com",
+        "https://eth-sepolia.blockscout.com",
+        "https://eth.blockscout.com"
+    ])
+    func everyRequestToAKnownBlockscoutKeepsItsRate(string: String) throws {
+        let url = try #require(URL(string: string))
+        let scope = ProviderEndpoints.blockscout(url).rateScope
+
+        #expect(ProviderEndpoints.anyHost(url).rateScope == scope)
+        #expect(scope.policy.limit?.perSecond == 2)
+    }
+
+    @Test(arguments: [[true, false], [false, true]])
+    func aKnownRateHoldsWhicheverRequestComesFirst(order: [Bool]) async throws {
+        let url = try #require(URL(string: "https://eth.blockscout.com"))
+        let channel = RequestPool(storage: .none).channel("test")
+        let started = ContinuousClock.now
+
+        // Nothing is sent: only the scheduler's answer to the endpoints matters.
+        for isBlockscout in order + order {
+            let endpoint = isBlockscout ? ProviderEndpoints.blockscout(url) : ProviderEndpoints.anyHost(url)
+            // swiftlint:disable:next final_class
+            try await channel.perform(on: endpoint, classify: { _ in .lost }, operation: {})
+        }
+
+        // Four requests at 2 a second, the first at once.
+        #expect(started.duration(to: .now) > .milliseconds(1_400))
+    }
+
     // MARK: - CoinGecko
 
     @Test func onlySuccessfulCoinGeckoCallsCountTowardsTheMonth() async throws {
