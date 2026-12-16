@@ -23,13 +23,18 @@ struct CardanoDappProvider: DappProvider {
     private let enabledAccounts = CardanoEnabledAccounts()
     private let makeClient: @Sendable (Account) throws -> CardanoClient
     private let issuedIndices: @Sendable (Account) async -> Set<UInt32>
+    private let signedTransactions = CardanoSignedTransactions()
+    private let transactionService: @Sendable () -> TransactionService
 
-    /// Defaults to the global DI container's client provider and database; tests pass a
+    /// Defaults to the global DI container's client provider, database and transaction service; tests pass a
     /// factory returning a client over a stubbed session.
     init(
         makeClient: (@Sendable (Account) throws -> CardanoClient)? = nil,
-        issuedIndices: (@Sendable (Account) async -> Set<UInt32>)? = nil
+        issuedIndices: (@Sendable (Account) async -> Set<UInt32>)? = nil,
+        transactionService: TransactionService? = nil
     ) {
+        self.transactionService = { transactionService ?? DI.injectOrFail(TransactionService.self) }
+
         self.issuedIndices = issuedIndices ?? { account in
             guard let accountId = account.id else {
                 return []
@@ -308,6 +313,8 @@ private extension CardanoDappProvider {
             )
         }
 
+        await signedTransactions.insert(transaction.bodyHash)
+
         return .string(witnesses.cardanoHex)
     }
 
@@ -325,11 +332,37 @@ private extension CardanoDappProvider {
         try validateNetwork(of: transaction, for: session.descriptor, send: true)
 
         do {
-            return try await .string(session.client.submit(rawTransaction: bytes))
+            return try await .string(submit(bytes, hash: transaction.bodyHash, session: session))
         } catch {
-            let message = "\(error)"
-            throw .txSend(message.localizedCaseInsensitiveContains("rejected") ? .refused : .failure, message)
+            if case .rejected = error {
+                throw .txSend(.refused, "\(error)")
+            }
+
+            throw .txSend(.failure, "\(error)")
         }
+    }
+
+    /// Returns the hash, also if it isn't known whether the transaction was accepted. Only one signed here is added
+    /// to the account's history: a dapp may submit anyone's, which history sync would never settle.
+    func submit(_ bytes: Data, hash: Data, session: Session) async throws(BroadcastError) -> String {
+        guard await signedTransactions.contains(hash) else {
+            do {
+                return try await session.client.submit(rawTransaction: bytes)
+            } catch {
+                guard case let .outcomeUnknown(identifier, _) = error else {
+                    throw error
+                }
+
+                return identifier
+            }
+        }
+
+        let identifier = hash.map { String(format: "%02x", $0) }.joined()
+
+        return try await transactionService().submit(identifier: identifier, account: session.account) {
+            () throws(BroadcastError) in
+            _ = try await session.client.submit(rawTransaction: bytes)
+        }.identifier
     }
 
     /// A transaction that names a network must name this account's.

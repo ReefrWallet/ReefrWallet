@@ -7,9 +7,9 @@ import Testing
 import WalletKit
 @testable import ReefrWallet
 
-private let ledgerRejection = WalletKitError.internalError(
+private let ledgerRejection = BroadcastError.rejected(WalletKitError.internalError(
     message: "Blockfrost rejected tx/submit: {\"status_code\":400,\"message\":\"BadInputsUTxO\"}"
-)
+))
 
 // MARK: - Validation
 

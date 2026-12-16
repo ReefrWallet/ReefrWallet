@@ -1,4 +1,6 @@
 import Foundation
+import RequestPool
+import SwiftData
 import WalletKit
 
 /// Keeps account-relevant token prices fresh. Prices all due tokens, oldest price first, in batched
@@ -8,15 +10,24 @@ actor TokenPriceScheduler {
     /// Retry delay for a token whose last fetch failed, so unpriceable tokens don't drain quotas.
     static let failureRetryInterval: TimeInterval = 10 * 60
     static let idleDelay = Duration.seconds(15)
-    static let maxRateLimitBackoff = Duration.seconds(10 * 60)
-    static let minRateLimitBackoff = Duration.seconds(30)
+    /// How long a token waits for its sources to recover when they don't say: doubles from the first to the second.
+    static let deferralDelays: ClosedRange<TimeInterval> = 30 ... 10 * 60
+    /// A paused server is skipped for now rather than waited for, so it can't hold up other chains.
+    static let pauseLimit = Duration.seconds(5)
     static let refreshInterval: TimeInterval = 5 * 60
     static let tokenSpacing = Duration.seconds(1)
 
+    private struct Deferral {
+        let delay: TimeInterval
+        let until: Date
+    }
+
     private let databaseService: DatabaseService
+    /// Tokens none of whose sources can answer now. They stay due, but leave the batch to others until then.
+    private var deferrals: [PersistentIdentifier: Deferral] = [:]
     private let priceService: TokenPriceService
-    /// Set while sources report rate limiting; doubles per consecutive hit.
-    private var rateLimitBackoff: Duration?
+    /// Refresh intervals of sources whose remaining quota doesn't allow the usual one, and when they were worked out.
+    private var sourceIntervals: (date: Date, values: [String: TimeInterval])?
     private var sleepTask: Task<Void, Never>?
     private var task: Task<Void, Never>?
 
@@ -25,12 +36,8 @@ actor TokenPriceScheduler {
         self.priceService = priceService ?? DI.injectOrFail(TokenPriceService.self)
     }
 
-    /// Ends the current idle wait so due tokens are fetched now. Never shortens a rate-limit backoff.
+    /// Ends the current idle wait so due tokens are fetched now. Never shortens a deferral.
     func refreshNow() {
-        guard rateLimitBackoff == nil else {
-            return
-        }
-
         sleepTask?.cancel()
     }
 
@@ -42,9 +49,7 @@ actor TokenPriceScheduler {
         printDebug("Starting periodic token price updates")
 
         task = Task(priority: .utility) { [weak self] in
-            await RequestLane.$current.withValue(.balances) {
-                await self?.run()
-            }
+            await self?.run()
         }
     }
 
@@ -63,7 +68,9 @@ actor TokenPriceScheduler {
                 now: now,
                 refreshInterval: Self.refreshInterval,
                 failureRetryInterval: Self.failureRetryInterval,
-                limit: Self.batchSize
+                limit: Self.batchSize,
+                sourceIntervals: currentSourceIntervals(now: now),
+                excluding: Set(deferrals.filter { now < $0.value.until }.keys)
             )
         } catch {
             printError("Cannot fetch tokens due for price update: \(error)")
@@ -76,13 +83,18 @@ actor TokenPriceScheduler {
 
         printVerbose("Price update: \(requests.count) tokens due")
 
-        let results = await priceService.resolvedPrices(requests, now: now)
-        var isRateLimited = false
+        let results = await RequestChannel.market.run("prices", priority: .prices, pauseLimit: Self.pauseLimit) {
+            await priceService.resolvedPrices(requests, now: now)
+        }
+
         var updatedTokens: [Token] = []
 
         for (request, result) in zip(requests, results) {
+            let id = request.tokenId
+
             switch result {
             case let .success(price):
+                id.map { deferrals[$0] = nil }
                 var token = request.token
                 token.coinGeckoId = price.coinGeckoId ?? token.coinGeckoId
                 token.priceSourceId = price.sourceId
@@ -90,12 +102,13 @@ actor TokenPriceScheduler {
                 updatedTokens.append(token)
                 printVerbose("\(request.description): \(price.usdPrice) USD from \(price.sourceId)")
             case let .failure(error):
-                // A provider outage says nothing about the token: leave it due and back off.
+                // A provider outage says nothing about the token: leave it due.
                 guard !error.isProviderWide else {
-                    isRateLimited = true
+                    id.map { postpone($0, after: error, now: now) }
                     continue
                 }
 
+                id.map { deferrals[$0] = nil }
                 printVerbose("\(request.description): no price: \(error)")
                 await markFailed(request)
             }
@@ -107,23 +120,41 @@ actor TokenPriceScheduler {
             printError("Cannot save token prices: \(error)")
         }
 
-        guard !isRateLimited else {
-            return nextRateLimitBackoff()
-        }
-
-        rateLimitBackoff = nil
-
         // A full batch suggests more tokens are due.
         return requests.count < Self.batchSize ? Self.idleDelay : Self.tokenSpacing
     }
 }
 
 private extension TokenPriceScheduler {
-    func nextRateLimitBackoff() -> Duration {
-        let backoff = rateLimitBackoff.map { min($0 * 2, Self.maxRateLimitBackoff) } ?? Self.minRateLimitBackoff
-        rateLimitBackoff = backoff
-        printWarning("Price sources rate-limited or failing, pausing price updates for \(backoff)")
-        return backoff
+    func postpone(_ token: PersistentIdentifier, after error: any Error, now: Date) {
+        let delays = Self.deferralDelays
+        let delay = deferrals[token].map { min($0.delay * 2, delays.upperBound) } ?? delays.lowerBound
+        // Asking a paused server again costs nothing, and by then the user may have set another key or node.
+        let latest = now.addingTimeInterval(delays.upperBound)
+        let until = min(error.quotaResumesAt ?? now.addingTimeInterval(delay), latest)
+        deferrals[token] = Deferral(delay: delay, until: until)
+        printVerbose("Price sources rate-limited or failing, asking again at \(until)")
+    }
+
+    func currentSourceIntervals(now: Date) async -> [String: TimeInterval] {
+        if let sourceIntervals, now.timeIntervalSince(sourceIntervals.date) < Self.refreshInterval {
+            return sourceIntervals.values
+        }
+
+        do {
+            let tokens = try await databaseService.fetchTokensDueForPriceUpdate(
+                now: now,
+                refreshInterval: 0,
+                failureRetryInterval: 0,
+                limit: .max
+            )
+
+            let values = await priceService.sourceIntervals(for: tokens, minimum: Self.refreshInterval, now: now)
+            sourceIntervals = (now, values)
+            return values
+        } catch {
+            return [:]
+        }
     }
 
     func run() async {

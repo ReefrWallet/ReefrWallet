@@ -4,6 +4,7 @@
 //  Reefr Wallet
 //
 
+import RequestPool
 import SwiftData
 import WalletKit
 
@@ -13,6 +14,8 @@ import WalletKit
 /// cursors: the descending task must never jump back to a newer head after an
 /// interruption, while the ascending task closes the gap to the live head.
 actor TransactionSyncService {
+    /// Wait before asking again when a server was busy without saying until when.
+    static let busyRetryInterval: TimeInterval = 30
     static let idlePollInterval = Duration.seconds(60)
     static let idlePollSpacing = Duration.seconds(2)
 
@@ -98,21 +101,11 @@ actor TransactionSyncService {
         try await databaseService.clearNonExecutedSuiSubmission(digest: digest, for: account)
     }
 
-    /// Like ``recordBroadcast(identifier:account:)`` for a Sui staking transaction, written only while its
-    /// submission is still pending, so cleanup after a proven non-execution can't be undone by a late send.
+    /// Adds a Sui staking transaction to the history, only while its submission is still pending, so cleanup after
+    /// a proven non-execution can't be undone by a late send.
     func recordPendingSuiBroadcast(digest: String, account: Account) async {
         do {
             try await databaseService.recordSuiBroadcast(digest: digest, for: account)
-        } catch {
-            printError("\(account.name): \(error)")
-        }
-    }
-
-    func recordBroadcast(identifier: String, account: Account) async {
-        let transaction = BlockchainTransaction(identifier: identifier, status: .broadcast)
-
-        do {
-            try await databaseService.saveTransactions([transaction], for: account)
         } catch {
             printError("\(account.name): \(error)")
         }
@@ -137,14 +130,20 @@ private extension TransactionSyncService {
                 return
             }
 
-            async let descending: Void = RequestLane.$current.withValue(.backfill) {
-                try await scanDescending(account: account, client: client)
+            let channel = RequestChannel.account(account)
+
+            async let descending: Void = channel.run("history", priority: .backfill) {
+                try await resumingAfterPauses(of: account) {
+                    try await scanDescending(account: account, client: client)
+                }
             }
 
-            async let ascending: Void = RequestLane.$current.withValue(.polling) {
-                try await client.isSupported(.transactionSubscription)
-                    ? maintainSubscription(account: account, client: client)
-                    : maintainForwardSync(account: account, client: client)
+            async let ascending: Void = channel.run("transactions", priority: .polling) {
+                try await resumingAfterPauses(of: account) {
+                    try await client.isSupported(.transactionSubscription)
+                        ? maintainSubscription(account: account, client: client)
+                        : maintainForwardSync(account: account, client: client)
+                }
             }
 
             _ = try await (descending, ascending)
@@ -152,6 +151,20 @@ private extension TransactionSyncService {
             return
         } catch {
             await recordFailure(error, account: account)
+        }
+    }
+
+    /// Runs `scan` again from its saved position whenever it gave up on a busy or paused server, which would
+    /// otherwise end the account's sync until the next launch.
+    func resumingAfterPauses(of account: Account, _ scan: () async throws -> Void) async throws {
+        while true {
+            do {
+                return try await scan()
+            } catch let error where error.isProviderBusy && !Task.isCancelled {
+                await recordFailure(error, account: account)
+                let resumesAt = error.quotaResumesAt ?? .now.addingTimeInterval(Self.busyRetryInterval)
+                try await Task.sleep(for: .seconds(max(1, resumesAt.timeIntervalSinceNow)))
+            }
         }
     }
 
@@ -318,22 +331,24 @@ private extension TransactionSyncService {
     /// track to establish the first head if needed.
     func catchUpOnce(account: Account, client: any BlockchainClientProtocol) async {
         do {
-            while !Task.isCancelled {
-                let hasHead = try await scanForward(
-                    account: account,
-                    client: client,
-                    through: nil,
-                    rewindsToLatestTransaction: true
-                )
+            try await resumingAfterPauses(of: account) {
+                while !Task.isCancelled {
+                    let hasHead = try await scanForward(
+                        account: account,
+                        client: client,
+                        through: nil,
+                        rewindsToLatestTransaction: true
+                    )
 
-                if hasHead {
-                    // Balances may have changed while the app wasn't running in
-                    // ways no scanned transaction reveals (e.g. an indexer gap).
-                    await enqueueFullRefresh(account: account)
-                    return
+                    if hasHead {
+                        // Balances may have changed while the app wasn't running in
+                        // ways no scanned transaction reveals (e.g. an indexer gap).
+                        await enqueueFullRefresh(account: account)
+                        return
+                    }
+
+                    try await Task.sleep(for: .seconds(1))
                 }
-
-                try await Task.sleep(for: .seconds(1))
             }
         } catch is CancellationError {
             return
@@ -391,7 +406,8 @@ private extension TransactionSyncService {
                         upperBound: head
                     )
                 )
-            } catch let error where state.ascendingCursor != nil && !(error is CancellationError) {
+            } catch let error
+                where state.ascendingCursor != nil && !(error is CancellationError) && !error.isProviderBusy {
                 // A cursor written by another source (or app version) can't be
                 // resumed. `currentHead` hasn't moved, so restart the range.
                 printError("\(account.name): discarding forward cursor: \(error)")
@@ -843,8 +859,10 @@ extension TransactionSyncService {
     /// the account's other tracks.
     func runTokenTransferBackfill(account: Account, client: any BlockchainClientProtocol) async {
         do {
-            if try await backfillTokenTransfers(account: account, client: client) {
-                await enqueueFullRefresh(account: account)
+            try await resumingAfterPauses(of: account) {
+                if try await backfillTokenTransfers(account: account, client: client) {
+                    await enqueueFullRefresh(account: account)
+                }
             }
         } catch is CancellationError {
             return

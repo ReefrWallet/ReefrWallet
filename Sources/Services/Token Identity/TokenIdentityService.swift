@@ -226,7 +226,7 @@ private extension TokenIdentityService {
                 let outcome = TokenSourceOutcome(error: error)
                 recorded.append(TokenSourceResult(outcome: outcome, sourceId: sourceId, token: token))
 
-                if error.isRateLimited {
+                if error.isProviderBusy {
                     isRateLimited = true
                     settled.insert(index)
                 } else {

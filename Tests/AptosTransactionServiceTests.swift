@@ -68,7 +68,7 @@ struct AptosTransactionServiceTests {
         )
 
         let signature = try await transactionService.signTransaction(transaction, account: sender)
-        let hash = try await transactionService.sendTransaction(transaction, signature, account: sender)
+        let hash = try await transactionService.sendTransaction(transaction, signature, account: sender).identifier
         let fee = try #require(try await node.waitForCommit(hash).fee)
 
         try await balancesService.updateBalances(sender)

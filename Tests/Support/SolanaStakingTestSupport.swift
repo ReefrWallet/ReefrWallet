@@ -112,7 +112,6 @@ final class FakeSolanaStakingSource: SolanaStakingSource, @unchecked Sendable {
         var prepareError: (any Error)?
         var read: Result<SolanaStakingRead, any Error> = .success(solanaRead())
         var reconcile: @Sendable (SolanaPendingSubmission) -> SolanaSubmissionUpdate = { .unresolved($0) }
-        var recorded: [String] = []
         var rent: UInt64 = 2_282_880
         var rewards: Result<SolanaStakingRewards?, any Error> = .success(nil)
         var rewardCalls = 0
@@ -158,7 +157,6 @@ final class FakeSolanaStakingSource: SolanaStakingSource, @unchecked Sendable {
 
     var broadcasts: [(unsigned: Data, signature: Data)] { lock.withLock { values.broadcasts } }
     var knownSeen: [[String]] { lock.withLock { values.knownSeen } }
-    var recorded: [String] { lock.withLock { values.recorded } }
     var rewardCalls: Int { lock.withLock { values.rewardCalls } }
 
     func availableBalance(for account: ReefrWallet.Account) async throws -> UInt64 {
@@ -213,10 +211,6 @@ final class FakeSolanaStakingSource: SolanaStakingSource, @unchecked Sendable {
     ) async -> SolanaSubmissionUpdate {
         let handler = lock.withLock { values.reconcile }
         return handler(pending)
-    }
-
-    func recordBroadcast(signature: String, account: ReefrWallet.Account) async {
-        lock.withLock { values.recorded.append(signature) }
     }
 
     func rent(for account: ReefrWallet.Account) async throws -> UInt64 {

@@ -8,6 +8,7 @@
 
 import BigInt
 import Foundation
+import RequestPool
 import WalletKit
 
 // MARK: - TronApprovalService
@@ -43,7 +44,7 @@ final class TronApprovalService: @unchecked Sendable {
     /// Re-reads `account`'s approvals: new `approve` calls since the last scan are merged with
     /// the stored ones, and each is re-checked against its live `allowance`.
     func updateApprovals(_ account: Account) async throws {
-        try await RequestLane.$current.withValue(.approvals) {
+        try await RequestChannel.account(account).run("approvals", priority: .approvals) {
             try await scanApprovals(account)
         }
     }
@@ -124,7 +125,7 @@ final class TronApprovalService: @unchecked Sendable {
         try checkExpiration(transaction)
 
         await onSending()
-        let hash = try await transactionService.sendTransaction(request, signature, account: account)
+        let hash = try await transactionService.sendTransaction(request, signature, account: account).identifier
         try await waitForSuccess(hash, client: client)
         try await databaseService.deleteApproval(id: prepared.approval.id)
     }
@@ -330,7 +331,7 @@ private extension TronApprovalService {
                 return
             }
 
-            try await _Concurrency.Task.sleep(for: Self.receiptPollInterval)
+            try await Task.sleep(for: Self.receiptPollInterval)
         }
 
         throw TronApprovalError.api("Revoke transaction \(hash) not confirmed yet")

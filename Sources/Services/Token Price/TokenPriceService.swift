@@ -1,3 +1,4 @@
+import Foundation
 import SwiftData
 import WalletKit
 
@@ -48,94 +49,114 @@ final class TokenPriceService: @unchecked Sendable {
         try await resolvedPrices([TokenPriceRequest(rpcURL: rpcURL, token: token)])[0].get()
     }
 
-    /// Like ``resolvedPrice(_:rpcURL:)`` for many tokens at once. Tokens that reach CoinGecko are
-    /// priced together in a few requests; results align with `requests`. Each source's outcome is
-    /// recorded per token, and a source that couldn't serve a token is skipped for a week (`now`
-    /// dates both).
+    /// Like ``resolvedPrice(_:rpcURL:)`` for many tokens at once. Chains are priced concurrently, and tokens that
+    /// reach CoinGecko together in a few requests; results align with `requests`. Each source's outcome is recorded
+    /// per token, and a source that couldn't serve a token is skipped for a week (`now` dates both).
     func resolvedPrices(
         _ requests: [TokenPriceRequest],
         now: Date = .now
     ) async -> [Result<ResolvedTokenPrice, any Swift.Error>] {
-        var pass = await Pass(statuses: statuses(for: requests))
-        var results = [Result<ResolvedTokenPrice, any Swift.Error>?](repeating: nil, count: requests.count)
+        let statuses = await statuses(for: requests)
+        var first: [Candidates] = []
         // Tokens waiting for CoinGecko, with the sources to try if it has no price.
-        var deferred: [Int: [any PriceSource]] = [:]
+        var last: [Candidates] = []
+        var passes: [Blockchain?: Pass] = [:]
 
         for (index, request) in requests.enumerated() {
-            let ordered = orderedSources(for: request.token, statuses: pass.statuses[index], now: now)
+            let ordered = orderedSources(for: request.token, statuses: statuses[index], now: now)
+            let coinGeckoIndex = ordered.firstIndex { $0 is CoinGeckoPriceSource }
+            let sources = Array(ordered[..<(coinGeckoIndex ?? ordered.endIndex)])
+            first.append(Candidates(index: index, request: request, sources: sources))
 
-            if let coinGeckoIndex = ordered.firstIndex(where: { $0 is CoinGeckoPriceSource }) {
-                deferred[index] = Array(ordered[(coinGeckoIndex + 1)...])
-                results[index] = await price(request, index: index, from: ordered[..<coinGeckoIndex], pass: &pass)
-            } else {
-                results[index] = await price(request, index: index, from: ordered[...], pass: &pass)
+            if let coinGeckoIndex {
+                let sources = Array(ordered[(coinGeckoIndex + 1)...])
+                last.append(Candidates(index: index, request: request, sources: sources))
             }
         }
 
-        let coinGecko = routes.universal.lazy.compactMap { $0 as? CoinGeckoPriceSource }.first
-        let pending = deferred.keys.sorted().filter { results[$0] == nil }
+        await price(first, in: &passes)
+        last.removeAll { passes[$0.request.token.blockchain]?.prices[$0.index] != nil }
 
-        if let coinGecko, !pending.isEmpty {
-            let prices = await coinGecko.resolvedPrices(pending.map { requests[$0].token })
-
-            for (index, price) in zip(pending, prices) {
-                switch price {
-                case let .success(.some(price)):
-                    printVerbose("\(requests[index].token.symbol): CoinGeckoPriceSource -> \(price.usdPrice)")
-                    pass.record(.success(externalId: price.coinGeckoId), source: coinGecko, request: requests[index])
-                    results[index] = .success(ResolvedTokenPrice(
-                        coinGeckoId: price.coinGeckoId,
-                        sourceId: coinGecko.id,
-                        usdPrice: price.usdPrice
-                    ))
-                case .success(.none):
-                    printVerbose("\(requests[index].token.symbol): CoinGeckoPriceSource -> unsupported/no price")
-                case let .failure(error):
-                    printVerbose("\(requests[index].token.symbol): CoinGeckoPriceSource failed: \(error)")
-                    pass.fail(error, source: coinGecko, index: index, request: requests[index])
-                }
-            }
+        if let coinGecko, !last.isEmpty {
+            await price(last, from: coinGecko, in: &passes)
+            last.removeAll { passes[$0.request.token.blockchain]?.prices[$0.index] != nil }
+            await price(last, in: &passes)
         }
 
-        for index in pending where results[index] == nil {
-            results[index] = await price(
-                requests[index],
-                index: index,
-                from: (deferred[index] ?? [])[...],
-                pass: &pass
-            )
+        await save(passes.values.flatMap(\.outcomes), at: now)
+
+        return requests.enumerated().map { index, request in
+            let pass = passes[request.token.blockchain]
+            return pass?.prices[index].map { .success($0) }
+                ?? .failure(pass?.errors[index] ?? WalletKitError.unsupportedFeature)
+        }
+    }
+
+    /// Refresh intervals, by source id, of the sources whose remaining quota doesn't allow `minimum` for `requests`,
+    /// all the tokens kept up to date.
+    func sourceIntervals(
+        for requests: [TokenPriceRequest],
+        minimum: TimeInterval,
+        now: Date
+    ) async -> [String: TimeInterval] {
+        guard let coinGecko, let usage = await coinGecko.usage() else {
+            return [:]
         }
 
-        await save(pass.results, at: now)
+        // Tokens without a price yet may need it too.
+        let tokens = requests.map(\.token).filter { [nil, coinGecko.id].contains($0.priceSourceId) }
+        let interval = CoinGeckoPriceSource.refreshInterval(
+            calls: coinGecko.requestCount(for: tokens),
+            remaining: usage.credits - usage.used,
+            renewal: usage.renewsAt,
+            now: now
+        )
 
-        return results.enumerated().map { index, result in
-            result ?? .failure(pass.errors[index] ?? WalletKitError.unsupportedFeature)
-        }
+        return interval > minimum ? [coinGecko.id: interval] : [:]
     }
 }
 
 private extension TokenPriceService {
-    /// One resolution pass: the statuses it started from, and what it learned.
+    /// Sources still to try for one token.
+    struct Candidates {
+        /// The token's place among the requests.
+        let index: Int
+        let request: TokenPriceRequest
+        let sources: [any PriceSource]
+    }
+
+    /// What was learned about one chain's tokens, by index.
     struct Pass {
-        /// The most telling error per request: provider-wide failures, then other transient errors, then misses.
+        /// The most telling error per request: provider-wide failures, the one ending first if known, then other
+        /// transient errors, then misses.
         var errors: [Int: any Swift.Error] = [:]
-        var results: [TokenSourceResult] = []
-        let statuses: [[TokenSourceStatus]]
+        /// Failures of whole sources by id. Other tokens of the chain get them without another request.
+        var halted: [String: any Swift.Error] = [:]
+        var outcomes: [TokenSourceResult] = []
+        var prices: [Int: ResolvedTokenPrice] = [:]
 
-        init(statuses: [[TokenSourceStatus]]) {
-            self.statuses = statuses
-        }
+        mutating func fail(_ error: any Swift.Error, source: any PriceSource, candidates: Candidates) {
+            record(TokenSourceOutcome(error: error), source: source, request: candidates.request)
 
-        mutating func fail(_ error: any Swift.Error, source: any PriceSource, index: Int, request: TokenPriceRequest) {
-            record(TokenSourceOutcome(error: error), source: source, request: request)
+            if error.isProviderWide {
+                halted[source.id] = error
+            }
 
-            if Self.rank(error) >= errors[index].map(Self.rank) ?? 0 {
-                errors[index] = error
+            guard let known = errors[candidates.index] else {
+                errors[candidates.index] = error
+                return
+            }
+
+            let (rank, knownRank) = (Self.rank(error), Self.rank(known))
+            let endsFirst = error.quotaResumesAt ?? .now < known.quotaResumesAt ?? .now
+
+            if rank > knownRank || rank == knownRank && (!error.isProviderWide || endsFirst) {
+                errors[candidates.index] = error
             }
         }
 
         mutating func record(_ outcome: TokenSourceOutcome, source: any PriceSource, request: TokenPriceRequest) {
-            results.append(TokenSourceResult(outcome: outcome, sourceId: source.id, token: request.token))
+            outcomes.append(TokenSourceResult(outcome: outcome, sourceId: source.id, token: request.token))
         }
 
         private static func rank(_ error: any Swift.Error) -> Int {
@@ -149,6 +170,10 @@ private extension TokenPriceService {
         }
     }
 
+    var coinGecko: CoinGeckoPriceSource? {
+        routes.universal.lazy.compactMap { $0 as? CoinGeckoPriceSource }.first
+    }
+
     func orderedSources(for token: Token, statuses: [TokenSourceStatus], now: Date) -> [any PriceSource] {
         let sources = routes.sources(for: token.blockchain).filter { source in
             !statuses.contains { $0.sourceId == source.id && $0.isSkipped(at: now) }
@@ -157,33 +182,95 @@ private extension TokenPriceService {
         return sources.filter { $0.id == token.priceSourceId } + sources.filter { $0.id != token.priceSourceId }
     }
 
-    /// The first non-`nil` price among `candidates`, remembering each source's outcome.
-    func price(
-        _ request: TokenPriceRequest,
-        index: Int,
-        from candidates: ArraySlice<any PriceSource>,
-        pass: inout Pass
-    ) async -> Result<ResolvedTokenPrice, any Swift.Error>? {
-        let token = request.token
+    /// Prices every chain's tokens from their own sources, chains side by side and a chain's tokens in turn.
+    func price(_ candidates: [Candidates], in passes: inout [Blockchain?: Pass]) async {
+        let chains = Dictionary(grouping: candidates) { $0.request.token.blockchain }
 
-        for source in candidates {
+        await withTaskGroup(of: (Blockchain?, Pass).self) { group in
+            for (blockchain, candidates) in chains {
+                let pass = passes[blockchain] ?? Pass()
+
+                group.addTask { [self] in
+                    var pass = pass
+
+                    for token in candidates {
+                        await price(token, pass: &pass)
+                    }
+
+                    return (blockchain, pass)
+                }
+            }
+
+            for await (blockchain, pass) in group {
+                passes[blockchain] = pass
+            }
+        }
+    }
+
+    /// Takes the first non-`nil` price, remembering each source's outcome.
+    func price(_ candidates: Candidates, pass: inout Pass) async {
+        let token = candidates.request.token
+
+        for source in candidates.sources {
             let name = String(describing: type(of: source))
 
+            if let error = pass.halted[source.id] {
+                pass.fail(error, source: source, candidates: candidates)
+                continue
+            }
+
             do {
-                if let usdPrice = try await source.usdPrice(token, rpcURL: request.rpcURL) {
+                if let usdPrice = try await source.usdPrice(token, rpcURL: candidates.request.rpcURL) {
                     printVerbose("\(token.symbol): \(name) -> \(usdPrice)")
-                    pass.record(.success(externalId: nil), source: source, request: request)
-                    return .success(ResolvedTokenPrice(coinGeckoId: nil, sourceId: source.id, usdPrice: usdPrice))
+                    pass.record(.success(externalId: nil), source: source, request: candidates.request)
+                    pass.prices[candidates.index] = ResolvedTokenPrice(
+                        coinGeckoId: nil,
+                        sourceId: source.id,
+                        usdPrice: usdPrice
+                    )
+
+                    return
                 }
 
                 printVerbose("\(token.symbol): \(name) -> unsupported/no price")
             } catch {
                 printVerbose("\(token.symbol): \(name) failed: \(error)")
-                pass.fail(error, source: source, index: index, request: request)
+                pass.fail(error, source: source, candidates: candidates)
             }
         }
+    }
 
-        return nil
+    /// Asks CoinGecko about all `candidates` together.
+    func price(
+        _ candidates: [Candidates],
+        from coinGecko: CoinGeckoPriceSource,
+        in passes: inout [Blockchain?: Pass]
+    ) async {
+        let prices = await coinGecko.resolvedPrices(candidates.map(\.request.token))
+
+        for (token, price) in zip(candidates, prices) {
+            let symbol = token.request.token.symbol
+            var pass = passes[token.request.token.blockchain] ?? Pass()
+
+            switch price {
+            case let .success(.some(price)):
+                printVerbose("\(symbol): CoinGeckoPriceSource -> \(price.usdPrice)")
+                pass.record(.success(externalId: price.coinGeckoId), source: coinGecko, request: token.request)
+                pass.prices[token.index] = ResolvedTokenPrice(
+                    coinGeckoId: price.coinGeckoId,
+                    sourceId: coinGecko.id,
+                    usdPrice: price.usdPrice
+                )
+
+            case .success(.none):
+                printVerbose("\(symbol): CoinGeckoPriceSource -> unsupported/no price")
+            case let .failure(error):
+                printVerbose("\(symbol): CoinGeckoPriceSource failed: \(error)")
+                pass.fail(error, source: coinGecko, candidates: token)
+            }
+
+            passes[token.request.token.blockchain] = pass
+        }
     }
 
     func save(_ results: [TokenSourceResult], at date: Date) async {

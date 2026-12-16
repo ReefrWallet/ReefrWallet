@@ -471,10 +471,20 @@ private extension SuiDappProvider {
 
         do {
             let client = try clientProvider.suiClient(for: result.account)
-            let (digest, effects) = try await client.executeTransactionWithEffects(
-                transactionData: result.bytes,
-                signature: result.signature
-            )
+            let digest = try client.identifier(transaction: result.bytes, signature: result.signature)
+            var effects: Data?
+
+            _ = try await transactionService.submit(identifier: digest, account: result.account) {
+                () throws(BroadcastError) in
+                effects = try await client.executeTransactionWithEffects(
+                    transactionData: result.bytes,
+                    signature: result.signature
+                ).effects
+            }
+
+            guard let effects else {
+                throw TransactionOutcomeUnknownError()
+            }
 
             return .object([
                 "bytes": .string(result.bytesBase64),
@@ -486,4 +496,4 @@ private extension SuiDappProvider {
             throw .internalError("\(error)")
         }
     }
-}
+} // swiftlint:disable:this file_length

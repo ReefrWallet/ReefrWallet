@@ -542,8 +542,9 @@ private extension EthereumDappProvider {
         try await authorize?()
         let signature = try await transactionService.signTransaction(txBytes, account: account)
         Logger.verbose("Eth broadcast: signed, sending")
-        let hash = try await transactionService.sendTransaction(txBytes, signature, account: account)
-        return .string(hash)
+        // With an unknown outcome too: the dapp looks the hash up, as it does for any pending transaction.
+        let sent = try await transactionService.sendTransaction(txBytes, signature, account: account)
+        return .string(sent.identifier)
     }
 }
 

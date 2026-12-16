@@ -1,3 +1,4 @@
+import RequestPool
 import SwiftData
 import WalletKit
 
@@ -59,6 +60,7 @@ final class KeyStoreService {
 
         let accounts = try await databaseService.fetchAccounts(keyStoreId: keyStoreId)
         try await databaseService.deleteKeyStore(id: keyStoreId)
+        RequestChannel.removeAccounts(accounts)
         await accountService.disconnectDapps(from: accounts)
     }
 

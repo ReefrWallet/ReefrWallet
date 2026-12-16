@@ -8,6 +8,7 @@
 
 import BigInt
 import Foundation
+import RequestPool
 import SwiftData
 import WalletKit
 
@@ -55,6 +56,7 @@ struct CardanoNodeStakingSource: CardanoStakingSource {
     func broadcast(_ prepared: CardanoPreparedStaking, signed: Data, account: Account) async throws -> String {
         try await DI.injectOrFail(TransactionService.self)
             .sendTransaction(prepared.envelope(), signed, account: account)
+            .identifier
     }
 
     func drep(_ id: String, account: Account) async throws -> CardanoDRepInfo? {
@@ -319,7 +321,7 @@ private extension CardanoStakingPositionLoader {
         }
 
         reconciling[accountId] = Task {
-            await RequestLane.$current.withValue(.balances) {
+            await RequestChannel.account(account).run("staking submissions", priority: .confirmation) {
                 await reconcileAll(account, accountId: accountId)
             }
 

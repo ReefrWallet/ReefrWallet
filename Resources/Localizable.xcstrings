@@ -8745,6 +8745,30 @@
         }
       }
     },
+    "transfer.outcomeUnknownMessage" : {
+      "comment" : "TransferView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The network didn’t say whether it accepted this transaction, and it may still go through. Don’t send it again: it stays in your history until its result is known."
+          }
+        }
+      }
+    },
+    "transfer.outcomeUnknownTitle" : {
+      "comment" : "TransferView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Result Not Known Yet"
+          }
+        }
+      }
+    },
     "transfer.preparingTransaction" : {
       "comment" : "TransferView",
       "extractionState" : "manual",

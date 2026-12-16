@@ -206,7 +206,7 @@ final class SolanaStakingService: @unchecked Sendable {
     /// Sends exactly what was signed, having first recorded it so its outcome survives a crash.
     ///
     /// - Throws: ``SolanaStakingError/expiredBeforeSending`` if it took too long to sign: nothing
-    ///   was sent and it needs a new signature. A node's rejection means it wasn't submitted.
+    ///   was sent and it needs a new signature. A definite rejection means it wasn't submitted.
     ///   Any other send failure may still have landed, so it's followed like a success.
     func submit(
         _ prepared: SolanaPreparedStaking,
@@ -236,15 +236,11 @@ final class SolanaStakingService: @unchecked Sendable {
 
         do {
             _ = try await source.broadcast(prepared, signature: signature, account: account)
-        } catch let error as BlockchainClientError {
-            if case .rpcError = error {
-                try await positionLoader.removePending(signature: identifier, accountId: accountId)
-                throw error
-            }
-
-            await source.recordBroadcast(signature: identifier, account: account)
+        } catch let error as BroadcastError where !error.isOutcomeUnknown {
+            try await positionLoader.removePending(signature: identifier, accountId: accountId)
+            throw error.underlying
         } catch {
-            await source.recordBroadcast(signature: identifier, account: account)
+            printError("\(account.name): outcome of \(identifier) unknown: \(error)")
         }
 
         return await follow(identifier, account: account, accountId: accountId)

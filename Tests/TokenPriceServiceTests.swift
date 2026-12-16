@@ -1,5 +1,5 @@
 import Foundation
-import Moya
+import RequestPool
 import Testing
 import WalletKit
 @testable import ReefrWallet
@@ -48,7 +48,7 @@ struct TokenPriceServiceTests {
     }
 
     @Test func aProviderOutageIsNotHiddenByALaterOrdinaryFailure() async {
-        let outage = MoyaError.statusCode(Response(statusCode: 503, data: Data()))
+        let outage = TransportError.status(.stub(503))
         let node = BlockchainClientError.serverError(status: 503)
 
         for first in [outage as any Swift.Error, node] {
@@ -103,20 +103,19 @@ struct TokenPriceServiceTests {
     }
 
     @Test func coinGeckoQuotesEverySupportedMainnetNativeAsset() async throws {
-        let source = CoinGeckoPriceSource(apiKey: "demo-key", baseURL: testAPIURL, provider: coinGeckoProvider())
-
-        for blockchain in Blockchain.allMainnets {
-            guard !blockchain.isCustomEVM else {
-                continue
-            }
-
-            let token = Token(address: nil, blockchain: blockchain, tokenInfo: blockchain.nativeToken)
-            #expect(try await source.usdPrice(token, rpcURL: testRPCURL) == 1)
+        let tokens = Blockchain.allMainnets.filter { !$0.isCustomEVM }.map {
+            Token(address: nil, blockchain: $0, tokenInfo: $0.nativeToken)
         }
+
+        let results = await withOwnRequestPool {
+            await CoinGeckoStubURLProtocol.make().source().resolvedPrices(tokens)
+        }
+
+        #expect(try results.map { try $0.get()?.usdPrice } == tokens.map { _ in 1 })
     }
 
     @Test func coinGeckoUsesTheContractPriceEndpointForTokens() async throws {
-        let source = CoinGeckoPriceSource(apiKey: "demo-key", baseURL: testAPIURL, provider: coinGeckoProvider())
+        let stub = CoinGeckoStubURLProtocol.make()
         let address = "0xABC def"
         let token = Token(
             address: address,
@@ -132,25 +131,15 @@ struct TokenPriceServiceTests {
             usdPrice: nil
         )
 
-        #expect(try await source.usdPrice(token, rpcURL: testRPCURL) == 1)
-        let target = CoinGeckoAPI.tokenPrice(
-            addresses: [address],
-            apiKey: "demo-key",
-            baseURL: testAPIURL,
-            platform: "ethereum"
-        )
-        #expect(target.path == "simple/token_price/ethereum")
-        #expect(target.headers?["x-cg-demo-api-key"] == "demo-key")
+        let price = try await withOwnRequestPool { try await stub.source().usdPrice(token, rpcURL: testRPCURL) }
+
+        #expect(price == 1)
+        #expect(stub.paths == ["simple/token_price/ethereum"])
+        #expect(stub.requests.first?.value(forHTTPHeaderField: "x-cg-demo-api-key") == "demo-key")
     }
 
     @Test func coinGeckoBatchesAssetsIntoOneRequestPerPlatform() async throws {
-        let requestCount = RequestCounter()
-
-        let source = CoinGeckoPriceSource(
-            apiKey: "demo-key",
-            baseURL: testAPIURL,
-            provider: coinGeckoProvider { requestCount.increment() }
-        )
+        let stub = CoinGeckoStubURLProtocol.make()
 
         func erc20(_ address: String) -> Token {
             Token(
@@ -180,15 +169,14 @@ struct TokenPriceServiceTests {
             erc20("0xC")
         ]
 
-        let results = await source.resolvedPrices(tokens)
+        let results = await withOwnRequestPool { await stub.source().resolvedPrices(tokens) }
 
         #expect(try results.map { try $0.get()?.usdPrice } == Array(repeating: 1, count: tokens.count))
-        #expect(requestCount.value == 2)
+        #expect(stub.requests.count == 2)
+        #expect(stub.source().requestCount(for: tokens) == 2)
     }
 
     @Test func coinGeckoQuotesTokensOnEverySupportedMainnet() async throws {
-        let source = CoinGeckoPriceSource(apiKey: "demo-key", baseURL: testAPIURL, provider: coinGeckoProvider())
-
         for blockchain in Blockchain.allMainnets {
             guard blockchain != .bitcoin(.mainnet), !blockchain.isCustomEVM else {
                 continue
@@ -207,38 +195,33 @@ struct TokenPriceServiceTests {
                 symbol: "TOK",
                 usdPrice: nil
             )
-            #expect(try await source.usdPrice(token, rpcURL: testRPCURL) == 1)
+
+            // Its own server each: one request per platform would otherwise wait for CoinGecko's rate.
+            let source = CoinGeckoStubURLProtocol.make().source()
+            let price = try await withOwnRequestPool { try await source.usdPrice(token, rpcURL: testRPCURL) }
+            #expect(price == 1)
         }
     }
 
     @Test func coinGeckoSkipsTestnetsAndUnlistedAssets() async throws {
-        let source = CoinGeckoPriceSource(apiKey: "demo-key", baseURL: testAPIURL, provider: coinGeckoProvider())
+        let source = CoinGeckoStubURLProtocol.make().source()
         let testnetToken = Token(address: nil, blockchain: .solana(.devnet), tokenInfo: .solana)
 
         #expect(try await source.usdPrice(testnetToken, rpcURL: testRPCURL) == nil)
         let mainnetToken = Token(address: nil, blockchain: .bitcoin(.mainnet), tokenInfo: .bitcoin)
-        let unlistedSource = CoinGeckoPriceSource(
-            apiKey: "demo-key",
-            baseURL: testAPIURL,
-            provider: coinGeckoProvider(response: Data(#"{}"#.utf8))
-        )
+        let unlistedSource = CoinGeckoStubURLProtocol.make { _ in false }.source()
 
         await #expect(throws: NoQuote.self) {
-            _ = try await unlistedSource.usdPrice(mainnetToken, rpcURL: testRPCURL)
+            try await withOwnRequestPool { try await unlistedSource.usdPrice(mainnetToken, rpcURL: testRPCURL) }
         }
     }
 
     @Test func coinGeckoRejectsInvalidPrices() async {
-        let source = CoinGeckoPriceSource(
-            apiKey: "demo-key",
-            baseURL: testAPIURL,
-            provider: coinGeckoProvider(response: Data(#"{"bitcoin":{"usd":0}}"#.utf8))
-        )
-
+        let source = CoinGeckoStubURLProtocol.make(response: #"{"bitcoin":{"usd":0}}"#).source()
         let token = Token(address: nil, blockchain: .bitcoin(.mainnet), tokenInfo: .bitcoin)
 
         await #expect(throws: ReefrError.self) {
-            _ = try await source.usdPrice(token, rpcURL: testRPCURL)
+            try await withOwnRequestPool { try await source.usdPrice(token, rpcURL: testRPCURL) }
         }
     }
 }
@@ -274,46 +257,3 @@ private let testToken = Token(
 )
 
 private let testRPCURL = Blockchain.sui(.testnet).rpcURL
-private let testAPIURL = URL(string: "https://api.example/api/v3")!
-
-private func coinGeckoProvider(
-    response: Data? = nil,
-    onRequest: @escaping @Sendable () -> Void = {}
-) -> MoyaProvider<CoinGeckoAPI> {
-    MoyaProvider(
-        endpointClosure: { target in
-            onRequest()
-
-            let keys: [String] = switch target {
-            case let .nativePrice(_, _, coinGeckoIds):
-                coinGeckoIds
-            case let .tokenPrice(addresses, _, _, _):
-                addresses
-            }
-
-            let body = "{" + keys.map { "\"\($0)\":{\"usd\":1}" }.joined(separator: ",") + "}"
-
-            return Endpoint(
-                url: target.baseURL.appending(path: target.path).absoluteString,
-                sampleResponseClosure: { .networkResponse(200, response ?? Data(body.utf8)) },
-                method: target.method,
-                task: target.task,
-                httpHeaderFields: target.headers
-            )
-        },
-        stubClosure: MoyaProvider.immediatelyStub
-    )
-}
-
-private final class RequestCounter: @unchecked Sendable {
-    private let lock = NSLock()
-    private var count = 0
-
-    var value: Int {
-        lock.withLock { count }
-    }
-
-    func increment() {
-        lock.withLock { count += 1 }
-    }
-}

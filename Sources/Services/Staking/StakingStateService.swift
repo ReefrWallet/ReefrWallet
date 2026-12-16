@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import RequestPool
 import SwiftData
 import WalletKit
 
@@ -74,7 +75,7 @@ actor StakingStateService: StakingRefreshing {
         }
 
         let task = Task {
-            try await RequestLane.$current.withValue(.balances) {
+            try await RequestChannel.account(account).run("staking", priority: .balances) {
                 try await loader.load(account, accountId: accountId)
             }
         }

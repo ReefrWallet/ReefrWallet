@@ -1,3 +1,4 @@
+import RequestPool
 import SwiftData
 import SwiftUI
 import WalletKit
@@ -46,7 +47,7 @@ actor BalancesService {
     /// The two are independent: the position is read even if a balance request fails,
     /// and a failed position read is only logged, so the balance error is the one thrown.
     func updateBalances(_ account: Account, includeStaking: Bool = true) async throws {
-        try await RequestLane.$current.withValue(.balances) {
+        try await RequestChannel.account(account).run("balances", priority: .balances) {
             try await refreshBalances(account, includeStaking: includeStaking)
         }
     }
@@ -187,8 +188,7 @@ private extension BalancesService {
     }
 
     /// Hands the queue off to a flush that a later ``scheduleFlush()`` can't
-    /// cancel. Cancelling a running flush used to abort its requests
-    /// (`AFError.explicitlyCancelled`) after the queue had already been
+    /// cancel. Cancelling a running flush used to abort its requests after the queue had already been
     /// cleared, silently dropping those updates.
     ///
     /// Flushes run one at a time: a new one waits for the previous to finish
@@ -204,9 +204,7 @@ private extension BalancesService {
         let previous = activeFlush
         activeFlush = Task { [weak self] in
             await previous?.value
-            await RequestLane.$current.withValue(.balances) {
-                await self?.flushQueue()
-            }
+            await self?.flushQueue()
         }
     }
 
@@ -239,7 +237,9 @@ private extension BalancesService {
             }
 
             do {
-                try await flushTokenUpdates(account: account, tokenAddresses: keys.map(\.tokenAddress))
+                try await RequestChannel.account(account).run("balances", priority: .balances) {
+                    try await flushTokenUpdates(account: account, tokenAddresses: keys.map(\.tokenAddress))
+                }
             } catch {
                 printError("\(account.name): \(error)")
                 keys.forEach { failedTokenUpdates[$0] = account }

@@ -67,10 +67,43 @@ final class TonSendService: @unchecked Sendable {
     ///
     /// A definite rejection is thrown and nothing is kept. After an ambiguous failure the placeholder stays and
     /// the hash is returned: ``reconcile(account:)`` settles it later.
-    func send(_ txRequest: Data, signature: Data, account: Account) async throws -> String {
+    func send(_ txRequest: Data, signature: Data, account: Account) async throws(BroadcastError) -> SentTransaction {
         await lock.acquire()
         defer { Task { await lock.release() } }
 
+        let client: TonClient
+        let pending: TonPendingSend
+
+        do {
+            (client, pending) = try await prepare(txRequest, signature: signature, account: account)
+        } catch {
+            throw .notSent(error)
+        }
+
+        do {
+            try await client.submit(pending)
+            return SentTransaction(identifier: pending.normalizedHash)
+        } catch {
+            guard !error.isOutcomeUnknown else {
+                printError("TON submit outcome unknown, will reconcile: \(error)")
+                return SentTransaction(identifier: pending.normalizedHash, isOutcomeUnknown: true)
+            }
+
+            _ = try? await databaseService.removeBroadcastPlaceholder(
+                identifier: pending.normalizedHash,
+                for: account
+            )
+
+            throw error
+        }
+    }
+
+    /// Checks that nothing else uses the request's `seqno` and stores the message. Call with the lock held.
+    private func prepare(
+        _ txRequest: Data,
+        signature: Data,
+        account: Account
+    ) async throws -> (TonClient, TonPendingSend) {
         let envelope = try JSONDecoder().decode(TonUnsignedTransaction.self, from: txRequest)
         let pending = try envelope.pendingSend(signature: signature)
         let client = try client(for: account)
@@ -84,22 +117,7 @@ final class TonSendService: @unchecked Sendable {
 
         try await databaseService.saveTransactions([placeholder(for: envelope, pending: pending)], for: account)
 
-        do {
-            try await client.submit(pending)
-        } catch {
-            guard TonClient.isAmbiguous(error) else {
-                _ = try? await databaseService.removeBroadcastPlaceholder(
-                    identifier: pending.normalizedHash,
-                    for: account
-                )
-
-                throw error
-            }
-
-            printError("TON submit outcome unknown, will reconcile: \(error)")
-        }
-
-        return pending.normalizedHash
+        return (client, pending)
     }
 
     /// Settles stored sends: resends current ones, drops those that can no longer be processed.

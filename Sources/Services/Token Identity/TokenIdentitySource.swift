@@ -28,7 +28,8 @@ struct TokenMetadata {
     let imageURL: URL?
 }
 
-/// Backs off after rate limiting: 30 s, doubling to 10 min, reset by a success.
+/// Backs off after rate limiting: until the quota renews if known, else for 30 s, doubling to 10 min. A success
+/// resets it.
 struct RateLimitBackoff {
     static let maxDelay: TimeInterval = 10 * 60
     static let minDelay: TimeInterval = 30
@@ -40,10 +41,10 @@ struct RateLimitBackoff {
         resumesAt.map { now < $0 } ?? false
     }
 
-    mutating func recordRateLimit(at now: Date) {
+    mutating func recordRateLimit(at now: Date, until date: Date? = nil) {
         let next = delay.map { min($0 * 2, Self.maxDelay) } ?? Self.minDelay
         delay = next
-        resumesAt = now.addingTimeInterval(next)
+        resumesAt = date ?? now.addingTimeInterval(next)
     }
 
     mutating func recordSuccess() {

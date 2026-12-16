@@ -1,5 +1,5 @@
-import Alamofire
 import Foundation
+import RequestPool
 import Testing
 import WalletKit
 @testable import ReefrWallet
@@ -17,7 +17,7 @@ struct TokenSourceStatusTests {
             BlockchainClientError.transportError(reason: "offline"),
             BlockchainClientError.invalidResponse(reason: "unexpected HTTP status 500"),
             BlockchainClientError.rpcError(code: -32_005, message: "limit exceeded"),
-            AFError.responseValidationFailed(reason: .unacceptableStatusCode(code: 429)),
+            TransportError.throttled(),
             ChainlinkPriceSource.StaleAnswer(age: 1, heartbeat: 1)
         ]
 
@@ -131,7 +131,7 @@ struct TokenSourceStatusTests {
 
         let service = TokenPriceService(databaseService: fixture.databaseService, sources: [
             ScriptedSource(id: "limited") { _ in
-                throw AFError.responseValidationFailed(reason: .unacceptableStatusCode(code: 429))
+                throw TransportError.throttled()
             },
             ScriptedSource(id: "missing") { _ in throw TokenNotListed() }
         ])

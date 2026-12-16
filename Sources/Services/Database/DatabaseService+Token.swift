@@ -168,11 +168,18 @@ extension DatabaseService {
     /// Returns account-relevant tokens whose price is due, oldest (or never fetched) first: native
     /// tokens of chains with accounts, plus tokens some account holds. A token whose last fetch
     /// failed is due after `failureRetryInterval` instead of `refreshInterval`.
+    ///
+    /// - Parameters:
+    ///   - sourceIntervals: Longer refresh intervals by source id. The longest also applies to failed tokens, which
+    ///     every source was asked about.
+    ///   - excluded: Tokens to leave out, so they don't take places within `limit`.
     func fetchTokensDueForPriceUpdate(
         now: Date,
         refreshInterval: TimeInterval,
         failureRetryInterval: TimeInterval,
-        limit: Int
+        limit: Int,
+        sourceIntervals: [String: TimeInterval] = [:],
+        excluding excluded: Set<PersistentIdentifier> = []
     ) throws -> [TokenPriceRequest] {
         let accounts = try modelContext.fetch(FetchDescriptor<AccountModel>())
         let accountBlockchains = Set(accounts.map(\.blockchain.serialized))
@@ -191,7 +198,8 @@ extension DatabaseService {
 
         return try modelContext.fetch(FetchDescriptor<TokenModel>())
             .filter { token in
-                guard let serialized = token.blockchain?.serialized,
+                guard !excluded.contains(token.persistentModelID),
+                      let serialized = token.blockchain?.serialized,
                       accountBlockchains.contains(serialized) else {
                     return false
                 }
@@ -208,7 +216,10 @@ extension DatabaseService {
                     return true
                 }
 
-                let interval = token.hasPriceFetchError ? failureRetryInterval : refreshInterval
+                let interval = token.hasPriceFetchError
+                    ? max(failureRetryInterval, sourceIntervals.values.max() ?? 0)
+                    : max(refreshInterval, token.priceSourceId.flatMap { sourceIntervals[$0] } ?? 0)
+
                 return now.timeIntervalSince(priceUpdatedAt) >= interval
             }
             .sorted { ($0.priceUpdatedAt ?? .distantPast) < ($1.priceUpdatedAt ?? .distantPast) }
@@ -222,7 +233,8 @@ extension DatabaseService {
 
                 return TokenPriceRequest(
                     rpcURL: rpcURLOverrides[serialized] ?? blockchain.rpcURL,
-                    token: token
+                    token: token,
+                    tokenId: model.persistentModelID
                 )
             }
     }
@@ -256,6 +268,7 @@ extension DatabaseService {
 struct TokenPriceRequest {
     let rpcURL: URL
     let token: Token
+    var tokenId: PersistentIdentifier?
 }
 
 extension DatabaseService {

@@ -84,7 +84,7 @@ private let wallet: Target = .target(
         .swiftLint("Sources")
     ],
     dependencies: [
-        .external(name: "Moya"),
+        .external(name: "RequestPool"),
         .external(name: "WalletConnect"),
         .external(name: "Sparkle", condition: .when([.macos])),
         .external(name: "SwiftyBeaver"),
@@ -143,7 +143,8 @@ private let iosTests: Target = .target(
         .swiftLint("Tests")
     ],
     dependencies: [
-        .target(name: "ReefrWallet")
+        .target(name: "ReefrWallet"),
+        .external(name: "RequestPoolTestServer")
     ],
     environmentVariables: testEnvironmentVariables
 )
@@ -217,6 +218,7 @@ private let macOSTests: Target = .target(
     ],
     dependencies: [
         .target(name: "ReefrWallet"),
+        .external(name: "RequestPoolTestServer"),
         .external(name: "WalletKitTesting")
     ],
     environmentVariables: testEnvironmentVariables
