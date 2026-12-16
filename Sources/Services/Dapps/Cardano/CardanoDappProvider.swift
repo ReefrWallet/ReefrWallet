@@ -313,7 +313,7 @@ private extension CardanoDappProvider {
             )
         }
 
-        await signedTransactions.insert(transaction.bodyHash)
+        await signedTransactions.insert(transaction.bodyHash, signer: session.account)
 
         return .string(witnesses.cardanoHex)
     }
@@ -343,9 +343,10 @@ private extension CardanoDappProvider {
     }
 
     /// Returns the hash, also if it isn't known whether the transaction was accepted. Only one signed here is added
-    /// to the account's history: a dapp may submit anyone's, which history sync would never settle.
+    /// to the history, of the account that signed it: a dapp may switch accounts in between, or submit anyone's
+    /// transaction, which history sync would never settle.
     func submit(_ bytes: Data, hash: Data, session: Session) async throws(BroadcastError) -> String {
-        guard await signedTransactions.contains(hash) else {
+        guard let signer = await signedTransactions.signer(of: hash, submittedBy: session.account) else {
             do {
                 return try await session.client.submit(rawTransaction: bytes)
             } catch {
@@ -359,7 +360,7 @@ private extension CardanoDappProvider {
 
         let identifier = hash.map { String(format: "%02x", $0) }.joined()
 
-        return try await transactionService().submit(identifier: identifier, account: session.account) {
+        return try await transactionService().submit(identifier: identifier, account: signer) {
             () throws(BroadcastError) in
             _ = try await session.client.submit(rawTransaction: bytes)
         }.identifier
