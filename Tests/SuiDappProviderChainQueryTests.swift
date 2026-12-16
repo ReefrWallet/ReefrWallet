@@ -22,6 +22,70 @@ private struct StubApproving: DappApproving {
 }
 
 struct SuiDappProviderChainQueryTests {
+    // MARK: - Execution
+
+    private struct Execution {
+        let digest: String
+        let fixture: SuiDappProviderFixture
+        let result: Result<JSONValue, any Error>
+
+        func history() async throws -> [String] {
+            let accountId = try #require(fixture.account.id)
+            return try await fixture.databaseService.fetchTransactions(accountId: accountId).map(\.identifier)
+        }
+    }
+
+    private func execute(_ fake: FakeSuiDappChainQuerying) async throws -> Execution {
+        let fixture = try await SuiDappProviderFixture.make(chainClient: fake)
+        let context = fixture.context(approving: StubApproving(result: .approved))
+        _ = try await fixture.provider.handle(method: "connect", params: .object([:]), context: context)
+        let transaction = try fixture.validTransactionBytes()
+
+        let params = JSONValue.object([
+            "transactionBytes": .string(transaction.base64EncodedString()),
+            "account": .object(["address": .string(fixture.account.address)])
+        ])
+
+        let result: Result<JSONValue, any Error>
+
+        do {
+            result = try await .success(fixture.provider.handle(
+                method: "signAndExecuteTransaction",
+                params: params,
+                context: context
+            ))
+        } catch {
+            result = .failure(error)
+        }
+
+        return Execution(
+            digest: FakeSuiDappChainQuerying.digest(of: transaction),
+            fixture: fixture,
+            result: result
+        )
+    }
+
+    @Test func anExecutedTransactionReturnsItsEffectsAndEntersTheHistory() async throws {
+        let execution = try await execute(FakeSuiDappChainQuerying())
+
+        #expect(try execution.result.get()["digest"]?.stringValue == execution.digest)
+        #expect(try execution.result.get()["effects"]?.stringValue == Data([1]).base64EncodedString())
+        #expect(try await execution.history() == [execution.digest])
+    }
+
+    /// WalletKit ends this way when the node's reply names another transaction or has no effects.
+    @Test func anUnconfirmedExecutionIsNoSuccessButStaysInTheHistory() async throws {
+        let fake = FakeSuiDappChainQuerying()
+        fake.execution = .failure(.outcomeUnknown(identifier: "digest", reason: URLError(.cannotParseResponse)))
+
+        let execution = try await execute(fake)
+
+        #expect(throws: DappError.self) { try execution.result.get() }
+        #expect(try await execution.history() == [execution.digest])
+    }
+
+    // MARK: - Lookups
+
     /// The `get*`/`simulateTransaction` lookup methods `sui-transaction-
     /// builder.js` depends on must be gated exactly like signing is —
     /// an origin that never called `connect` gets nothing.
