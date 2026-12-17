@@ -19,7 +19,10 @@ enum WalletConnectMethodAdapter {
     }
 
     static func adaptRequest(
-        method: String, params: JSONValue, namespace: DappNamespace, account: Account
+        method: String,
+        params: JSONValue,
+        namespace: DappNamespace,
+        account: Account
     ) throws(DappError) -> Adapted {
         switch namespace {
         case .aptos:
@@ -43,7 +46,10 @@ enum WalletConnectMethodAdapter {
     }
 
     static func adaptResult(
-        method: String, result: JSONValue, namespace: DappNamespace, request: JSONValue
+        method: String,
+        result: JSONValue,
+        namespace: DappNamespace,
+        request: JSONValue
     ) throws(DappError) -> JSONValue {
         switch (namespace, method) {
         case (.solana, "solana_signMessage"), (.solana, "solana_signAndSendTransaction"):

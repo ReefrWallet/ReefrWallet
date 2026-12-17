@@ -15,7 +15,8 @@ struct SuiStakingStoreTests {
     }
 
     private func details(
-        _ database: DatabaseService, _ accountId: PersistentIdentifier
+        _ database: DatabaseService,
+        _ accountId: PersistentIdentifier
     ) async throws -> SuiStakingDetails {
         guard case let .sui(details)? = try await database.fetchStaking(accountId: accountId)?.details else {
             throw ReefrError.notFound
@@ -32,7 +33,9 @@ struct SuiStakingStoreTests {
         ]
 
         let applied = try await database.saveStakingState(
-            accountId: accountId, read: suiRead(positions: positions), startedAt: stakingDate(1)
+            accountId: accountId,
+            read: suiRead(positions: positions),
+            startedAt: stakingDate(1)
         )
 
         #expect(applied)
@@ -51,7 +54,9 @@ struct SuiStakingStoreTests {
         ]
 
         try await database.saveStakingState(
-            accountId: accountId, read: suiRead(positions: positions), startedAt: stakingDate(1)
+            accountId: accountId,
+            read: suiRead(positions: positions),
+            startedAt: stakingDate(1)
         )
 
         let stored = try await details(database, accountId)
@@ -67,7 +72,9 @@ struct SuiStakingStoreTests {
         ]
 
         try await database.saveStakingState(
-            accountId: accountId, read: suiRead(positions: positions), startedAt: stakingDate(1)
+            accountId: accountId,
+            read: suiRead(positions: positions),
+            startedAt: stakingDate(1)
         )
 
         #expect(try #require(try await database.fetchStaking(accountId: accountId)).staked == 3_000_000_000)
@@ -91,7 +98,9 @@ struct SuiStakingStoreTests {
         try await database.saveStakingState(accountId: accountId, read: suiRead(), startedAt: stakingDate(1))
 
         let submission = try SuiPendingSubmission(
-            prepared: suiPrepared(), signature: Data([1]), createdAt: stakingDate(2)
+            prepared: suiPrepared(),
+            signature: Data([1]),
+            createdAt: stakingDate(2)
         )
         #expect(try await database.claimSuiSubmission(accountId: accountId, submission: submission))
 
@@ -106,7 +115,9 @@ struct SuiStakingStoreTests {
 
         let first = try SuiPendingSubmission(prepared: suiPrepared(), signature: Data([1]), createdAt: stakingDate(2))
         let second = try SuiPendingSubmission(
-            prepared: suiPrepared(digestByte: 0xd2), signature: Data([2]), createdAt: stakingDate(3)
+            prepared: suiPrepared(digestByte: 0xd2),
+            signature: Data([2]),
+            createdAt: stakingDate(3)
         )
 
         #expect(try await database.claimSuiSubmission(accountId: accountId, submission: first))
@@ -123,7 +134,9 @@ struct SuiStakingStoreTests {
 
         let first = try SuiPendingSubmission(prepared: suiPrepared(), signature: Data([1]), createdAt: stakingDate(2))
         let second = try SuiPendingSubmission(
-            prepared: suiPrepared(digestByte: 0xd2), signature: Data([2]), createdAt: stakingDate(3)
+            prepared: suiPrepared(digestByte: 0xd2),
+            signature: Data([2]),
+            createdAt: stakingDate(3)
         )
 
         #expect(try await database.claimSuiSubmission(accountId: accountId, submission: first))
@@ -157,7 +170,9 @@ struct SuiStakingStoreTests {
         let accountId = try idOf(account)
         try await database.saveStakingState(accountId: accountId, read: suiRead(), startedAt: stakingDate(1))
         let submission = try SuiPendingSubmission(
-            prepared: suiPrepared(), signature: Data([1]), createdAt: stakingDate(2)
+            prepared: suiPrepared(),
+            signature: Data([1]),
+            createdAt: stakingDate(2)
         )
 
         #expect(try await database.recordSuiBroadcast(digest: submission.digest, for: account) == false, "not claimed")
@@ -181,13 +196,16 @@ struct SuiStakingStoreTests {
         let accountId = try idOf(account)
         try await database.saveStakingState(accountId: accountId, read: suiRead(), startedAt: stakingDate(1))
         let submission = try SuiPendingSubmission(
-            prepared: suiPrepared(), signature: Data([1]), createdAt: stakingDate(2)
+            prepared: suiPrepared(),
+            signature: Data([1]),
+            createdAt: stakingDate(2)
         )
         #expect(try await database.claimSuiSubmission(accountId: accountId, submission: submission))
 
         // The same digest later shows up confirmed in history: cleanup must keep it.
         try await database.saveTransactions(
-            [BlockchainTransaction(identifier: submission.digest, status: .confirmed)], for: account
+            [BlockchainTransaction(identifier: submission.digest, status: .confirmed)],
+            for: account
         )
 
         try await database.clearNonExecutedSuiSubmission(digest: submission.digest, for: account)
@@ -200,7 +218,9 @@ struct SuiStakingStoreTests {
     @Test func claimingNeedsAPositionToHoldTheRecord() async throws {
         let (database, accountId) = try await setUp()
         let submission = try SuiPendingSubmission(
-            prepared: suiPrepared(), signature: Data([1]), createdAt: stakingDate(1)
+            prepared: suiPrepared(),
+            signature: Data([1]),
+            createdAt: stakingDate(1)
         )
 
         await #expect(throws: ReefrError.notFound) {

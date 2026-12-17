@@ -70,7 +70,8 @@ final class AnvilTransactionHistoryUITests: XCTestCase {
 
             let count = transactionCount.text.split(separator: " ").compactMap { Int($0) }.first ?? 0
             XCTAssertGreaterThanOrEqual(
-                count, expectedTransactions.count,
+                count,
+                expectedTransactions.count,
                 "Expected the captured transfers to be listed, got: \(transactionCount.text)"
             )
 
@@ -115,7 +116,8 @@ final class AnvilTransactionHistoryUITests: XCTestCase {
         let fromCell = app.descendants(matching: .any)["transaction-from-\(expected.identifier)"]
         XCTAssertTrue(fromCell.waitForExistence(timeout: timeout))
         XCTAssertEqual(
-            fromCell.text.lowercased(), expected.sender.lowercased(),
+            fromCell.text.lowercased(),
+            expected.sender.lowercased(),
             "Unexpected sender for \(expected.identifier)"
         )
 
@@ -129,7 +131,8 @@ final class AnvilTransactionHistoryUITests: XCTestCase {
 
         XCTAssertTrue(toCell.waitForExistence(timeout: timeout))
         XCTAssertEqual(
-            toCell.text.lowercased(), recipient.lowercased(),
+            toCell.text.lowercased(),
+            recipient.lowercased(),
             "Unexpected recipient for \(expected.identifier)"
         )
     }

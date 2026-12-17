@@ -281,7 +281,10 @@ private extension FeeEstimationService {
         )
 
         return try await estimateFees(
-            to: EthereumAddress(string: tokenAddress), value: 0, data: calldata, account: account
+            to: EthereumAddress(string: tokenAddress),
+            value: 0,
+            data: calldata,
+            account: account
         )
     }
 

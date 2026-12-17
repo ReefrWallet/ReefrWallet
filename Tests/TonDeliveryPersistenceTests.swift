@@ -209,8 +209,15 @@ struct TonDeliveryPersistenceTests {
 
         let entries = ["0123456789abcdef0001", "0123456789abcdef0002"].map {
             TonJettonAction(
-                actionId: $0, amount: 1, lt: 9, master: master, queryId: "5", receiver: receiver,
-                requestHash: "req", sender: owner, traceId: "t"
+                actionId: $0,
+                amount: 1,
+                lt: 9,
+                master: master,
+                queryId: "5",
+                receiver: receiver,
+                requestHash: "req",
+                sender: owner,
+                traceId: "t"
             ).transaction(owner: owner)
         }
 
@@ -228,8 +235,14 @@ struct TonDeliveryPersistenceTests {
 
         let entries = ["0123456789abcdef0001", "0123456789abcdef0002"].map {
             TonJettonAction(
-                actionId: $0, amount: 1, lt: 9, master: master, receiver: receiver,
-                requestHash: "req", sender: owner, traceId: "t"
+                actionId: $0,
+                amount: 1,
+                lt: 9,
+                master: master,
+                receiver: receiver,
+                requestHash: "req",
+                sender: owner,
+                traceId: "t"
             ).transaction(owner: owner)
         }
 
@@ -277,7 +290,12 @@ struct TonDeliveryPersistenceTests {
         let account = try await makeAccount(databaseService)
         let accountId = try #require(account.id)
         let pending = TonPendingSend(
-            normalizedHash: "req", sender: "s", seqno: 1, signedMessage: Data([1]), validUntil: 2, jetton: transfer
+            normalizedHash: "req",
+            sender: "s",
+            seqno: 1,
+            signedMessage: Data([1]),
+            validUntil: 2,
+            jetton: transfer
         )
 
         let placeholder = try BlockchainTransaction(

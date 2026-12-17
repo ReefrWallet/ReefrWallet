@@ -104,7 +104,11 @@ struct SuiStakingModelTests {
 
     @Test func commissionIsShownAsAPercentage() {
         let pool = SuiStakingPool(
-            id: "p", activationEpoch: 1, deactivationEpoch: nil, rewardsPool: 0, suiBalance: 0,
+            id: "p",
+            activationEpoch: 1,
+            deactivationEpoch: nil,
+            rewardsPool: 0,
+            suiBalance: 0,
             exchangeRatesTableId: "t"
         )
 

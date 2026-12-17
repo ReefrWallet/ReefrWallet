@@ -203,9 +203,19 @@ struct NFTStoreTests {
         let nft = try #require(try await databaseService.fetchNFTs(account: account).first)
 
         try await databaseService.insertNFTPendingSend(account: account, send: NFTPendingSend(
-            broadcastAt: .now, confirmedAt: nil, confirmedPosition: nil, consumedOutpoints: [], expiry: nil,
-            expirySlot: nil, nftKey: nft.id, nonce: 0, objectVersion: nil, quantity: 1, quantityBefore: 1,
-            state: .broadcast, txHash: "0xsend"
+            broadcastAt: .now,
+            confirmedAt: nil,
+            confirmedPosition: nil,
+            consumedOutpoints: [],
+            expiry: nil,
+            expirySlot: nil,
+            nftKey: nft.id,
+            nonce: 0,
+            objectVersion: nil,
+            quantity: 1,
+            quantityBefore: 1,
+            state: .broadcast,
+            txHash: "0xsend"
         ))
         #expect(try await databaseService.fetchNFTs(account: account).first?.sendState == .unconfirmed)
 
@@ -231,9 +241,19 @@ struct NFTStoreTests {
         let account = try await evmAccount(databaseService)
 
         try await databaseService.insertNFTPendingSend(account: account, send: NFTPendingSend(
-            broadcastAt: .now, confirmedAt: nil, confirmedPosition: nil, consumedOutpoints: [], expiry: nil,
-            expirySlot: nil, nftKey: "k", nonce: nil, objectVersion: nil, quantity: 1, quantityBefore: 1,
-            state: .broadcast, txHash: "0xsend"
+            broadcastAt: .now,
+            confirmedAt: nil,
+            confirmedPosition: nil,
+            consumedOutpoints: [],
+            expiry: nil,
+            expirySlot: nil,
+            nftKey: "k",
+            nonce: nil,
+            objectVersion: nil,
+            quantity: 1,
+            quantityBefore: 1,
+            state: .broadcast,
+            txHash: "0xsend"
         ))
         try await databaseService.deleteNFTPendingSend(txHash: "0xsend")
 

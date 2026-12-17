@@ -16,7 +16,9 @@ import WalletKit
 struct WalletConnectMethodAdapterTests {
     private func makeAccount(_ blockchain: Blockchain, address: String) throws -> ReefrWallet.Account {
         let container = try ModelContainer(
-            for: KeyStoreModel.self, AccountModel.self, BlockchainModel.self,
+            for: KeyStoreModel.self,
+            AccountModel.self,
+            BlockchainModel.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
 
@@ -45,7 +47,10 @@ struct WalletConnectMethodAdapterTests {
         let account = try makeAccount(.evm(EVMBlockchain(chainId: 1)), address: "0xabc")
         let params = JSONValue.array([.string("0x01"), .string("0xabc")])
         let adapted = try WalletConnectMethodAdapter.adaptRequest(
-            method: "personal_sign", params: params, namespace: .ethereum, account: account
+            method: "personal_sign",
+            params: params,
+            namespace: .ethereum,
+            account: account
         )
 
         #expect(adapted == WalletConnectMethodAdapter.Adapted(method: "personal_sign", params: params))
@@ -57,7 +62,10 @@ struct WalletConnectMethodAdapterTests {
 
         #expect(throws: DappError.self) {
             try WalletConnectMethodAdapter.adaptRequest(
-                method: "eth_sign", params: .array([]), namespace: .ethereum, account: account
+                method: "eth_sign",
+                params: .array([]),
+                namespace: .ethereum,
+                account: account
             )
         }
     }
@@ -68,7 +76,10 @@ struct WalletConnectMethodAdapterTests {
         let message = Data("hello".utf8)
         let params = JSONValue.object(["pubkey": .string(account.address), "message": .string(Base58.encode(message))])
         let adapted = try WalletConnectMethodAdapter.adaptRequest(
-            method: "solana_signMessage", params: params, namespace: .solana, account: account
+            method: "solana_signMessage",
+            params: params,
+            namespace: .solana,
+            account: account
         )
 
         #expect(adapted.method == "signMessage")
@@ -93,7 +104,10 @@ struct WalletConnectMethodAdapterTests {
     func hexEncodesTronMessage() throws {
         let account = try makeAccount(.tron(.mainnet), address: "T")
         let adapted = try WalletConnectMethodAdapter.adaptRequest(
-            method: "tron_signMessage", params: .object(["message": .string("hi")]), namespace: .tron, account: account
+            method: "tron_signMessage",
+            params: .object(["message": .string("hi")]),
+            namespace: .tron,
+            account: account
         )
 
         #expect(adapted.params["message"]?.stringValue == "6869")

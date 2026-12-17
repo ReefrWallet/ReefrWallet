@@ -103,8 +103,10 @@ extension FeeEstimationService {
                 printError("TON emulation unavailable, using the fixed budget: \(error)")
                 return Fees(
                     estimateWarning: String(localized: .transferEstimateFailed(error.localizedDescription)),
-                    nativeFeeReserve: String(TonTransactionBuilder.defaultJettonAttachment
-                        + TonTransactionBuilder.jettonFeeReserve)
+                    nativeFeeReserve: String(
+                        TonTransactionBuilder.defaultJettonAttachment
+                            + TonTransactionBuilder.jettonFeeReserve
+                    )
                 )
             }
         }

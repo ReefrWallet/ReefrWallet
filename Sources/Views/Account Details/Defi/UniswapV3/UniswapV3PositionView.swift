@@ -182,7 +182,12 @@ extension DefiPosition {
         custodian: UniswapV3Position.Custodian? = nil
     ) -> DefiPosition {
         let weth = UniswapV3Position.Token(
-            address: "0x1", decimals: 18, imageURL: nil, priceAt: .now, symbol: "WETH", usdPrice: isPriced ? 3_000 : nil
+            address: "0x1",
+            decimals: 18,
+            imageURL: nil,
+            priceAt: .now,
+            symbol: "WETH",
+            usdPrice: isPriced ? 3_000 : nil
         )
 
         let usdc = UniswapV3Position.Token(

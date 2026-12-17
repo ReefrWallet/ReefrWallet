@@ -486,7 +486,10 @@ extension AccountService {
         // flow the other chains use.
         if case let .bitcoin(network) = blockchain {
             return try makeLocalBitcoinAddress(
-                network: network, seed: seed, path: path, scriptType: bitcoinScriptType
+                network: network,
+                seed: seed,
+                path: path,
+                scriptType: bitcoinScriptType
             )
         }
 
@@ -613,7 +616,10 @@ extension AccountService {
         // flow the other chains use, matching `makeLocalAddress`.
         if case let .bitcoin(network) = blockchain {
             return try await makeTrezorBitcoinAddress(
-                network: network, path: path, scriptType: bitcoinScriptType, device: device
+                network: network,
+                path: path,
+                scriptType: bitcoinScriptType,
+                device: device
             )
         }
 

@@ -123,7 +123,11 @@ private struct Fixture {
 
         func make(_ name: String, _ blockchain: Blockchain, _ address: String) -> ReefrWallet.Account {
             ReefrWallet.Account(
-                address: address, blockchain: blockchain, derivationPath: nil, keyStoreId: keyStoreId, name: name
+                address: address,
+                blockchain: blockchain,
+                derivationPath: nil,
+                keyStoreId: keyStoreId,
+                name: name
             )
         }
 
@@ -555,7 +559,11 @@ struct BrowserAccountCapsuleTests {
 
         return DappAccountChoice(
             account: ReefrWallet.Account(
-                address: address, blockchain: blockchain, derivationPath: nil, keyStoreId: keyStoreId, name: name
+                address: address,
+                blockchain: blockchain,
+                derivationPath: nil,
+                keyStoreId: keyStoreId,
+                name: name
             ),
             keyStoreName: key
         )

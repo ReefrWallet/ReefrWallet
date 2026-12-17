@@ -44,7 +44,9 @@ extension EthereumDappProvider {
     /// The approved fees (the user's edits, if any) are final; nothing
     /// from the original request is applied on top of them.
     static func feeOverride(
-        approval: DappApprovalResult, previewFees: Fees, gasLimit: BigUInt
+        approval: DappApprovalResult,
+        previewFees: Fees,
+        gasLimit: BigUInt
     ) throws(DappError) -> BlockchainTransactionBuilderOptions {
         let finalFees: Fees
         switch approval {

@@ -57,7 +57,9 @@ private final class ReownRelaySocket: NSObject, WebSocketConnecting, URLSessionW
 
         #if os(macOS)
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
-            forName: NSWorkspace.didWakeNotification, object: nil, queue: nil
+            forName: NSWorkspace.didWakeNotification,
+            object: nil,
+            queue: nil
         ) { [weak self] _ in
             Logger.verbose("WC socket: system woke, checking connection")
             self?.pingCurrentTask()

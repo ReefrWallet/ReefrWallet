@@ -32,7 +32,12 @@ struct WalletConnectRequestRouter {
     /// `account` is the one the user approved for the request's chain;
     /// `session` holds the grant for the dapp's origin.
     func handle(
-        method: String, params: Data, chainId: String, account: Account, origin: String, session: DappSession
+        method: String,
+        params: Data,
+        chainId: String,
+        account: Account,
+        origin: String,
+        session: DappSession
     ) async -> Result<Data, WalletConnectRPCError> {
         Logger.verbose("WC route: \(method) chain: \(chainId) account: \(account.address) origin: \(origin)")
 
@@ -48,7 +53,10 @@ struct WalletConnectRequestRouter {
         do {
             let requestParams = try JSONValue(data: params)
             let adapted = try WalletConnectMethodAdapter.adaptRequest(
-                method: method, params: requestParams, namespace: namespace, account: account
+                method: method,
+                params: requestParams,
+                namespace: namespace,
+                account: account
             )
 
             Logger.verbose("WC route: adapted to \(adapted.method)")
@@ -66,7 +74,10 @@ struct WalletConnectRequestRouter {
             Logger.verbose("WC route: granted; \(granted)")
 
             let context = DappRequestContext(
-                origin: origin, session: session, approving: approving, signingService: signingService
+                origin: origin,
+                session: session,
+                approving: approving,
+                signingService: signingService
             )
 
             let result = try await DappRequestScope.run(approving: approving) { () async throws(DappError) in
@@ -78,7 +89,10 @@ struct WalletConnectRequestRouter {
             Logger.verbose("WC route: provider result \(result)")
 
             let response = try WalletConnectMethodAdapter.adaptResult(
-                method: method, result: result, namespace: namespace, request: requestParams
+                method: method,
+                result: result,
+                namespace: namespace,
+                request: requestParams
             )
 
             return try .success(JSONEncoder().encode(response))

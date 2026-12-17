@@ -121,7 +121,9 @@ struct TronDappProviderTests {
         let approving = TronRecordingApproving(result: .approved)
 
         let result = try await fixture.provider.handle(
-            method: "connect", params: .object([:]), context: fixture.context(approving: approving)
+            method: "connect",
+            params: .object([:]),
+            context: fixture.context(approving: approving)
         )
 
         #expect(await fixture.session.isPermitted(.tron))

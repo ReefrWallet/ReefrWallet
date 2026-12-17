@@ -6,6 +6,7 @@
 --exclude Derived,Temp,Tuist/.build,Tuist/ProjectDescriptionHelpers/Project+Version.swift,WalletKit
 
 # Options
+--allow-partial-wrapping false
 --binary-grouping none
 --decimal-grouping 3,4
 --hex-grouping none
@@ -18,6 +19,8 @@
 --redundant-throws tests-only
 --self remove
 --trailing-commas never
+--wrap-arguments before-first
+--wrap-collections disabled
 
 # Rules
 --rules blankLinesBetweenImports
@@ -51,4 +54,5 @@
 --rules spaceInsideParens
 --rules trailingCommas
 --rules trailingSpace
+--rules wrapArguments
 --rules wrapConditionalBodies

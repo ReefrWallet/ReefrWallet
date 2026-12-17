@@ -289,8 +289,8 @@ struct TransactionSyncServiceTests {
     }
 
     /// Account 0 of `REEFR_TESTNET_MNEMONIC` holds Sepolia USDC (see `SepoliaBalanceSyncTests`).
-    @Test(.enabled(if:
-        ProcessInfo.processInfo.environment["REEFR_TESTNET_MNEMONIC"] != nil
+    @Test(.enabled(
+        if: ProcessInfo.processInfo.environment["REEFR_TESTNET_MNEMONIC"] != nil
             && (ProcessInfo.processInfo.environment["ETHERSCAN_API_KEY"] != nil
                 || UserDefaults.standard.string(forKey: EtherscanTransactionHistorySource.apiKeyDefaultsKey) != nil)
     ))
@@ -562,9 +562,11 @@ private extension TransactionSyncServiceTests {
         let tokens = try await databaseService.fetchTokens(blockchain: account.blockchain)
         let transactions = try await databaseService.fetchTransactions(accountId: accountId)
 
-        let linkedTokens = Set(transactions.flatMap(\.effects)
-            .compactMap(\.balance)
-            .compactMap(\.token.address))
+        let linkedTokens = Set(
+            transactions.flatMap(\.effects)
+                .compactMap(\.balance)
+                .compactMap(\.token.address)
+        )
 
         let transferredTokens = Set(transactions.lazy.flatMap(\.effects).compactMap { effect in
             effect.kind == .tokenTransfer ? effect.assetIdentifier : nil
@@ -679,7 +681,8 @@ private struct TransactionSyncFixture {
     }
 
     func waitForTransactions(
-        _ expected: [PersistentIdentifier: Set<String>], timeout: Duration = .seconds(60)
+        _ expected: [PersistentIdentifier: Set<String>],
+        timeout: Duration = .seconds(60)
     ) async throws {
         let deadline = ContinuousClock.now.advanced(by: timeout)
 

@@ -154,12 +154,18 @@ struct SuiDappProviderTests {
         let attackerSender = try SuiAddress(rawBytes: Data(repeating: 0x99, count: 32))
         let recipient = try SuiAddress(rawBytes: Data(repeating: 0x42, count: 32))
         let gasCoin = SuiObjectReference(
-            objectId: Data(repeating: 0x11, count: 32), version: 1, digest: Data(repeating: 0x22, count: 32)
+            objectId: Data(repeating: 0x11, count: 32),
+            version: 1,
+            digest: Data(repeating: 0x22, count: 32)
         )
 
         let mismatchedTransaction = UnsignedSuiTransaction(
-            sender: attackerSender, transfers: [(recipient: recipient, amount: 1_000)],
-            gasPayment: [gasCoin], gasOwner: attackerSender, gasPrice: 1_000, gasBudget: 3_000_000
+            sender: attackerSender,
+            transfers: [(recipient: recipient, amount: 1_000)],
+            gasPayment: [gasCoin],
+            gasOwner: attackerSender,
+            gasPrice: 1_000,
+            gasBudget: 3_000_000
         )
 
         let params = JSONValue.object([
@@ -185,12 +191,18 @@ struct SuiDappProviderTests {
         let sponsor = try SuiAddress(rawBytes: Data(repeating: 0x99, count: 32))
         let recipient = try SuiAddress(rawBytes: Data(repeating: 0x42, count: 32))
         let gasCoin = SuiObjectReference(
-            objectId: Data(repeating: 0x11, count: 32), version: 1, digest: Data(repeating: 0x22, count: 32)
+            objectId: Data(repeating: 0x11, count: 32),
+            version: 1,
+            digest: Data(repeating: 0x22, count: 32)
         )
 
         let sponsoredTransaction = UnsignedSuiTransaction(
-            sender: sender, transfers: [(recipient: recipient, amount: 1_000)],
-            gasPayment: [gasCoin], gasOwner: sponsor, gasPrice: 1_000, gasBudget: 3_000_000
+            sender: sender,
+            transfers: [(recipient: recipient, amount: 1_000)],
+            gasPayment: [gasCoin],
+            gasOwner: sponsor,
+            gasPrice: 1_000,
+            gasBudget: 3_000_000
         )
 
         let params = JSONValue.object([
@@ -340,12 +352,18 @@ struct SuiDappProviderFixture {
         let sender = try SuiAddress(string: account.address)
         let recipient = try SuiAddress(rawBytes: Data(repeating: 0x42, count: 32))
         let gasCoin = SuiObjectReference(
-            objectId: Data(repeating: 0x11, count: 32), version: 1, digest: Data(repeating: 0x22, count: 32)
+            objectId: Data(repeating: 0x11, count: 32),
+            version: 1,
+            digest: Data(repeating: 0x22, count: 32)
         )
 
         let transaction = UnsignedSuiTransaction(
-            sender: sender, transfers: [(recipient: recipient, amount: 1_000)],
-            gasPayment: [gasCoin], gasOwner: sender, gasPrice: 1_000, gasBudget: 3_000_000
+            sender: sender,
+            transfers: [(recipient: recipient, amount: 1_000)],
+            gasPayment: [gasCoin],
+            gasOwner: sender,
+            gasPrice: 1_000,
+            gasBudget: 3_000_000
         )
 
         return transaction.transactionDataBcs
@@ -360,7 +378,9 @@ struct SuiDappProviderFixture {
         let sender = try SuiAddress(string: account.address)
         let package = try SuiAddress(rawBytes: Data(repeating: 0, count: 31) + Data([0x02]))
         let gasCoin = SuiObjectReference(
-            objectId: Data(repeating: 0x11, count: 32), version: 1, digest: Data(repeating: 0x22, count: 32)
+            objectId: Data(repeating: 0x11, count: 32),
+            version: 1,
+            digest: Data(repeating: 0x22, count: 32)
         )
 
         var data = Data([0x00, 0x00]) // TransactionData::V1, ProgrammableTransaction

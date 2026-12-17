@@ -103,12 +103,14 @@ private extension RestoreBackupView {
                 }
             }
 
-            Text(model.isRestoring
-                ? "Restoring… this can take a while."
-                : model.usesPassphrase
-                ? "Used exactly as typed: case and spaces matter. A wrong passphrase opens a different wallet."
-                : "Leave off if your backup has no passphrase. An empty passphrase is used.")
-                .style(.small, foreground: .secondary)
+            Text(
+                model.isRestoring
+                    ? "Restoring… this can take a while."
+                    : model.usesPassphrase
+                    ? "Used exactly as typed: case and spaces matter. A wrong passphrase opens a different wallet."
+                    : "Leave off if your backup has no passphrase. An empty passphrase is used."
+            )
+            .style(.small, foreground: .secondary)
 
             if let failure = model.failure {
                 Text(verbatim: failure.localizedDescription)

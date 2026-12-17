@@ -148,7 +148,9 @@ actor BalancesService {
         }
 
         let client = try? clientProvider.makeClient(
-            blockchain: blockchain, rpcURL: account.rpcURLOverride, backend: account.bitcoinBackend
+            blockchain: blockchain,
+            rpcURL: account.rpcURLOverride,
+            backend: account.bitcoinBackend
         )
 
         if client?.isSupported(.allBalances) == true {

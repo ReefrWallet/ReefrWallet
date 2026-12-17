@@ -54,9 +54,13 @@ struct CardanoProviderScriptTests {
     func keepsOtherWalletsAndExistingEntry() throws {
         let harness = try DappWalletStandardJSHarness(providerResourceNames: [])
         try harness.run("window.cardano = { other: { name: 'Other' }, reefr: { name: 'Pre' } };")
-        let script = try String(contentsOf: URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("Resources/Browser/providers/cardano.js"), encoding: .utf8)
+        let script = try String(
+            contentsOf: URL(fileURLWithPath: #filePath)
+                .deletingLastPathComponent().deletingLastPathComponent()
+                .appendingPathComponent("Resources/Browser/providers/cardano.js"),
+            encoding: .utf8
+        )
+
         try harness.run(script)
 
         #expect(value(harness, "window.cardano.other.name") == "Other")
@@ -134,11 +138,17 @@ struct CardanoProviderScriptTests {
             Call("getRewardAddresses()", "getRewardAddresses", .array([])),
             Call("getUnusedAddresses()", "getUnusedAddresses", .array([])),
             Call("getUsedAddresses()", "getUsedAddresses", .array([.null])),
-            Call("getUsedAddresses({ page: 1, limit: 5 })", "getUsedAddresses",
-                 .array([.object(["page": .number(1), "limit": .number(5)])])),
+            Call(
+                "getUsedAddresses({ page: 1, limit: 5 })",
+                "getUsedAddresses",
+                .array([.object(["page": .number(1), "limit": .number(5)])])
+            ),
             Call("getUtxos()", "getUtxos", .array([.null, .null])),
-            Call("getUtxos('00', { page: 0, limit: 2 })", "getUtxos",
-                 .array([.string("00"), .object(["page": .number(0), "limit": .number(2)])])),
+            Call(
+                "getUtxos('00', { page: 0, limit: 2 })",
+                "getUtxos",
+                .array([.string("00"), .object(["page": .number(0), "limit": .number(2)])])
+            ),
             Call("signTx('84')", "signTx", .array([.string("84"), .bool(false)])),
             Call("signTx('84', true)", "signTx", .array([.string("84"), .bool(true)])),
             Call("signData('addr', 'beef')", "signData", .array([.string("addr"), .string("beef")])),

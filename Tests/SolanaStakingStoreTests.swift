@@ -227,10 +227,16 @@ struct SolanaStakingStoreTests {
         let answer = rewards()
 
         func needsRewards(
-            _ stored: SolanaStakingRewards?, epoch: UInt64, addresses: Set<String>, at seconds: TimeInterval
+            _ stored: SolanaStakingRewards?,
+            epoch: UInt64,
+            addresses: Set<String>,
+            at seconds: TimeInterval
         ) -> Bool {
             SolanaStakingDetails.needsRewards(
-                stored: stored, epoch: epoch, addresses: addresses, now: stakingDate(seconds)
+                stored: stored,
+                epoch: epoch,
+                addresses: addresses,
+                now: stakingDate(seconds)
             )
         }
 
@@ -245,7 +251,10 @@ struct SolanaStakingStoreTests {
 
         func needsRewards(at seconds: TimeInterval) -> Bool {
             SolanaStakingDetails.needsRewards(
-                stored: answer, epoch: 99, addresses: ["a"], now: stakingDate(seconds)
+                stored: answer,
+                epoch: 99,
+                addresses: ["a"],
+                now: stakingDate(seconds)
             )
         }
 

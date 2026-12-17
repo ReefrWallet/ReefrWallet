@@ -210,7 +210,8 @@ private extension SuiDappProvider {
     /// The origin must be permitted, and `addressString` must equal the
     /// currently selected account, before signing/sending anything.
     func authorizedAccount(
-        matching addressString: String, context: DappRequestContext
+        matching addressString: String,
+        context: DappRequestContext
     ) async throws(DappError) -> Account {
         guard
             await context.session.isPermitted(.sui),
@@ -263,7 +264,8 @@ private extension SuiDappProvider {
     /// lookups, never user-rejectable, so every failure path is
     /// "something went wrong", not "the user said no".
     func query<Result>(
-        params: JSONValue, context: DappRequestContext,
+        params: JSONValue,
+        context: DappRequestContext,
         _ body: (Account, any SuiDappChainQuerying) async throws -> Result
     ) async throws(DappError) -> Result {
         let account = try await authorizedQueryAccount(params: params, context: context)
@@ -416,7 +418,8 @@ private extension SuiDappProvider {
     /// any approval prompt — so an unvalidated blob never reaches the
     /// signer.
     func validateAndSign(
-        params: JSONValue, context: DappRequestContext
+        params: JSONValue,
+        context: DappRequestContext
     ) async throws(DappError) -> SuiValidatedSignature {
         guard
             let bytesBase64 = params["transactionBytes"]?.stringValue,
@@ -475,14 +478,16 @@ private extension SuiDappProvider {
     /// full Wallet Standard `sui:signAndExecuteTransaction` response
     /// shape (`bytes`, `signature`, `digest`, `effects`).
     func signAndExecuteTransaction(
-        params: JSONValue, context: DappRequestContext
+        params: JSONValue,
+        context: DappRequestContext
     ) async throws(DappError) -> JSONValue {
         let result = try await validateAndSign(params: params, context: context)
 
         do {
             let client = try clientProvider.suiClient(for: result.account)
             let (digest, effects) = try await client.executeTransactionWithEffects(
-                transactionData: result.bytes, signature: result.signature
+                transactionData: result.bytes,
+                signature: result.signature
             )
 
             return .object([

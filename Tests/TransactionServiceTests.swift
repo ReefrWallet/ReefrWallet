@@ -311,7 +311,8 @@ private struct TransactionFixture {
         // Cross-check against the chain directly.
         #expect(try await client.getNativeBalance(sender.address) == senderNativeAmount - gasFee)
         #expect(try await client.getBalance(
-            sender.address, token: mockUSDCAddress.checksummed
+            sender.address,
+            token: mockUSDCAddress.checksummed
         ) == senderUSDCAmount - transferred)
         #expect(try await client.getBalance(recipient.address, token: mockUSDCAddress.checksummed) == transferred)
     }

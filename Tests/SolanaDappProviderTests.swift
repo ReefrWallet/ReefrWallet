@@ -91,7 +91,9 @@ struct SolanaDappProviderTests {
 
         do {
             _ = try await fixture.provider.handle(
-                method: "connect", params: .object(["onlyIfTrusted": .bool(true)]), context: context
+                method: "connect",
+                params: .object(["onlyIfTrusted": .bool(true)]),
+                context: context
             )
 
             Issue.record("expected connect(onlyIfTrusted: true) to reject when not yet permitted")
@@ -253,7 +255,9 @@ struct SolanaDappProviderTests {
     }
 
     private func expectSignMessageRejects(
-        _ bytes: Data, fixture: SolanaDappProviderFixture, context: DappRequestContext
+        _ bytes: Data,
+        fixture: SolanaDappProviderFixture,
+        context: DappRequestContext
     ) async throws {
         let params = JSONValue.object([
             "message": .string(bytes.base64EncodedString()),
@@ -309,11 +313,13 @@ struct SolanaDappProviderTests {
         // payer) — a sponsored transaction. `feePayerSignature` stands in
         // for a signature some other party already produced.
         let messageBytes = fixture.legacyMessageBytes(
-            staticAccountKeys: [feePayer, accountAddress], numRequiredSignatures: 2
+            staticAccountKeys: [feePayer, accountAddress],
+            numRequiredSignatures: 2
         )
 
         let transactionBytes = fixture.wrapTransaction(
-            messageBytes: messageBytes, signatures: [feePayerSignature, Data(repeating: 0, count: 64)]
+            messageBytes: messageBytes,
+            signatures: [feePayerSignature, Data(repeating: 0, count: 64)]
         )
 
         let params = JSONValue.object([
@@ -347,7 +353,8 @@ struct SolanaDappProviderTests {
         // readonly-unsigned (account is present but not a signer).
         let messageBytes = fixture.legacyMessageBytes(
             staticAccountKeys: [otherSigner, accountAddress],
-            numRequiredSignatures: 1, numReadonlyUnsignedAccounts: 1
+            numRequiredSignatures: 1,
+            numReadonlyUnsignedAccounts: 1
         )
 
         let transactionBytes = fixture.wrapTransaction(

@@ -39,7 +39,8 @@ private final class BrowserController {
     init(initialURL: URL) {
         let approver = DappApprover()
         let session = DappSession(
-            origin: Self.origin(for: initialURL), persistence: DI.injectOrFail(ConnectedDappStore.self)
+            origin: Self.origin(for: initialURL),
+            persistence: DI.injectOrFail(ConnectedDappStore.self)
         )
 
         let signingService = DI.injectOrFail(DappSigningService.self)

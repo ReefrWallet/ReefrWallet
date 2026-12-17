@@ -190,7 +190,8 @@ private extension SolanaDappProvider {
     /// ``SuiDappProvider/authorizedAccount(matching:context:)``) this
     /// compares decoded addresses rather than case-insensitive strings.
     func authorizedAccount(
-        matching addressString: String, context: DappRequestContext
+        matching addressString: String,
+        context: DappRequestContext
     ) async throws(DappError) -> Account {
         guard
             await context.session.isPermitted(.solana),
@@ -271,7 +272,8 @@ private extension SolanaDappProvider {
     /// payer) while still rejecting a transaction this account has no
     /// business signing, before any approval prompt.
     func validateAndSign( // swiftlint:disable:this function_body_length
-        params: JSONValue, context: DappRequestContext
+        params: JSONValue,
+        context: DappRequestContext
     ) async throws(DappError) -> SolanaValidatedSignature {
         let signingStarted = Date()
 
@@ -331,7 +333,10 @@ private extension SolanaDappProvider {
             let envelope = try SolanaUnsignedTransaction(message: transaction.messageBytes).encoded()
             let signature = try await transactionService.signTransaction(envelope, account: account)
             return SolanaValidatedSignature(
-                account: account, signature: signature, signingStarted: signingStarted, transaction: transaction
+                account: account,
+                signature: signature,
+                signingStarted: signingStarted,
+                transaction: transaction
             )
         } catch {
             throw .internalError("\(error)")

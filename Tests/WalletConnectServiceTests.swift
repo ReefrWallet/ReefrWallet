@@ -35,7 +35,11 @@ struct WalletConnectServiceTests {
     }
 
     private static let request = WalletConnectRequest(
-        chainId: "eip155:1", id: "1", method: "personal_sign", params: Data("[]".utf8), topic: "topic",
+        chainId: "eip155:1",
+        id: "1",
+        method: "personal_sign",
+        params: Data("[]".utf8),
+        topic: "topic",
         verification: .scam
     )
 

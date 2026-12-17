@@ -120,7 +120,8 @@ final class SolanaForwardSyncUITests: XCTestCase {
         let statusCell = app.firstDescendant(withIdentifier: "transaction-status-\(identifier)")
         XCTAssertTrue(statusCell.waitForExistence(timeout: 10))
         XCTAssertEqual(
-            statusCell.text, "Confirmed",
+            statusCell.text,
+            "Confirmed",
             "Expected the local validator to have confirmed the transaction by now."
         )
     }

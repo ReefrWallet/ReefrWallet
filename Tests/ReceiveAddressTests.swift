@@ -176,7 +176,9 @@ struct ReceiveAddressTests {
         // The asset's metadata request fails (404): the stored token is still updated.
         let token = StubAsset(unit: Self.assetUnit, quantity: "42")
         let funded = makeStub(
-            owner, addresses: [address], utxos: [StubUTxO(address: address, lovelace: "5000000", asset: token)]
+            owner,
+            addresses: [address],
+            utxos: [StubUTxO(address: address, lovelace: "5000000", asset: token)]
         )
 
         try await service.updateCardanoBalances(account, client: client(funded))

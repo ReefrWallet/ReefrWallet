@@ -120,7 +120,8 @@ final class EthereumForwardSyncUITests: XCTestCase {
         let amountCell = app.firstDescendant(withIdentifier: "transaction-amount-\(transactionId)")
         XCTAssertTrue(amountCell.waitForExistence(timeout: 5))
         XCTAssertEqual(
-            amountCell.text, "\(formattedAmount(sentAmount)) ETH",
+            amountCell.text,
+            "\(formattedAmount(sentAmount)) ETH",
             "Expected the recipient to receive exactly the amount that was sent."
         )
 
@@ -129,7 +130,8 @@ final class EthereumForwardSyncUITests: XCTestCase {
         let statusCell = app.firstDescendant(withIdentifier: "transaction-status-\(transactionId)")
         XCTAssertTrue(statusCell.waitForExistence(timeout: 5))
         XCTAssertEqual(
-            statusCell.text, "Confirmed",
+            statusCell.text,
+            "Confirmed",
             "Expected anvil to have mined the transaction into a block by now."
         )
     }

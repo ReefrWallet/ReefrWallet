@@ -52,13 +52,19 @@ func suiRead(epoch: UInt64 = 100, positions: [SuiStakePosition] = []) -> SuiStak
 func suiPrepared(stake: SuiStakedSui = suiStakedSui(), digestByte: UInt8 = 0xd1) throws -> SuiPreparedStaking {
     let owner = try SuiAddress(rawBytes: Data(repeating: 0x11, count: 32))
     let gas = SuiObjectReference(
-        objectId: Data(repeating: 0xaa, count: 32), version: 7, digest: Data(repeating: 0xa1, count: 32)
+        objectId: Data(repeating: 0xaa, count: 32),
+        version: 7,
+        digest: Data(repeating: 0xa1, count: 32)
     )
 
     let transaction = try SuiStakingTransactions.withdraw(
         stakedSui: stake.reference(),
         envelope: SuiStakingEnvelope(
-            sender: owner, gasPayment: [gas], gasPrice: 1_000, gasBudget: 5_000_000, expirationEpoch: 101
+            sender: owner,
+            gasPayment: [gas],
+            gasPrice: 1_000,
+            gasBudget: 5_000_000,
+            expirationEpoch: 101
         )
     )
 

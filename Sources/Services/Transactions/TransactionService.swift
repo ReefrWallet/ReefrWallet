@@ -481,7 +481,9 @@ extension TransactionService {
         switch account.blockchain {
         case let .evm(chain):
             return try await EthereumTrezorSigner(
-                chainId: chain.chainId, device: device, derivationPath: derivationPath
+                chainId: chain.chainId,
+                device: device,
+                derivationPath: derivationPath
             )
 
         case let .bitcoin(network):

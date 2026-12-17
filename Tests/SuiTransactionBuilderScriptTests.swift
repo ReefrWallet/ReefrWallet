@@ -63,7 +63,9 @@ struct SuiTransactionBuilderScriptTests {
     }
 
     private func minimalJSON(
-        sender: String = Self.sender, expiration: String = "null", gasOwner: String = "null"
+        sender: String = Self.sender,
+        expiration: String = "null",
+        gasOwner: String = "null"
     ) -> String {
         """
         {"version":2,"sender":"\(sender)","expiration":\(expiration),

@@ -55,8 +55,12 @@ struct SettingsView: View {
             }
         }
         .frame(
-            minWidth: 720, idealWidth: 760, maxWidth: .infinity,
-            minHeight: 480, idealHeight: 560, maxHeight: .infinity
+            minWidth: 720,
+            idealWidth: 760,
+            maxWidth: .infinity,
+            minHeight: 480,
+            idealHeight: 560,
+            maxHeight: .infinity
         )
         #else
         NavigationStack {

@@ -82,13 +82,17 @@ final class EthereumApprovalService: @unchecked Sendable {
             }
 
             candidates["\(token.lowercased())-\(approval.spender.lowercased())"] = ApprovalCandidate(
-                approvedAt: approval.approvedAt, spender: approval.spender, token: token
+                approvedAt: approval.approvedAt,
+                spender: approval.spender,
+                token: token
             )
         }
 
         for log in try await latestApprovals(chainId: chain.chainId, owner: account.address, from: from, to: head) {
             candidates[log.id.lowercased()] = ApprovalCandidate(
-                approvedAt: log.timestamp, spender: log.spender, token: log.token
+                approvedAt: log.timestamp,
+                spender: log.spender,
+                token: log.token
             )
         }
 
@@ -122,7 +126,11 @@ final class EthereumApprovalService: @unchecked Sendable {
 
         async let nonce = client.nonce(of: sender)
         let (gasLimit, rates) = try await feeService.estimateCall(
-            to: token, value: 0, data: data, gasLimit: nil, account: account
+            to: token,
+            value: 0,
+            data: data,
+            gasLimit: nil,
+            account: account
         )
 
         let transaction = try await UnsignedEIP1559Transaction(
@@ -236,7 +244,10 @@ private extension EthereumApprovalService {
         return active.compactMap { candidate, allowance in
             tokens[candidate.token].map {
                 ApprovalUpdate(
-                    allowance: allowance, approvedAt: candidate.approvedAt, spender: candidate.spender, token: $0
+                    allowance: allowance,
+                    approvedAt: candidate.approvedAt,
+                    spender: candidate.spender,
+                    token: $0
                 )
             }
         }

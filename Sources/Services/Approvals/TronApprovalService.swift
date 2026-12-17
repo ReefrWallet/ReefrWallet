@@ -62,7 +62,9 @@ final class TronApprovalService: @unchecked Sendable {
             }
 
             candidates["\(token)-\(approval.spender)"] = ApprovalCandidate(
-                approvedAt: approval.approvedAt, spender: approval.spender, token: token
+                approvedAt: approval.approvedAt,
+                spender: approval.spender,
+                token: token
             )
         }
 
@@ -70,7 +72,9 @@ final class TronApprovalService: @unchecked Sendable {
 
         for call in calls {
             candidates["\(call.token)-\(call.spender)"] = ApprovalCandidate(
-                approvedAt: call.timestamp, spender: call.spender, token: call.token
+                approvedAt: call.timestamp,
+                spender: call.spender,
+                token: call.token
             )
         }
 
@@ -96,7 +100,10 @@ final class TronApprovalService: @unchecked Sendable {
             }
 
             updates.append(ApprovalUpdate(
-                allowance: allowance, approvedAt: candidate.approvedAt, spender: candidate.spender, token: token
+                allowance: allowance,
+                approvedAt: candidate.approvedAt,
+                spender: candidate.spender,
+                token: token
             ))
         }
 

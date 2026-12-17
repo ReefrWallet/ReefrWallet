@@ -112,10 +112,16 @@ struct TransactionRowModelTests {
                 status: .confirmed,
                 effects: [
                     BlockchainTransactionEffect(
-                        index: 0, kind: .balanceChange, assetIdentifier: "0x2::sui::SUI", amount: "-1"
+                        index: 0,
+                        kind: .balanceChange,
+                        assetIdentifier: "0x2::sui::SUI",
+                        amount: "-1"
                     ),
                     BlockchainTransactionEffect(
-                        index: 1, kind: .balanceChange, assetIdentifier: "0x5::usdc::USDC", amount: "2"
+                        index: 1,
+                        kind: .balanceChange,
+                        assetIdentifier: "0x5::usdc::USDC",
+                        amount: "2"
                     )
                 ]
             ),

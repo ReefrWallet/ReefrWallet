@@ -122,7 +122,8 @@ final class SuiForwardSyncUITests: XCTestCase {
         let statusCell = app.firstDescendant(withIdentifier: "transaction-status-\(identifier)")
         XCTAssertTrue(statusCell.waitForExistence(timeout: 10))
         XCTAssertEqual(
-            statusCell.text, "Confirmed",
+            statusCell.text,
+            "Confirmed",
             "Expected the checkpointed transaction to be reported as confirmed."
         )
     }

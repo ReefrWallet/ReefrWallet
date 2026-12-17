@@ -187,10 +187,12 @@ private extension SolanaStakingSheet {
                 }
             } label: {
                 HStack {
-                    Text(verbatim: validator?.name ?? validator?.voteAddress
-                        ?? String(localized: .solanaStakingSelectValidator))
-                        .lineLimit(1)
-                        .truncationMode(.middle)
+                    Text(
+                        verbatim: validator?.name ?? validator?.voteAddress
+                            ?? String(localized: .solanaStakingSelectValidator)
+                    )
+                    .lineLimit(1)
+                    .truncationMode(.middle)
 
                     Spacer()
 

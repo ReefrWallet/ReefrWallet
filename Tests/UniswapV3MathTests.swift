@@ -29,15 +29,24 @@ struct UniswapV3MathTests {
     @Test func amountsBelowInsideAndAboveTheRange() {
         let liquidity = BigUInt(10).power(18)
         let below = UniswapV3Math.amounts(
-            liquidity: liquidity, sqrtPrice: UniswapV3Math.sqrtRatio(atTick: -1_000), tickLower: -600, tickUpper: 600
+            liquidity: liquidity,
+            sqrtPrice: UniswapV3Math.sqrtRatio(atTick: -1_000),
+            tickLower: -600,
+            tickUpper: 600
         )
 
         let inside = UniswapV3Math.amounts(
-            liquidity: liquidity, sqrtPrice: UniswapV3Math.sqrtRatio(atTick: 0), tickLower: -600, tickUpper: 600
+            liquidity: liquidity,
+            sqrtPrice: UniswapV3Math.sqrtRatio(atTick: 0),
+            tickLower: -600,
+            tickUpper: 600
         )
 
         let above = UniswapV3Math.amounts(
-            liquidity: liquidity, sqrtPrice: UniswapV3Math.sqrtRatio(atTick: 1_000), tickLower: -600, tickUpper: 600
+            liquidity: liquidity,
+            sqrtPrice: UniswapV3Math.sqrtRatio(atTick: 1_000),
+            tickLower: -600,
+            tickUpper: 600
         )
 
         #expect(below.amount0 > 0 && below.amount1 == 0)
@@ -56,7 +65,12 @@ struct UniswapV3MathTests {
         let upper = UniswapV3Math.FeeGrowth(token0: 0, token1: 0)
 
         let inside = UniswapV3Math.feeGrowthInside(
-            tickCurrent: 0, tickLower: -60, tickUpper: 60, global: global, lowerOutside: lower, upperOutside: upper
+            tickCurrent: 0,
+            tickLower: -60,
+            tickUpper: 60,
+            global: global,
+            lowerOutside: lower,
+            upperOutside: upper
         )
 
         #expect(inside.token0 == UniswapV3Math.two256 - 5)
@@ -64,7 +78,9 @@ struct UniswapV3MathTests {
 
         // Last snapshot taken before the wrap: the difference is still the accrued growth.
         let pending = UniswapV3Math.pendingFees(
-            liquidity: BigUInt(1) << 128, inside: inside.token0, insideLast: UniswapV3Math.two256 - 8
+            liquidity: BigUInt(1) << 128,
+            inside: inside.token0,
+            insideLast: UniswapV3Math.two256 - 8
         )
         #expect(pending == 3)
     }
@@ -75,11 +91,21 @@ struct UniswapV3MathTests {
         let upper = UniswapV3Math.FeeGrowth(token0: 20, token1: 20)
 
         let below = UniswapV3Math.feeGrowthInside(
-            tickCurrent: -100, tickLower: -60, tickUpper: 60, global: global, lowerOutside: lower, upperOutside: upper
+            tickCurrent: -100,
+            tickLower: -60,
+            tickUpper: 60,
+            global: global,
+            lowerOutside: lower,
+            upperOutside: upper
         )
 
         let above = UniswapV3Math.feeGrowthInside(
-            tickCurrent: 100, tickLower: -60, tickUpper: 60, global: global, lowerOutside: lower, upperOutside: upper
+            tickCurrent: 100,
+            tickLower: -60,
+            tickUpper: 60,
+            global: global,
+            lowerOutside: lower,
+            upperOutside: upper
         )
 
         // Below: lower.outside − upper.outside; above: upper.outside − lower.outside (mod 2^256).

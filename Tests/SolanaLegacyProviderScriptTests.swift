@@ -47,7 +47,9 @@ struct SolanaLegacyProviderScriptTests {
     /// asked to sign (our slot still zeroed), `signed` is what it hands
     /// back (our slot filled in).
     private func twoSignatureWire(
-        messageBytes: Data, coSignerSignature: Data, ourSignature: Data
+        messageBytes: Data,
+        coSignerSignature: Data,
+        ourSignature: Data
     ) -> (expected: Data, signed: Data) {
         var expected = Data([2])
         expected.append(coSignerSignature)
@@ -63,11 +65,14 @@ struct SolanaLegacyProviderScriptTests {
     }
 
     private func stageByteInputs(
-        _ harness: DappWalletStandardJSHarness, _ inputs: [(name: String, bytes: Data)]
+        _ harness: DappWalletStandardJSHarness,
+        _ inputs: [(name: String, bytes: Data)]
     ) throws {
         for input in inputs {
             try harness.stageInput(
-                name: input.name, jsonObject: ["bytes": Array(input.bytes)], byteArrayFields: ["bytes"]
+                name: input.name,
+                jsonObject: ["bytes": Array(input.bytes)],
+                byteArrayFields: ["bytes"]
             )
         }
     }
@@ -226,7 +231,9 @@ struct SolanaLegacyProviderScriptTests {
         let coSignerSignature = Data(repeating: 0x07, count: 64)
         let ourSignature = Data(repeating: 0x09, count: 64)
         let (expectedWire, signedWire) = twoSignatureWire(
-            messageBytes: messageBytes, coSignerSignature: coSignerSignature, ourSignature: ourSignature
+            messageBytes: messageBytes,
+            coSignerSignature: coSignerSignature,
+            ourSignature: ourSignature
         )
 
         harness.handleRequest = { _, method, params in
@@ -287,7 +294,9 @@ struct SolanaLegacyProviderScriptTests {
         let coSignerSignature = Data(repeating: 0x03, count: 64)
         let ourSignature = Data(repeating: 0x04, count: 64)
         let (expectedWire, signedWire) = twoSignatureWire(
-            messageBytes: messageBytes, coSignerSignature: coSignerSignature, ourSignature: ourSignature
+            messageBytes: messageBytes,
+            coSignerSignature: coSignerSignature,
+            ourSignature: ourSignature
         )
 
         harness.handleRequest = { _, method, params in

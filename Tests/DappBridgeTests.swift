@@ -62,7 +62,8 @@ private actor OrderLog {
 }
 
 private func makeTestAccount(
-    databaseService: DatabaseService, address: String = "0x000000000000000000000000000000000000aa"
+    databaseService: DatabaseService,
+    address: String = "0x000000000000000000000000000000000000aa"
 ) async throws -> ReefrWallet.Account {
     let keyStoreId = try await databaseService.insertKeyStore(
         KeyStore(deviceId: nil, kind: .watchOnly, name: "Dapp Bridge Test Key Store", transport: nil, vendor: nil)
@@ -93,12 +94,17 @@ struct DappBridgeTests {
         await provider.setResult(.string("0x1"), for: "eth_chainId")
 
         let bridge = DappBridge(
-            providers: [provider], session: session, approving: StubApproving(result: .approved),
+            providers: [provider],
+            session: session,
+            approving: StubApproving(result: .approved),
             signingService: DappSigningService()
         )
 
         let outcome = await bridge.dispatch(
-            namespaceRaw: "ethereum", method: "eth_chainId", params: .array([]), origin: "https://example.com"
+            namespaceRaw: "ethereum",
+            method: "eth_chainId",
+            params: .array([]),
+            origin: "https://example.com"
         )
 
         #expect(outcome == .success(.string("0x1")))
@@ -109,12 +115,17 @@ struct DappBridgeTests {
     func dispatchRejectsAnUnknownNamespace() async {
         let session = DappSession(origin: "https://example.com")
         let bridge = DappBridge(
-            providers: [FakeDappProvider()], session: session, approving: StubApproving(result: .approved),
+            providers: [FakeDappProvider()],
+            session: session,
+            approving: StubApproving(result: .approved),
             signingService: DappSigningService()
         )
 
         let outcome = await bridge.dispatch(
-            namespaceRaw: "solana", method: "connect", params: .array([]), origin: "https://example.com"
+            namespaceRaw: "solana",
+            method: "connect",
+            params: .array([]),
+            origin: "https://example.com"
         )
 
         guard case let .transportError(message) = outcome else {
@@ -131,12 +142,17 @@ struct DappBridgeTests {
         await provider.setError(.unsupportedMethod, for: "eth_sign")
 
         let bridge = DappBridge(
-            providers: [provider], session: session, approving: StubApproving(result: .approved),
+            providers: [provider],
+            session: session,
+            approving: StubApproving(result: .approved),
             signingService: DappSigningService()
         )
 
         let outcome = await bridge.dispatch(
-            namespaceRaw: "ethereum", method: "eth_sign", params: .array([]), origin: "https://example.com"
+            namespaceRaw: "ethereum",
+            method: "eth_sign",
+            params: .array([]),
+            origin: "https://example.com"
         )
 
         guard case let .providerError(wireError) = outcome else {
@@ -158,12 +174,17 @@ struct DappBridgeTests {
         #expect(await session.isPermitted(.ethereum))
 
         let bridge = DappBridge(
-            providers: [FakeDappProvider()], session: session, approving: StubApproving(result: .approved),
+            providers: [FakeDappProvider()],
+            session: session,
+            approving: StubApproving(result: .approved),
             signingService: DappSigningService()
         )
 
         _ = await bridge.dispatch(
-            namespaceRaw: "ethereum", method: "eth_chainId", params: .array([]), origin: "https://b.example"
+            namespaceRaw: "ethereum",
+            method: "eth_chainId",
+            params: .array([]),
+            origin: "https://b.example"
         )
 
         #expect(await session.origin == "https://b.example")
@@ -184,12 +205,17 @@ struct DappBridgeTests {
         #expect(await session.grantPermission(.ethereum, origin: session.origin, account: account))
 
         let bridge = DappBridge(
-            providers: [FakeDappProvider()], session: session, approving: StubApproving(result: .approved),
+            providers: [FakeDappProvider()],
+            session: session,
+            approving: StubApproving(result: .approved),
             signingService: DappSigningService()
         )
 
         _ = await bridge.dispatch(
-            namespaceRaw: "ethereum", method: "eth_chainId", params: .array([]), origin: "https://a.example"
+            namespaceRaw: "ethereum",
+            method: "eth_chainId",
+            params: .array([]),
+            origin: "https://a.example"
         )
 
         #expect(await session.isPermitted(.ethereum))

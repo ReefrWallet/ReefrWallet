@@ -30,7 +30,9 @@ struct SuiWalletStandardProviderScriptTests {
     /// it with the bundled SDK, exactly as it would a real dapp's
     /// `Transaction`.
     private func stageSignInput(
-        _ harness: DappWalletStandardJSHarness, transactionJSON: String, sender: String
+        _ harness: DappWalletStandardJSHarness,
+        transactionJSON: String,
+        sender: String
     ) throws {
         // swiftlint:disable all
         try harness.run("""

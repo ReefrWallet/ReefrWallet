@@ -97,7 +97,10 @@ final class DappBridge: NSObject {
         let beforeSnapshot = originChanged ? nil : await session.snapshot()
 
         let context = DappRequestContext(
-            origin: origin, session: session, approving: approving, signingService: signingService
+            origin: origin,
+            session: session,
+            approving: approving,
+            signingService: signingService
         )
 
         let connectError = provider.isConnectRequest(method: method, params: params)
@@ -260,7 +263,9 @@ final class DappBridge: NSObject {
 
             selections.append(
                 DappAccountSelection(
-                    choices: choices, defaultAddress: preferred ?? choices[0].account.address, namespace: namespace
+                    choices: choices,
+                    defaultAddress: preferred ?? choices[0].account.address,
+                    namespace: namespace
                 )
             )
         }
@@ -358,7 +363,10 @@ extension DappBridge: WKScriptMessageHandlerWithReply {
 
         Task {
             let outcome = await dispatch(
-                namespaceRaw: namespaceRaw, method: method, params: params, origin: originString
+                namespaceRaw: namespaceRaw,
+                method: method,
+                params: params,
+                origin: originString
             )
 
             switch outcome {

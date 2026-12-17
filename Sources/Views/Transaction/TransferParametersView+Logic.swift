@@ -140,9 +140,12 @@ extension TransferParametersView {
         // e.g. 0.0000001 USDC (6 decimals) scales to 0.1 base units → invalid.
         let scaled = NSDecimalNumber(decimal: amount * Self.multiplier(decimals: balance.token.decimalsCount))
         let handler = NSDecimalNumberHandler(
-            roundingMode: .down, scale: 0,
-            raiseOnExactness: false, raiseOnOverflow: false,
-            raiseOnUnderflow: false, raiseOnDivideByZero: false
+            roundingMode: .down,
+            scale: 0,
+            raiseOnExactness: false,
+            raiseOnOverflow: false,
+            raiseOnUnderflow: false,
+            raiseOnDivideByZero: false
         )
 
         guard scaled == scaled.rounding(accordingToBehavior: handler) else {

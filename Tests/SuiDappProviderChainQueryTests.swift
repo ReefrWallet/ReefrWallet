@@ -62,7 +62,9 @@ struct SuiDappProviderChainQueryTests {
         let fake = FakeSuiDappChainQuerying()
         let coin = SuiCoinObject(
             reference: SuiObjectReference(
-                objectId: Data(repeating: 0x33, count: 32), version: 5, digest: Data(repeating: 0x44, count: 32)
+                objectId: Data(repeating: 0x33, count: 32),
+                version: 5,
+                digest: Data(repeating: 0x44, count: 32)
             ),
             balance: 42
         )
@@ -103,12 +105,18 @@ struct SuiDappProviderChainQueryTests {
         let attackerSender = try SuiAddress(rawBytes: Data(repeating: 0x99, count: 32))
         let recipient = try SuiAddress(rawBytes: Data(repeating: 0x42, count: 32))
         let gasCoin = SuiObjectReference(
-            objectId: Data(repeating: 0x11, count: 32), version: 1, digest: Data(repeating: 0x22, count: 32)
+            objectId: Data(repeating: 0x11, count: 32),
+            version: 1,
+            digest: Data(repeating: 0x22, count: 32)
         )
 
         let mismatchedTransaction = UnsignedSuiTransaction(
-            sender: attackerSender, transfers: [(recipient: recipient, amount: 1_000)],
-            gasPayment: [gasCoin], gasOwner: attackerSender, gasPrice: 1_000, gasBudget: 3_000_000
+            sender: attackerSender,
+            transfers: [(recipient: recipient, amount: 1_000)],
+            gasPayment: [gasCoin],
+            gasOwner: attackerSender,
+            gasPrice: 1_000,
+            gasBudget: 3_000_000
         )
 
         let params = JSONValue.object([

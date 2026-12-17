@@ -231,7 +231,8 @@ private extension EthereumDappProvider {
     /// The origin must be permitted, and `from` must equal the currently
     /// selected account, before signing/sending anything.
     func authorizedAccount(
-        matching addressString: String, context: DappRequestContext
+        matching addressString: String,
+        context: DappRequestContext
     ) async throws(DappError) -> Account {
         guard
             await context.session.isPermitted(.ethereum),
@@ -310,7 +311,8 @@ private extension EthereumDappProvider {
         let siblings: [Account]
         do {
             siblings = try await databaseService.fetchAccounts(
-                keyStoreId: currentAccount.keyStoreId, blockchain: target
+                keyStoreId: currentAccount.keyStoreId,
+                blockchain: target
             )
         } catch {
             throw .internalError("\(error)")
@@ -445,7 +447,11 @@ private extension EthereumDappProvider {
         let estimate: (gasLimit: BigUInt, rates: EthereumFeeRates)
         do {
             estimate = try await feeEstimationService.estimateCall(
-                to: request.to, value: request.value, data: request.data, gasLimit: request.gasLimit, account: account
+                to: request.to,
+                value: request.value,
+                data: request.data,
+                gasLimit: request.gasLimit,
+                account: account
             )
         } catch {
             throw .internalError("\(error)")
@@ -455,7 +461,10 @@ private extension EthereumDappProvider {
         // shows exactly what gets signed.
         let (maxFee, maxPriorityFee) = request.feeCaps(rates: estimate.rates)
         let fees = feeEstimationService.ethereumFees(
-            rates: estimate.rates, gasLimit: estimate.gasLimit, maxFee: maxFee, maxPriorityFee: maxPriorityFee
+            rates: estimate.rates,
+            gasLimit: estimate.gasLimit,
+            maxFee: maxFee,
+            maxPriorityFee: maxPriorityFee
         )
 
         let call = EthereumCallPreview(
@@ -469,7 +478,10 @@ private extension EthereumDappProvider {
         let approval = await context.session.withExclusiveApproval {
             await context.approving.approve(
                 .sendTransaction(
-                    origin: context.origin, namespace: .ethereum, account: account, preview: .ethereum(call, fees)
+                    origin: context.origin,
+                    namespace: .ethereum,
+                    account: account,
+                    preview: .ethereum(call, fees)
                 )
             )
         }
@@ -480,7 +492,11 @@ private extension EthereumDappProvider {
 
         do {
             let hash = try await broadcast(
-                sender: account, to: request.to, value: request.value, data: request.data, options: options,
+                sender: account,
+                to: request.to,
+                value: request.value,
+                data: request.data,
+                options: options,
                 authorize: { try await context.authorize(.ethereum, account: account) }
             )
 
@@ -517,7 +533,9 @@ private extension EthereumDappProvider {
 
 private extension EthereumDappProvider {
     func passthrough(
-        method: String, params: JSONValue, context: DappRequestContext
+        method: String,
+        params: JSONValue,
+        context: DappRequestContext
     ) async throws(DappError) -> JSONValue {
         guard let account = await context.session.selectedAccount(.ethereum) else {
             throw .disconnected

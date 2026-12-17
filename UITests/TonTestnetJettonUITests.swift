@@ -90,7 +90,9 @@ final class TonTestnetJettonUITests: XCTestCase {
         phase("send") { send(symbol: "RTJ", amount: "\(sent)", to: recipientAddress) }
 
         verify(
-            side: "sender", balance: senderRTJ - sent, excluding: senderRows,
+            side: "sender",
+            balance: senderRTJ - sent,
+            excluding: senderRows,
             row: (amount: -sent, counterparty: (prefix: "transaction-to-", address: recipientAddress))
         )
 
@@ -98,7 +100,9 @@ final class TonTestnetJettonUITests: XCTestCase {
         selectTab("Token Balances")
 
         verify(
-            side: "recipient", balance: recipientRTJ + sent, excluding: recipientRows,
+            side: "recipient",
+            balance: recipientRTJ + sent,
+            excluding: recipientRows,
             row: (amount: sent, counterparty: (prefix: "transaction-from-", address: senderAddress))
         )
     }
@@ -311,7 +315,10 @@ private extension TonTestnetJettonUITests {
         return Set(
             app.descendants(matching: .any)
                 .matching(NSPredicate(
-                    format: "identifier BEGINSWITH %@ AND (label == %@ OR value == %@)", prefix, text, text
+                    format: "identifier BEGINSWITH %@ AND (label == %@ OR value == %@)",
+                    prefix,
+                    text,
+                    text
                 ))
                 .allElementsBoundByIndex
                 .map { String($0.identifier.dropFirst(prefix.count)) }

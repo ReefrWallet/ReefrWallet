@@ -257,7 +257,9 @@ struct SuiStakingServiceTests {
         source.failNextClears(1)
         let resolved = ChangeCounter()
         let reopened = SuiStakingPositionLoader(
-            databaseService: harness.database, source: source, onResolved: { await resolved.record($0) }
+            databaseService: harness.database,
+            source: source,
+            onResolved: { await resolved.record($0) }
         )
 
         await reopened.reconcilePending(harness.account, accountId: harness.accountId)

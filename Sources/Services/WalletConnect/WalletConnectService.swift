@@ -89,7 +89,8 @@ final class WalletConnectService {
         self.client = client ?? makeWalletConnectClient()
         self.databaseService = databaseService ?? DI.injectOrFail(DatabaseService.self)
         router = WalletConnectRequestRouter(
-            approving: approver, signingService: signingService ?? DI.injectOrFail(DappSigningService.self)
+            approving: approver,
+            signingService: signingService ?? DI.injectOrFail(DappSigningService.self)
         )
     }
 
@@ -270,7 +271,9 @@ final class WalletConnectService {
 
             chainsByNamespace[String(chain.prefix { $0 != ":" }), default: []].append(
                 WalletConnectProposedChain(
-                    blockchain: blockchain, chain: chain, isRequired: proposal.requiredChains.contains(chain)
+                    blockchain: blockchain,
+                    chain: chain,
+                    isRequired: proposal.requiredChains.contains(chain)
                 )
             )
         }

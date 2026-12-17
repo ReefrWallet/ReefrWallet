@@ -184,11 +184,19 @@ struct RevertLendPluginTests {
         // The account's NFT list no longer has #7, or still has it from a stale scan.
         let stored = try await fixture.positions(.uniswapV3)
         let gone = try await fixture.uniswap.outcomes(
-            nfts: [], mints: [:], previous: stored, budget: DefiRequestBudget(20), rotation: 0
+            nfts: [],
+            mints: [:],
+            previous: stored,
+            budget: DefiRequestBudget(20),
+            rotation: 0
         )
 
         let stale = try await fixture.uniswap.outcomes(
-            nfts: [nft(7)], mints: [:], previous: stored, budget: DefiRequestBudget(20), rotation: 0
+            nfts: [nft(7)],
+            mints: [:],
+            previous: stored,
+            budget: DefiRequestBudget(20),
+            rotation: 0
         )
 
         #expect(gone.isEmpty)

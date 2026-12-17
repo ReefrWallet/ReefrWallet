@@ -118,7 +118,11 @@ extension UniswapV3Plugin {
         }
 
         let owned = try await readOwnedPositions(
-            candidates, owner: owner, deployment: deployment, reader: reader, at: block
+            candidates,
+            owner: owner,
+            deployment: deployment,
+            reader: reader,
+            at: block
         )
 
         var results = owned.results
