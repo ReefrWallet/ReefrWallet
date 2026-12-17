@@ -41,7 +41,7 @@ final class DappBrowserUITests: XCTestCase {
         app = nil
     }
 
-    func testConnectingAndSigningWritesResultsIntoTheFixturesDOM() throws {
+    func testConnectingAndSigningWritesResultsIntoTheFixturesDOM() {
         app.launch()
         app.activate()
 

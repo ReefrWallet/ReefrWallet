@@ -106,7 +106,7 @@ struct DappBridgeTests {
     }
 
     @Test
-    func dispatchRejectsAnUnknownNamespace() async throws {
+    func dispatchRejectsAnUnknownNamespace() async {
         let session = DappSession(origin: "https://example.com")
         let bridge = DappBridge(
             providers: [FakeDappProvider()], session: session, approving: StubApproving(result: .approved),
@@ -125,7 +125,7 @@ struct DappBridgeTests {
     }
 
     @Test
-    func dispatchMapsAProviderThrownErrorToAProviderError() async throws {
+    func dispatchMapsAProviderThrownErrorToAProviderError() async {
         let session = DappSession(origin: "https://example.com")
         let provider = FakeDappProvider()
         await provider.setError(.unsupportedMethod, for: "eth_sign")

@@ -15,6 +15,7 @@
 --indent 4
 --octal-grouping none
 --pattern-let hoist
+--redundant-throws tests-only
 --self remove
 --trailing-commas never
 
@@ -33,6 +34,7 @@
 --rules redundantReturn
 --rules redundantSelf
 --rules redundantSendable
+--rules redundantThrows
 --rules sortImports
 --rules spaceAroundBraces
 --rules spaceAroundBrackets

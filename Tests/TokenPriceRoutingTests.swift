@@ -183,7 +183,7 @@ struct TokenPriceRoutingTests {
 
     // MARK: Uniswap
 
-    @Test func uniswapQueriesTheInjectedFactoryWithTheInjectedQuote() async throws {
+    @Test func uniswapQueriesTheInjectedFactoryWithTheInjectedQuote() async {
         let tokenAddress = "0x" + String(repeating: "33", count: 20)
 
         struct Expected {

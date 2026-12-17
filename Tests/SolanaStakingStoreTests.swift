@@ -59,7 +59,7 @@ struct SolanaStakingStoreTests {
         #expect(details.version == SolanaStakingDetails.currentVersion)
     }
 
-    @Test func aWrongVersionReadsAsNoRow() throws {
+    @Test func aWrongVersionReadsAsNoRow() {
         var details = SolanaStakingDetails(
             clock: SolanaClock(epoch: 1, epochStartTimestamp: 0, slot: 0, unixTimestamp: 0),
             discovery: .complete,

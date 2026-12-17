@@ -84,7 +84,7 @@ struct SuiStakingModelTests {
         #expect(line.hasSuffix("US$)"))
     }
 
-    @Test func theNextEpochIsCountedFromTheNodesTiming() throws {
+    @Test func theNextEpochIsCountedFromTheNodesTiming() {
         let stored = details([])
         let start = Date(timeIntervalSince1970: 1_800_000_000)
 

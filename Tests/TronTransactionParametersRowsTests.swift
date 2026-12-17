@@ -46,7 +46,7 @@ private func amountRow(_ data: Data, token: TronTransactionPreview.Token? = usdt
 @Suite(.timeLimit(.minutes(1)))
 struct TronTransactionParametersRowsTests {
     @Test
-    func decodesAWellFormedTransfer() throws {
+    func decodesAWellFormedTransfer() {
         let amount = Data(repeating: 0, count: 29) + Data([0x01, 0x31, 0x2d]) // 78_125 base units
         #expect(amountRow(transferSelector + recipientWord + amount) == "0.078125 USDT")
     }
@@ -55,7 +55,7 @@ struct TronTransactionParametersRowsTests {
     /// TVM, so a one-byte amount executes as `byte << 248`. Slicing the word
     /// short instead showed that byte as a tiny amount.
     @Test
-    func rightPadsATruncatedAmountWordLikeTheTVM() throws {
+    func rightPadsATruncatedAmountWordLikeTheTVM() {
         let truncated = transferSelector + recipientWord + Data([0x01])
         let padded = transferSelector + recipientWord + Data([0x01]) + Data(repeating: 0, count: 31)
         let one = transferSelector + recipientWord + Data(repeating: 0, count: 31) + Data([0x01])
@@ -65,7 +65,7 @@ struct TronTransactionParametersRowsTests {
     }
 
     @Test
-    func showsBaseUnitsWhenTheTokenIsUnknown() throws {
+    func showsBaseUnitsWhenTheTokenIsUnknown() {
         let amount = Data(repeating: 0, count: 31) + Data([0x07])
         #expect(amountRow(transferSelector + recipientWord + amount, token: nil) == "7 (base units)")
     }
@@ -113,7 +113,7 @@ struct TronTransactionParametersRowsTests {
     }
 
     @Test
-    func reportsAnUnlimitedAllowance() throws {
+    func reportsAnUnlimitedAllowance() {
         let approveSelector = Data([0x09, 0x5e, 0xa7, 0xb3])
         let maxWord = Data(repeating: 0xff, count: 32)
 

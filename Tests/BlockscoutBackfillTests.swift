@@ -126,7 +126,7 @@ struct BlockscoutBackfillTests {
         #expect(page.reachedBoundary)
     }
 
-    @Test func aConfirmedItemThatDoesNotDecodeFailsThePage() async throws {
+    @Test func aConfirmedItemThatDoesNotDecodeFailsThePage() async {
         let broken = #"{"block_number":150,"hash":"0xbroken"}"#
         let stub = BlockscoutStubURLProtocol.make(routes: [
             "\(Self.owner)/transactions": BlockscoutFixtures.list([broken]),
