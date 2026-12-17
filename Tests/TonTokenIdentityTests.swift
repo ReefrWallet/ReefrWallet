@@ -108,7 +108,13 @@ struct TonTokenIdentityTests {
         }
 
         #expect(await asked.requests == [["A", "B"], ["A"], ["B"]])
-        #expect(outcomes.allSatisfy { if case .success = $0.1 { true } else { false } })
+        #expect(outcomes.allSatisfy {
+            if case .success = $0.1 {
+                true
+            } else {
+                false
+            }
+        })
     }
 
     @Test func otherFailuresAreNotSplitIntoMoreRequests() async {

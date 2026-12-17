@@ -165,7 +165,11 @@ private extension MainView {
     var isRequestSheetPresented: Binding<Bool> {
         Binding(
             get: { walletConnect.approver.currentRequest != nil },
-            set: { if !$0 { walletConnect.approver.rejectPending() } }
+            set: {
+                if !$0 {
+                    walletConnect.approver.rejectPending()
+                }
+            }
         )
     }
 

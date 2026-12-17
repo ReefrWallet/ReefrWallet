@@ -37,3 +37,4 @@
 --rules spaceInsideParens
 --rules trailingCommas
 --rules trailingSpace
+--rules wrapConditionalBodies

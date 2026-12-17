@@ -99,7 +99,13 @@ struct SuiStakingServiceTests {
         async let two = Self.attempt { try await service.submit(second, signature: Data([2]), account: account) }
         let results = await [one, two]
 
-        #expect(results.filter { if case .success = $0 { true } else { false } }.count == 1)
+        #expect(results.filter {
+            if case .success = $0 {
+                true
+            } else {
+                false
+            }
+        }.count == 1)
         #expect(harness.source.broadcasts.count == 1)
         #expect(try await harness.pending().count == 1)
     }

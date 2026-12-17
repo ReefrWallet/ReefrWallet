@@ -125,7 +125,13 @@ struct AptosDappProviderTests {
     @Test func rejectedConnectSurfacesAsUserRejected() async throws {
         let fixture = try await AptosDappFixture.make()
 
-        await expectDappError({ if case .userRejected = $0 { true } else { false } }, {
+        await expectDappError({
+            if case .userRejected = $0 {
+                true
+            } else {
+                false
+            }
+        }, {
             _ = try await fixture.call("connect", approver: RecordingApprover(.rejected))
         })
 
@@ -163,7 +169,13 @@ struct AptosDappProviderTests {
         let approver = RecordingApprover(.approved)
         let bytes = try fixture.rawTransaction(sender: AptosAddress(string: "0x" + String(repeating: "cd", count: 32)))
 
-        await expectDappError({ if case .invalidParams = $0 { true } else { false } }, {
+        await expectDappError({
+            if case .invalidParams = $0 {
+                true
+            } else {
+                false
+            }
+        }, {
             _ = try await fixture.call(
                 "signTransaction",
                 .object(["rawTransaction": .string(bytes.base64EncodedString()), "account": fixture.accountParams]),
@@ -180,7 +192,13 @@ struct AptosDappProviderTests {
         let approver = RecordingApprover(.approved)
         let bytes = try fixture.rawTransaction(chainId: 1)
 
-        await expectDappError({ if case .chainNotFound = $0 { true } else { false } }, {
+        await expectDappError({
+            if case .chainNotFound = $0 {
+                true
+            } else {
+                false
+            }
+        }, {
             _ = try await fixture.call(
                 "signTransaction",
                 .object(["rawTransaction": .string(bytes.base64EncodedString()), "account": fixture.accountParams]),
@@ -196,7 +214,13 @@ struct AptosDappProviderTests {
         try await fixture.connect()
         let bytes = try fixture.rawTransaction() + Data([0])
 
-        await expectDappError({ if case .invalidParams = $0 { true } else { false } }, {
+        await expectDappError({
+            if case .invalidParams = $0 {
+                true
+            } else {
+                false
+            }
+        }, {
             _ = try await fixture.call(
                 "signTransaction",
                 .object(["rawTransaction": .string(bytes.base64EncodedString()), "account": fixture.accountParams]),
@@ -209,7 +233,13 @@ struct AptosDappProviderTests {
         let fixture = try await AptosDappFixture.make()
         let bytes = try fixture.rawTransaction()
 
-        await expectDappError({ if case .unauthorized = $0 { true } else { false } }, {
+        await expectDappError({
+            if case .unauthorized = $0 {
+                true
+            } else {
+                false
+            }
+        }, {
             _ = try await fixture.call(
                 "signTransaction",
                 .object(["rawTransaction": .string(bytes.base64EncodedString()), "account": fixture.accountParams]),

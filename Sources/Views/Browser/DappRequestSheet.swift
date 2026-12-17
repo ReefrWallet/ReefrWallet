@@ -123,7 +123,11 @@ private extension DappRequestSheet {
 
     @ViewBuilder
     func messageSheet(account: Account, preview: DappMessagePreview) -> some View {
-        let isTypedData = if case .ethereumTypedData = preview { true } else { false }
+        let isTypedData = if case .ethereumTypedData = preview {
+            true
+        } else {
+            false
+        }
 
         let title = isTypedData
             ? String(localized: .dappRequestSignTypedData)

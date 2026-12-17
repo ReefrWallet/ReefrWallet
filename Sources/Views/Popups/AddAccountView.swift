@@ -690,7 +690,11 @@ private extension AddAccountView {
             ensName = name.lowercased()
         }
 
-        let isBitcoin = if case .bitcoin = blockchain { true } else { false }
+        let isBitcoin = if case .bitcoin = blockchain {
+            true
+        } else {
+            false
+        }
 
         let rpcURLOverride = try customEndpointURLOverride()
         let derivationPath = derivationPathOverride == nil ? nextDerivationPath : try parsedCustomDerivationPath()

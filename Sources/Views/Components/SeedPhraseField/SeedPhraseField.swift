@@ -75,7 +75,11 @@ private extension SeedPhraseField {
                 text: text,
                 isValid: model.isValid(text),
                 showsRemove: !readOnly,
-                onEdit: { if !readOnly { edit(id) } },
+                onEdit: {
+                    if !readOnly {
+                        edit(id)
+                    }
+                },
                 onRemove: { remove(id) }
             )
 

@@ -66,7 +66,11 @@ private extension WalletConnectSessionsView {
     var failureBinding: Binding<Bool> {
         Binding(
             get: { walletConnect.failureMessage != nil },
-            set: { if !$0 { walletConnect.failureMessage = nil } }
+            set: {
+                if !$0 {
+                    walletConnect.failureMessage = nil
+                }
+            }
         )
     }
 

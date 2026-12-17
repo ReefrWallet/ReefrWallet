@@ -117,7 +117,11 @@ extension TronDappProvider {
     static func networkPayload(for account: Account?) -> JSONValue {
         let blockchain = account?.blockchain ?? .tron(.mainnet)
         let host = account?.rpcURLOverride ?? blockchain.rpcURL
-        let chainId = if case .tron(.testnet) = blockchain { "0xcd8690dc" } else { "0x2b6653dc" }
+        let chainId = if case .tron(.testnet) = blockchain {
+            "0xcd8690dc"
+        } else {
+            "0x2b6653dc"
+        }
 
         return .object(["chainId": .string(chainId), "host": .string(host.absoluteString)])
     }
