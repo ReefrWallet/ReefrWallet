@@ -41,6 +41,10 @@ func fail(_ message: String) -> Never {
     exit(1)
 }
 
+func log(_ message: String) {
+    FileHandle.standardOutput.write(Data("\(message)\n".utf8))
+}
+
 func token() throws -> String {
     let pem = try String(contentsOfFile: environment("APPSTORE_API_PRIVATE_KEY_PATH"), encoding: .utf8)
     let key = try P256.Signing.PrivateKey(pemRepresentation: pem)
@@ -108,6 +112,6 @@ for name in names {
             try content.write(to: directory.appending(path: "\(profile.attributes.uuid).\(fileExtension)"))
         }
 
-        FileHandle.standardOutput.write(Data("Installed \"\(name)\" (\(profile.attributes.uuid))\n".utf8))
+        log("Installed \"\(name)\" (\(profile.attributes.uuid))")
     }
 }
