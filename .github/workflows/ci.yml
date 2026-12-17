@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 30
     steps:
     - uses: actions/checkout@v6
@@ -28,7 +28,7 @@ jobs:
         TEST_RUNNER_CI: "true"
 
   lint:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 10
     env:
       # `mise x` would otherwise also install the build tools from mise.toml.
