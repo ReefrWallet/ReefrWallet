@@ -6,10 +6,15 @@
 --exclude Derived,Temp,Tuist/.build,Tuist/ProjectDescriptionHelpers/Project+Version.swift,WalletKit
 
 # Options
+--binary-grouping none
+--decimal-grouping 3,4
+--hex-grouping none
+--hex-literal-case lowercase
 --ifdef no-indent
 --import-grouping testable-last
 --indent 4
 --no-space-operators ...,..<
+--octal-grouping none
 --pattern-let hoist
 --trailing-commas never
 
@@ -23,6 +28,7 @@
 --rules hoistTry
 --rules indent
 --rules linebreakAtEndOfFile
+--rules numberFormatting
 --rules redundantReturn
 --rules redundantSendable
 --rules sortImports

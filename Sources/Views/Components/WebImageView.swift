@@ -44,11 +44,11 @@ private actor TokenImageCache {
     private let session: URLSession
 
     private init() {
-        images.totalCostLimit = 16 * 1024 * 1024
+        images.totalCostLimit = 16 * 1_024 * 1_024
         let configuration = URLSessionConfiguration.default
         configuration.urlCache = URLCache(
-            memoryCapacity: 8 * 1024 * 1024,
-            diskCapacity: 64 * 1024 * 1024,
+            memoryCapacity: 8 * 1_024 * 1_024,
+            diskCapacity: 64 * 1_024 * 1_024,
             directory: .cachesDirectory.appending(path: "TokenImages", directoryHint: .isDirectory)
         )
 

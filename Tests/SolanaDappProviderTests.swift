@@ -373,7 +373,7 @@ struct SolanaDappProviderTests {
         let (fixture, context) = try await connectedFixture()
 
         let params = JSONValue.object([
-            "transaction": .string(Data([0xFF, 0xFF, 0xFF]).base64EncodedString()),
+            "transaction": .string(Data([0xff, 0xff, 0xff]).base64EncodedString()),
             "account": .object(["address": .string(fixture.account.address)])
         ])
 
@@ -416,7 +416,7 @@ struct SolanaDappProviderTests {
         // Deliberately not connected.
 
         let params = JSONValue.object([
-            "transaction": .string(Data([0xFF]).base64EncodedString()),
+            "transaction": .string(Data([0xff]).base64EncodedString()),
             "account": .object(["address": .string(fixture.account.address)])
         ])
 
@@ -462,7 +462,7 @@ struct SolanaDappProviderTests {
         let (fixture, context) = try await connectedFixture()
 
         let params = JSONValue.object([
-            "transaction": .string(Data([0xFF]).base64EncodedString()),
+            "transaction": .string(Data([0xff]).base64EncodedString()),
             "account": .object(["address": .string(fixture.account.address)]),
             "options": options
         ])

@@ -26,7 +26,7 @@ enum NFTReconciler {
         let reflected: Set<String>
     }
 
-    static let waitingThreshold: TimeInterval = 3600
+    static let waitingThreshold: TimeInterval = 3_600
 
     static func apply(
         holdings: [OwnedNFT],

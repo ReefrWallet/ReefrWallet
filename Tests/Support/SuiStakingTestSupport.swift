@@ -12,11 +12,11 @@ func makeSuiStakingAccount(_ databaseService: DatabaseService) async throws -> R
     try await makeStakingAccount(databaseService, blockchain: .sui(.mainnet), address: suiOwnerAddress)
 }
 
-func suiStakedSui(principal: UInt64 = 10_000_000_000, activation: UInt64 = 5, byte: UInt8 = 0xBB) -> SuiStakedSui {
+func suiStakedSui(principal: UInt64 = 10_000_000_000, activation: UInt64 = 5, byte: UInt8 = 0xbb) -> SuiStakedSui {
     SuiStakedSui(
         objectId: Data(repeating: byte, count: 32).hexEncodedForTests,
         version: 9,
-        digest: Base58.encode(Data(repeating: 0xB1, count: 32)),
+        digest: Base58.encode(Data(repeating: 0xb1, count: 32)),
         poolId: "0x" + String(repeating: "02", count: 32),
         activationEpoch: activation,
         principal: principal
@@ -49,10 +49,10 @@ func suiRead(epoch: UInt64 = 100, positions: [SuiStakePosition] = []) -> SuiStak
 }
 
 /// A withdrawal of `stake`, as preparation would return it: valid through epoch 101.
-func suiPrepared(stake: SuiStakedSui = suiStakedSui(), digestByte: UInt8 = 0xD1) throws -> SuiPreparedStaking {
+func suiPrepared(stake: SuiStakedSui = suiStakedSui(), digestByte: UInt8 = 0xd1) throws -> SuiPreparedStaking {
     let owner = try SuiAddress(rawBytes: Data(repeating: 0x11, count: 32))
     let gas = SuiObjectReference(
-        objectId: Data(repeating: 0xAA, count: 32), version: 7, digest: Data(repeating: 0xA1, count: 32)
+        objectId: Data(repeating: 0xaa, count: 32), version: 7, digest: Data(repeating: 0xa1, count: 32)
     )
 
     let transaction = try SuiStakingTransactions.withdraw(

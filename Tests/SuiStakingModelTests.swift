@@ -66,7 +66,7 @@ struct SuiStakingModelTests {
 
     @Test func theRewardsLineIsAnEstimateAndSaysWhenItIsPartial() {
         let known = suiPosition(reward: 1_000_000_000)
-        let unknown = suiPosition(suiStakedSui(byte: 0xCC), reward: nil)
+        let unknown = suiPosition(suiStakedSui(byte: 0xcc), reward: nil)
 
         func line(_ positions: [SuiStakePosition]) -> String? {
             SuiStakingModel.rewardsLine(details: details(positions), suiPrice: nil)

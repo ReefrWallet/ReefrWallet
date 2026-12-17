@@ -87,20 +87,20 @@ struct WalletConnectRequestRouter {
             return .failure(Self.rpcError(error))
         } catch {
             Logger.verbose("WC route: error \(error)")
-            return .failure(WalletConnectRPCError(code: -32603, message: "\(error)"))
+            return .failure(WalletConnectRPCError(code: -32_603, message: "\(error)"))
         }
     }
 
     static func rpcError(_ error: DappError) -> WalletConnectRPCError {
         switch error {
-        case .cardano: WalletConnectRPCError(code: -32603, message: error.localizedDescription)
-        case .chainNotFound: WalletConnectRPCError(code: 4902, message: error.localizedDescription)
-        case .disconnected: WalletConnectRPCError(code: 4900, message: error.localizedDescription)
-        case .internalError: WalletConnectRPCError(code: -32603, message: error.localizedDescription)
-        case .invalidParams: WalletConnectRPCError(code: -32602, message: error.localizedDescription)
-        case .unauthorized: WalletConnectRPCError(code: 4100, message: error.localizedDescription)
-        case .unsupportedMethod: WalletConnectRPCError(code: 4200, message: error.localizedDescription)
-        case .userRejected: WalletConnectRPCError(code: 4001, message: error.localizedDescription)
+        case .cardano: WalletConnectRPCError(code: -32_603, message: error.localizedDescription)
+        case .chainNotFound: WalletConnectRPCError(code: 4_902, message: error.localizedDescription)
+        case .disconnected: WalletConnectRPCError(code: 4_900, message: error.localizedDescription)
+        case .internalError: WalletConnectRPCError(code: -32_603, message: error.localizedDescription)
+        case .invalidParams: WalletConnectRPCError(code: -32_602, message: error.localizedDescription)
+        case .unauthorized: WalletConnectRPCError(code: 4_100, message: error.localizedDescription)
+        case .unsupportedMethod: WalletConnectRPCError(code: 4_200, message: error.localizedDescription)
+        case .userRejected: WalletConnectRPCError(code: 4_001, message: error.localizedDescription)
         }
     }
 }

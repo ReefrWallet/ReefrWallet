@@ -16,7 +16,7 @@ struct NFTMetadataResolver {
     }
 
     static let ipfsGateway = "https://ipfs.io/ipfs/"
-    static let retryInterval: TimeInterval = 24 * 3600
+    static let retryInterval: TimeInterval = 24 * 3_600
     private static let maxBytes = 1_000_000
 
     var session: URLSession = .shared

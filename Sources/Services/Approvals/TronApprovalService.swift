@@ -223,7 +223,7 @@ private extension TronApprovalService {
     }
 
     func checkExpiration(_ transaction: TronRawTransaction) throws {
-        guard Double(transaction.expiration) / 1000 > Date.now.timeIntervalSince1970 else {
+        guard Double(transaction.expiration) / 1_000 > Date.now.timeIntervalSince1970 else {
             throw RevokeExpiredError()
         }
     }
@@ -285,7 +285,7 @@ private extension TronApprovalService {
 
         return ApproveCall(
             spender: spender,
-            timestamp: item["block_timestamp"]?.numberValue.map { Date(timeIntervalSince1970: $0 / 1000) },
+            timestamp: item["block_timestamp"]?.numberValue.map { Date(timeIntervalSince1970: $0 / 1_000) },
             token: token
         )
     }

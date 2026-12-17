@@ -424,11 +424,11 @@ struct TransactionSyncServiceTests {
         let customEndpoint = URL(string: "https://explorer.example.com/api/v2")!
         let customSource = BlockscoutTransactionHistorySource(apiBaseURLs: [
             56: customEndpoint,
-            31337: customEndpoint
+            31_337: customEndpoint
         ])
 
         #expect(customSource.supports(.evm(.bsc(.mainnet))))
-        #expect(customSource.supports(.evm(.custom(31337))))
+        #expect(customSource.supports(.evm(.custom(31_337))))
 
         let suiArchiveSource = SuiArchiveTransactionHistorySource()
         #expect(suiArchiveSource.supports(.sui(.mainnet)))
@@ -467,7 +467,7 @@ struct TransactionSyncServiceTests {
             #expect(source.supports(blockchain))
         }
 
-        #expect(!source.supports(.evm(.custom(31337))))
+        #expect(!source.supports(.evm(.custom(31_337))))
         #expect(!source.supports(.sui(.mainnet)))
     }
 
@@ -737,7 +737,7 @@ private struct TransactionSyncFixture {
             signer: firstSigner,
             to: secondAddress,
             value: 1_000_000_000_000_000,
-            gasLimit: 21000
+            gasLimit: 21_000
         )
 
         let tokenOneToTwo = try await anvilNode.send(
@@ -754,7 +754,7 @@ private struct TransactionSyncFixture {
             signer: secondSigner,
             to: firstAddress,
             value: 500_000_000_000_000,
-            gasLimit: 21000
+            gasLimit: 21_000
         )
 
         let tokenTwoToOne = try await anvilNode.send(

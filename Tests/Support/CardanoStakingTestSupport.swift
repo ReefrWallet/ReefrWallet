@@ -46,7 +46,7 @@ func cardanoPrepared(ttl: UInt64 = 5_000, byte: UInt8 = 0) -> CardanoPreparedSta
             outputs: [],
             signingPaths: [],
             staking: CardanoStakingSummary(deposit: "0", refund: "0", withdrawal: "0"),
-            transactionBody: Data([0xA3, 0x00, 0x80, 0x01, 0x80, 0x02, byte]),
+            transactionBody: Data([0xa3, 0x00, 0x80, 0x01, 0x80, 0x02, byte]),
             ttl: ttl
         ),
         withdrawal: 0

@@ -24,7 +24,7 @@ struct TronProviderScriptTests {
     private func connect(_ harness: DappWalletStandardJSHarness) throws -> JSONValue {
         harness.handleRequest = { _, method, _ in
             guard method == "connect" else {
-                return .failure(.object(["code": .number(-32603), "message": .string("unexpected \(method)")]))
+                return .failure(.object(["code": .number(-32_603), "message": .string("unexpected \(method)")]))
             }
 
             return .success(.object(["address": .string(Self.address), "hex": .string(Self.hex)]))
@@ -66,12 +66,12 @@ struct TronProviderScriptTests {
     func requestAccountsReportsRejectionAsTronLinkDoes() throws {
         let harness = try makeHarness()
         harness.handleRequest = { _, _, _ in
-            .failure(.object(["code": .number(4001), "message": .string("User rejected the request.")]))
+            .failure(.object(["code": .number(4_001), "message": .string("User rejected the request.")]))
         }
 
         let result = try harness.invoke("window.tronLink.request({ method: 'tron_requestAccounts' })")
 
-        #expect(result["code"] == .number(4001))
+        #expect(result["code"] == .number(4_001))
         #expect(value(harness, "window.tronLink.ready") == "false")
     }
 

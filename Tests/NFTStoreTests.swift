@@ -168,10 +168,10 @@ struct NFTStoreTests {
             self.event(source, from: Self.zero, to: Self.owner, id: "9", block: 10, hash: "0xold")
         }
 
-        try await commit(databaseService, account, .blockscout, [oldMint(.blockscout)], from: 0, scanned: 5000)
+        try await commit(databaseService, account, .blockscout, [oldMint(.blockscout)], from: 0, scanned: 5_000)
 
         let states = try await databaseService.fetchNFTScanStates(account: account)
-        #expect(states[.blockscout]?.scannedBlock == 5000)
+        #expect(states[.blockscout]?.scannedBlock == 5_000)
         #expect(states[.etherscan] == nil)
 
         // Blockscout fails; Etherscan has no cursor, so its request starts at block 0.
@@ -181,7 +181,7 @@ struct NFTStoreTests {
         try await databaseService.commitNFTLedger(
             account: account,
             source: .etherscan,
-            scan: ledger(.etherscan, [oldMint(.etherscan)], from: request.overlapStart, scanned: 5001),
+            scan: ledger(.etherscan, [oldMint(.etherscan)], from: request.overlapStart, scanned: 5_001),
             startedAt: .now
         )
 
@@ -189,7 +189,7 @@ struct NFTStoreTests {
         #expect(try await ids(databaseService, account) == ["9"])
         #expect(switched[.etherscan]?.isSnapshotSource == true)
         #expect(switched[.blockscout]?.isSnapshotSource == false)
-        #expect(switched[.blockscout]?.scannedBlock == 5000)
+        #expect(switched[.blockscout]?.scannedBlock == 5_000)
     }
 
     // MARK: Pending sends

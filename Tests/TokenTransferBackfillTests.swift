@@ -130,7 +130,7 @@ struct TokenTransferBackfillTests {
             BlockchainClientError.quotaExceeded(code: 429, message: "limit", retryAfter: nil)
         ))
         #expect(!TransactionSyncService.isPermanentTokenFailure(
-            BlockchainClientError.rpcError(code: -32000, message: "header not found")
+            BlockchainClientError.rpcError(code: -32_000, message: "header not found")
         ))
     }
 

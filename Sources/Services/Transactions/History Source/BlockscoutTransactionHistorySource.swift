@@ -8,9 +8,9 @@ struct BlockscoutTransactionHistorySource: TransactionHistorySource {
         UInt64(1): URL(string: "https://eth.blockscout.com/api/v2")!,
         UInt64(10): URL(string: "https://explorer.optimism.io/api/v2")!,
         UInt64(130): URL(string: "https://unichain.blockscout.com/api/v2")!,
-        UInt64(42161): URL(string: "https://arbitrum.blockscout.com/api/v2")!,
-        UInt64(421614): URL(string: "https://arbitrum-sepolia.blockscout.com/api/v2")!,
-        UInt64(11155111): URL(string: "https://eth-sepolia.blockscout.com/api/v2")!
+        UInt64(42_161): URL(string: "https://arbitrum.blockscout.com/api/v2")!,
+        UInt64(421_614): URL(string: "https://arbitrum-sepolia.blockscout.com/api/v2")!,
+        UInt64(11_155_111): URL(string: "https://eth-sepolia.blockscout.com/api/v2")!
     ]
 
     private static let maxForwardPages = 20

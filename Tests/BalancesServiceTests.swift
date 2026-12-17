@@ -64,7 +64,7 @@ struct BalancesServiceTests {
             .deletingLastPathComponent()
 
         let node = try await EthereumNode.start(
-            port: 8548,
+            port: 8_548,
             workingDirectory: repositoryURL
         )
 

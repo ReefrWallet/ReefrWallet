@@ -179,7 +179,7 @@ struct BlockchainClientProvider {
             }
 
             let useTLS = endpoint.scheme != "tcp"
-            let port = UInt16(endpoint.port ?? (useTLS ? 50002 : 50001))
+            let port = UInt16(endpoint.port ?? (useTLS ? 50_002 : 50_001))
 
             return BitcoinClient(electrumHost: host, port: port, useTLS: useTLS, network: network)
         case .esplora:

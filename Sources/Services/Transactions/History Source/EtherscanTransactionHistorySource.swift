@@ -14,7 +14,7 @@ struct EtherscanTransactionHistorySource: TransactionHistorySource {
 
     private let baseURL = URL(string: "https://api.etherscan.io/v2/api")!
     private let provider: MoyaProvider<EtherscanAPI>
-    static let supportedChainIds: Set<UInt64> = [1, 56, 97, 42161, 421614, 11155111]
+    static let supportedChainIds: Set<UInt64> = [1, 56, 97, 42_161, 421_614, 11_155_111]
     private let supportedChainIds = Self.supportedChainIds
     private let userDefaults: UserDefaults
 

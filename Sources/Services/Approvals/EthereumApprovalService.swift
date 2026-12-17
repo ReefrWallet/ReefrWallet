@@ -18,7 +18,7 @@ final class EthereumApprovalService: @unchecked Sendable {
         .map { String(format: "%02x", $0) }
         .joined()
 
-    private static let logsPageSize = 1000
+    private static let logsPageSize = 1_000
     private static let maxLogPages = 10
     private static let rateLimitRetries = 5
     private static let receiptPollInterval = Duration.seconds(2)
@@ -464,7 +464,7 @@ extension ApprovalLogsAPI: TargetType {
                     "chainid": chainId,
                     "fromBlock": from,
                     "module": "logs",
-                    "offset": 1000,
+                    "offset": 1_000,
                     "page": page,
                     "toBlock": to,
                     "topic0": topic0,

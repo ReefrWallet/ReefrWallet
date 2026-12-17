@@ -135,7 +135,7 @@ struct SolanaWalletStandardProviderScriptTests {
         _ = try #require(harness.registeredWallet)
 
         let transactionBytes = Data([0x01, 0x02, 0x03])
-        let signedBytes = Data([0xAA, 0xBB, 0xCC])
+        let signedBytes = Data([0xaa, 0xbb, 0xcc])
 
         harness.handleRequest = { namespace, method, params in
             #expect(namespace == "solana")

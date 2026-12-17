@@ -151,7 +151,7 @@ struct CardanoDappProviderFixture {
 
         let unsigned = try JSONDecoder().decode(CardanoUnsignedTransaction.self, from: envelope)
 
-        return Data([0x84]) + unsigned.transactionBody + Data([0xA0, 0xF5, 0xF6])
+        return Data([0x84]) + unsigned.transactionBody + Data([0xa0, 0xf5, 0xf6])
     }
 }
 

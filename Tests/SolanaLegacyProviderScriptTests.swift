@@ -352,8 +352,8 @@ struct SolanaLegacyProviderScriptTests {
         let harness = try makeHarness()
         try connect(harness, address: "AddressA", publicKey: Data(repeating: 0x01, count: 32))
 
-        let messageA = Data([0xA1])
-        let messageB = Data([0xB1])
+        let messageA = Data([0xa1])
+        let messageB = Data([0xb1])
         var expectedWireA = Data([1])
         expectedWireA.append(Data(repeating: 0, count: 64))
         expectedWireA.append(messageA)
@@ -407,7 +407,7 @@ struct SolanaLegacyProviderScriptTests {
         let harness = try makeHarness()
         try connect(harness, address: "AddressA", publicKey: Data(repeating: 0x01, count: 32))
 
-        let signatureBytes = Data(repeating: 0xAB, count: 64)
+        let signatureBytes = Data(repeating: 0xab, count: 64)
         harness.handleRequest = { _, method, params in
             #expect(method == "signAndSendTransaction")
             #expect(params["options"]?["commitment"]?.stringValue == "confirmed")

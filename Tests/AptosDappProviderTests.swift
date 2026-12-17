@@ -135,7 +135,7 @@ struct AptosDappProviderTests {
             _ = try await fixture.call("connect", approver: RecordingApprover(.rejected))
         })
 
-        #expect(fixture.provider.wireError(.userRejected)["code"]?.numberValue == 4001)
+        #expect(fixture.provider.wireError(.userRejected)["code"]?.numberValue == 4_001)
     }
 
     @Test func accountIsNullUntilConnected() async throws {

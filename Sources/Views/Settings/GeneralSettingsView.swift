@@ -11,7 +11,7 @@ import SwiftUI
 /// Updates and dApp browser (Mac), market data key and proxy.
 struct GeneralSettingsView: View {
     @AppStorage("ProxyHost") private var proxyHost: String = ""
-    @AppStorage("ProxyPort") private var proxyPort: Int = 9090
+    @AppStorage("ProxyPort") private var proxyPort: Int = 9_090
     @AppStorage("UseProxy") private var useProxy: Bool = false
 
     @AppStorage(PreferredBrowser.bundleIdKey) private var preferredBrowserBundleId: String = ""

@@ -107,8 +107,8 @@ struct SuiDappProviderChainQueryTests {
         )
 
         let mismatchedTransaction = UnsignedSuiTransaction(
-            sender: attackerSender, transfers: [(recipient: recipient, amount: 1000)],
-            gasPayment: [gasCoin], gasOwner: attackerSender, gasPrice: 1000, gasBudget: 3_000_000
+            sender: attackerSender, transfers: [(recipient: recipient, amount: 1_000)],
+            gasPayment: [gasCoin], gasOwner: attackerSender, gasPrice: 1_000, gasBudget: 3_000_000
         )
 
         let params = JSONValue.object([

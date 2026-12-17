@@ -28,7 +28,7 @@ struct TonDeliveryPersistenceTests {
         let databaseService = try makeDatabaseService()
         let account = try await makeAccount(databaseService)
         let accountId = try #require(account.id)
-        let send = try makeSend(age: 3 * 24 * 3600)
+        let send = try makeSend(age: 3 * 24 * 3_600)
         try await databaseService.saveTransactions([send], for: account)
 
         // Open however old it is.

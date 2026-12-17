@@ -288,9 +288,9 @@ struct TronDappProviderTests {
     func wireErrorsUseTronLinkCodes() async throws {
         let fixture = try await TronDappProviderFixture.make()
 
-        #expect(fixture.provider.wireError(.userRejected)["code"] == .number(4001))
-        #expect(fixture.provider.wireError(.unauthorized)["code"] == .number(4100))
-        #expect(fixture.provider.wireError(.invalidParams("x"))["code"] == .number(-32602))
+        #expect(fixture.provider.wireError(.userRejected)["code"] == .number(4_001))
+        #expect(fixture.provider.wireError(.unauthorized)["code"] == .number(4_100))
+        #expect(fixture.provider.wireError(.invalidParams("x"))["code"] == .number(-32_602))
     }
 
     @Test(arguments: [

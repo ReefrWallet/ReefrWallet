@@ -73,28 +73,28 @@ struct TronDappProvider: DappProvider {
         let message: String
         switch error {
         case .userRejected:
-            code = 4001
+            code = 4_001
             message = "User rejected the request."
         case .unauthorized:
-            code = 4100
+            code = 4_100
             message = "This account is not connected to this site."
         case .unsupportedMethod:
-            code = 4200
+            code = 4_200
             message = "This method is not supported."
         case let .invalidParams(reason):
-            code = -32602
+            code = -32_602
             message = reason
         case .disconnected:
-            code = 4900
+            code = 4_900
             message = "No Tron account is connected."
         case .chainNotFound:
-            code = 4901
+            code = 4_901
             message = "Unrecognized Tron network."
         case let .internalError(reason):
-            code = -32603
+            code = -32_603
             message = reason
         case .cardano:
-            code = -32603
+            code = -32_603
             message = "Unexpected Cardano error."
         }
 

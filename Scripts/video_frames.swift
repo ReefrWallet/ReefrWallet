@@ -52,7 +52,7 @@ generator.appliesPreferredTrackTransform = true
 generator.requestedTimeToleranceBefore = .zero
 generator.requestedTimeToleranceAfter = .zero
 
-let timescale = CMTimeScale(fps * 1000)
+let timescale = CMTimeScale(fps * 1_000)
 let frameCount = Int(duration.seconds * Double(fps))
 var saved = 0
 

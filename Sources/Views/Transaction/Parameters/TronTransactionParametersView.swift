@@ -104,7 +104,7 @@ extension TronTransactionParametersView {
             )
         }
 
-        let expiration = Date(timeIntervalSince1970: TimeInterval(transaction.expiration) / 1000)
+        let expiration = Date(timeIntervalSince1970: TimeInterval(transaction.expiration) / 1_000)
         rows.append(
             Row(
                 label: String(localized: .commonExpires),

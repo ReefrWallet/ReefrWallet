@@ -79,7 +79,7 @@ struct SuiStakingServiceTests {
             try await harness.service.prepare(first.action, account: harness.account)
         }
 
-        let second = try suiPrepared(digestByte: 0xD2)
+        let second = try suiPrepared(digestByte: 0xd2)
         await #expect(throws: SuiStakingServiceError.submissionUnresolved) {
             try await harness.service.submit(second, signature: Data([2]), account: harness.account)
         }
@@ -91,7 +91,7 @@ struct SuiStakingServiceTests {
     @Test func twoSendsAtOnceCannotBothClaim() async throws {
         let harness = try await Harness()
         let first = try await harness.prepare(suiPrepared())
-        let second = try suiPrepared(digestByte: 0xD2)
+        let second = try suiPrepared(digestByte: 0xd2)
 
         let service = harness.service
         let account = harness.account

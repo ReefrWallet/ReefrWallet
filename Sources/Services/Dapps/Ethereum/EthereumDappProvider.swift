@@ -104,28 +104,28 @@ struct EthereumDappProvider: DappProvider {
         let message: String
         switch error {
         case .userRejected:
-            code = 4001
+            code = 4_001
             message = "User rejected the request."
         case .unauthorized:
-            code = 4100
+            code = 4_100
             message = "The requested method and/or account has not been authorized by the user."
         case .unsupportedMethod:
-            code = 4200
+            code = 4_200
             message = "The requested method is not supported by this Ethereum provider."
         case .disconnected:
-            code = 4900
+            code = 4_900
             message = "The provider is disconnected from all chains."
         case .chainNotFound:
-            code = 4902
+            code = 4_902
             message = "Unrecognized chain ID."
         case let .invalidParams(reason):
-            code = -32602
+            code = -32_602
             message = reason
         case let .internalError(reason):
-            code = -32603
+            code = -32_603
             message = reason
         case .cardano:
-            code = -32603
+            code = -32_603
             message = "Unexpected Cardano error."
         }
 
@@ -198,7 +198,7 @@ private extension EthereumDappProvider {
         return .array([
             .object([
                 "parentCapability": .string("eth_accounts"),
-                "date": .number(Date().timeIntervalSince1970 * 1000)
+                "date": .number(Date().timeIntervalSince1970 * 1_000)
             ])
         ])
     }

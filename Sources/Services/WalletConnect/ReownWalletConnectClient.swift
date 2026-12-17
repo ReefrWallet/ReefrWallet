@@ -184,7 +184,7 @@ private extension ReownWalletConnectClient {
                 try? await Sign.instance.respond(
                     topic: request.topic,
                     requestId: request.id,
-                    response: .error(JSONRPCError(code: -32602, message: "Invalid params"))
+                    response: .error(JSONRPCError(code: -32_602, message: "Invalid params"))
                 )
             }
 

@@ -20,7 +20,7 @@ struct AptosDappProvider: DappProvider {
 
     /// `DappError.userRejected` on the wire; `aptos.js` maps it to
     /// `{status: 'Rejected'}`.
-    static let userRejectedCode = 4001
+    static let userRejectedCode = 4_001
 
     private let clientProvider: BlockchainClientProvider
     private let transactionService: TransactionService

@@ -27,8 +27,8 @@ struct SuiStakingStoreTests {
     @Test func aFirstReadCreatesThePositionWithItsTotals() async throws {
         let (database, accountId) = try await setUp()
         let positions = [
-            suiPosition(suiStakedSui(principal: 10_000_000_000, byte: 0xB1), reward: 1_000_000),
-            suiPosition(suiStakedSui(principal: 5_000_000_000, byte: 0xB2), reward: 2_000_000)
+            suiPosition(suiStakedSui(principal: 10_000_000_000, byte: 0xb1), reward: 1_000_000),
+            suiPosition(suiStakedSui(principal: 5_000_000_000, byte: 0xb2), reward: 2_000_000)
         ]
 
         let applied = try await database.saveStakingState(
@@ -46,8 +46,8 @@ struct SuiStakingStoreTests {
     @Test func anUnknownRewardKeepsTheKnownOnesAndSaysSo() async throws {
         let (database, accountId) = try await setUp()
         let positions = [
-            suiPosition(suiStakedSui(byte: 0xB1), reward: 1_000_000),
-            suiPosition(suiStakedSui(byte: 0xB2), reward: nil)
+            suiPosition(suiStakedSui(byte: 0xb1), reward: 1_000_000),
+            suiPosition(suiStakedSui(byte: 0xb2), reward: nil)
         ]
 
         try await database.saveStakingState(
@@ -62,8 +62,8 @@ struct SuiStakingStoreTests {
     @Test func pendingAndRetiredStakeStillCountAsStaked() async throws {
         let (database, accountId) = try await setUp()
         let positions = [
-            suiPosition(suiStakedSui(principal: 1_000_000_000, byte: 0xB1), status: .pending, reward: 0),
-            suiPosition(suiStakedSui(principal: 2_000_000_000, byte: 0xB2), status: .retired, reward: 0)
+            suiPosition(suiStakedSui(principal: 1_000_000_000, byte: 0xb1), status: .pending, reward: 0),
+            suiPosition(suiStakedSui(principal: 2_000_000_000, byte: 0xb2), status: .retired, reward: 0)
         ]
 
         try await database.saveStakingState(
@@ -106,7 +106,7 @@ struct SuiStakingStoreTests {
 
         let first = try SuiPendingSubmission(prepared: suiPrepared(), signature: Data([1]), createdAt: stakingDate(2))
         let second = try SuiPendingSubmission(
-            prepared: suiPrepared(digestByte: 0xD2), signature: Data([2]), createdAt: stakingDate(3)
+            prepared: suiPrepared(digestByte: 0xd2), signature: Data([2]), createdAt: stakingDate(3)
         )
 
         #expect(try await database.claimSuiSubmission(accountId: accountId, submission: first))
@@ -123,7 +123,7 @@ struct SuiStakingStoreTests {
 
         let first = try SuiPendingSubmission(prepared: suiPrepared(), signature: Data([1]), createdAt: stakingDate(2))
         let second = try SuiPendingSubmission(
-            prepared: suiPrepared(digestByte: 0xD2), signature: Data([2]), createdAt: stakingDate(3)
+            prepared: suiPrepared(digestByte: 0xd2), signature: Data([2]), createdAt: stakingDate(3)
         )
 
         #expect(try await database.claimSuiSubmission(accountId: accountId, submission: first))

@@ -176,7 +176,7 @@ struct EthereumDappProviderTests {
             _ = try await fixture.provider.handle(method: "eth_requestAccounts", params: .array([]), context: context)
             Issue.record("expected eth_requestAccounts to throw")
         } catch {
-            #expect(fixture.provider.wireError(error)["code"] == .number(4900))
+            #expect(fixture.provider.wireError(error)["code"] == .number(4_900))
         }
 
         #expect(await fixture.session.origin == "https://b.example")
@@ -253,7 +253,7 @@ struct EthereumDappProviderTests {
 
                 Issue.record("expected \(key) to be rejected")
             } catch {
-                #expect(fixture.provider.wireError(error)["code"] == .number(-32602))
+                #expect(fixture.provider.wireError(error)["code"] == .number(-32_602))
             }
         }
     }
@@ -268,7 +268,7 @@ struct EthereumDappProviderTests {
             _ = try await fixture.provider.handle(method: "eth_requestAccounts", params: .array([]), context: context)
             Issue.record("expected eth_requestAccounts to throw")
         } catch {
-            #expect(fixture.provider.wireError(error)["code"] == .number(4001))
+            #expect(fixture.provider.wireError(error)["code"] == .number(4_001))
         }
     }
 
@@ -285,7 +285,7 @@ struct EthereumDappProviderTests {
 
             Issue.record("expected an unsupportedMethod error")
         } catch {
-            #expect(fixture.provider.wireError(error)["code"] == .number(4200))
+            #expect(fixture.provider.wireError(error)["code"] == .number(4_200))
         }
     }
 
@@ -327,7 +327,7 @@ struct EthereumDappProviderTests {
 
             Issue.record("expected a chainNotFound error")
         } catch {
-            #expect(fixture.provider.wireError(error)["code"] == .number(4902))
+            #expect(fixture.provider.wireError(error)["code"] == .number(4_902))
         }
     }
 
@@ -377,7 +377,7 @@ struct EthereumDappProviderTests {
 
             Issue.record("expected a disconnected error")
         } catch {
-            #expect(fixture.provider.wireError(error)["code"] == .number(4900))
+            #expect(fixture.provider.wireError(error)["code"] == .number(4_900))
         }
     }
 }

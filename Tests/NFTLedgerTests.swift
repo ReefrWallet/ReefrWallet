@@ -224,7 +224,7 @@ struct NFTReconcilerTests {
     @Test func sendStateIsUnconfirmedThenWaitingAfterAnHour() {
         let now = Date.now
         let broadcast = [pending("k", state: .broadcast)]
-        let stale = [pending("k", confirmedAt: now.addingTimeInterval(-3601))]
+        let stale = [pending("k", confirmedAt: now.addingTimeInterval(-3_601))]
         let fresh = [pending("k", confirmedAt: now.addingTimeInterval(-60))]
 
         #expect(NFTReconciler.sendState(for: "k", pending: broadcast, source: .blockscout, now: now) == .unconfirmed)
@@ -258,11 +258,15 @@ struct NFTExpiryEvidenceTests {
     }
 
     @Test func aptosNeedsTheProcessorPastExpiry() {
-        let late = NFTSnapshotPosition.aptos(processorVersion: 1, processorTimestamp: Date(timeIntervalSince1970: 1001))
+        let late = NFTSnapshotPosition.aptos(
+            processorVersion: 1,
+            processorTimestamp: Date(timeIntervalSince1970: 1_001)
+        )
+
         let early = NFTSnapshotPosition.aptos(processorVersion: 1, processorTimestamp: Date(timeIntervalSince1970: 999))
 
-        #expect(NFTService.isPastExpiry(send(expiry: 1000), position: late, cardanoTip: nil))
-        #expect(!NFTService.isPastExpiry(send(expiry: 1000), position: early, cardanoTip: nil))
+        #expect(NFTService.isPastExpiry(send(expiry: 1_000), position: late, cardanoTip: nil))
+        #expect(!NFTService.isPastExpiry(send(expiry: 1_000), position: early, cardanoTip: nil))
     }
 
     @Test func cardanoNeedsTipPastTTLAndInputsStillUnspent() {

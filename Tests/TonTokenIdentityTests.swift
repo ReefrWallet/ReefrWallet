@@ -8,11 +8,11 @@ import WalletKit
 
 struct TonTokenIdentityTests {
     @Test func tonAddressesAreComparedByWorkchainAndHashInAnyEncoding() throws {
-        let hash = Data(repeating: 0xAB, count: 32)
+        let hash = Data(repeating: 0xab, count: 32)
         let listed = try TonAddress(workchain: 0, hash: hash, isBounceable: true, isTestOnly: false).string
         let plain = try TonAddress(workchain: 0, hash: hash, isBounceable: false, isTestOnly: false).string
         let raw = try TonAddress(workchain: 0, hash: hash).rawString
-        let other = try TonAddress(workchain: 0, hash: Data(repeating: 0xAC, count: 32), isBounceable: true).string
+        let other = try TonAddress(workchain: 0, hash: Data(repeating: 0xac, count: 32), isBounceable: true).string
 
         let listing = TokenListing(
             entries: [TokenListingEntry(address: listed, externalId: "usdt", platform: "the-open-network")],

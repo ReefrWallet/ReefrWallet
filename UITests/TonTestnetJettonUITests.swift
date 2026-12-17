@@ -12,7 +12,7 @@ final class TonTestnetJettonUITests: XCTestCase {
     private static let locale = Locale(identifier: "en_US")
     private static let master = "kQDDqfCUyXigJ0xBa5m482BBZd56ebMnSIO2OLZVsqtpjF31"
     /// Random per run (1.000 to 1.500), so this run's transfers stand out from any earlier one.
-    private let sent = Decimal(Int.random(in: 1000...1500)) / 1000
+    private let sent = Decimal(Int.random(in: 1_000...1_500)) / 1_000
 
     private var app: XCUIApplication!
     private var recipientAddress = ""

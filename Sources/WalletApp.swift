@@ -100,7 +100,7 @@ import WalletKit
         }
         .commandsRemoved()
         .defaultLaunchBehavior(.presented)
-        .defaultSize(width: 1280, height: 800)
+        .defaultSize(width: 1_280, height: 800)
         // Restored state could leave it closed at launch (e.g. state saved by older builds).
         .restorationBehavior(.disabled)
         .modelContainer(databaseService.modelContainer)
@@ -110,7 +110,7 @@ import WalletKit
             BrowserView(initialURL: initialURL, namespace: target?.namespace.flatMap(DappNamespace.init(rawValue:)))
                 .accessibilityIdentifier("browser-window")
         }
-        .defaultSize(width: 1100, height: 700)
+        .defaultSize(width: 1_100, height: 700)
         .handlesExternalEvents(matching: [])
         .restorationBehavior(.disabled)
         .commands {

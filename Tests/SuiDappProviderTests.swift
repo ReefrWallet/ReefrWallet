@@ -158,8 +158,8 @@ struct SuiDappProviderTests {
         )
 
         let mismatchedTransaction = UnsignedSuiTransaction(
-            sender: attackerSender, transfers: [(recipient: recipient, amount: 1000)],
-            gasPayment: [gasCoin], gasOwner: attackerSender, gasPrice: 1000, gasBudget: 3_000_000
+            sender: attackerSender, transfers: [(recipient: recipient, amount: 1_000)],
+            gasPayment: [gasCoin], gasOwner: attackerSender, gasPrice: 1_000, gasBudget: 3_000_000
         )
 
         let params = JSONValue.object([
@@ -189,8 +189,8 @@ struct SuiDappProviderTests {
         )
 
         let sponsoredTransaction = UnsignedSuiTransaction(
-            sender: sender, transfers: [(recipient: recipient, amount: 1000)],
-            gasPayment: [gasCoin], gasOwner: sponsor, gasPrice: 1000, gasBudget: 3_000_000
+            sender: sender, transfers: [(recipient: recipient, amount: 1_000)],
+            gasPayment: [gasCoin], gasOwner: sponsor, gasPrice: 1_000, gasBudget: 3_000_000
         )
 
         let params = JSONValue.object([
@@ -256,7 +256,7 @@ struct SuiDappProviderTests {
         _ = try await fixture.provider.handle(method: "connect", params: .object([:]), context: context)
 
         let params = JSONValue.object([
-            "transactionBytes": .string(Data([0xFF, 0xFF, 0xFF]).base64EncodedString()),
+            "transactionBytes": .string(Data([0xff, 0xff, 0xff]).base64EncodedString()),
             "account": .object(["address": .string(fixture.account.address)])
         ])
 
@@ -275,7 +275,7 @@ struct SuiDappProviderTests {
         // Deliberately not connected.
 
         let params = JSONValue.object([
-            "transactionBytes": .string(Data([0xFF]).base64EncodedString()),
+            "transactionBytes": .string(Data([0xff]).base64EncodedString()),
             "account": .object(["address": .string(fixture.account.address)])
         ])
 
@@ -344,8 +344,8 @@ struct SuiDappProviderFixture {
         )
 
         let transaction = UnsignedSuiTransaction(
-            sender: sender, transfers: [(recipient: recipient, amount: 1000)],
-            gasPayment: [gasCoin], gasOwner: sender, gasPrice: 1000, gasBudget: 3_000_000
+            sender: sender, transfers: [(recipient: recipient, amount: 1_000)],
+            gasPayment: [gasCoin], gasOwner: sender, gasPrice: 1_000, gasBudget: 3_000_000
         )
 
         return transaction.transactionDataBcs
@@ -378,7 +378,7 @@ struct SuiDappProviderFixture {
         data += BCS.u64(gasCoin.version)
         data += BCS.byteVector(gasCoin.digest)
         data += sender.rawBytes // gas owner
-        data += BCS.u64(1000) // gas price
+        data += BCS.u64(1_000) // gas price
         data += BCS.u64(3_000_000) // gas budget
         data.append(0x00) // TransactionExpiration::None
         return data
