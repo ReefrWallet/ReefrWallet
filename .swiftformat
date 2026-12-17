@@ -22,6 +22,7 @@
 --rules hoistTry
 --rules indent
 --rules linebreakAtEndOfFile
+--rules redundantReturn
 --rules redundantSendable
 --rules sortImports
 --rules spaceAroundBraces

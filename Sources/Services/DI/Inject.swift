@@ -15,11 +15,11 @@ protocol ModuleInjecting {
 
 extension ServiceContainer: ModuleInjecting {
     func inject<Dependency>(_ serviceType: Dependency.Type) -> Dependency? {
-        return self.resolve(serviceType)
+        self.resolve(serviceType)
     }
 
     func injectOrFail<Dependency>(_ serviceType: Dependency.Type) -> Dependency {
-        return self.resolveOrFail(serviceType)
+        self.resolveOrFail(serviceType)
     }
 }
 
