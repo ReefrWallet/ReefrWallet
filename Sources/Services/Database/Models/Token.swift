@@ -62,11 +62,11 @@ extension Token: Decodable {
         self.address = address
         self.blockchain = blockchain
         coinGeckoId = nil
-        self.decimalsCount = tokenInfo.decimals
-        self.isHidden = false
-        self.isNativeToken = tokenInfo.isNative
-        self.name = tokenInfo.name
-        self.symbol = tokenInfo.symbol
+        decimalsCount = tokenInfo.decimals
+        isHidden = false
+        isNativeToken = tokenInfo.isNative
+        name = tokenInfo.name
+        symbol = tokenInfo.symbol
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -145,7 +145,7 @@ final class TokenModel {
         self.symbol = symbol
         self.usdPrice = usdPrice
 
-        self.balances = []
+        balances = []
     }
 }
 

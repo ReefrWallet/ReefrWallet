@@ -286,7 +286,7 @@ private extension ReownWalletConnectClient {
                 guard
                     let self,
                     !self.isSocketConnected,
-                    await self.resubscribe()
+                    await resubscribe()
                 else {
                     break
                 }

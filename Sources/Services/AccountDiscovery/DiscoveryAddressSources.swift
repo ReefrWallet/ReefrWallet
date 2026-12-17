@@ -236,7 +236,7 @@ private extension TrezorDiscoverySource {
     }
 
     func requests(for series: DiscoverySeries, index: Int) throws -> [HardwareKeyRequest] {
-        let path = try self.path(of: series, index: index)
+        let path = try path(of: series, index: index)
 
         switch series.blockchain {
         case .bitcoin:

@@ -55,7 +55,7 @@ struct KeyStore: Equatable, Hashable {
         transport: HardwareTransportKind?,
         vendor: HardwareVendor?
     ) {
-        self.accounts = []
+        accounts = []
         self.deviceId = deviceId
         self.id = id
         self.kind = kind
@@ -126,16 +126,16 @@ final class KeyStoreModel {
         transport: HardwareTransportKind? = nil,
         vendor: HardwareVendor? = nil
     ) {
-        self.accounts = []
+        accounts = []
         self.deviceId = deviceId
         self.name = name
-        self.rawSecretKind = secretKind == .bip39 ? nil : secretKind.rawValue
+        rawSecretKind = secretKind == .bip39 ? nil : secretKind.rawValue
         self.mnemonicEntropy = mnemonicEntropy
-        self.rawMnemonicWordlist = mnemonicWordlist?.storageIdentifier
+        rawMnemonicWordlist = mnemonicWordlist?.storageIdentifier
         self.model = model
-        self.rawKind = kind.rawValue
-        self.rawTransport = transport?.rawValue
-        self.rawVendor = vendor?.rawValue
+        rawKind = kind.rawValue
+        rawTransport = transport?.rawValue
+        rawVendor = vendor?.rawValue
     }
 }
 

@@ -165,7 +165,7 @@ struct NFTStoreTests {
         let databaseService = try makeDatabaseService()
         let account = try await evmAccount(databaseService)
         let oldMint = { (source: NFTSourceId) in
-            self.event(source, from: Self.zero, to: Self.owner, id: "9", block: 10, hash: "0xold")
+            event(source, from: Self.zero, to: Self.owner, id: "9", block: 10, hash: "0xold")
         }
 
         try await commit(databaseService, account, .blockscout, [oldMint(.blockscout)], from: 0, scanned: 5_000)

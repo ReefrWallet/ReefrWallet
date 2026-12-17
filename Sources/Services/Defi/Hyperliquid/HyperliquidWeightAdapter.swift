@@ -144,7 +144,7 @@ final class HyperliquidWeightAdapter: RequestAdapter, EventMonitor, Sendable {
                     }
 
                     self.state.withLock { $0.timer = nil }
-                    self.pump()
+                    pump()
                 }
             }
 

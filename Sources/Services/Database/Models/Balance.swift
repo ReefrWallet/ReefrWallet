@@ -51,7 +51,7 @@ final class BalanceModel: Identifiable {
 
     init(account: AccountModel, amount: BigUInt, token: TokenModel) {
         self.account = account
-        self.serializedAmount = amount.serialize()
+        serializedAmount = amount.serialize()
         self.token = token
     }
 }

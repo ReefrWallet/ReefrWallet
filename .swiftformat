@@ -16,6 +16,7 @@
 --no-space-operators ...,..<
 --octal-grouping none
 --pattern-let hoist
+--self remove
 --trailing-commas never
 
 # Rules
@@ -30,6 +31,7 @@
 --rules linebreakAtEndOfFile
 --rules numberFormatting
 --rules redundantReturn
+--rules redundantSelf
 --rules redundantSendable
 --rules sortImports
 --rules spaceAroundBraces

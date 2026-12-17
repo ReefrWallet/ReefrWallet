@@ -126,10 +126,10 @@ final class AccountModel {
         }
 
         self.address = address
-        self.balances = []
-        self.staking = nil
-        self.transactions = []
-        self.transactionSyncState = nil
+        balances = []
+        staking = nil
+        transactions = []
+        transactionSyncState = nil
         self.blockchain = blockchain
         self.derivationPath = derivationPath
         self.keyStore = keyStore
@@ -156,19 +156,19 @@ extension Account {
         if let signatureScheme = model.signatureScheme {
             self.signatureScheme = Curve(rawValue: signatureScheme)
         } else {
-            self.signatureScheme = nil
+            signatureScheme = nil
         }
 
         if let rpcURLOverride = model.rpcURLOverride {
             self.rpcURLOverride = URL(string: rpcURLOverride)
         } else {
-            self.rpcURLOverride = nil
+            rpcURLOverride = nil
         }
 
         if let bitcoinBackend = model.bitcoinBackend {
             self.bitcoinBackend = BitcoinBackendKind(rawValue: bitcoinBackend)
         } else {
-            self.bitcoinBackend = nil
+            bitcoinBackend = nil
         }
     }
 }

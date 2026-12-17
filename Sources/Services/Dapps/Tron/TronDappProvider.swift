@@ -240,7 +240,7 @@ private extension TronDappProvider {
             throw await failure(error, context: context)
         }
 
-        let preview = await self.preview(of: transaction, account: account)
+        let preview = await preview(of: transaction, account: account)
         let result = await context.session.withExclusiveApproval {
             await context.approving.approve(
                 .sendTransaction(origin: context.origin, namespace: .tron, account: account, preview: .tron(preview))

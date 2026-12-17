@@ -74,7 +74,7 @@ final class ApprovalModel: Identifiable {
     init(account: AccountModel, allowance: BigUInt, approvedAt: Date?, spender: String, token: TokenModel) {
         self.account = account
         self.approvedAt = approvedAt
-        self.serializedAllowance = allowance.serialize()
+        serializedAllowance = allowance.serialize()
         self.spender = spender
         self.token = token
     }
@@ -121,7 +121,7 @@ final class ApprovalScanModel {
 
     init(account: AccountModel, state: ApprovalScanState, tokenAddress: String) {
         self.account = account
-        self.scannedBlock = state.block.map(Int64.init)
+        scannedBlock = state.block.map(Int64.init)
         self.tokenAddress = tokenAddress
     }
 }
