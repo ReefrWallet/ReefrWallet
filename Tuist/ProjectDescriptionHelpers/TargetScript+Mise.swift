@@ -22,7 +22,7 @@ public extension TargetScript {
             swiftlint --quiet --no-cache --config .swiftlint.yml \(directory)
             """,
             name: "SwiftLint",
-            inputPaths: [".mise.toml", "mise.toml", ".swiftlint.yml", "\(directory)/**/*.swift"],
+            inputPaths: ["mise.toml", ".swiftlint.yml", "\(directory)/**/*.swift"],
             basedOnDependencyAnalysis: false
         )
     }
