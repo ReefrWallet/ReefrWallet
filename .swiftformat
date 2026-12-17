@@ -24,6 +24,7 @@
 --rules conditionalAssignment
 --rules consecutiveBlankLines
 --rules consecutiveSpaces
+--rules docComments
 --rules hoistAwait
 --rules hoistPatternLet
 --rules hoistTry

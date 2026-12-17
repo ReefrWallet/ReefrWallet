@@ -11,7 +11,7 @@ struct TransactionAccessibilityData: View {
         }
     }
 
-    // Exact-value markers for UI tests. Regular rows expose their visible cells.
+    /// Exact-value markers for UI tests. Regular rows expose their visible cells.
     private var markers: some View {
         ZStack {
             marker("transaction-amount-\(model.identifier)", label: model.rawAmountText)

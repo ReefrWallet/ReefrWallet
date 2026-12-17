@@ -239,8 +239,8 @@ extension AccountDetailsView: View {
         #endif
     }
 
-    /// iPhone: one list scrolls the header, chips and rows together; pulling down refreshes.
     #if os(iOS)
+    /// iPhone: one list scrolls the header, chips and rows together; pulling down refreshes.
     private var scrollContent: some View {
         List {
             // `navigationSubtitle` makes the large title open collapsed, so the header is a row.

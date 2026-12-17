@@ -9,7 +9,7 @@ import Testing
 import WalletKit
 @testable import ReefrWallet
 
-// TronWeb 6.5.1 `raw_data_hex` vectors, as in WalletKit's `TronRawTransactionTests`.
+/// TronWeb 6.5.1 `raw_data_hex` vectors, as in WalletKit's `TronRawTransactionTests`.
 private let voteHex =
     "0a02e94222086394747da9fee42140c08afee680335a870108041282010a30747970652e676f6f676c65617069732e63"
         + "6f6d2f70726f746f636f6c2e566f74655769746e657373436f6e7472616374124e0a15417e5f4552091a69125d5dfcb7"
