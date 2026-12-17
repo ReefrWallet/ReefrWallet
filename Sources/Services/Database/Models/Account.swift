@@ -60,6 +60,8 @@ struct Account: Equatable, Hashable, Identifiable {
 final class AccountModel {
     var address: String
     var derivationPath: String?
+    /// When every balance was last read and saved; `nil` if that never happened.
+    var balancesUpdatedAt: Date?
     var name: String
     var publicKey: Data?
     var rpcURLOverride: String?

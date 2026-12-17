@@ -55,7 +55,7 @@ final class EthereumApprovalService: @unchecked Sendable {
 
     /// Rescans from the reorg window and checks every candidate's live allowance.
     func updateApprovals(_ account: Account) async throws {
-        try await RequestChannel.account(account).run("approvals", priority: .approvals) {
+        try await RequestChannel.account(account).run(.approvals) {
             try await scanApprovals(account)
         }
     }

@@ -286,6 +286,20 @@ extension DatabaseService {
         return lhs == rhs || (identity != nil && identity == BalancesService.tonIdentity(rhs))
     }
 
+    func setBalancesUpdated(accountId: PersistentIdentifier, at date: Date) throws {
+        // `model(for:)` can return a placeholder for a deleted account, so look it up by predicate.
+        let accounts = try modelContext.fetch(FetchDescriptor<AccountModel>(
+            predicate: #Predicate { $0.persistentModelID == accountId }
+        ))
+
+        guard let account = accounts.first else {
+            return
+        }
+
+        account.balancesUpdatedAt = date
+        try modelContext.save()
+    }
+
     func updateBalances(account: Account, updates: [Balance]) throws {
         guard let accountId = account.id else {
             throw ReefrError.invalidData

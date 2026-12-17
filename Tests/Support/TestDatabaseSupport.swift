@@ -84,3 +84,11 @@ func makeLocalKeyStore(
         vendor: nil
     )
 }
+
+extension DatabaseService {
+    func balancesUpdatedAt(accountId: PersistentIdentifier) throws -> Date? {
+        try modelContext.fetch(FetchDescriptor<AccountModel>(
+            predicate: #Predicate { $0.persistentModelID == accountId }
+        )).first?.balancesUpdatedAt
+    }
+}

@@ -89,7 +89,7 @@ actor NFTService {
     /// Resolves unconfirmed sends, scans with the first source that completes,
     /// commits the snapshot and resolves missing metadata.
     func refresh(_ account: Account) async throws {
-        try await RequestChannel.account(account).run("NFTs", priority: .nfts) {
+        try await RequestChannel.account(account).run(.nfts) {
             try await resolveBroadcasts(account)
 
             let pending = try await databaseService.fetchNFTPendingSends(account: account)

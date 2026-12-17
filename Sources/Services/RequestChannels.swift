@@ -7,6 +7,7 @@
 
 import Foundation
 import RequestPool
+import SwiftData
 
 /// Shares of each server's rate. `Priority.critical` goes before all of them and is kept for submissions, which
 /// WalletKit marks itself. Work outside an activity gets `Priority.standard`, equal to `interactive`.
@@ -43,8 +44,102 @@ extension RequestChannel {
         }
     }
 
+    /// The channel name of a stored account.
+    static func name(of accountId: PersistentIdentifier) -> String {
+        "account \(accountId.hashValue)"
+    }
+
     private static func name(of account: Account) -> String {
-        "account " + (account.id.map { String($0.hashValue) } ?? account.address)
+        account.id.map(name(of:)) ?? "account \(account.address)"
+    }
+
+    /// Runs one of the app's activities, at its priority.
+    nonisolated(nonsending) func run<Value>(
+        _ activity: Activity,
+        pauseLimit: Duration? = nil,
+        operation: nonisolated(nonsending) () async throws -> Value
+    ) async rethrows -> Value {
+        try await run(activity.name, priority: activity.priority, pauseLimit: pauseLimit, operation: operation)
+    }
+}
+
+// MARK: - Activities
+
+/// What the app makes requests for, as reported in a channel's status.
+enum Activity: CaseIterable, Hashable {
+    case approvals
+    /// Every balance of an account.
+    case balances
+    /// Only the balances that new transactions touched.
+    case changedBalances
+    case defi(DefiPluginKind)
+    case discovery
+    /// Transactions older than the first ones loaded.
+    case history
+    case nfts
+    case prices
+    case staking
+    case stakingSubmissions
+    case tokenDetails
+    /// One check for new transactions.
+    case transactions
+    /// Waiting for new transactions, between checks. Runs as long as the account is synced.
+    case watching
+
+    static let allCases: [Activity] = [
+        .approvals,
+        .balances,
+        .changedBalances,
+        .discovery,
+        .history,
+        .nfts,
+        .prices,
+        .staking,
+        .stakingSubmissions,
+        .tokenDetails,
+        .transactions,
+        .watching
+    ] + DefiPluginKind.allCases.map(Self.defi)
+
+    private static let byName = Dictionary(uniqueKeysWithValues: allCases.map { ($0.name, $0) })
+
+    init?(name: String) {
+        guard let activity = Self.byName[name] else {
+            return nil
+        }
+
+        self = activity
+    }
+
+    var name: String {
+        switch self {
+        case .approvals: "approvals"
+        case .balances: "balances"
+        case .changedBalances: "changed balances"
+        case let .defi(kind): "DeFi \(kind.rawValue)"
+        case .discovery: "account discovery"
+        case .history: "history"
+        case .nfts: "NFTs"
+        case .prices: "prices"
+        case .staking: "staking"
+        case .stakingSubmissions: "staking submissions"
+        case .tokenDetails: "token details"
+        case .transactions: "transactions"
+        case .watching: "watching"
+        }
+    }
+
+    var priority: Priority {
+        switch self {
+        case .approvals: .approvals
+        case .balances, .changedBalances, .defi, .staking: .balances
+        case .discovery: .interactive
+        case .history: .backfill
+        case .nfts: .nfts
+        case .prices, .tokenDetails: .prices
+        case .stakingSubmissions: .confirmation
+        case .transactions, .watching: .polling
+        }
     }
 }
 

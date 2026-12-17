@@ -47,7 +47,7 @@ actor BalancesService {
     /// The two are independent: the position is read even if a balance request fails,
     /// and a failed position read is only logged, so the balance error is the one thrown.
     func updateBalances(_ account: Account, includeStaking: Bool = true) async throws {
-        try await RequestChannel.account(account).run("balances", priority: .balances) {
+        try await RequestChannel.account(account).run(.balances) {
             try await refreshBalances(account, includeStaking: includeStaking)
         }
     }
@@ -57,6 +57,10 @@ actor BalancesService {
 
         do {
             try await updateAllBalances(account)
+
+            if let accountId = account.id {
+                try await databaseService.setBalancesUpdated(accountId: accountId, at: .now)
+            }
         } catch {
             failure = error
         }
@@ -70,6 +74,7 @@ actor BalancesService {
         }
     }
 
+    /// Throws if any balance couldn't be read, after saving the others.
     private func updateAllBalances(_ account: Account) async throws {
         let client = try clientProvider.makeClient(
             blockchain: account.blockchain,
@@ -80,13 +85,14 @@ actor BalancesService {
         if let cardano = client as? CardanoClient {
             try await updateCardanoBalances(account, client: cardano)
         } else if client.isSupported(.allBalances) {
-            var balances = try await fetchAllBalances(client: client, account: account)
+            var snapshot = try await fetchAllBalances(client: client, account: account)
 
             if client is TonClient {
-                balances = try await reconcileTonSnapshot(client: client, account: account, snapshot: balances)
+                try await reconcileTonSnapshot(client: client, account: account, snapshot: &snapshot)
             }
 
-            try await databaseService.updateBalances(account: account, updates: balances)
+            try await databaseService.updateBalances(account: account, updates: snapshot.balances)
+            try snapshot.requireComplete()
         } else {
             let storedTokens = try await databaseService.fetchTokens(account: account)
 
@@ -237,7 +243,7 @@ private extension BalancesService {
             }
 
             do {
-                try await RequestChannel.account(account).run("balances", priority: .balances) {
+                try await RequestChannel.account(account).run(.changedBalances) {
                     try await flushTokenUpdates(account: account, tokenAddresses: keys.map(\.tokenAddress))
                 }
             } catch {
@@ -311,12 +317,12 @@ private extension BalancesService {
         client: any BlockchainClientProtocol,
         account: Account,
         amounts: [String: BigUInt]? = nil
-    ) async throws -> [Balance] {
+    ) async throws -> BalanceSnapshot {
         guard client.isSupported(.allBalances) else {
             throw ReefrError.notSupported
         }
 
-        var balances: [Balance] = []
+        var snapshot = BalanceSnapshot()
 
         let allAmounts: [String: BigUInt] = if let amounts {
             amounts
@@ -325,7 +331,16 @@ private extension BalancesService {
         }
 
         for (tokenAddress, amount) in allAmounts {
-            let tokenInfo = try? await client.getTokenInfo(tokenAddress)
+            let tokenInfo: TokenInfo?
+            var failure: (any Swift.Error)?
+
+            do {
+                tokenInfo = try await client.getTokenInfo(tokenAddress)
+            } catch {
+                tokenInfo = nil
+                failure = error
+            }
+
             let effectiveAddress = tokenInfo?.isNative == true ? nil : tokenAddress
             let storedToken: Token? = if let effectiveAddress {
                 try await databaseService.fetchToken(
@@ -339,22 +354,26 @@ private extension BalancesService {
             }
 
             if let token = storedToken {
-                try await balances.append(makeBalance(account: account, amount: amount, token: token))
+                try await snapshot.balances.append(makeBalance(account: account, amount: amount, token: token))
             } else {
                 // A node can report a coin that this endpoint cannot describe
                 // (for example, a package coin from another localnet). Skip
                 // that asset so a valid native balance still reaches the UI.
                 guard let tokenInfo else {
+                    if let failure, failure.isTransient {
+                        snapshot.failures.append(failure)
+                    }
+
                     printDebug("Skipping balance for unsupported token \(tokenAddress) on \(account.name)")
                     continue
                 }
 
                 let token = Token(address: effectiveAddress, blockchain: account.blockchain, tokenInfo: tokenInfo)
-                try await balances.append(makeBalance(account: account, amount: amount, token: token))
+                try await snapshot.balances.append(makeBalance(account: account, amount: amount, token: token))
             }
         }
 
-        return balances
+        return snapshot
     }
 
     /// A complete snapshot only discovers holdings, and a zero or an absence in it is not proof. For a token held
@@ -363,14 +382,14 @@ private extension BalancesService {
     func reconcileTonSnapshot(
         client: any BlockchainClientProtocol,
         account: Account,
-        snapshot: [Balance]
-    ) async throws -> [Balance] {
+        snapshot: inout BalanceSnapshot
+    ) async throws {
         guard let accountId = account.id else {
             throw ReefrError.invalidData
         }
 
         let listed = Dictionary(
-            snapshot.compactMap { balance in
+            snapshot.balances.compactMap { balance in
                 balance.token.address.flatMap(Self.tonIdentity).map { ($0, balance.amount) }
             },
             uniquingKeysWith: { first, _ in first }
@@ -388,17 +407,20 @@ private extension BalancesService {
 
         // An entry whose read failed is dropped as well: the indexer's zero must not overwrite the stored balance.
         let dropped = Set(suspect.compactMap(Self.tonIdentity))
-        var result = snapshot.filter { balance in
-            balance.token.address.flatMap(Self.tonIdentity).map { !dropped.contains($0) } ?? true
+        snapshot.failures += read.errors
+        snapshot.balances.removeAll { balance in
+            balance.token.address.flatMap(Self.tonIdentity).map(dropped.contains) ?? false
         }
 
         for balance in stored {
-            if let address = balance.token.address, let amount = read[address] {
-                try await result.append(makeBalance(account: account, amount: amount, token: balance.token))
+            if let address = balance.token.address, let amount = read.amounts[address] {
+                try await snapshot.balances.append(makeBalance(
+                    account: account,
+                    amount: amount,
+                    token: balance.token
+                ))
             }
         }
-
-        return result
     }
 
     func fetchNativeBalance(
@@ -464,8 +486,23 @@ private extension BalancesService {
     }
 
     func updateBalances(account: Account, client: any BlockchainClientProtocol, tokenAddresses: [String]) async throws {
-        let balances = try await client.getBalances(account.address, tokens: tokenAddresses)
+        var balances = try await client.getBalances(account.address, tokens: tokenAddresses)
         var errors: [any Swift.Error] = []
+
+        // EVM results are checksummed, whatever the spelling asked for.
+        let read = Set(balances.keys.map { $0.lowercased() })
+
+        // A batch leaves out the tokens it couldn't read without saying why, so ask about those again.
+        for tokenAddress in tokenAddresses where !read.contains(tokenAddress.lowercased()) {
+            do {
+                balances[tokenAddress] = try await client.getBalance(account.address, token: tokenAddress)
+            } catch let error where error.isSourceUnavailable {
+                printVerbose("\(account.name): no balance in \(tokenAddress): \(error)")
+            } catch {
+                errors.append(error)
+                break
+            }
+        }
 
         for (tokenAddress, amount) in balances {
             do {
@@ -632,23 +669,25 @@ extension BalancesService {
 
     func refreshCardano(_ account: Account, accountId: PersistentIdentifier, client: CardanoClient) async throws {
         let owner = try CardanoAccountDescriptor(string: account.address)
-        let snapshot = try await client.utxoSnapshot(owner)
-        var balances = try await fetchAllBalances(client: client, account: account, amounts: snapshot.balances)
+        let utxos = try await client.utxoSnapshot(owner)
+        var snapshot = try await fetchAllBalances(client: client, account: account, amounts: utxos.balances)
 
         // The snapshot is complete: stored units it no longer holds are now zero.
         for stored in try await databaseService.fetchBalances(accountId: accountId)
-            where snapshot.balances[stored.token.address ?? "lovelace"] == nil && stored.amount != 0 {
-            try await balances.append(makeBalance(account: account, amount: 0, token: stored.token))
+            where utxos.balances[stored.token.address ?? "lovelace"] == nil && stored.amount != 0 {
+            try await snapshot.balances.append(makeBalance(account: account, amount: 0, token: stored.token))
         }
 
-        try await databaseService.updateBalances(account: account, updates: balances)
+        try await databaseService.updateBalances(account: account, updates: snapshot.balances)
 
         do {
             let indices = try await databaseService.fetchReceiveAddresses(accountId: accountId).map(\.index)
-            let rows = try await client.receiveAddresses(owner, including: Set(indices), snapshot: snapshot)
+            let rows = try await client.receiveAddresses(owner, including: Set(indices), snapshot: utxos)
             try await databaseService.applyReceiveAddresses(accountId: accountId, rows: rows, observedAt: Date())
         } catch {
             printError("\(account.name) receive addresses: \(error)")
         }
+
+        try snapshot.requireComplete()
     }
 } // swiftlint:disable:this file_length

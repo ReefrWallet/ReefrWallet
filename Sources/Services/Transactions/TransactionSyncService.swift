@@ -132,13 +132,13 @@ private extension TransactionSyncService {
 
             let channel = RequestChannel.account(account)
 
-            async let descending: Void = channel.run("history", priority: .backfill) {
+            async let descending: Void = channel.run(.history) {
                 try await resumingAfterPauses(of: account) {
                     try await scanDescending(account: account, client: client)
                 }
             }
 
-            async let ascending: Void = channel.run("transactions", priority: .polling) {
+            async let ascending: Void = channel.run(.watching) {
                 try await resumingAfterPauses(of: account) {
                     try await client.isSupported(.transactionSubscription)
                         ? maintainSubscription(account: account, client: client)
@@ -375,6 +375,26 @@ private extension TransactionSyncService {
         client: any BlockchainClientProtocol,
         through head: UInt64?,
         rewindsToLatestTransaction: Bool = false
+    ) async throws -> Bool {
+        guard try await databaseService.transactionSyncState(accountId: accountId(account)).currentHead != nil else {
+            return false
+        }
+
+        return try await RequestChannel.account(account).run(.transactions) {
+            try await scanForwardPages(
+                account: account,
+                client: client,
+                through: head,
+                rewindsToLatestTransaction: rewindsToLatestTransaction
+            )
+        }
+    }
+
+    private func scanForwardPages(
+        account: Account,
+        client: any BlockchainClientProtocol,
+        through head: UInt64?,
+        rewindsToLatestTransaction: Bool
     ) async throws -> Bool {
         var touched: [BlockchainTransaction] = []
         var rewindHead = rewindsToLatestTransaction ? try await indexedRewindHead(account: account) : nil

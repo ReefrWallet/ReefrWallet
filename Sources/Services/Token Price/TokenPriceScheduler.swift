@@ -83,9 +83,7 @@ actor TokenPriceScheduler {
 
         printVerbose("Price update: \(requests.count) tokens due")
 
-        let results = await RequestChannel.market.run("prices", priority: .prices, pauseLimit: Self.pauseLimit) {
-            await priceService.resolvedPrices(requests, now: now)
-        }
+        let results = await resolvedPrices(requests, now: now)
 
         var updatedTokens: [Token] = []
 
@@ -126,6 +124,29 @@ actor TokenPriceScheduler {
 }
 
 private extension TokenPriceScheduler {
+    /// Counts as failed, for the status shown to the user, if no source answered at all.
+    func resolvedPrices(_ requests: [TokenPriceRequest], now: Date) async -> [Result<ResolvedTokenPrice, any Error>] {
+        var results: [Result<ResolvedTokenPrice, any Error>] = []
+
+        try? await RequestChannel.market.run(.prices, pauseLimit: Self.pauseLimit) {
+            results = await priceService.resolvedPrices(requests, now: now)
+
+            let errors = results.compactMap { result -> (any Error)? in
+                if case let .failure(error) = result, error.isProviderWide {
+                    error
+                } else {
+                    nil
+                }
+            }
+
+            if let error = errors.first, errors.count == results.count {
+                throw error
+            }
+        }
+
+        return results
+    }
+
     func postpone(_ token: PersistentIdentifier, after error: any Error, now: Date) {
         let delays = Self.deferralDelays
         let delay = deferrals[token].map { min($0.delay * 2, delays.upperBound) } ?? delays.lowerBound

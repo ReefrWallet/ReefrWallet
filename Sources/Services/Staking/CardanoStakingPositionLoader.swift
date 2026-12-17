@@ -329,7 +329,7 @@ private extension CardanoStakingPositionLoader {
         }
 
         reconciling[accountId] = Task {
-            await RequestChannel.account(account).run("staking submissions", priority: .confirmation) {
+            await RequestChannel.account(account).run(.stakingSubmissions) {
                 await reconcileAll(account, accountId: accountId)
             }
 

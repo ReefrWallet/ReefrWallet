@@ -44,7 +44,7 @@ final class TronApprovalService: @unchecked Sendable {
     /// Re-reads `account`'s approvals: new `approve` calls since the last scan are merged with
     /// the stored ones, and each is re-checked against its live `allowance`.
     func updateApprovals(_ account: Account) async throws {
-        try await RequestChannel.account(account).run("approvals", priority: .approvals) {
+        try await RequestChannel.account(account).run(.approvals) {
             try await scanApprovals(account)
         }
     }

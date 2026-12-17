@@ -75,7 +75,7 @@ actor StakingStateService: StakingRefreshing {
         }
 
         let task = Task {
-            try await RequestChannel.account(account).run("staking", priority: .balances) {
+            try await RequestChannel.account(account).run(.staking) {
                 try await loader.load(account, accountId: accountId)
             }
         }

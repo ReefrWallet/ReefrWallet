@@ -33,6 +33,8 @@ extension Error {
         case BlockchainClientError.interrupted(.queueTimeout), BlockchainClientError.notSent(.queueTimeout),
              RequestPoolError.interrupted(.queueTimeout), RequestPoolError.notSent(.queueTimeout):
             true
+        case let error as PartialBalanceUpdateError:
+            !error.errors.isEmpty && error.errors.allSatisfy(\.isProviderBusy)
         default:
             isRateLimited
         }
@@ -48,6 +50,18 @@ extension Error {
         return switch self as any Error {
         case BlockchainClientError.serverError: true
         case let TransportError.status(reply): reply.status >= 500
+        default: false
+        }
+    }
+
+    /// Whether asking again later may work: the provider is failing or couldn't be reached.
+    var isTransient: Bool {
+        if isProviderWide {
+            return true
+        }
+
+        return switch self as any Error {
+        case BlockchainClientError.transportError, TransportError.connection: true
         default: false
         }
     }

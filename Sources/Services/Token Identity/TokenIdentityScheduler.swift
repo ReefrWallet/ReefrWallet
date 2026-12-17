@@ -63,11 +63,7 @@ actor TokenIdentityScheduler {
 
     private func run() async {
         while !Task.isCancelled {
-            await RequestChannel.market.run(
-                "token details",
-                priority: .prices,
-                pauseLimit: TokenPriceScheduler.pauseLimit
-            ) {
+            await RequestChannel.market.run(.tokenDetails, pauseLimit: TokenPriceScheduler.pauseLimit) {
                 await runOnce()
             }
 

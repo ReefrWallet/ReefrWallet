@@ -109,7 +109,7 @@ actor DefiScheduler {
             dirty.remove(key)
 
             do {
-                try await RequestChannel.account(plugin.account).run("DeFi", priority: .balances) {
+                try await RequestChannel.account(plugin.account).run(.defi(key.kind)) {
                     try await plugin.refresh()
                 }
             } catch is CancellationError {
