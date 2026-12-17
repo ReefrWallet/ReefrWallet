@@ -262,22 +262,7 @@ final class WalletConnectService {
         }
 
         let accounts = await signingAccounts()
-        var chainsByNamespace: [String: [WalletConnectProposedChain]] = [:]
-
-        for chain in proposal.allChains {
-            guard let blockchain = WalletConnectChain.blockchain(caip2: chain) else {
-                continue
-            }
-
-            chainsByNamespace[String(chain.prefix { $0 != ":" }), default: []].append(
-                WalletConnectProposedChain(
-                    blockchain: blockchain,
-                    chain: chain,
-                    isRequired: proposal.requiredChains.contains(chain)
-                )
-            )
-        }
-
+        let chainsByNamespace = supportedChains(proposal)
         var keyNames: [PersistentIdentifier: String] = [:]
         for account in accounts where keyNames[account.keyStoreId] == nil {
             keyNames[account.keyStoreId] = await (try? databaseService.fetchKeyStore(id: account.keyStoreId))?.name
@@ -337,6 +322,27 @@ final class WalletConnectService {
         }
 
         return result
+    }
+
+    /// The proposal's chains the app supports, by CAIP-2 namespace.
+    private func supportedChains(_ proposal: WalletConnectProposal) -> [String: [WalletConnectProposedChain]] {
+        var chainsByNamespace: [String: [WalletConnectProposedChain]] = [:]
+
+        for chain in proposal.allChains {
+            guard let blockchain = WalletConnectChain.blockchain(caip2: chain) else {
+                continue
+            }
+
+            chainsByNamespace[String(chain.prefix { $0 != ":" }), default: []].append(
+                WalletConnectProposedChain(
+                    blockchain: blockchain,
+                    chain: chain,
+                    isRequired: proposal.requiredChains.contains(chain)
+                )
+            )
+        }
+
+        return chainsByNamespace
     }
 
     private func update(_ sessions: [WalletConnectSessionInfo]) {

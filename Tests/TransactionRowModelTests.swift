@@ -198,7 +198,7 @@ struct TransactionRowModelTests {
     func erc20TransferShowsRecipientAndPayloadSymbol() async throws {
         let account = try await makeAccount(blockchain: .evm(.ethereum(.mainnet)))
         let usdc = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
-        let payload = try #require(#"{"tokenDecimal":"6","tokenSymbol":"USDC"}"#.data(using: .utf8))
+        let payload = Data(#"{"tokenDecimal":"6","tokenSymbol":"USDC"}"#.utf8)
         let row = try model(
             BlockchainTransaction(
                 identifier: "0xabc",

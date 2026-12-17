@@ -181,24 +181,6 @@ extension DefiPosition {
         ticks: (lower: Int, upper: Int) = (-199_200, -191_100),
         custodian: UniswapV3Position.Custodian? = nil
     ) -> DefiPosition {
-        let weth = UniswapV3Position.Token(
-            address: "0x1",
-            decimals: 18,
-            imageURL: nil,
-            priceAt: .now,
-            symbol: "WETH",
-            usdPrice: isPriced ? 3_000 : nil
-        )
-
-        let usdc = UniswapV3Position.Token(
-            address: "0x2",
-            decimals: 6,
-            imageURL: nil,
-            priceAt: .now,
-            symbol: "USDC",
-            usdPrice: 1
-        )
-
         let current = ticks.lower + tick * (ticks.upper - ticks.lower) / 2 + (ticks.upper - ticks.lower) / 2
         let position = UniswapV3Position(
             apr: history == .complete ? 0.306 : nil,
@@ -223,8 +205,8 @@ extension DefiPosition {
             tickCurrent: current,
             tickLower: ticks.lower,
             tickUpper: ticks.upper,
-            token0: weth,
-            token1: usdc,
+            token0: .preview(address: "0x1", decimals: 18, symbol: "WETH", usdPrice: isPriced ? 3_000 : nil),
+            token1: .preview(address: "0x2", decimals: 6, symbol: "USDC", usdPrice: 1),
             tokenId: id,
             tokensOwed: liquidity == 0 ? .init(BigUInt(10).power(17), 0) : .zero,
             valueUSD: isPriced ? 1_598.47 : nil
@@ -237,6 +219,19 @@ extension DefiPosition {
             payload: (try? position.encoded()) ?? Data(),
             updatedAt: .now,
             usdValue: isPriced ? 1_598.47 : 39
+        )
+    }
+}
+
+private extension UniswapV3Position.Token {
+    static func preview(address: String, decimals: Int, symbol: String, usdPrice: Decimal?) -> Self {
+        .init(
+            address: address,
+            decimals: decimals,
+            imageURL: nil,
+            priceAt: .now,
+            symbol: symbol,
+            usdPrice: usdPrice
         )
     }
 }

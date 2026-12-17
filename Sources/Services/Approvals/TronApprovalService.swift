@@ -80,33 +80,7 @@ final class TronApprovalService: @unchecked Sendable {
 
         printVerbose("Approvals \(account.name): since \(scanned.map(String.init) ?? "start"), \(calls.count) new approve calls, \(candidates.count) candidates")
 
-        var updates: [ApprovalUpdate] = []
-        var tokens: [String: Token] = [:]
-
-        for candidate in candidates.values {
-            guard let token = try? TronAddress(string: candidate.token),
-                  let spender = try? TronAddress(string: candidate.spender),
-                  let allowance = try? await allowance(client: client, owner: owner, spender: spender, token: token),
-                  allowance > 0 else {
-                continue
-            }
-
-            if tokens[candidate.token] == nil {
-                tokens[candidate.token] = try? await resolveToken(candidate.token, account: account, client: client)
-            }
-
-            guard let token = tokens[candidate.token] else {
-                continue
-            }
-
-            updates.append(ApprovalUpdate(
-                allowance: allowance,
-                approvedAt: candidate.approvedAt,
-                spender: candidate.spender,
-                token: token
-            ))
-        }
-
+        let updates = await activeApprovals(Array(candidates.values), account: account, client: client, owner: owner)
         printVerbose("Approvals \(account.name): \(updates.count) active, cursor \(newest ?? scanned ?? 0)")
 
         try await databaseService.replaceApprovals(
@@ -163,6 +137,43 @@ private extension TronApprovalService {
         let spender: String
         let timestamp: Date?
         let token: String
+    }
+
+    /// The candidates whose live `allowance` is still above zero.
+    func activeApprovals(
+        _ candidates: [ApprovalCandidate],
+        account: Account,
+        client: TronClient,
+        owner: TronAddress
+    ) async -> [ApprovalUpdate] {
+        var updates: [ApprovalUpdate] = []
+        var tokens: [String: Token] = [:]
+
+        for candidate in candidates {
+            guard let token = try? TronAddress(string: candidate.token),
+                  let spender = try? TronAddress(string: candidate.spender),
+                  let allowance = try? await allowance(client: client, owner: owner, spender: spender, token: token),
+                  allowance > 0 else {
+                continue
+            }
+
+            if tokens[candidate.token] == nil {
+                tokens[candidate.token] = try? await resolveToken(candidate.token, account: account, client: client)
+            }
+
+            guard let token = tokens[candidate.token] else {
+                continue
+            }
+
+            updates.append(ApprovalUpdate(
+                allowance: allowance,
+                approvedAt: candidate.approvedAt,
+                spender: candidate.spender,
+                token: token
+            ))
+        }
+
+        return updates
     }
 
     func allowance(client: TronClient, owner: TronAddress, spender: TronAddress, token: TronAddress) async throws

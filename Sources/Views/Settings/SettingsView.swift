@@ -48,8 +48,8 @@ struct SettingsView: View {
         } detail: {
             page(selection ?? .general)
         }
-        // "Other EVM" leaves the list with its last account.
         .onChange(of: Blockchain.settingsList(accountChains: accountChains)) { _, list in
+            // "Other EVM" leaves the list with its last account.
             if case let .blockchain(blockchain) = selection, !list.contains(blockchain) {
                 selection = .general
             }

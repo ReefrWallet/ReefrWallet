@@ -86,10 +86,12 @@ for name in names {
 
     let (data, response) = try await URLSession.shared.data(for: request)
     guard (response as? HTTPURLResponse)?.statusCode == 200 else {
-        fail("\(name): \(String(decoding: data, as: UTF8.self))")
+        fail("\(name): \(String(bytes: data, encoding: .utf8) ?? "unreadable response")")
     }
 
-    let profiles = try JSONDecoder().decode(ProfilesResponse.self, from: data).data.filter { $0.attributes.name == name }
+    let profiles = try JSONDecoder().decode(ProfilesResponse.self, from: data).data
+        .filter { $0.attributes.name == name }
+
     guard !profiles.isEmpty else {
         fail("no active profile named \"\(name)\"")
     }
@@ -105,6 +107,7 @@ for name in names {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             try content.write(to: directory.appending(path: "\(profile.attributes.uuid).\(fileExtension)"))
         }
-        print("Installed \"\(name)\" (\(profile.attributes.uuid))")
+
+        FileHandle.standardOutput.write(Data("Installed \"\(name)\" (\(profile.attributes.uuid))\n".utf8))
     }
 }

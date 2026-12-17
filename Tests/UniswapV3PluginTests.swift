@@ -449,9 +449,11 @@ struct UniswapV3PluginTests {
         #expect(requests.value == 1)
         #expect(try await databaseService.fetchDefiPositions(account: account).map(\.key) == ["1:1"])
     }
+}
 
-    // MARK: - Pricing
+// MARK: - Pricing
 
+extension UniswapV3PluginTests {
     @Test func unpricedTokenCountsOnlyPricedPartsAndBlanksAPR() async throws {
         let fixture = try await makeFixture(tokenSource: .init(price0: nil, price1: 1))
         fixture.addPosition(1)

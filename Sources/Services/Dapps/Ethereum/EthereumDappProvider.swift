@@ -446,6 +446,23 @@ private extension EthereumDappProvider {
 // MARK: - Sending a transaction
 
 private extension EthereumDappProvider {
+    func estimateCall(
+        _ request: EthereumTransactionRequest,
+        account: Account
+    ) async throws(DappError) -> (gasLimit: BigUInt, rates: EthereumFeeRates) {
+        do {
+            return try await feeEstimationService.estimateCall(
+                to: request.to,
+                value: request.value,
+                data: request.data,
+                gasLimit: request.gasLimit,
+                account: account
+            )
+        } catch {
+            throw .internalError("\(error)")
+        }
+    }
+
     func sendTransaction(params: JSONValue, context: DappRequestContext) async throws(DappError) -> JSONValue {
         guard let txJSON = params[0] else {
             throw .invalidParams("eth_sendTransaction expects [tx] with a from address")
@@ -456,18 +473,7 @@ private extension EthereumDappProvider {
 
         Logger.verbose("Eth sendTransaction: to \(request.toString ?? "nil") value \(request.value) from \(account.address)")
 
-        let estimate: (gasLimit: BigUInt, rates: EthereumFeeRates)
-        do {
-            estimate = try await feeEstimationService.estimateCall(
-                to: request.to,
-                value: request.value,
-                data: request.data,
-                gasLimit: request.gasLimit,
-                account: account
-            )
-        } catch {
-            throw .internalError("\(error)")
-        }
+        let estimate = try await estimateCall(request, account: account)
 
         // Dapp overrides are merged in before the prompt, so the sheet
         // shows exactly what gets signed.

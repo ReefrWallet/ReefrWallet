@@ -46,7 +46,11 @@ struct SettingsTests {
         #expect(Blockchain.evm(.custom(8_217)).settingsFamily == .evm(.custom(1)))
 
         let accountChains: Set<Blockchain> = [.evm(.custom(8_217)), .evm(.custom(100)), .bitcoin(.mainnet)]
-        #expect(Blockchain.bitcoin(.mainnet).settingsNetworks(accountChains: accountChains) == BitcoinNetwork.allNetworks)
+        #expect(
+            Blockchain.bitcoin(.mainnet).settingsNetworks(accountChains: accountChains)
+                == BitcoinNetwork.allNetworks
+        )
+
         #expect(
             Blockchain.evm(.custom(1)).settingsNetworks(accountChains: accountChains)
                 == [.evm(.custom(100)), .evm(.custom(8_217))]

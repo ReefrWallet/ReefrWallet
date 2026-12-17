@@ -65,17 +65,7 @@ struct WalletConnectRequestRouter {
 
             Logger.verbose("WC route: adapted to \(adapted.method)")
 
-            // The proposal approval is the user's consent to this account.
-            await session.replaceActiveAccount(account)
-            guard await session.grantPermission(namespace, origin: origin, account: account) else {
-                let details = await session.diagnostics(namespace)
-                Logger.verbose("WC route: grant refused for \(account.address) at \(origin); \(details)")
-
-                throw DappError.unauthorized
-            }
-
-            let granted = await session.diagnostics(namespace)
-            Logger.verbose("WC route: granted; \(granted)")
+            try await grantPermission(namespace, origin: origin, account: account, session: session)
 
             let context = DappRequestContext(
                 origin: origin,
@@ -107,6 +97,25 @@ struct WalletConnectRequestRouter {
             Logger.verbose("WC route: error \(error)")
             return .failure(WalletConnectRPCError(code: -32_603, message: "\(error)"))
         }
+    }
+
+    /// The proposal approval is the user's consent to this account.
+    private func grantPermission(
+        _ namespace: DappNamespace,
+        origin: String,
+        account: Account,
+        session: DappSession
+    ) async throws(DappError) {
+        await session.replaceActiveAccount(account)
+        guard await session.grantPermission(namespace, origin: origin, account: account) else {
+            let details = await session.diagnostics(namespace)
+            Logger.verbose("WC route: grant refused for \(account.address) at \(origin); \(details)")
+
+            throw .unauthorized
+        }
+
+        let granted = await session.diagnostics(namespace)
+        Logger.verbose("WC route: granted; \(granted)")
     }
 
     static func rpcError(_ error: DappError) -> WalletConnectRPCError {

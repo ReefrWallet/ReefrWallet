@@ -16,6 +16,28 @@ import WalletKit
 @testable import ReefrWallet
 
 struct SolanaLegacyProviderScriptTests {
+    // swiftlint:disable all
+    /// A legacy `Transaction`-shaped object: a co-signer's filled slot, then ours.
+    private static let legacyTransactionScript = """
+    window.__legacyTx = {
+        addSignatureCalls: [],
+        signatures: [
+            { publicKey: { toBase58: function () { return 'CoSigner'; } }, signature: window.__coSignerSig.bytes },
+            { publicKey: { toBase58: function () { return 'AddressA'; } }, signature: null },
+        ],
+        serializeMessage: function () { return window.__messageBytes.bytes; },
+        addSignature: function (publicKey, signature) {
+            this.addSignatureCalls.push(publicKey.toBase58());
+            for (var i = 0; i < this.signatures.length; i++) {
+                if (this.signatures[i].publicKey.toBase58() === publicKey.toBase58()) {
+                    this.signatures[i].signature = signature;
+                }
+            }
+        },
+    };
+    """
+    // swiftlint:enable all
+
     private func makeHarness() throws -> DappWalletStandardJSHarness {
         try DappWalletStandardJSHarness(providerResourceNames: ["providers/solana-legacy.js"])
     }
@@ -248,26 +270,9 @@ struct SolanaLegacyProviderScriptTests {
             (name: "__coSignerSig", bytes: coSignerSignature)
         ])
 
-        // swiftlint:disable all
-        try harness.run("""
-        window.__legacyTx = {
-            addSignatureCalls: [],
-            signatures: [
-                { publicKey: { toBase58: function () { return 'CoSigner'; } }, signature: window.__coSignerSig.bytes },
-                { publicKey: { toBase58: function () { return 'AddressA'; } }, signature: null },
-            ],
-            serializeMessage: function () { return window.__messageBytes.bytes; },
-            addSignature: function (publicKey, signature) {
-                this.addSignatureCalls.push(publicKey.toBase58());
-                for (var i = 0; i < this.signatures.length; i++) {
-                    if (this.signatures[i].publicKey.toBase58() === publicKey.toBase58()) {
-                        this.signatures[i].signature = signature;
-                    }
-                }
-            },
-        };
-        """)
+        try harness.run(Self.legacyTransactionScript)
 
+        // swiftlint:disable all
         let result = try harness.invoke(
             "window.solana.signTransaction(window.__legacyTx)",
             resultTransform: """
