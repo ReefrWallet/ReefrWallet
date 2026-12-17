@@ -108,12 +108,10 @@ extension StakingModel {
     var stakedUSDValue: Decimal {
         // Cardano's delegated stake stays spendable and can include other keys' UTxOs: only rewards count.
         let details: StakingDetails? = try? serializedDetails.decoded()
-        let counted: BigUInt
-
-        if case .cardano? = details {
-            counted = BigUInt(serializedRewards)
+        let counted: BigUInt = if case .cardano? = details {
+            BigUInt(serializedRewards)
         } else {
-            counted = BigUInt(serializedStaked)
+            BigUInt(serializedStaked)
         }
 
         let amount = Decimal(sign: .plus, exponent: -Int(token.decimalsCount), significand: Decimal(counted))

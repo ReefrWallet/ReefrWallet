@@ -290,17 +290,17 @@ private extension TronStakingSheet {
     var action: TronStakingAction? {
         switch kind {
         case .cancelUnstaking:
-            return .cancelUnstaking
+            .cancelUnstaking
         case .claim:
-            return .claim
+            .claim
         case .stake:
-            return sun(from: amountText).map { .stake(sun: $0, resource: resource) }
+            sun(from: amountText).map { .stake(sun: $0, resource: resource) }
         case .unstake:
-            return sun(from: amountText).map { .unstake(sun: $0, resource: resource) }
+            sun(from: amountText).map { .unstake(sun: $0, resource: resource) }
         case .vote:
-            return voteAction
+            voteAction
         case .withdraw:
-            return .withdraw
+            .withdraw
         }
     }
 
@@ -344,15 +344,13 @@ private extension TronStakingSheet {
     /// All of the balance (staking) or of this resource's stake (unstaking), less `burn`, the TRX
     /// the fee estimate says a stake burns.
     func maxAmountText(burn: UInt64) -> String {
-        let sun: UInt64
-
-        switch kind {
+        let sun: UInt64 = switch kind {
         case .stake:
-            sun = balance > burn ? balance - burn : 0
+            balance > burn ? balance - burn : 0
         case .unstake:
-            sun = model.state?.staked(for: resource) ?? 0
+            model.state?.staked(for: resource) ?? 0
         default:
-            sun = 0
+            0
         }
 
         return "\(Decimal(sun) / Decimal(1_000_000))"

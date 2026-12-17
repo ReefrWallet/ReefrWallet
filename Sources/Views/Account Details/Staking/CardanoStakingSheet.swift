@@ -431,15 +431,15 @@ private extension CardanoStakingSheet {
     var action: CardanoStakingAction? {
         switch kind {
         case .stake:
-            return pool.map { .stake(pool: $0.poolId, drep: drep?.drep) }
+            pool.map { .stake(pool: $0.poolId, drep: drep?.drep) }
         case .changePool:
-            return pool.map { .changePool($0.poolId) }
+            pool.map { .changePool($0.poolId) }
         case .changeDRep:
-            return drep.map { .changeDRep($0.drep) }
+            drep.map { .changeDRep($0.drep) }
         case .withdraw, .stopStaking:
             switch stage {
-            case .voteDelegation: return drep.map { .changeDRep($0.drep) }
-            case .single, .finalStep: return kind == .withdraw ? .withdraw : .stopStaking
+            case .voteDelegation: drep.map { .changeDRep($0.drep) }
+            case .single, .finalStep: kind == .withdraw ? .withdraw : .stopStaking
             }
         }
     }

@@ -101,11 +101,10 @@ final class FeeEstimationService: @unchecked Sendable {
         let sender = try EthereumAddress(string: account.address)
 
         async let rates = client.feeRates()
-        let resolvedGasLimit: BigUInt
-        if let gasLimit {
-            resolvedGasLimit = gasLimit
+        let resolvedGasLimit: BigUInt = if let gasLimit {
+            gasLimit
         } else {
-            resolvedGasLimit = try await client.estimateGas(from: sender, to: to, value: value, data: data)
+            try await client.estimateGas(from: sender, to: to, value: value, data: data)
         }
 
         return try await (resolvedGasLimit, rates)

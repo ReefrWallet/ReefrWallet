@@ -35,24 +35,23 @@ enum SuiDappChainQueryJSON {
     static func jsonValue(_ owner: SuiObjectInfo.Owner) -> JSONValue {
         switch owner {
         case let .address(address):
-            return .object(["kind": .string("address"), "address": .string(address.string)])
+            .object(["kind": .string("address"), "address": .string(address.string)])
         case let .object(address):
-            return .object(["kind": .string("object"), "address": .string(address.string)])
+            .object(["kind": .string("object"), "address": .string(address.string)])
         case .immutable:
-            return .object(["kind": .string("immutable")])
+            .object(["kind": .string("immutable")])
         case let .shared(initialSharedVersion):
-            return .object(["kind": .string("shared"), "initialSharedVersion": .string(String(initialSharedVersion))])
+            .object(["kind": .string("shared"), "initialSharedVersion": .string(String(initialSharedVersion))])
         case .unsupported:
-            return .object(["kind": .string("unsupported")])
+            .object(["kind": .string("unsupported")])
         }
     }
 
     static func jsonValue(_ parameter: SuiMoveParameter) -> JSONValue {
-        let reference: String
-        switch parameter.reference {
-        case .none: reference = "none"
-        case .immutable: reference = "immutable"
-        case .mutable: reference = "mutable"
+        let reference: String = switch parameter.reference {
+        case .none: "none"
+        case .immutable: "immutable"
+        case .mutable: "mutable"
         }
 
         return .object(["reference": .string(reference), "type": jsonValue(parameter.body)])
@@ -60,26 +59,26 @@ enum SuiDappChainQueryJSON {
 
     static func jsonValue(_ body: SuiMoveTypeBody) -> JSONValue {
         switch body {
-        case .address: return .object(["kind": .string("address")])
-        case .bool: return .object(["kind": .string("bool")])
-        case .u8: return .object(["kind": .string("u8")])
-        case .u16: return .object(["kind": .string("u16")])
-        case .u32: return .object(["kind": .string("u32")])
-        case .u64: return .object(["kind": .string("u64")])
-        case .u128: return .object(["kind": .string("u128")])
-        case .u256: return .object(["kind": .string("u256")])
+        case .address: .object(["kind": .string("address")])
+        case .bool: .object(["kind": .string("bool")])
+        case .u8: .object(["kind": .string("u8")])
+        case .u16: .object(["kind": .string("u16")])
+        case .u32: .object(["kind": .string("u32")])
+        case .u64: .object(["kind": .string("u64")])
+        case .u128: .object(["kind": .string("u128")])
+        case .u256: .object(["kind": .string("u256")])
         case let .vector(element):
-            return .object(["kind": .string("vector"), "elementType": jsonValue(element)])
+            .object(["kind": .string("vector"), "elementType": jsonValue(element)])
         case let .datatype(typeName, typeParameters):
-            return .object([
+            .object([
                 "kind": .string("datatype"),
                 "typeName": .string(typeName),
                 "typeParameters": .array(typeParameters.map(jsonValue))
             ])
         case let .typeParameter(index):
-            return .object(["kind": .string("typeParameter"), "index": .number(Double(index))])
+            .object(["kind": .string("typeParameter"), "index": .number(Double(index))])
         case .unsupported:
-            return .object(["kind": .string("unsupported")])
+            .object(["kind": .string("unsupported")])
         }
     }
 }

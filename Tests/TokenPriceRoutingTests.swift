@@ -423,12 +423,11 @@ private func coinGeckoProvider(
         endpointClosure: { target in
             paths.record(target.path)
 
-            let keys: [String]
-            switch target {
+            let keys: [String] = switch target {
             case let .nativePrice(_, _, coinGeckoIds):
-                keys = coinGeckoIds
+                coinGeckoIds
             case let .tokenPrice(addresses, _, _, _):
-                keys = addresses
+                addresses
             }
 
             let body = "{" + keys.filter { isListed($0.lowercased()) }.map { "\"\($0)\":{\"usd\":1}" }

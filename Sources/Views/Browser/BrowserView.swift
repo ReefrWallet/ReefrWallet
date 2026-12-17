@@ -101,11 +101,10 @@ private final class BrowserController {
         await restoreConnections()
 
         // A window opened for one chain starts on that chain's account.
-        let remembered: String?
-        if let namespace, let address = await session.grantedAddress(namespace) {
-            remembered = address
+        let remembered: String? = if let namespace, let address = await session.grantedAddress(namespace) {
+            address
         } else {
-            remembered = await session.rememberedAddress()
+            await session.rememberedAddress()
         }
 
         guard let address = remembered else {

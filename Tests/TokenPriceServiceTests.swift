@@ -284,12 +284,11 @@ private func coinGeckoProvider(
         endpointClosure: { target in
             onRequest()
 
-            let keys: [String]
-            switch target {
+            let keys: [String] = switch target {
             case let .nativePrice(_, _, coinGeckoIds):
-                keys = coinGeckoIds
+                coinGeckoIds
             case let .tokenPrice(addresses, _, _, _):
-                keys = addresses
+                addresses
             }
 
             let body = "{" + keys.map { "\"\($0)\":{\"usd\":1}" }.joined(separator: ",") + "}"

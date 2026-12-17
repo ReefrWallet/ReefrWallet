@@ -316,25 +316,22 @@ private extension BalancesService {
 
         var balances: [Balance] = []
 
-        let allAmounts: [String: BigUInt]
-        if let amounts {
-            allAmounts = amounts
+        let allAmounts: [String: BigUInt] = if let amounts {
+            amounts
         } else {
-            allAmounts = try await client.getAllBalances(account.address)
+            try await client.getAllBalances(account.address)
         }
 
         for (tokenAddress, amount) in allAmounts {
             let tokenInfo = try? await client.getTokenInfo(tokenAddress)
             let effectiveAddress = tokenInfo?.isNative == true ? nil : tokenAddress
-            let storedToken: Token?
-
-            if let effectiveAddress {
-                storedToken = try await databaseService.fetchToken(
+            let storedToken: Token? = if let effectiveAddress {
+                try await databaseService.fetchToken(
                     tokenAddress: effectiveAddress,
                     blockchain: account.blockchain
                 )
             } else {
-                storedToken = try await databaseService
+                try await databaseService
                     .fetchTokens(blockchain: account.blockchain)
                     .first(where: \.isNativeToken)
             }

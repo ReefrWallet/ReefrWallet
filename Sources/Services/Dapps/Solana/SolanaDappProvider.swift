@@ -81,24 +81,23 @@ struct SolanaDappProvider: DappProvider {
     /// Wallet Standard defines no numeric error-code convention, so this
     /// is a plain message with no `code` key, matching ``SuiDappProvider``.
     func wireError(_ error: DappError) -> JSONValue {
-        let message: String
-        switch error {
+        let message: String = switch error {
         case .userRejected:
-            message = "User rejected the request."
+            "User rejected the request."
         case .unauthorized:
-            message = "This account is not connected to this site."
+            "This account is not connected to this site."
         case .unsupportedMethod:
-            message = "This method is not supported."
+            "This method is not supported."
         case let .invalidParams(reason):
-            message = reason
+            reason
         case .disconnected:
-            message = "No Solana account is connected."
+            "No Solana account is connected."
         case .chainNotFound:
-            message = "Unrecognized Solana network."
+            "Unrecognized Solana network."
         case let .internalError(reason):
-            message = reason
+            reason
         case .cardano:
-            message = "Unexpected Cardano error."
+            "Unexpected Cardano error."
         }
 
         return .object(["message": .string(message)])

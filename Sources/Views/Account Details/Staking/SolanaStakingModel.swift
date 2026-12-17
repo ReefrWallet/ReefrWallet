@@ -296,17 +296,15 @@ final class SolanaStakingModel {
         }
 
         let amount = SolanaStakingFormat.sol(rewards.lamports)
-        let line: String
-
-        switch (isCurrent, isQualified) {
+        let line: String = switch (isCurrent, isQualified) {
         case (true, false):
-            line = String(localized: .solanaStakingRewardsLastEpoch(amount))
+            String(localized: .solanaStakingRewardsLastEpoch(amount))
         case (true, true):
-            line = String(localized: .solanaStakingRewardsLastEpochAtLeast(amount))
+            String(localized: .solanaStakingRewardsLastEpochAtLeast(amount))
         case (false, false):
-            line = String(localized: .solanaStakingRewardsEpoch(Int(rewards.epoch), amount))
+            String(localized: .solanaStakingRewardsEpoch(Int(rewards.epoch), amount))
         case (false, true):
-            line = String(localized: .solanaStakingRewardsEpochAtLeast(Int(rewards.epoch), amount))
+            String(localized: .solanaStakingRewardsEpochAtLeast(Int(rewards.epoch), amount))
         }
 
         return withDetails(line, lamports: rewards.lamports)

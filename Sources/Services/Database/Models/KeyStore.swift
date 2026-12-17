@@ -235,9 +235,9 @@ extension KeyStore {
     func localSeed(reason: String = "Authenticate to access your key") async throws -> Seed {
         switch secretKind {
         case .bip39:
-            return try await localMnemonic(reason: reason).toSeed()
+            try await localMnemonic(reason: reason).toSeed()
         case .slip39:
-            return try await Seed(masterSecret: localEntropy(reason: reason))
+            try await Seed(masterSecret: localEntropy(reason: reason))
         }
     }
 
@@ -254,9 +254,9 @@ extension KeyStore {
     var description: String {
         switch kind {
         case .local:
-            return "Local Key Store (on this computer)"
+            "Local Key Store (on this computer)"
         case .trezor:
-            return name
+            name
         case .watchOnly:
             preconditionFailure()
         }

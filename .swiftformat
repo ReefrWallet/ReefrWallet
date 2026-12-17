@@ -15,6 +15,7 @@
 
 # Rules
 --rules blankLinesBetweenImports
+--rules conditionalAssignment
 --rules consecutiveBlankLines
 --rules consecutiveSpaces
 --rules hoistAwait
