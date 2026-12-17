@@ -55,4 +55,6 @@
 --rules trailingCommas
 --rules trailingSpace
 --rules wrapArguments
---rules wrapConditionalBodies
+--rules wrapGuardStatementBodies
+--rules wrapIfExpressionBodies
+--rules wrapIfStatementBodies
