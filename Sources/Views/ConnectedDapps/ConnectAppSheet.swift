@@ -38,9 +38,9 @@ struct ConnectAppSheet: View {
 
                     TextField("", text: $uri, prompt: Text("wc:…"))
                         .multilineTextAlignment(.trailing)
-                    #if os(iOS)
+                        #if os(iOS)
                         .textInputAutocapitalization(.never)
-                    #endif
+                        #endif
                         .autocorrectionDisabled()
                         .accessibilityIdentifier("connect-app-uri-field")
                         .onSubmit(connect)
@@ -131,13 +131,13 @@ struct ConnectAppSheet: View {
         .padding()
         .frame(minWidth: 380, minHeight: 200)
         #if os(iOS)
-            .sheet(isPresented: $isScanning) {
-                QRScannerView { code in
-                    isScanning = false
-                    uri = code
-                    connect()
-                }
+        .sheet(isPresented: $isScanning) {
+            QRScannerView { code in
+                isScanning = false
+                uri = code
+                connect()
             }
+        }
         #endif
     }
 }

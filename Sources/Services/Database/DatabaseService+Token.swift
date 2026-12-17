@@ -24,10 +24,10 @@ extension DatabaseService {
         let serializedBlockchain = try blockchain.asJSONString()
         let predicate = #Predicate<TokenModel> { token in
             if let address = token.address {
-                return token.blockchain?.serialized == serializedBlockchain
+                token.blockchain?.serialized == serializedBlockchain
                     && tokenAddress == address
             } else {
-                return false
+                false
             }
         }
 
@@ -96,9 +96,9 @@ extension DatabaseService {
 
         let predicate = #Predicate<TokenModel> { token in
             if let address = token.address {
-                return token.blockchain?.serialized == serializedBlockchain && nonNilAddresses.contains(address)
+                token.blockchain?.serialized == serializedBlockchain && nonNilAddresses.contains(address)
             } else {
-                return includesNativeToken && token.blockchain?.serialized == serializedBlockchain
+                includesNativeToken && token.blockchain?.serialized == serializedBlockchain
             }
         }
 

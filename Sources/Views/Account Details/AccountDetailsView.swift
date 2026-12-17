@@ -129,7 +129,7 @@ extension AccountDetailsView: View {
                     .sheetZoom(from: Self.addTokenSourceId, namespace: sheetNamespace)
             }
             .modifier(AccountStakingSheets(model: staking))
-        #if os(iOS)
+            #if os(iOS)
             .task(id: searchesBalances && balancePages.isLoaded) {
                 if searchesBalances, balancePages.isLoaded {
                     await loadRemainingBalances()
@@ -139,7 +139,7 @@ extension AccountDetailsView: View {
                 AccountFiltersView(tab: tab, filter: filter)
                     .sheetZoom(from: Self.filtersSourceId, namespace: sheetNamespace)
             }
-        #endif
+            #endif
     }
 
     @ViewBuilder

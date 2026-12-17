@@ -92,9 +92,9 @@ private extension RestoreBackupView {
             if model.usesPassphrase {
                 SecureField("Passphrase", text: $model.passphrase)
                     .autocorrectionDisabled()
-                #if os(iOS)
+                    #if os(iOS)
                     .textInputAutocapitalization(.never)
-                #endif
+                    #endif
                     .disabled(model.isRestoring)
 
                 if !model.isPassphraseValid, !model.passphrase.isEmpty {

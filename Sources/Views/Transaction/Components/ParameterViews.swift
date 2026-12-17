@@ -116,14 +116,14 @@ struct ParameterBlock: View {
     var body: some View {
         ParameterSection(title) {
             ScrollingMonoText(text, maxLines: maxLines)
-            #if os(macOS)
+                #if os(macOS)
                 .padding(12)
                 .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 6))
                 .overlay {
                     RoundedRectangle(cornerRadius: 6)
                         .strokeBorder(.quaternary)
                 }
-            #endif
+                #endif
         }
     }
 }
@@ -227,9 +227,9 @@ struct TransactionCostRow: View {
         ParameterRow(label.string) {
             // Keep the value's height and baseline while the USD cost is unavailable.
             Text(verbatim: value.isEmpty ? "0" : value)
-            #if os(macOS)
+                #if os(macOS)
                 .style(.medium, foreground: .primary)
-            #endif
+                #endif
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .textSelection(.enabled)

@@ -36,7 +36,7 @@ struct CardanoNodeStakingSource: CardanoStakingSource {
         guard
             case .cardano = account.blockchain,
             let client = try DI.injectOrFail(BlockchainClientProvider.self)
-            .makeClient(blockchain: account.blockchain, rpcURL: account.rpcURLOverride) as? CardanoClient
+                .makeClient(blockchain: account.blockchain, rpcURL: account.rpcURLOverride) as? CardanoClient
         else {
             throw ReefrError.invalidData
         }

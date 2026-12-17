@@ -413,9 +413,9 @@ private extension AddAccountView {
                     .multilineTextAlignment(.trailing)
                     // `.opacity(0)` would make the UIKit field ignore touches.
                     .foregroundStyle(isEditing ? Color.primary : Color.clear)
-                #if os(iOS)
+                    #if os(iOS)
                     .textInputAutocapitalization(.never)
-                #endif
+                    #endif
                     .autocorrectionDisabled()
 
                 if !isEditing {
@@ -435,9 +435,9 @@ private extension AddAccountView {
                 .focused($focusedField, equals: field)
                 .lineLimit(1)
                 .multilineTextAlignment(.trailing)
-            #if os(iOS)
+                #if os(iOS)
                 .textInputAutocapitalization(.never)
-            #endif
+                #endif
                 .autocorrectionDisabled()
         } label: {
             Text(title)

@@ -70,9 +70,9 @@ struct TrailingToggleStyle: ToggleStyle {
                 .accessibilityHidden(true)
 
             Toggle(configuration)
-            #if os(macOS)
+                #if os(macOS)
                 .toggleStyle(.checkbox)
-            #endif
+                #endif
                 .labelsHidden()
         }
     }

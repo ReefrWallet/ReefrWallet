@@ -83,13 +83,16 @@ extension TronDappProvider {
     private static func queryValue(_ value: JSONValue) throws(DappError) -> String {
         switch value {
         case let .bool(bool):
-            return bool ? "true" : "false"
+            bool ? "true" : "false"
         case let .number(number):
-            return number.truncatingRemainder(dividingBy: 1) == 0 && abs(number) < 1e15
-                ? String(Int64(number))
-                : String(number)
+            if number.truncatingRemainder(dividingBy: 1) == 0, abs(number) < 1e15 {
+                String(Int64(number))
+            } else {
+                String(number)
+            }
+
         case let .string(string):
-            return string
+            string
         case .array, .null, .object:
             throw .invalidParams("unsupported query parameter")
         }

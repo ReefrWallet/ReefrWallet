@@ -298,8 +298,8 @@ private extension SolanaDappProvider {
         guard
             let authorizedAddress = try? SolanaAddress(string: account.address),
             transaction.staticAccountKeys
-            .prefix(Int(transaction.header.numRequiredSignatures))
-            .contains(where: { $0.rawBytes == authorizedAddress.rawBytes })
+                .prefix(Int(transaction.header.numRequiredSignatures))
+                .contains(where: { $0.rawBytes == authorizedAddress.rawBytes })
         else {
             throw .invalidParams("this account is not a required signer of this transaction")
         }

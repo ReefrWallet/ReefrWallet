@@ -137,11 +137,11 @@ private extension AccountSettingsSheet {
         .labelsHidden()
         .autocorrectionDisabled()
         #if os(iOS)
-            .textInputAutocapitalization(.never)
-            .keyboardType(.URL)
+        .textInputAutocapitalization(.never)
+        .keyboardType(.URL)
         #endif
-            .onSubmit(save)
-            .accessibilityIdentifier("rpc-url-field")
+        .onSubmit(save)
+        .accessibilityIdentifier("rpc-url-field")
     }
 }
 

@@ -301,9 +301,9 @@ struct DiscoveryAddressSourceTests {
         case .cardanoXpub:
             throw ReefrError.notSupported
         case let .extendedPublicKey(path):
-            return try .extendedPublicKey(seed.masterKey(curve: .secp256k1).derive(path).serializedPublic())
+            try .extendedPublicKey(seed.masterKey(curve: .secp256k1).derive(path).serializedPublic())
         case let .publicKey(path, curve):
-            return try .publicKey(seed.masterKey(curve: curve).derive(path).privateKey().publicKey)
+            try .publicKey(seed.masterKey(curve: curve).derive(path).privateKey().publicKey)
         }
     }
 }

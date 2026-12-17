@@ -100,7 +100,7 @@ private extension DappRequestSheet {
         }
         .padding(20)
         #if os(macOS)
-            .frame(width: 480)
+        .frame(width: 480)
         #endif
     }
 

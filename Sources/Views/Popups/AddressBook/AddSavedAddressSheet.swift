@@ -61,9 +61,9 @@ private extension AddSavedAddressSheet {
 
         field(.addressBookAddress, text: $address, prompt: Text(verbatim: blockchain.recipientPrompt))
             .autocorrectionDisabled()
-        #if os(iOS)
+            #if os(iOS)
             .textInputAutocapitalization(.never)
-        #endif
+            #endif
             .accessibilityIdentifier("add-saved-address-address-field")
 
         field(.addressBookComment, text: $comment, prompt: Text(.addressBookOptional))

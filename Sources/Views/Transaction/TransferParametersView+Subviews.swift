@@ -39,9 +39,9 @@ extension TransferParametersView {
         ParameterSection(String(localized: .transferParametersData)) {
             extraField(text: $extras.callDataText, prompt: .transferParametersDataPrompt, id: "transfer-data-field")
                 .autocorrectionDisabled()
-            #if os(iOS)
+                #if os(iOS)
                 .textInputAutocapitalization(.never)
-            #endif
+                #endif
 
             removeRow(.transferParametersRemoveData, id: "transfer-remove-data-button") {
                 extras.callDataText = nil

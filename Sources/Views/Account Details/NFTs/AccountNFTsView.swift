@@ -39,7 +39,7 @@ struct AccountNFTsView: View {
         #endif
 
         content(nfts)
-        #if os(macOS)
+            #if os(macOS)
             // Outside the content switch, so the header stays put while the tab loads.
             .statusBar(edge: .top) {
                 VStack(alignment: .leading, spacing: 4) {
@@ -60,7 +60,7 @@ struct AccountNFTsView: View {
             }
             .task { await model.observe() }
             .onAppear { model.refresh() }
-        #endif
+            #endif
             .confirmationDialog(
                 Text(.nftsForgetTitle),
                 isPresented: Binding(get: { forgetting != nil }, set: {

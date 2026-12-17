@@ -80,6 +80,8 @@ extension DatabaseService {
         let serializedBlockchain = try blockchain?.asJSONString()
         let predicate: Predicate<AccountModel>
 
+        // `#Predicate` doesn't compile as an `if` expression branch.
+        // swiftformat:disable:next conditionalAssignment
         if let serializedBlockchain {
             predicate = #Predicate<AccountModel> {
                 $0.keyStore.persistentModelID == keyStoreId && $0.blockchain.serialized == serializedBlockchain
@@ -146,9 +148,9 @@ extension DatabaseService {
                 }
 
                 let blockchain = try blockchains[serialized]
-                    ?? modelContext
-                    .fetch(FetchDescriptor(predicate: #Predicate<BlockchainModel> { $0.serialized == serialized }))
-                    .first
+                    ?? (modelContext
+                        .fetch(FetchDescriptor(predicate: #Predicate<BlockchainModel> { $0.serialized == serialized }))
+                        .first)
                     ?? BlockchainModel(blockchain: account.blockchain)
                 blockchains[serialized] = blockchain
 

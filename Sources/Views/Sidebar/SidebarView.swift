@@ -183,88 +183,88 @@ extension SidebarView: View {
         }
         .listStyle(.sidebar)
         #if os(macOS)
-            .onContinuousHover(coordinateSpace: .global) { phase in
-                switch phase {
-                case let .active(location):
-                    hover.location.send(location)
-                case .ended:
-                    hover.location.send(nil)
-                }
+        .onContinuousHover(coordinateSpace: .global) { phase in
+            switch phase {
+            case let .active(location):
+                hover.location.send(location)
+            case .ended:
+                hover.location.send(nil)
             }
-            .environment(\.sidebarHover, hover)
-            .scrollContentBackground(.hidden)
-            .background(Color.sidebarBackground)
-            .statusBar(background: .sidebarBackground) {
-                if !keyStores.isEmpty {
-                    SidebarTotalValueFooter(value: totalValueExcludingWatchOnlyAccounts())
-                }
+        }
+        .environment(\.sidebarHover, hover)
+        .scrollContentBackground(.hidden)
+        .background(Color.sidebarBackground)
+        .statusBar(background: .sidebarBackground) {
+            if !keyStores.isEmpty {
+                SidebarTotalValueFooter(value: totalValueExcludingWatchOnlyAccounts())
             }
-            .task {
-                await observeAccountValues()
-            }
+        }
+        .task {
+            await observeAccountValues()
+        }
         #else
-            .navigationTitle(totalValueExcludingWatchOnlyAccounts().map { "\($0.formattedAbbreviated()) US$" } ?? "")
-            .navigationBarTitleDisplayMode(.large)
-            .animation(.default, value: isListEditing)
-            .refreshable {
-                await refreshAllAccounts()
-            }
+        .navigationTitle(totalValueExcludingWatchOnlyAccounts().map { "\($0.formattedAbbreviated()) US$" } ?? "")
+        .navigationBarTitleDisplayMode(.large)
+        .animation(.default, value: isListEditing)
+        .refreshable {
+            await refreshAllAccounts()
+        }
         #endif
-            .focused($isAccountsListFocused)
-            .onChange(of: sidebarSelection.wrappedValue) {
-                // Switching accounts/key stores in the sidebar should steal
-                // keyboard focus back from wherever it landed (e.g. the
-                // balances table in AccountDetailsView), so arrow keys keep
-                // navigating this list.
-                if sidebarSelection.wrappedValue != nil {
-                    isAccountsListFocused = true
-                    isListEditing = false
+        .focused($isAccountsListFocused)
+        .onChange(of: sidebarSelection.wrappedValue) {
+            // Switching accounts/key stores in the sidebar should steal
+            // keyboard focus back from wherever it landed (e.g. the
+            // balances table in AccountDetailsView), so arrow keys keep
+            // navigating this list.
+            if sidebarSelection.wrappedValue != nil {
+                isAccountsListFocused = true
+                isListEditing = false
+            }
+        }
+        .toolbar {
+            #if os(iOS)
+            if !isListEditing {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        presentSheet?(.settings)
+                    } label: {
+                        Label(.commonSettings, systemImage: "gearshape")
+                    }
+                    .sheetSource(PresentedSheet.settings.id)
                 }
             }
-            .toolbar {
-                #if os(iOS)
-                if !isListEditing {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Button {
-                            presentSheet?(.settings)
-                        } label: {
-                            Label(.commonSettings, systemImage: "gearshape")
-                        }
-                        .sheetSource(PresentedSheet.settings.id)
+
+            if isListEditing {
+                ToolbarItem(placement: .topBarTrailing) {
+                    if isPhone {
+                        doneButton.buttonStyle(.borderedProminent)
+                    } else {
+                        doneButton
                     }
                 }
 
-                if isListEditing {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        if isPhone {
-                            doneButton.buttonStyle(.borderedProminent)
-                        } else {
-                            doneButton
-                        }
-                    }
+                ToolbarItem(placement: .bottomBar) {
+                    Spacer()
+                }
 
-                    ToolbarItem(placement: .bottomBar) {
-                        Spacer()
+                ToolbarItem(placement: .bottomBar) {
+                    Button(.sidebarNewKeyStore) {
+                        presentSheet?(.addKeyStore)
                     }
-
-                    ToolbarItem(placement: .bottomBar) {
-                        Button(.sidebarNewKeyStore) {
-                            presentSheet?(.addKeyStore)
-                        }
-                        .sheetSource(PresentedSheet.addKeyStore.id)
-                    }
-                } else if !keyStores.isEmpty {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button(.commonEdit) {
-                            isListEditing = true
-                        }
+                    .sheetSource(PresentedSheet.addKeyStore.id)
+                }
+            } else if !keyStores.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(.commonEdit) {
+                        isListEditing = true
                     }
                 }
-                #else
-                addMenu
-                updateMenu
-                #endif
             }
+            #else
+            addMenu
+            updateMenu
+            #endif
+        }
     }
 
     @ViewBuilder

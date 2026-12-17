@@ -69,18 +69,18 @@ struct SidebarSection<Add: View, Content: View, Title: View, Trailing: View>: Vi
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())
             #if os(macOS)
-                .onReceive(hover?.location.eraseToAnyPublisher() ?? Empty().eraseToAnyPublisher()) { location in
-                    updateHover(location)
-                }
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
-                    headerFrame = $0
+            .onReceive(hover?.location.eraseToAnyPublisher() ?? Empty().eraseToAnyPublisher()) { location in
+                updateHover(location)
+            }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+                headerFrame = $0
 
-                    if !isHovered {
-                        restingMaxX = $0.maxX
-                    }
-
-                    updateHover(hover?.location.value)
+                if !isHovered {
+                    restingMaxX = $0.maxX
                 }
+
+                updateHover(hover?.location.value)
+            }
             #endif
         }
     }

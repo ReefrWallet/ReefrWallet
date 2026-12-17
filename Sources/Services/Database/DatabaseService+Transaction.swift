@@ -339,8 +339,8 @@ extension DatabaseService {
 
         for effect in effects {
             guard let tokenAddress = effect.assetIdentifier,
-                  let balance = balanceIndex[tokenAddress]
-                  ?? canonicalIndex[Self.canonicalTokenAddress(tokenAddress, blockchain: account.blockchain)]
+                  let balance = (balanceIndex[tokenAddress]
+                      ?? canonicalIndex[Self.canonicalTokenAddress(tokenAddress, blockchain: account.blockchain)])
             else {
                 continue
             }
@@ -450,11 +450,11 @@ private extension DatabaseService {
         let serializedBlockchain = try blockchain.asJSONString()
         let predicate = #Predicate<BalanceModel> { balance in
             if let address = balance.token.address {
-                return balance.account.persistentModelID == accountId
+                balance.account.persistentModelID == accountId
                     && balance.token.blockchain?.serialized == serializedBlockchain
                     && tokenAddresses.contains(address)
             } else {
-                return false
+                false
             }
         }
 

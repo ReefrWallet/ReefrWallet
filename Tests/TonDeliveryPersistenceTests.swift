@@ -101,8 +101,8 @@ struct TonDeliveryPersistenceTests {
             lookup: { reference in
                 switch reference.outMessageHash {
                 case "a": throw Offline()
-                case "b": return .delivered
-                default: return .bounced
+                case "b": .delivered
+                default: .bounced
                 }
             },
             record: { recorded[$0] = $1 },
