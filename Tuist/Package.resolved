@@ -1,5 +1,5 @@
 {
-  "originHash" : "d412b1416646a9b860aa3b684e5024d7b034a15ffa03ac7b2391075ae4388b2a",
+  "originHash" : "619dd7f3cad0807f30198da1ae10635041274f06994bba11c471dcf45bd79229",
   "pins" : [
     {
       "identity" : "bigint",
@@ -53,6 +53,15 @@
       "state" : {
         "branch" : "reefr/macos-walletkit",
         "revision" : "3e281c18585fda0e5fc8edace8526556e7208c7a"
+      }
+    },
+    {
+      "identity" : "requestpool",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ReefrWallet/RequestPool",
+      "state" : {
+        "revision" : "ef279170c8362f73a2cb16592bd3187750361e4d",
+        "version" : "0.1.0"
       }
     },
     {
