@@ -26,3 +26,25 @@ jobs:
         # process; this lets `.localNode` tests (Tests/Support/LocalNodeTrait.swift)
         # see CI=true and be skipped.
         TEST_RUNNER_CI: "true"
+
+  lint:
+    runs-on: macos-26
+    timeout-minutes: 10
+    env:
+      # `mise x` would otherwise also install the build tools from mise.toml.
+      MISE_EXEC_AUTO_INSTALL: "false"
+    steps:
+    - uses: actions/checkout@v6
+
+    - uses: jdx/mise-action@v2
+      with:
+        # Keeps this partial install out of the test job's cache.
+        cache_key_prefix: mise-lint
+        install_args: swiftformat swiftlint
+
+    - name: SwiftFormat
+      run: mise x swiftformat -- swiftformat . --lint --reporter github-actions-log
+
+    - name: SwiftLint
+      if: ${{ !cancelled() }}
+      run: mise x swiftlint -- swiftlint --quiet --reporter github-actions-logging
