@@ -253,18 +253,20 @@ private extension CardanoDappProvider {
 // MARK: - Transactions
 
 private extension CardanoDappProvider {
+    func decodeTransaction(_ bytes: Data) throws(CardanoDappError) -> CardanoDappTransaction {
+        do {
+            return try CardanoDappTransaction(decoding: bytes)
+        } catch {
+            throw .txSign(.proofGeneration, "The transaction could not be decoded: \(error)")
+        }
+    }
+
     func signTx(_ arguments: [JSONValue], context: DappRequestContext) async throws(CardanoDappError) -> JSONValue {
         let session = try await authorized(context)
         let bytes = try transactionBytes(arguments, at: 0)
         let partialSign = arguments.count > 1 ? (arguments[1].boolValue ?? false) : false
 
-        let transaction: CardanoDappTransaction
-        do {
-            transaction = try CardanoDappTransaction(decoding: bytes)
-        } catch {
-            throw .txSign(.proofGeneration, "The transaction could not be decoded: \(error)")
-        }
-
+        let transaction = try decodeTransaction(bytes)
         try validateNetwork(of: transaction, for: session.descriptor)
 
         let signers = try await call(.txSign) {
