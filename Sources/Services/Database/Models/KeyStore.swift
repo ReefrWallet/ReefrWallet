@@ -254,7 +254,7 @@ extension KeyStore {
     var description: String {
         switch kind {
         case .local:
-            "Local Key Store (on this computer)"
+            String(localized: .keyStoreLocalDescription)
         case .trezor:
             name
         case .watchOnly:
