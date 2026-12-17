@@ -46,9 +46,13 @@ struct AptosWalletStandardProviderScriptTests {
         #expect(wallet.objectForKeyedSubscript("chains").toArray() as? [String] == ["aptos:mainnet", "aptos:testnet"])
 
         let required = [
-            "aptos:account": "account", "aptos:connect": "connect", "aptos:disconnect": "disconnect",
-            "aptos:network": "network", "aptos:onAccountChange": "onAccountChange",
-            "aptos:onNetworkChange": "onNetworkChange", "aptos:signMessage": "signMessage",
+            "aptos:account": "account",
+            "aptos:connect": "connect",
+            "aptos:disconnect": "disconnect",
+            "aptos:network": "network",
+            "aptos:onAccountChange": "onAccountChange",
+            "aptos:onNetworkChange": "onNetworkChange",
+            "aptos:signMessage": "signMessage",
             "aptos:signTransaction": "signTransaction"
         ]
 

@@ -249,7 +249,9 @@ struct EthereumDappProviderTests {
         _ = try await fixture.provider.handle(method: "eth_requestAccounts", params: .array([]), context: context)
 
         let malformed: [(String, JSONValue)] = [
-            ("value", .string("not-hex")), ("data", .string("0xabc")), ("gas", .number(123))
+            ("value", .string("not-hex")),
+            ("data", .string("0xabc")),
+            ("gas", .number(123))
         ]
 
         for (key, bad) in malformed {

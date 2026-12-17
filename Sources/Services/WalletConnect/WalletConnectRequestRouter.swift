@@ -21,7 +21,11 @@ struct WalletConnectRequestRouter {
         approving: any DappApproving,
         signingService: DappSigningService,
         providers: [any DappProvider] = [
-            AptosDappProvider(), EthereumDappProvider(), SolanaDappProvider(), SuiDappProvider(), TronDappProvider()
+            AptosDappProvider(),
+            EthereumDappProvider(),
+            SolanaDappProvider(),
+            SuiDappProvider(),
+            TronDappProvider()
         ]
     ) {
         self.approving = approving

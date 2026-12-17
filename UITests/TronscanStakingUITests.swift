@@ -60,11 +60,15 @@ final class TronscanStakingUITests: XCTestCase {
         app = XCUIApplication(bundleIdentifier: "xyz.reefr.wallet")
         app.launchArguments = [
             "--test",
-            "-ApplePersistenceIgnoreState", "YES",
-            "--store-path", storeDirectory.appending(path: "keystore.sqlite").path,
-            "--mnemonic", mnemonic,
+            "-ApplePersistenceIgnoreState",
+            "YES",
+            "--store-path",
+            storeDirectory.appending(path: "keystore.sqlite").path,
+            "--mnemonic",
+            mnemonic,
             "--create-tron-accounts",
-            "--dapp-url", Self.stakeHomeURL
+            "--dapp-url",
+            Self.stakeHomeURL
         ]
 
         if let apiKey = environment["TRONGRID_API_KEY"], !apiKey.isEmpty {

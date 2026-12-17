@@ -8,8 +8,18 @@ import ProjectDescription
 /// Release builds of swift-atomics and swift-nio crash at launch (null deref in `ManagedAtomic` and
 /// `NIOSingletons`) unless both are compiled at -Onone in single-file mode. See ADR-067.
 let unoptimizedTargets = [
-    "Atomics", "NIO", "NIOConcurrencyHelpers", "NIOCore", "NIOEmbedded", "NIOHPACK", "NIOHTTP1",
-    "NIOHTTP2", "NIOPosix", "NIOTLS", "_NIOBase64", "_NIODataStructures"
+    "Atomics",
+    "NIO",
+    "NIOConcurrencyHelpers",
+    "NIOCore",
+    "NIOEmbedded",
+    "NIOHPACK",
+    "NIOHTTP1",
+    "NIOHTTP2",
+    "NIOPosix",
+    "NIOTLS",
+    "_NIOBase64",
+    "_NIODataStructures"
 ]
 
 let unoptimizedSettings: Settings = .settings(base: [

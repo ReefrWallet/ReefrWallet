@@ -149,7 +149,9 @@ struct SolanaWalletStandardProviderScriptTests {
         try harness.stageInput(
             name: "__input0",
             jsonObject: [
-                "transaction": Array(transactionBytes), "account": ["address": "AddressA"], "chain": "solana:devnet"
+                "transaction": Array(transactionBytes),
+                "account": ["address": "AddressA"],
+                "chain": "solana:devnet"
             ],
             byteArrayFields: ["transaction"]
         )

@@ -6,9 +6,24 @@ import WalletKit
 struct CoinGeckoListingProvider: TokenListingProvider {
     /// The asset platforms `CoinGeckoPriceSource.assetPlatform(for:)` maps to; others are dropped on download.
     static let supportedPlatforms: Set<String> = [
-        "aptos", "arbitrum-one", "avalanche", "base", "binance-smart-chain", "cardano", "ethereum", "hyperevm",
-        "mantle", "monad", "optimistic-ethereum", "polygon-pos", "robinhood", "solana", "sui", "the-open-network",
-        "tron", "unichain"
+        "aptos",
+        "arbitrum-one",
+        "avalanche",
+        "base",
+        "binance-smart-chain",
+        "cardano",
+        "ethereum",
+        "hyperevm",
+        "mantle",
+        "monad",
+        "optimistic-ethereum",
+        "polygon-pos",
+        "robinhood",
+        "solana",
+        "sui",
+        "the-open-network",
+        "tron",
+        "unichain"
     ]
 
     let apiKey: @Sendable () -> String?

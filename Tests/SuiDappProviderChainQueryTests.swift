@@ -39,8 +39,10 @@ struct SuiDappProviderChainQueryTests {
             (
                 "getMoveFunction",
                 .object([
-                    "package": .string("0x2"), "module": .string("clock"),
-                    "function": .string("timestamp_ms"), "account": account
+                    "package": .string("0x2"),
+                    "module": .string("clock"),
+                    "function": .string("timestamp_ms"),
+                    "account": account
                 ])
             ),
             ("getReferenceGasPrice", .object(["account": account])),

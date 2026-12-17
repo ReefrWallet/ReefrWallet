@@ -19,10 +19,22 @@ struct EthereumDappProvider: DappProvider {
     /// endpoint — no approval, since they don't touch the key or send
     /// anything.
     private static let readOnlyAllowlist: Set<String> = [
-        "eth_blockNumber", "eth_call", "eth_estimateGas", "eth_feeHistory", "eth_gasPrice",
-        "eth_getBalance", "eth_getBlockByHash", "eth_getBlockByNumber", "eth_getCode", "eth_getLogs",
-        "eth_getStorageAt", "eth_getTransactionByHash", "eth_getTransactionByBlockHashAndIndex",
-        "eth_getTransactionByBlockNumberAndIndex", "eth_getTransactionCount", "eth_getTransactionReceipt",
+        "eth_blockNumber",
+        "eth_call",
+        "eth_estimateGas",
+        "eth_feeHistory",
+        "eth_gasPrice",
+        "eth_getBalance",
+        "eth_getBlockByHash",
+        "eth_getBlockByNumber",
+        "eth_getCode",
+        "eth_getLogs",
+        "eth_getStorageAt",
+        "eth_getTransactionByHash",
+        "eth_getTransactionByBlockHashAndIndex",
+        "eth_getTransactionByBlockNumberAndIndex",
+        "eth_getTransactionCount",
+        "eth_getTransactionReceipt",
         "eth_maxPriorityFeePerGas"
     ]
 

@@ -180,7 +180,11 @@ struct TransactionRowModelTests {
         #expect(TransactionRowPresenters.presenter(for: .cardano(.mainnet)).schema.fromTitle == nil)
 
         let compact: [Blockchain] = [
-            .evm(.ethereum(.mainnet)), .solana(.mainnet), .sui(.mainnet), .ton(.mainnet), .tron(.mainnet)
+            .evm(.ethereum(.mainnet)),
+            .solana(.mainnet),
+            .sui(.mainnet),
+            .ton(.mainnet),
+            .tron(.mainnet)
         ]
         for blockchain in compact {
             let schema = TransactionRowPresenters.presenter(for: blockchain).schema

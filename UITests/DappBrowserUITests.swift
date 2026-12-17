@@ -25,11 +25,15 @@ final class DappBrowserUITests: XCTestCase {
         app = XCUIApplication(bundleIdentifier: "xyz.reefr.wallet")
         app.launchArguments = [
             "--test",
-            "-ApplePersistenceIgnoreState", "YES",
-            "--mnemonic", mnemonic,
-            "--evm-rpc-url", anvilNode.endpoint.absoluteString,
+            "-ApplePersistenceIgnoreState",
+            "YES",
+            "--mnemonic",
+            mnemonic,
+            "--evm-rpc-url",
+            anvilNode.endpoint.absoluteString,
             "--create-evm-accounts",
-            "--dapp-url", fixtureServer.url.absoluteString
+            "--dapp-url",
+            fixtureServer.url.absoluteString
         ]
     }
 

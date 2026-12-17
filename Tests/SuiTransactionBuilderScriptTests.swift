@@ -101,7 +101,9 @@ struct SuiTransactionBuilderScriptTests {
         var responses = vector.nativeResponses
         responses["getReferenceGasPrice"] = .object(["price": .string("1000")])
         responses["simulateTransaction"] = .object([
-            "computationCost": .string("1000000"), "storageCost": .string("2000000"), "storageRebate": .string("500000")
+            "computationCost": .string("1000000"),
+            "storageCost": .string("2000000"),
+            "storageRebate": .string("500000")
         ])
         responses["getCoins"] = .object([
             "coins": .array([
@@ -160,7 +162,9 @@ struct SuiTransactionBuilderScriptTests {
          }}]}
         """
         let unsupportedType = JSONValue.object([
-            "kind": .string("datatype"), "typeName": .string("0x99::m::NotPureEncodable"), "typeParameters": .array([])
+            "kind": .string("datatype"),
+            "typeName": .string("0x99::m::NotPureEncodable"),
+            "typeParameters": .array([])
         ])
         let responses: [String: JSONValue] = [
             "getMoveFunction": .object([

@@ -38,8 +38,10 @@ final class TronTRXTransferUITests: XCTestCase {
         app = XCUIApplication(bundleIdentifier: "xyz.reefr.wallet")
         app.launchArguments = [
             "--test",
-            "--store-path", storeDirectory.appending(path: "keystore.sqlite").path,
-            "--mnemonic", mnemonic,
+            "--store-path",
+            storeDirectory.appending(path: "keystore.sqlite").path,
+            "--mnemonic",
+            mnemonic,
             "--create-tron-accounts"
         ]
 

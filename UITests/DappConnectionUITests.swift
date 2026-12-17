@@ -21,8 +21,10 @@ final class DappConnectionUITests: XCTestCase {
         app = XCUIApplication(bundleIdentifier: "xyz.reefr.wallet")
         app.launchArguments = [
             "--test",
-            "-ApplePersistenceIgnoreState", "YES",
-            "--mnemonic", mnemonic,
+            "-ApplePersistenceIgnoreState",
+            "YES",
+            "--mnemonic",
+            mnemonic,
             "--create-evm-accounts",
             "--create-solana-accounts"
         ]

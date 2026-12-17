@@ -12,7 +12,18 @@ import Foundation
 struct UniswapV3Row: Identifiable {
     /// Symbols treated as the quote side when orienting a pair's price.
     static let quoteSymbols: Set<String> = [
-        "DAI", "FRAX", "LUSD", "PYUSD", "USDBC", "USDC", "USDC.E", "USDE", "USDS", "USDT", "USDT0", "USD₮0"
+        "DAI",
+        "FRAX",
+        "LUSD",
+        "PYUSD",
+        "USDBC",
+        "USDC",
+        "USDC.E",
+        "USDE",
+        "USDS",
+        "USDT",
+        "USDT0",
+        "USD₮0"
     ]
 
     let id: String

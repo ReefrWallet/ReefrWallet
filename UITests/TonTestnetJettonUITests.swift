@@ -44,13 +44,18 @@ final class TonTestnetJettonUITests: XCTestCase {
         app = XCUIApplication(bundleIdentifier: "xyz.reefr.wallet")
         app.launchArguments = [
             "--test",
-            "--store-path", storeDirectory.appending(path: "keystore.sqlite").path,
-            "--mnemonic", mnemonic,
+            "--store-path",
+            storeDirectory.appending(path: "keystore.sqlite").path,
+            "--mnemonic",
+            mnemonic,
             "--create-ton-accounts",
-            "--log-path", logPath.path,
+            "--log-path",
+            logPath.path,
             // Pin the formats, so the numbers on screen read the same here as in the app.
-            "-AppleLocale", Self.locale.identifier,
-            "-AppleLanguages", "(en)"
+            "-AppleLocale",
+            Self.locale.identifier,
+            "-AppleLanguages",
+            "(en)"
         ]
     }
 

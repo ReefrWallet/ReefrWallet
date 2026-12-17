@@ -208,10 +208,18 @@ final class FakeUniswapV3Chain: DefiEVMReader, @unchecked Sendable {
                 }
 
                 return ok([
-                    0, 0, Self.int(Self.token0), Self.int(Self.token1), 500,
-                    Self.signed(position.tickLower), Self.signed(position.tickUpper), position.liquidity,
-                    position.feeGrowthInsideLast.token0, position.feeGrowthInsideLast.token1,
-                    position.tokensOwed.token0, position.tokensOwed.token1
+                    0,
+                    0,
+                    Self.int(Self.token0),
+                    Self.int(Self.token1),
+                    500,
+                    Self.signed(position.tickLower),
+                    Self.signed(position.tickUpper),
+                    position.liquidity,
+                    position.feeGrowthInsideLast.token0,
+                    position.feeGrowthInsideLast.token1,
+                    position.tokensOwed.token0,
+                    position.tokensOwed.token1
                 ])
             case EthereumABI.selector("getPool(address,address,uint24)"):
                 return ok([Self.int(Self.pool)])

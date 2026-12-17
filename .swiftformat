@@ -20,7 +20,7 @@
 --self remove
 --trailing-commas never
 --wrap-arguments before-first
---wrap-collections disabled
+--wrap-collections before-first
 
 # Rules
 --rules blankLinesBetweenImports

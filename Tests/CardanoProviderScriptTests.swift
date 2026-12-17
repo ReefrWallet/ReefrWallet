@@ -177,8 +177,15 @@ struct CardanoProviderScriptTests {
     @Test
     func apiErrorForEnableReadsAndOthers() throws {
         let methods = [
-            "enable", "getBalance", "getChangeAddress", "getNetworkId", "getRewardAddresses",
-            "getUnusedAddresses", "getUsedAddresses", "getUtxos", "isEnabled"
+            "enable",
+            "getBalance",
+            "getChangeAddress",
+            "getNetworkId",
+            "getRewardAddresses",
+            "getUnusedAddresses",
+            "getUsedAddresses",
+            "getUtxos",
+            "isEnabled"
         ]
         for method in methods {
             for code in [-4, -3, -2, -1] {

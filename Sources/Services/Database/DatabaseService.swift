@@ -63,7 +63,10 @@ extension ModelContainer {
             }
 
             let keys: [ModelContext.NotificationKey] = [
-                .insertedIdentifiers, .updatedIdentifiers, .deletedIdentifiers, .invalidatedAllIdentifiers
+                .insertedIdentifiers,
+                .updatedIdentifiers,
+                .deletedIdentifiers,
+                .invalidatedAllIdentifiers
             ]
 
             if keys.contains(where: { key in
