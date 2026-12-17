@@ -271,7 +271,7 @@ final class SolanaStakingModel {
                 solPrice.map { "\((SolanaStakingFormat.decimalSol(lamports) * $0).formattedAbbreviated()) US$" }
             }
 
-            let parts = [usd, apy].compactMap { $0 }.joined(separator: " \(String.dot) ")
+            let parts = [usd, apy].compactMap(\.self).joined(separator: " \(String.dot) ")
             return parts.isEmpty ? line : "\(line) (\(parts))"
         }
 

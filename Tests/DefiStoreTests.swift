@@ -149,6 +149,8 @@ struct DefiStoreTests {
 
     @Test func supportedBlockchainsPickThePlugins() {
         let kinds = { (blockchain: Blockchain) in
+            // A key path on a metatype crashes the compiler.
+            // swiftformat:disable:next preferKeyPath
             DefiPlugins.types.filter { $0.isSupported(blockchain) }.map { $0.kind }
         }
 

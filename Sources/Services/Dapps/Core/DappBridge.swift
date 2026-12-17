@@ -255,7 +255,7 @@ final class DappBridge: NSObject {
 
             let offered = Set(choices.map(\.account.address))
             let preferred = await [activeAccount?.address, session.grantedAddress(namespace)]
-                .compactMap { $0 }
+                .compactMap(\.self)
                 .first(where: offered.contains)
 
             selections.append(

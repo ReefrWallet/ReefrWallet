@@ -29,6 +29,7 @@
 --rules indent
 --rules linebreakAtEndOfFile
 --rules numberFormatting
+--rules preferKeyPath
 --rules redundantReturn
 --rules redundantSelf
 --rules redundantSendable

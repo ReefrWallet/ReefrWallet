@@ -136,7 +136,7 @@ private extension CardanoDRepPicker {
 private extension CardanoDRepPicker {
     /// The predefined DReps, then a pasted one once it checked out.
     var choices: [CardanoDRepChoice] {
-        [CardanoDRepChoice(drep: .abstain), CardanoDRepChoice(drep: .noConfidence)] + [checked].compactMap { $0 }
+        [CardanoDRepChoice(drep: .abstain), CardanoDRepChoice(drep: .noConfidence)] + [checked].compactMap(\.self)
     }
 
     func onCancel() {

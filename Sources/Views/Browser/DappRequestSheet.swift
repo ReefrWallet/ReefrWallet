@@ -231,7 +231,7 @@ private extension DappRequestSheet {
             ? String(localized: .dappRequestDappFeeWarning)
             : nil
 
-        let messages = [reestimateError, siteSet].compactMap { $0 }
+        let messages = [reestimateError, siteSet].compactMap(\.self)
         return messages.isEmpty ? nil : messages.joined(separator: "\n")
     }
 

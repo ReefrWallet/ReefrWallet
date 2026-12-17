@@ -91,7 +91,7 @@ extension DatabaseService {
             return [:]
         }
 
-        let nonNilAddresses = Set(addresses.compactMap { $0 })
+        let nonNilAddresses = Set(addresses.compactMap(\.self))
         let includesNativeToken = addresses.contains(nil)
 
         let predicate = #Predicate<TokenModel> { token in

@@ -292,7 +292,7 @@ private extension BalancesService {
             try await databaseService.updateBalances(account: account, updates: [nativeBalance])
         }
 
-        let addresses = uniqueTokenAddresses(tokenAddresses.compactMap { $0 }, blockchain: account.blockchain)
+        let addresses = uniqueTokenAddresses(tokenAddresses.compactMap(\.self), blockchain: account.blockchain)
 
         guard !addresses.isEmpty else {
             return

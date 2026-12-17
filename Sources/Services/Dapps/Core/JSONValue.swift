@@ -97,7 +97,7 @@ extension JSONValue {
         case let .bool(value): value
         case let .number(value): value
         case let .string(value): value
-        case let .array(value): value.map { $0.anyValue }
+        case let .array(value): value.map(\.anyValue)
 
         case let .object(value): value.mapValues { $0.anyValue }
         }

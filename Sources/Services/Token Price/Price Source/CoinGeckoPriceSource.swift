@@ -256,7 +256,7 @@ extension CoinGeckoPriceSource {
                 return .failure(NoQuote())
             }
 
-            return Result { try resolvedPrice(usdPrice, coinGeckoId: coinGeckoId) }.map { $0 }
+            return Result { try resolvedPrice(usdPrice, coinGeckoId: coinGeckoId) }.map(\.self)
         }
 
         for index in indices {

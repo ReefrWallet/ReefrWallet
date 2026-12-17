@@ -43,7 +43,7 @@ struct AddressValue: View {
     }
 
     private var subtitle: String {
-        [keyStoreName, accountName].compactMap { $0 }.joined(separator: " · ")
+        [keyStoreName, accountName].compactMap(\.self).joined(separator: " · ")
     }
 }
 
