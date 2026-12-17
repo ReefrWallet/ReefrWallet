@@ -1,7 +1,7 @@
 import SwiftData
 import WalletKit
 
-struct AccountPage<Row: Sendable>: Sendable {
+struct AccountPage<Row: Sendable> {
     let rows: [Row]
     let hasMore: Bool
 }
@@ -63,7 +63,10 @@ extension ModelContainer {
             }
 
             let keys: [ModelContext.NotificationKey] = [
-                .insertedIdentifiers, .updatedIdentifiers, .deletedIdentifiers, .invalidatedAllIdentifiers
+                .insertedIdentifiers,
+                .updatedIdentifiers,
+                .deletedIdentifiers,
+                .invalidatedAllIdentifiers
             ]
 
             if keys.contains(where: { key in

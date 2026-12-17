@@ -11,7 +11,7 @@ import WalletKit
 
 // MARK: - Token
 
-struct Token: Hashable, Sendable {
+struct Token: Hashable {
     /// CoinType on sui, contract address on Ethereum. `nil` for native token on ethereum.
     let address: String?
     let blockchain: Blockchain?
@@ -62,11 +62,11 @@ extension Token: Decodable {
         self.address = address
         self.blockchain = blockchain
         coinGeckoId = nil
-        self.decimalsCount = tokenInfo.decimals
-        self.isHidden = false
-        self.isNativeToken = tokenInfo.isNative
-        self.name = tokenInfo.name
-        self.symbol = tokenInfo.symbol
+        decimalsCount = tokenInfo.decimals
+        isHidden = false
+        isNativeToken = tokenInfo.isNative
+        name = tokenInfo.name
+        symbol = tokenInfo.symbol
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -86,9 +86,9 @@ extension Token: Decodable {
 
 @Model
 final class TokenModel {
-    /// Guards against duplicate rows when concurrent sync tracks race to discover the
-    /// same token: SwiftData upserts into the existing row on a constraint match instead
-    /// of inserting a second one.
+    // Guards against duplicate rows when concurrent sync tracks race to discover the
+    // same token: SwiftData upserts into the existing row on a constraint match instead
+    // of inserting a second one.
     #Unique<TokenModel>([\.address, \.blockchain])
 
     /// `nil` for native tokens
@@ -145,7 +145,7 @@ final class TokenModel {
         self.symbol = symbol
         self.usdPrice = usdPrice
 
-        self.balances = []
+        balances = []
     }
 }
 
@@ -257,7 +257,7 @@ extension Token {
 
         // Scale by 10^decimals without losing integer precision.
         var multiplier = Decimal(1)
-        for _ in 0..<decimalsCount { multiplier *= 10 }
+        for _ in 0 ..< decimalsCount { multiplier *= 10 }
 
         let scaled = NSDecimalNumber(decimal: decimal * multiplier)
 

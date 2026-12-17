@@ -10,34 +10,6 @@ import SwiftData
 import SwiftUI
 import WalletKit
 
-// MARK: - SettingsAccountEntry
-
-/// An account row on a blockchain's settings page.
-struct SettingsAccountEntry: Identifiable {
-    let account: Account
-    let id: PersistentIdentifier
-    let isWatchOnly: Bool
-    let keyStoreName: String
-
-    init?(model: AccountModel) {
-        guard let account = try? Account(model: model) else {
-            return nil
-        }
-
-        self.account = account
-        id = model.persistentModelID
-        isWatchOnly = model.keyStore.isWatchOnly
-        keyStoreName = model.keyStore.name
-    }
-
-    /// "Key store · Account", as in transfer sheets.
-    var title: String {
-        "\(keyStoreName) · \(account.name)"
-    }
-}
-
-// MARK: - BlockchainSettingsView
-
 /// One blockchain's networks as tabs, each with its explorer, API key, and accounts with their RPC endpoints.
 struct BlockchainSettingsView {
     /// The blockchain's mainnet, or "Other EVM".
@@ -213,7 +185,10 @@ private extension BlockchainSettingsView {
     }
 
     var entries: [SettingsAccountEntry] {
-        allAccounts.filter { $0.blockchain.blockchain == network }.sorted().compactMap(SettingsAccountEntry.init(model:))
+        allAccounts
+            .filter { $0.blockchain.blockchain == network }
+            .sorted()
+            .compactMap(SettingsAccountEntry.init(model:))
     }
 
     var isErrorPresented: Binding<Bool> {
@@ -508,117 +483,5 @@ private extension BlockchainSettingsView {
         }
         .buttonStyle(.borderless)
         .frame(height: 26)
-    }
-}
-
-// MARK: - NetworkTabs
-
-#if os(iOS)
-/// Segmented network tabs with the selection in the accent color, which the system control doesn't take on iOS 26.
-private struct NetworkTabs: View {
-    let networks: [Blockchain]
-
-    @Binding var selection: Blockchain
-
-    @Namespace private var namespace
-
-    var body: some View {
-        HStack(spacing: 0) {
-            ForEach(networks, id: \.self) { network in
-                tab(network)
-            }
-        }
-        .padding(3)
-        .background(.secondary.opacity(0.15), in: .capsule)
-        .animation(.snappy, value: selection)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text(.settingsNetwork))
-    }
-
-    private func tab(_ network: Blockchain) -> some View {
-        let isSelected = network == selection
-
-        return Button {
-            selection = network
-        } label: {
-            Text(verbatim: network.settingsNetworkName)
-                .style(.calloutHeader, foreground: isSelected ? .white : .primary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .frame(maxWidth: .infinity, minHeight: 34)
-                .background {
-                    if isSelected {
-                        Capsule()
-                            .fill(Color.accentColor)
-                            .matchedGeometryEffect(id: "selection", in: namespace)
-                    }
-                }
-                .contentShape(.capsule)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-}
-#endif
-
-// MARK: - PreferredExplorerRow
-
-/// The network's explorer pick: a pop-up on Mac, a row opening `ExplorerSheet` on iPhone.
-private struct PreferredExplorerRow: View {
-    let explorers: [BlockExplorer]
-
-    @AppStorage private var explorerRawValue: String
-    @State private var isSheetPresented = false
-
-    init(blockchain: Blockchain, explorers: [BlockExplorer]) {
-        self.explorers = explorers
-        _explorerRawValue = AppStorage(wrappedValue: "", BlockExplorer.defaultsKey(for: blockchain))
-    }
-
-    var body: some View {
-        #if os(macOS)
-        Picker(selection: explorer) {
-            ForEach(explorers) { explorer in
-                Text(verbatim: explorer.name).tag(explorer)
-            }
-        } label: {
-            Text(.settingsPreferredExplorer)
-        }
-        .accessibilityIdentifier("settings-explorer-picker")
-        #else
-        Button {
-            isSheetPresented = true
-        } label: {
-            HStack(spacing: 6) {
-                Text(.settingsPreferredExplorer)
-                    .foregroundStyle(Color.phoneLabel)
-
-                Spacer(minLength: 8)
-
-                Text(verbatim: explorer.wrappedValue.name)
-                    .foregroundStyle(Color.phoneSecondaryLabel)
-                    .lineLimit(1)
-
-                Image(systemName: "chevron.right")
-                    .style(.smallIcon, foreground: .phoneSecondaryLabel)
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("settings-explorer-row")
-        .sheet(isPresented: $isSheetPresented) {
-            ExplorerSheet(explorers: explorers, selection: explorer)
-        }
-        #endif
-    }
-
-    private var explorer: Binding<BlockExplorer> {
-        Binding(
-            get: {
-                let stored = BlockExplorer(rawValue: explorerRawValue)
-                return stored.flatMap { explorers.contains($0) ? $0 : nil } ?? explorers[0]
-            },
-            set: { explorerRawValue = $0.rawValue }
-        )
     }
 }

@@ -104,7 +104,7 @@ extension XCTestCase {
     /// reach Latin keys, so text arrives as shortcuts. Fail at once instead
     /// of timing out.
     func requireASCIIKeyboardLayout() throws {
-#if os(macOS)
+        #if os(macOS)
         guard let source = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue(),
               let isASCII = TISGetInputSourceProperty(source, kTISPropertyInputSourceIsASCIICapable) else {
             return
@@ -119,6 +119,6 @@ extension XCTestCase {
         throw NSError(domain: "KeyboardLayout", code: 1, userInfo: [
             NSLocalizedDescriptionKey: "The \(name) input source can't type Latin text; switch to ABC."
         ])
-#endif
+        #endif
     }
 }

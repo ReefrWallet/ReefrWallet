@@ -26,9 +26,9 @@ final class BlockchainModel {
 
     init(blockchain: Blockchain) throws {
         let nativeToken = TokenModel(from: blockchain.nativeToken)
-        self.serialized = try blockchain.asJSONString()
+        serialized = try blockchain.asJSONString()
         self.nativeToken = nativeToken
-        self.tokens = [nativeToken]
+        tokens = [nativeToken]
     }
 
     var blockchain: Blockchain {

@@ -56,7 +56,7 @@ final class Logger {
         line: Int = #line,
         context: Any? = nil
     ) {
-#if DEBUG
+        #if DEBUG
         guard level != .verbose || Self.isVerbose else {
             return
         }
@@ -69,7 +69,7 @@ final class Logger {
             line: line,
             context: nil
         )
-#endif
+        #endif
     }
 
     // MARK: Levels

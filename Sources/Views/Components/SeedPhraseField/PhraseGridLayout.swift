@@ -25,7 +25,7 @@ struct PhraseGridLayout: Layout {
         let width = proposal.width ?? 320
         let cells = subviews.filter { !$0[IsCaretKey.self] }
         let rows = max(1, (cells.count + columns - 1) / columns)
-        let rowHeight = self.rowHeight(of: cells, cellWidth: cellWidth(in: width))
+        let rowHeight = rowHeight(of: cells, cellWidth: cellWidth(in: width))
 
         return CGSize(width: width, height: CGFloat(rows) * rowHeight + CGFloat(rows - 1) * spacing)
     }

@@ -1,6 +1,6 @@
 import Foundation
-import XCTest
 import WalletKitTesting
+import XCTest
 
 /// Regression coverage for the forward-sync gap: a transaction broadcast
 /// after the initial backfill completes must still reach the recipient's
@@ -112,7 +112,7 @@ final class BitcoinForwardSyncUITests: XCTestCase {
         // Regtest doesn't auto-mine — mine a block so the broadcast
         // transaction gets a height and the app's next poll reports it
         // confirmed.
-        try await bitcoinNode.mine(1, to: try bitcoinNode.newWalletAddress())
+        try await bitcoinNode.mine(1, to: bitcoinNode.newWalletAddress())
 
         let secondAccount = app.firstDescendant(withIdentifier: "sidebar-account-label-Regtest #2")
         XCTAssertTrue(secondAccount.waitForExistence(timeout: 10))
@@ -132,14 +132,16 @@ final class BitcoinForwardSyncUITests: XCTestCase {
         let amountCell = app.firstDescendant(withIdentifier: "transaction-amount-\(transactionId)")
         XCTAssertTrue(amountCell.waitForExistence(timeout: 10))
         XCTAssertEqual(
-            amountCell.text, "\(formattedAmount(sentAmount)) BTC",
+            amountCell.text,
+            "\(formattedAmount(sentAmount)) BTC",
             "Expected the recipient to receive exactly the amount that was sent."
         )
 
         let statusCell = app.firstDescendant(withIdentifier: "transaction-status-\(transactionId)")
         XCTAssertTrue(statusCell.waitForExistence(timeout: 10))
         XCTAssertEqual(
-            statusCell.text, "Confirmed",
+            statusCell.text,
+            "Confirmed",
             "Expected the mined block to be reflected as confirmed."
         )
     }
@@ -209,7 +211,9 @@ private extension BitcoinForwardSyncUITests {
 
         let addresses = try (0 ..< 2).map { index -> String in
             let accountPath = try DerivationPath.bitcoinAccount(
-                network: .regtest, scriptType: .p2wpkh, accountIndex: UInt32(index)
+                network: .regtest,
+                scriptType: .p2wpkh,
+                accountIndex: UInt32(index)
             )
 
             let accountKey = try masterKey.derive(accountPath)

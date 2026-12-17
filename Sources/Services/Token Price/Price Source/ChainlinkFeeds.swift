@@ -1,8 +1,8 @@
 import Foundation
 
-// Chainlink proxy feeds per chain, keyed by token contract address (never by symbol, which spam tokens copy).
-// Each entry is token, feed and the feed's heartbeat in seconds. The first entry is the chain's native token,
-// priced through its wrapped token's feed.
+/// Chainlink proxy feeds per chain, keyed by token contract address (never by symbol, which spam tokens copy).
+/// Each entry is token, feed and the feed's heartbeat in seconds. The first entry is the chain's native token,
+/// priced through its wrapped token's feed.
 extension ChainlinkPriceSource.FeedLookup {
     private struct Entry {
         let token: String

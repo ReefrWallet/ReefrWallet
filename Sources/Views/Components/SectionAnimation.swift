@@ -10,9 +10,9 @@ import SwiftUI
 
 /// Runs `body` animated on iOS, where lists animate inserted and removed sections, and plainly on Mac.
 func withSectionAnimation(_ body: () -> Void) {
-#if os(iOS)
+    #if os(iOS)
     withAnimation(.default, body)
-#else
+    #else
     body()
-#endif
+    #endif
 }

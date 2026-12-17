@@ -2,7 +2,7 @@ import WalletKit
 
 /// Which sources may price each chain's tokens, in the order they're tried, followed by the
 /// universal sources every token falls back to.
-struct PriceRoutes: Sendable {
+struct PriceRoutes {
     let chains: [Blockchain: [any PriceSource]]
     let universal: [any PriceSource]
 

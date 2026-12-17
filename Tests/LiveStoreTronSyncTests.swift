@@ -1,7 +1,7 @@
 import Foundation
-@testable import ReefrWallet
 import SwiftData
 import Testing
+@testable import ReefrWallet
 
 /// Reproduces Tron sync issues against a copy of the developer's live store. Skipped where none exists.
 @Suite(.serialized, .timeLimit(.minutes(1)))
@@ -10,11 +10,11 @@ struct LiveStoreTronSyncTests {
 
     /// The developer's live store only exists on macOS.
     static var hasLiveStore: Bool {
-#if os(macOS)
+        #if os(macOS)
         FileManager.default.fileExists(atPath: liveStoreDirectory.appending(path: "keystore.sqlite").path)
-#else
+        #else
         false
-#endif
+        #endif
     }
 
     /// TRC-20 transfer that used to stay "Pending" (no block height).
@@ -28,7 +28,7 @@ struct LiveStoreTronSyncTests {
         try await databaseService.normalizeTransactionStableIds()
 
         for account in try await databaseService.fetchAllAccounts() {
-            let identifiers = try await databaseService.fetchTransactions(accountId: try #require(account.id))
+            let identifiers = try await databaseService.fetchTransactions(accountId: #require(account.id))
                 .map(\.identifier)
             #expect(Set(identifiers).count == identifiers.count, "\(account.name): duplicate rows")
         }
@@ -43,7 +43,7 @@ struct LiveStoreTronSyncTests {
         try await databaseService.normalizeTransactionStableIds()
         var tronAccount: ReefrWallet.Account?
         for candidate in try await databaseService.fetchAllAccounts() where candidate.blockchain == .tron(.mainnet) {
-            let identifiers = try await databaseService.fetchTransactions(accountId: try #require(candidate.id))
+            let identifiers = try await databaseService.fetchTransactions(accountId: #require(candidate.id))
                 .map(\.identifier)
             if identifiers.contains(tokenTransferId) {
                 tronAccount = candidate
@@ -93,7 +93,7 @@ struct LiveStoreTronSyncTests {
         try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
 
         for name in try fileManager.contentsOfDirectory(atPath: Self.liveStoreDirectory.path)
-        where name.hasPrefix("keystore.sqlite") {
+            where name.hasPrefix("keystore.sqlite") {
             try fileManager.copyItem(
                 at: Self.liveStoreDirectory.appending(path: name),
                 to: directory.appending(path: name)

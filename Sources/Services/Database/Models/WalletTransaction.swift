@@ -9,7 +9,7 @@ import WalletKit
 /// App-level representation of a transaction stored for one wallet account.
 /// The chain payload stays opaque so adding a blockchain never requires a
 /// migration just to preserve a new chain-specific field.
-struct WalletTransaction: Identifiable, Sendable {
+struct WalletTransaction: Identifiable {
     let id: PersistentIdentifier?
     let accountId: PersistentIdentifier
     let stableId: String
@@ -35,10 +35,10 @@ struct WalletTransaction: Identifiable, Sendable {
             throw ReefrError.invalidData
         }
 
-        self.init(
+        try self.init(
             accountId: accountId,
-            accountKey: try accountId.stableKey(),
-            chainIdentifier: try account.blockchain.asJSONString(),
+            accountKey: accountId.stableKey(),
+            chainIdentifier: account.blockchain.asJSONString(),
             transaction: transaction
         )
     }

@@ -366,7 +366,8 @@ private extension AddressBookView {
 #Preview("Address Book") {
     // swiftlint:disable force_try
     let container = try! ModelContainer(
-        for: AccountModel.self, SavedAddressModel.self,
+        for: AccountModel.self,
+        SavedAddressModel.self,
         configurations: ModelConfiguration(isStoredInMemoryOnly: true)
     )
 

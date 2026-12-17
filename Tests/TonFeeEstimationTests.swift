@@ -31,7 +31,7 @@ struct TonFeeEstimationTests {
             return TonSendQuote(
                 upfront: attached + 616_123,
                 net: 27_703_001,
-                expectedToFail: attached < needed,
+                expectedToFail: (attached < needed),
                 creditSeen: attached >= needed
             )
         }

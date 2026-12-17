@@ -19,7 +19,7 @@ enum SolanaDappDiagnostics {
     private static let timeout: TimeInterval = 120
 
     static func trace(signedTransaction: Data, client: SolanaRPCClient, origin: String, signingStarted: Date) {
-#if DEBUG
+        #if DEBUG
         guard
             let transaction = try? SolanaWireTransaction(parsing: signedTransaction),
             let signatureBytes = transaction.signatures.first
@@ -34,7 +34,7 @@ enum SolanaDappDiagnostics {
         Task.detached(priority: .utility) {
             await follow(signature: signature, recentBlockhash: transaction.recentBlockhash, client: client)
         }
-#endif
+        #endif
     }
 
     /// The `Program log:` lines of the last (failing) top-level instruction.

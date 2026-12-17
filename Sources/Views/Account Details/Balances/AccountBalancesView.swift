@@ -89,12 +89,14 @@ private struct BalanceRow: View {
 
                         Spacer()
 
-                        Text(verbatim: [entry.displayAmount, balance.token.displaySymbol].compactMap(\.self)
-                            .joined(separator: " "))
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                            .style(isPhone ? .large : .medium, foreground: .primary)
-                            .accessibilityIdentifier(entry.amountAccessibilityIdentifier)
+                        Text(
+                            verbatim: [entry.displayAmount, balance.token.displaySymbol].compactMap(\.self)
+                                .joined(separator: " ")
+                        )
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .style(isPhone ? .large : .medium, foreground: .primary)
+                        .accessibilityIdentifier(entry.amountAccessibilityIdentifier)
                     }
 
                     HStack {

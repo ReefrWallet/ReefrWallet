@@ -1,7 +1,7 @@
 import BigInt
 import Foundation
-import XCTest
 import WalletKitTesting
+import XCTest
 
 /// End-to-end coverage for the dapp bridge: a local HTML fixture calls
 /// `window.ethereum.request({method: 'eth_requestAccounts'})` then
@@ -25,11 +25,15 @@ final class DappBrowserUITests: XCTestCase {
         app = XCUIApplication(bundleIdentifier: "xyz.reefr.wallet")
         app.launchArguments = [
             "--test",
-            "-ApplePersistenceIgnoreState", "YES",
-            "--mnemonic", mnemonic,
-            "--evm-rpc-url", anvilNode.endpoint.absoluteString,
+            "-ApplePersistenceIgnoreState",
+            "YES",
+            "--mnemonic",
+            mnemonic,
+            "--evm-rpc-url",
+            anvilNode.endpoint.absoluteString,
             "--create-evm-accounts",
-            "--dapp-url", fixtureServer.url.absoluteString
+            "--dapp-url",
+            fixtureServer.url.absoluteString
         ]
     }
 
@@ -41,7 +45,7 @@ final class DappBrowserUITests: XCTestCase {
         app = nil
     }
 
-    func testConnectingAndSigningWritesResultsIntoTheFixturesDOM() throws {
+    func testConnectingAndSigningWritesResultsIntoTheFixturesDOM() {
         app.launch()
         app.activate()
 

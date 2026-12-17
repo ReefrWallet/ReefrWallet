@@ -10,7 +10,7 @@ import Foundation
 /// `/info` response shapes, decoded leniently: amounts are decimal strings.
 enum Hyperliquid {
     /// A decimal sent as a string, e.g. `"1015.86472554"`.
-    struct Amount: Codable, Equatable, Sendable {
+    struct Amount: Codable, Equatable {
         let value: Decimal
 
         init(_ value: Decimal) {
@@ -34,12 +34,12 @@ enum Hyperliquid {
         }
     }
 
-    struct BorrowLendUserState: Decodable, Sendable {
-        struct Side: Decodable, Sendable {
+    struct BorrowLendUserState: Decodable {
+        struct Side: Decodable {
             let value: Amount
         }
 
-        struct TokenState: Decodable, Sendable {
+        struct TokenState: Decodable {
             let borrow: Side
             let supply: Side
         }
@@ -70,20 +70,20 @@ enum Hyperliquid {
         }
     }
 
-    struct ClearinghouseState: Decodable, Sendable {
-        struct AssetPosition: Decodable, Sendable {
+    struct ClearinghouseState: Decodable {
+        struct AssetPosition: Decodable {
             let position: Position
         }
 
-        struct Leverage: Decodable, Sendable {
+        struct Leverage: Decodable {
             let type: String
         }
 
-        struct MarginSummary: Decodable, Sendable {
+        struct MarginSummary: Decodable {
             let accountValue: Amount
         }
 
-        struct Position: Decodable, Sendable {
+        struct Position: Decodable {
             let coin: String
             let leverage: Leverage
             let marginUsed: Amount
@@ -95,7 +95,7 @@ enum Hyperliquid {
         let marginSummary: MarginSummary
     }
 
-    struct DelegatorSummary: Decodable, Sendable {
+    struct DelegatorSummary: Decodable {
         let delegated: Amount
         let totalPendingWithdrawal: Amount
         let undelegated: Amount
@@ -105,12 +105,12 @@ enum Hyperliquid {
         }
     }
 
-    struct PerpDex: Decodable, Sendable {
+    struct PerpDex: Decodable {
         let name: String
     }
 
-    struct PerpMeta: Decodable, Sendable {
-        struct Asset: Decodable, Sendable {
+    struct PerpMeta: Decodable {
+        struct Asset: Decodable {
             let name: String
         }
 
@@ -123,7 +123,7 @@ enum Hyperliquid {
         }
     }
 
-    struct SpotBalance: Decodable, Sendable {
+    struct SpotBalance: Decodable {
         let coin: String
         let hold: Amount
         /// Absent on some entries, e.g. outcome holdings like `+1230`.
@@ -131,29 +131,29 @@ enum Hyperliquid {
         let total: Amount
     }
 
-    struct SpotClearinghouseState: Decodable, Sendable {
+    struct SpotClearinghouseState: Decodable {
         let balances: [SpotBalance]
     }
 
-    struct SpotMetaAndAssetCtxs: Decodable, Sendable {
+    struct SpotMetaAndAssetCtxs: Decodable {
         /// Matched to pairs by `coin`, not position: the list also holds outcome markets.
-        struct AssetCtx: Decodable, Sendable {
+        struct AssetCtx: Decodable {
             let coin: String
             let markPx: Amount?
         }
 
-        struct Meta: Decodable, Sendable {
+        struct Meta: Decodable {
             let tokens: [Token]
             let universe: [Pair]
         }
 
-        struct Pair: Decodable, Sendable {
+        struct Pair: Decodable {
             let name: String
             /// `[base, quote]` token indices.
             let tokens: [Int]
         }
 
-        struct Token: Decodable, Sendable {
+        struct Token: Decodable {
             let index: Int
             let name: String
         }
@@ -173,7 +173,7 @@ enum Hyperliquid {
         }
     }
 
-    struct VaultEquity: Decodable, Sendable {
+    struct VaultEquity: Decodable {
         let equity: Amount
         let vaultAddress: String
     }

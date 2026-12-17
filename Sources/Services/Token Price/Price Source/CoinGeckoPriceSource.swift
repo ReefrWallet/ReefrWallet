@@ -153,7 +153,7 @@ extension CoinGeckoPriceSource {
 
     static func batches(of keys: [String]) -> [[String]] {
         stride(from: 0, to: keys.count, by: maxBatchSize).map {
-            Array(keys[$0..<min($0 + maxBatchSize, keys.count)])
+            Array(keys[$0 ..< min($0 + maxBatchSize, keys.count)])
         }
     }
 
@@ -256,7 +256,7 @@ extension CoinGeckoPriceSource {
                 return .failure(NoQuote())
             }
 
-            return Result { try resolvedPrice(usdPrice, coinGeckoId: coinGeckoId) }.map { $0 }
+            return Result { try resolvedPrice(usdPrice, coinGeckoId: coinGeckoId) }.map(\.self)
         }
 
         for index in indices {
@@ -367,7 +367,7 @@ extension CoinGeckoPriceSource {
     }
 }
 
-struct CoinGeckoPrice: Sendable {
+struct CoinGeckoPrice {
     let coinGeckoId: String?
     let usdPrice: Decimal
 }

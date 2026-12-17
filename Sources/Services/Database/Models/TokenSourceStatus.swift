@@ -2,14 +2,14 @@ import Foundation
 import SwiftData
 
 /// Which pipeline a source status belongs to.
-enum TokenSourceKind: String, Sendable {
+enum TokenSourceKind: String {
     case identity
     case metadata
     case price
 }
 
 /// How a source answered for a token.
-enum TokenSourceOutcome: Sendable {
+enum TokenSourceOutcome {
     /// The source asked and has no price right now; recorded, but the source is retried normally.
     case noQuote(String)
     /// The source answered for the token.
@@ -20,7 +20,7 @@ enum TokenSourceOutcome: Sendable {
     case unavailable(String)
 }
 
-struct TokenSourceStatus: Hashable, Sendable {
+struct TokenSourceStatus: Hashable {
     /// How long a source that couldn't serve a token is skipped for it.
     static let unavailableRetryInterval: TimeInterval = 7 * 24 * 60 * 60
     static let maxErrorLength = 200

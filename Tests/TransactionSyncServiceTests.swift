@@ -1,9 +1,9 @@
 import BigInt
 import Foundation
-@testable import ReefrWallet
 import SwiftData
 import Testing
 import WalletKitTesting
+@testable import ReefrWallet
 
 // swiftlint:disable type_body_length
 @Suite(.timeLimit(.minutes(3)), .serialized)
@@ -91,7 +91,7 @@ struct TransactionSyncServiceTests {
 
         let deadline = ContinuousClock.now.advanced(by: .seconds(50))
         while ContinuousClock.now < deadline {
-            if !(try await databaseService.fetchTransactions(accountId: accountId)).isEmpty {
+            if try await !(databaseService.fetchTransactions(accountId: accountId)).isEmpty {
                 return
             }
 
@@ -136,7 +136,7 @@ struct TransactionSyncServiceTests {
             fixture.suiNode.stop()
         }
 
-        let initialHashes = Set(try await fixture.broadcastEthereumTransactions())
+        let initialHashes = try await Set(fixture.broadcastEthereumTransactions())
 
         let service = TransactionSyncService(
             databaseService: fixture.databaseService,
@@ -172,7 +172,7 @@ struct TransactionSyncServiceTests {
             fixture.suiNode.stop()
         }
 
-        let initialDigests = Set(try await fixture.broadcastSuiTransactions())
+        let initialDigests = try await Set(fixture.broadcastSuiTransactions())
 
         let service = TransactionSyncService(
             databaseService: fixture.databaseService,
@@ -289,15 +289,15 @@ struct TransactionSyncServiceTests {
     }
 
     /// Account 0 of `REEFR_TESTNET_MNEMONIC` holds Sepolia USDC (see `SepoliaBalanceSyncTests`).
-    @Test(.enabled(if:
-        ProcessInfo.processInfo.environment["REEFR_TESTNET_MNEMONIC"] != nil
+    @Test(.enabled(
+        if: ProcessInfo.processInfo.environment["REEFR_TESTNET_MNEMONIC"] != nil
             && (ProcessInfo.processInfo.environment["ETHERSCAN_API_KEY"] != nil
                 || UserDefaults.standard.string(forKey: EtherscanTransactionHistorySource.apiKeyDefaultsKey) != nil)
     ))
     // swiftlint:disable:next function_body_length
     func syncsSepoliaTokenBalancesAfterBackfill() async throws {
         guard let apiKey = ProcessInfo.processInfo.environment["ETHERSCAN_API_KEY"]
-                ?? UserDefaults.standard.string(forKey: EtherscanTransactionHistorySource.apiKeyDefaultsKey)
+            ?? UserDefaults.standard.string(forKey: EtherscanTransactionHistorySource.apiKeyDefaultsKey)
         else {
             throw ReefrError.invalidData
         }
@@ -316,8 +316,8 @@ struct TransactionSyncServiceTests {
             throw ReefrError.invalidData
         }
 
-        var account = Account(
-            address: try TestnetAddresses.evm(),
+        var account = try Account(
+            address: TestnetAddresses.evm(),
             blockchain: .evm(.ethereum(.sepolia)),
             derivationPath: nil,
             keyStoreId: keyStoreId,
@@ -364,7 +364,7 @@ struct TransactionSyncServiceTests {
         }
 
         while ContinuousClock.now < balancesDeadline {
-            if hasUSDC(try await databaseService.fetchBalances(accountId: accountId)) {
+            if try await hasUSDC(databaseService.fetchBalances(accountId: accountId)) {
                 try await printTokenState(account: account, databaseService: databaseService)
                 return
             }
@@ -408,7 +408,7 @@ struct TransactionSyncServiceTests {
         let service = TransactionSyncService(databaseService: databaseService, transactionHistorySources: [])
         let head = try await service.nodeHead(account: account, client: client)
 
-        #expect(head == (try await anvilNode.blockNumber()))
+        #expect(try await head == (anvilNode.blockNumber()))
     }
 
     @Test
@@ -424,11 +424,11 @@ struct TransactionSyncServiceTests {
         let customEndpoint = URL(string: "https://explorer.example.com/api/v2")!
         let customSource = BlockscoutTransactionHistorySource(apiBaseURLs: [
             56: customEndpoint,
-            31337: customEndpoint
+            31_337: customEndpoint
         ])
 
         #expect(customSource.supports(.evm(.bsc(.mainnet))))
-        #expect(customSource.supports(.evm(.custom(31337))))
+        #expect(customSource.supports(.evm(.custom(31_337))))
 
         let suiArchiveSource = SuiArchiveTransactionHistorySource()
         #expect(suiArchiveSource.supports(.sui(.mainnet)))
@@ -467,7 +467,7 @@ struct TransactionSyncServiceTests {
             #expect(source.supports(blockchain))
         }
 
-        #expect(!source.supports(.evm(.custom(31337))))
+        #expect(!source.supports(.evm(.custom(31_337))))
         #expect(!source.supports(.sui(.mainnet)))
     }
 
@@ -562,9 +562,11 @@ private extension TransactionSyncServiceTests {
         let tokens = try await databaseService.fetchTokens(blockchain: account.blockchain)
         let transactions = try await databaseService.fetchTransactions(accountId: accountId)
 
-        let linkedTokens = Set(transactions.flatMap(\.effects)
-                                .compactMap(\.balance)
-                                .compactMap(\.token.address))
+        let linkedTokens = Set(
+            transactions.flatMap(\.effects)
+                .compactMap(\.balance)
+                .compactMap(\.token.address)
+        )
 
         let transferredTokens = Set(transactions.lazy.flatMap(\.effects).compactMap { effect in
             effect.kind == .tokenTransfer ? effect.assetIdentifier : nil
@@ -664,7 +666,7 @@ private struct TransactionSyncFixture {
 
     func waitForEthereumTransactions(_ identifiers: Set<String>, timeout: Duration) async throws {
         let expected = try Dictionary(uniqueKeysWithValues: ethereumAccounts.map { account in
-            (try requiredID(account), identifiers)
+            try (requiredID(account), identifiers)
         })
 
         try await waitForTransactions(expected, timeout: timeout)
@@ -672,14 +674,15 @@ private struct TransactionSyncFixture {
 
     func waitForSuiTransactions(_ identifiers: Set<String>, timeout: Duration) async throws {
         let expected = try Dictionary(uniqueKeysWithValues: suiAccounts.map { account in
-            (try requiredID(account), identifiers)
+            try (requiredID(account), identifiers)
         })
 
         try await waitForTransactions(expected, timeout: timeout)
     }
 
     func waitForTransactions(
-        _ expected: [PersistentIdentifier: Set<String>], timeout: Duration = .seconds(60)
+        _ expected: [PersistentIdentifier: Set<String>],
+        timeout: Duration = .seconds(60)
     ) async throws {
         let deadline = ContinuousClock.now.advanced(by: timeout)
 
@@ -737,7 +740,7 @@ private struct TransactionSyncFixture {
             signer: firstSigner,
             to: secondAddress,
             value: 1_000_000_000_000_000,
-            gasLimit: 21000
+            gasLimit: 21_000
         )
 
         let tokenOneToTwo = try await anvilNode.send(
@@ -754,7 +757,7 @@ private struct TransactionSyncFixture {
             signer: secondSigner,
             to: firstAddress,
             value: 500_000_000_000_000,
-            gasLimit: 21000
+            gasLimit: 21_000
         )
 
         let tokenTwoToOne = try await anvilNode.send(
@@ -774,7 +777,7 @@ private struct TransactionSyncFixture {
         let balance = BigUInt(10_000_000_000_000_000_000)
 
         for index in ethereumAccounts.indices {
-            try await anvilNode.setBalance(try ethereumSigner(at: UInt64(index)).address(), wei: balance)
+            try await anvilNode.setBalance(ethereumSigner(at: UInt64(index)).address(), wei: balance)
         }
     }
 
@@ -790,9 +793,9 @@ private struct TransactionSyncFixture {
         try await suiNode.waitForSuiCoinCount(of: firstAddress, atLeast: 1)
         try await suiNode.waitForSuiCoinCount(of: secondAddress, atLeast: 1)
 
-        return try [
-            await sendSui(client: client, signer: firstSigner, recipient: secondAddress),
-            await sendSui(client: client, signer: secondSigner, recipient: firstAddress)
+        return try await [
+            sendSui(client: client, signer: firstSigner, recipient: secondAddress),
+            sendSui(client: client, signer: secondSigner, recipient: firstAddress)
         ]
     }
 
@@ -819,12 +822,12 @@ private struct TransactionSyncFixture {
     private func sendSui(client: SuiGRPCClient, signer: SuiPKeySigner, recipient: SuiAddress) async throws -> String {
         let sender = try signer.address()
 
-        let transaction = try UnsignedSuiTransaction(
+        let transaction = try await UnsignedSuiTransaction(
             sender: sender,
             transfers: [(recipient: recipient, amount: 1_000_000_000)],
-            gasPayment: [await suiNode.largestSuiCoin(of: sender)],
+            gasPayment: [suiNode.largestSuiCoin(of: sender)],
             gasOwner: sender,
-            gasPrice: await suiNode.referenceGasPrice(),
+            gasPrice: suiNode.referenceGasPrice(),
             gasBudget: 10_000_000
         )
 

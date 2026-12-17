@@ -21,23 +21,23 @@ struct StakingPickerRow<Content: View>: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 10) {
-#if os(macOS)
+                #if os(macOS)
                 content
                     .environment(\.colorScheme, isSelected ? .dark : colorScheme)
-#else
+                #else
                 content
 
                 if isSelected {
                     Image(systemName: "checkmark")
                         .style(foreground: .accentColor)
                 }
-#endif
+                #endif
             }
-#if os(macOS)
+            #if os(macOS)
             .padding(.horizontal, 8)
             .padding(.vertical, 5)
             .background(isSelected ? Color.accentColor : .clear, in: RoundedRectangle(cornerRadius: 6))
-#endif
+            #endif
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

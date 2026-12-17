@@ -31,8 +31,8 @@ final class FakeSuiDappChainQuerying: SuiDappChainQuerying, @unchecked Sendable 
     var coinsByType: [String: [SuiCoinObject]] = [:]
     var objectsById: [String: SuiObjectInfo] = [:]
     var functionSignature: SuiMoveFunctionSignature?
-    var referenceGasPriceValue: UInt64 = 1000
-    var gasCostSummaryValue = SuiGasCostSummary(computationCost: 1000, storageCost: 100, storageRebate: 0)
+    var referenceGasPriceValue: UInt64 = 1_000
+    var gasCostSummaryValue = SuiGasCostSummary(computationCost: 1_000, storageCost: 100, storageRebate: 0)
     private(set) var ownedCoinsRequests: [(address: SuiAddress, coinType: String)] = []
 
     func ownedCoins(of address: SuiAddress, coinType: String) async throws -> [SuiCoinObject] {

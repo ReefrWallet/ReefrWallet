@@ -20,8 +20,8 @@ struct SolanaStakingStoreTests {
         let databaseService = try makeDatabaseService()
         let source = FakeSolanaStakingSource()
 
-        return Setup(
-            account: try await makeSolanaStakingAccount(databaseService),
+        return try await Setup(
+            account: makeSolanaStakingAccount(databaseService),
             databaseService: databaseService,
             loader: SolanaStakingPositionLoader(
                 databaseService: databaseService,
@@ -41,7 +41,7 @@ struct SolanaStakingStoreTests {
         at seconds: TimeInterval
     ) async throws -> SolanaStakingDetails {
         try await setup.databaseService.saveStakingState(
-            accountId: try idOf(setup.account),
+            accountId: idOf(setup.account),
             observation: SolanaStakingObservation(read: read, rewards: rewards, validators: validators),
             startedAt: stakingDate(seconds)
         )
@@ -59,7 +59,7 @@ struct SolanaStakingStoreTests {
         #expect(details.version == SolanaStakingDetails.currentVersion)
     }
 
-    @Test func aWrongVersionReadsAsNoRow() throws {
+    @Test func aWrongVersionReadsAsNoRow() {
         var details = SolanaStakingDetails(
             clock: SolanaClock(epoch: 1, epochStartTimestamp: 0, slot: 0, unixTimestamp: 0),
             discovery: .complete,
@@ -145,7 +145,7 @@ struct SolanaStakingStoreTests {
         let setup = try await setup()
 
         try await save(setup, solanaRead(), at: 1)
-        try await setup.loader.addPending(solanaPending(), accountId: try idOf(setup.account))
+        try await setup.loader.addPending(solanaPending(), accountId: idOf(setup.account))
 
         let details = try await save(setup, solanaRead(accounts: [stakeAccount("a")]), at: 2)
 
@@ -227,10 +227,16 @@ struct SolanaStakingStoreTests {
         let answer = rewards()
 
         func needsRewards(
-            _ stored: SolanaStakingRewards?, epoch: UInt64, addresses: Set<String>, at seconds: TimeInterval
+            _ stored: SolanaStakingRewards?,
+            epoch: UInt64,
+            addresses: Set<String>,
+            at seconds: TimeInterval
         ) -> Bool {
             SolanaStakingDetails.needsRewards(
-                stored: stored, epoch: epoch, addresses: addresses, now: stakingDate(seconds)
+                stored: stored,
+                epoch: epoch,
+                addresses: addresses,
+                now: stakingDate(seconds)
             )
         }
 
@@ -245,7 +251,10 @@ struct SolanaStakingStoreTests {
 
         func needsRewards(at seconds: TimeInterval) -> Bool {
             SolanaStakingDetails.needsRewards(
-                stored: answer, epoch: 99, addresses: ["a"], now: stakingDate(seconds)
+                stored: answer,
+                epoch: 99,
+                addresses: ["a"],
+                now: stakingDate(seconds)
             )
         }
 

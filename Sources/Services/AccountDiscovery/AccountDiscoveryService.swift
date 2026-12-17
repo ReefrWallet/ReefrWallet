@@ -16,7 +16,7 @@ import WalletKit
 /// Bitcoin and Cardano stop at the first unused account (BIP-44). Scans are
 /// bounded by ``indexCap``/``accountCap``, ``maxConcurrentSeries`` and
 /// ``deadline``. Cancelling the consuming task cancels every request.
-struct AccountDiscoveryService: Sendable {
+struct AccountDiscoveryService {
     static let accountCap = 20
     /// The backend discovered Bitcoin accounts use, as Add Account defaults to.
     static let bitcoinBackend = BitcoinBackendKind.electrum
@@ -193,7 +193,7 @@ struct AccountDiscoveryService: Sendable {
         do {
             scanning: while index < cap {
                 try Task.checkCancellation()
-                let indices = index..<min(index + Self.window(of: series), cap)
+                let indices = index ..< min(index + Self.window(of: series), cap)
                 let candidates = try await source.candidates(of: series, indices: indices)
 
                 let evidence = try await logged("\(series.id) checks \(indices)") {

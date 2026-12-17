@@ -8,7 +8,7 @@
 import WalletKit
 
 /// A chain's Uniswap V3 factory and NonfungiblePositionManager.
-struct UniswapV3Deployment: Sendable {
+struct UniswapV3Deployment {
     /// The position manager's creation block; the floor of mint searches.
     let deploymentBlock: UInt64
     let factory: EthereumAddress

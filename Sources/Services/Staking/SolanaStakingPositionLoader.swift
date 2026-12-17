@@ -43,7 +43,7 @@ struct SolanaNodeStakingSource: SolanaStakingSource {
     }
 
     func availableBalance(for account: Account) async throws -> UInt64 {
-        UInt64(clamping: try await client(account).getNativeBalance(SolanaAddress(string: account.address)))
+        try await UInt64(clamping: client(account).getNativeBalance(SolanaAddress(string: account.address)))
     }
 
     func blockHeight(for account: Account) async throws -> UInt64 {

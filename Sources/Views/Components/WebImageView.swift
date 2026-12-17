@@ -44,11 +44,11 @@ private actor TokenImageCache {
     private let session: URLSession
 
     private init() {
-        images.totalCostLimit = 16 * 1024 * 1024
+        images.totalCostLimit = 16 * 1_024 * 1_024
         let configuration = URLSessionConfiguration.default
         configuration.urlCache = URLCache(
-            memoryCapacity: 8 * 1024 * 1024,
-            diskCapacity: 64 * 1024 * 1024,
+            memoryCapacity: 8 * 1_024 * 1_024,
+            diskCapacity: 64 * 1_024 * 1_024,
             directory: .cachesDirectory.appending(path: "TokenImages", directoryHint: .isDirectory)
         )
 
@@ -70,7 +70,7 @@ private actor TokenImageCache {
         let task = Task<CGImage?, Never> {
             guard let (data, response) = try? await session.data(from: url),
                   let response = response as? HTTPURLResponse,
-                  (200..<300).contains(response.statusCode),
+                  (200 ..< 300).contains(response.statusCode),
                   let source = CGImageSourceCreateWithData(data as CFData, nil)
             else {
                 return nil

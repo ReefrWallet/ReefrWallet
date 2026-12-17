@@ -1,6 +1,6 @@
 import Foundation
-import XCTest
 import WalletKitTesting
+import XCTest
 
 /// Expected values for one row of the account transactions table.
 ///
@@ -76,7 +76,8 @@ final class SuiTransactionHistoryUITests: XCTestCase {
 
             let count = transactionCount.text.split(separator: " ").compactMap { Int($0) }.first ?? 0
             XCTAssertGreaterThanOrEqual(
-                count, expectedTransactions.count,
+                count,
+                expectedTransactions.count,
                 "Expected the captured transfers to be listed, got: \(transactionCount.text)"
             )
 
@@ -122,7 +123,8 @@ final class SuiTransactionHistoryUITests: XCTestCase {
         let fromCell = app.descendants(matching: .any)["transaction-from-\(expected.identifier)"]
         XCTAssertTrue(fromCell.waitForExistence(timeout: timeout))
         XCTAssertEqual(
-            fromCell.text.lowercased(), expected.sender.lowercased(),
+            fromCell.text.lowercased(),
+            expected.sender.lowercased(),
             "Unexpected sender for \(expected.identifier)"
         )
 
@@ -136,7 +138,8 @@ final class SuiTransactionHistoryUITests: XCTestCase {
 
         XCTAssertTrue(toCell.waitForExistence(timeout: timeout))
         XCTAssertEqual(
-            toCell.text.lowercased(), recipient.lowercased(),
+            toCell.text.lowercased(),
+            recipient.lowercased(),
             "Unexpected recipient for \(expected.identifier)"
         )
     }
@@ -179,12 +182,12 @@ final class SuiTransactionHistoryUITests: XCTestCase {
     ) async throws -> ExpectedTransaction {
         let sender = try signer.address()
 
-        let transaction = UnsignedSuiTransaction(
+        let transaction = try await UnsignedSuiTransaction(
             sender: sender,
             transfers: [(recipient: recipient, amount: 1_000_000_000)],
-            gasPayment: [try await node.largestSuiCoin(of: sender)],
+            gasPayment: [node.largestSuiCoin(of: sender)],
             gasOwner: sender,
-            gasPrice: try await node.referenceGasPrice(),
+            gasPrice: node.referenceGasPrice(),
             gasBudget: 10_000_000
         )
 

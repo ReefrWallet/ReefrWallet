@@ -175,7 +175,7 @@ private extension AccountApprovalsView {
             significand: Decimal(approval.allowance)
         )
 
-        return value.formatted(.number.precision(.fractionLength(0...4)))
+        return value.formatted(.number.precision(.fractionLength(0 ... 4)))
     }
 
     func approvedAtText(_ approval: TokenApproval) -> String {

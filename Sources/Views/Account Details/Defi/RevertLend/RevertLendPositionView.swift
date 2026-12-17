@@ -188,11 +188,21 @@ extension DefiPosition {
     /// A WETH/USDC loan with `debt` US$ against 1,600 US$ of collateral, for previews.
     static func revertLoanPreview(id: String, debt: Decimal) -> DefiPosition {
         let usdc = UniswapV3Position.Token(
-            address: "0x2", decimals: 6, imageURL: nil, priceAt: .now, symbol: "USDC", usdPrice: 1
+            address: "0x2",
+            decimals: 6,
+            imageURL: nil,
+            priceAt: .now,
+            symbol: "USDC",
+            usdPrice: 1
         )
 
         let weth = UniswapV3Position.Token(
-            address: "0x1", decimals: 18, imageURL: nil, priceAt: .now, symbol: "WETH", usdPrice: 3_000
+            address: "0x1",
+            decimals: 18,
+            imageURL: nil,
+            priceAt: .now,
+            symbol: "WETH",
+            usdPrice: 3_000
         )
 
         let units = { (usd: Decimal) in String(describing: NSDecimalNumber(decimal: usd * 1_000_000).intValue) }
@@ -225,7 +235,12 @@ extension DefiPosition {
 
     static let revertDepositPreview: DefiPosition = {
         let usdc = UniswapV3Position.Token(
-            address: "0x2", decimals: 6, imageURL: nil, priceAt: .now, symbol: "USDC", usdPrice: 1
+            address: "0x2",
+            decimals: 6,
+            imageURL: nil,
+            priceAt: .now,
+            symbol: "USDC",
+            usdPrice: 1
         )
 
         let position = RevertLendPosition.deposit(

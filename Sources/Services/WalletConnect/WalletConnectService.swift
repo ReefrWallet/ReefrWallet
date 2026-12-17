@@ -89,7 +89,8 @@ final class WalletConnectService {
         self.client = client ?? makeWalletConnectClient()
         self.databaseService = databaseService ?? DI.injectOrFail(DatabaseService.self)
         router = WalletConnectRequestRouter(
-            approving: approver, signingService: signingService ?? DI.injectOrFail(DappSigningService.self)
+            approving: approver,
+            signingService: signingService ?? DI.injectOrFail(DappSigningService.self)
         )
     }
 
@@ -261,23 +262,10 @@ final class WalletConnectService {
         }
 
         let accounts = await signingAccounts()
-        var chainsByNamespace: [String: [WalletConnectProposedChain]] = [:]
-
-        for chain in proposal.allChains {
-            guard let blockchain = WalletConnectChain.blockchain(caip2: chain) else {
-                continue
-            }
-
-            chainsByNamespace[String(chain.prefix { $0 != ":" }), default: []].append(
-                WalletConnectProposedChain(
-                    blockchain: blockchain, chain: chain, isRequired: proposal.requiredChains.contains(chain)
-                )
-            )
-        }
-
+        let chainsByNamespace = supportedChains(proposal)
         var keyNames: [PersistentIdentifier: String] = [:]
         for account in accounts where keyNames[account.keyStoreId] == nil {
-            keyNames[account.keyStoreId] = (try? await databaseService.fetchKeyStore(id: account.keyStoreId))?.name
+            keyNames[account.keyStoreId] = await (try? databaseService.fetchKeyStore(id: account.keyStoreId))?.name
         }
 
         let choices = chainsByNamespace.keys.sorted().map { namespace -> WalletConnectNamespaceChoice in
@@ -334,6 +322,27 @@ final class WalletConnectService {
         }
 
         return result
+    }
+
+    /// The proposal's chains the app supports, by CAIP-2 namespace.
+    private func supportedChains(_ proposal: WalletConnectProposal) -> [String: [WalletConnectProposedChain]] {
+        var chainsByNamespace: [String: [WalletConnectProposedChain]] = [:]
+
+        for chain in proposal.allChains {
+            guard let blockchain = WalletConnectChain.blockchain(caip2: chain) else {
+                continue
+            }
+
+            chainsByNamespace[String(chain.prefix { $0 != ":" }), default: []].append(
+                WalletConnectProposedChain(
+                    blockchain: blockchain,
+                    chain: chain,
+                    isRequired: proposal.requiredChains.contains(chain)
+                )
+            )
+        }
+
+        return chainsByNamespace
     }
 
     private func update(_ sessions: [WalletConnectSessionInfo]) {
@@ -394,10 +403,10 @@ final class WalletConnectService {
             let blockchain = WalletConnectChain.blockchain(caip2: request.chainId),
             let all = try? await databaseService.fetchAllAccounts(),
             let account = all.first(where: { $0.address == approved.address && $0.blockchain == blockchain })
-                ?? all.first(where: {
-                    $0.address == approved.address
-                        && WalletConnectChain.dappNamespace(caip2: request.chainId)?.matches($0.blockchain) == true
-                })
+            ?? all.first(where: {
+                $0.address == approved.address
+                    && WalletConnectChain.dappNamespace(caip2: request.chainId)?.matches($0.blockchain) == true
+            })
         else {
             let session = sessions.first(where: { $0.topic == request.topic })
             let approvedChains = session?.accounts.map { "\($0.chain)=\($0.address)" } ?? []

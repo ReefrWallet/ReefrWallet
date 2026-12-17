@@ -9,14 +9,14 @@ import BigInt
 import Foundation
 
 /// The stored payload of a Revert Lend loan or deposit. See ADR-077.
-enum RevertLendPosition: Codable, Equatable, Sendable {
+enum RevertLendPosition: Codable, Equatable {
     case deposit(Deposit)
     case loan(Loan)
 
     static let depositKey = "deposit"
 
     /// USDC lent to the vault, with interest.
-    struct Deposit: Codable, Equatable, Sendable {
+    struct Deposit: Codable, Equatable {
         /// In `asset` base units.
         let amount: String
         let asset: UniswapV3Position.Token
@@ -29,7 +29,7 @@ enum RevertLendPosition: Codable, Equatable, Sendable {
     }
 
     /// A loan against a Uniswap V3 position; the position itself is a `uniswapV3` record.
-    struct Loan: Codable, Equatable, Sendable {
+    struct Loan: Codable, Equatable {
         let asset: UniswapV3Position.Token
         let borrowAPR: Decimal?
         let chainId: UInt64

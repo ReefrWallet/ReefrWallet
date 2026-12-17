@@ -9,14 +9,14 @@ import Foundation
 
 /// Resolves NFT metadata JSON (name, image) from `https`, `ipfs` and `data`
 /// URIs. Best effort: a failure is recorded on the row and retried a day later.
-struct NFTMetadataResolver: Sendable {
-    struct Metadata: Equatable, Sendable {
+struct NFTMetadataResolver {
+    struct Metadata: Equatable {
         let image: String?
         let name: String?
     }
 
     static let ipfsGateway = "https://ipfs.io/ipfs/"
-    static let retryInterval: TimeInterval = 24 * 3600
+    static let retryInterval: TimeInterval = 24 * 3_600
     private static let maxBytes = 1_000_000
 
     var session: URLSession = .shared
@@ -54,7 +54,7 @@ struct NFTMetadataResolver: Sendable {
             request.setValue("application/json", forHTTPHeaderField: "Accept")
             let (body, response) = try await session.data(for: request)
 
-            guard (response as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? false else {
+            guard (response as? HTTPURLResponse).map({ (200 ..< 300).contains($0.statusCode) }) ?? false else {
                 throw URLError(.badServerResponse)
             }
 

@@ -108,7 +108,7 @@ private extension SuiValidatorPicker {
 extension SuiValidatorPicker {
     /// `5%`: the commission is reported in basis points.
     static func commissionText(_ validator: SuiValidator) -> String {
-        (Decimal(validator.commissionBasisPoints) / 10_000).formatted(.percent.precision(.fractionLength(0...2)))
+        (Decimal(validator.commissionBasisPoints) / 10_000).formatted(.percent.precision(.fractionLength(0 ... 2)))
     }
 }
 

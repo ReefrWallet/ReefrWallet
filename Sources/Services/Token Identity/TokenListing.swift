@@ -2,7 +2,7 @@ import Foundation
 import WalletKit
 
 /// One token a provider lists on one of its platforms.
-struct TokenListingEntry: Codable, Sendable {
+struct TokenListingEntry: Codable {
     let address: String
     let externalId: String
     let platform: String
@@ -21,7 +21,7 @@ protocol TokenListingProvider: Sendable {
 }
 
 /// A downloaded listing indexed by platform and normalized address.
-struct TokenListing: Codable, Sendable {
+struct TokenListing: Codable {
     /// Bumped when the platforms a listing covers change, so a listing cached before that is not trusted as fresh
     /// (it would report the new platforms' tokens as unlisted).
     static let currentVersion = 2
@@ -88,7 +88,7 @@ extension TokenAddress {
 }
 
 /// What ``CachedTokenListing`` could offer a caller.
-struct TokenListingAccess: Sendable {
+struct TokenListingAccess {
     /// Why the listing couldn't be refreshed, if it couldn't.
     let error: (any Swift.Error)?
     /// Whether the listing was fetched within ``CachedTokenListing/maxAge``.

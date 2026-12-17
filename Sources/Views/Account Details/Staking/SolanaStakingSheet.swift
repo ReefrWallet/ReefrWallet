@@ -187,10 +187,12 @@ private extension SolanaStakingSheet {
                 }
             } label: {
                 HStack {
-                    Text(verbatim: validator?.name ?? validator?.voteAddress
-                        ?? String(localized: .solanaStakingSelectValidator))
-                        .lineLimit(1)
-                        .truncationMode(.middle)
+                    Text(
+                        verbatim: validator?.name ?? validator?.voteAddress
+                            ?? String(localized: .solanaStakingSelectValidator)
+                    )
+                    .lineLimit(1)
+                    .truncationMode(.middle)
 
                     Spacer()
 
@@ -517,7 +519,7 @@ private extension SolanaStakingSheet {
 
     var stakeNote: String {
         let minimumNote = String(localized: .solanaStakingNoteStake(SolanaStakingFormat.sol(minimum)))
-        return [minimumNote, model.nextEpochText().map { "\($0)." }].compactMap { $0 }.joined(separator: " ")
+        return [minimumNote, model.nextEpochText().map { "\($0)." }].compactMap(\.self).joined(separator: " ")
     }
 
     var unstakeNote: String {
@@ -549,7 +551,7 @@ private extension SolanaStakingSheet {
 
     var unstakeCooldownNote: String {
         let note = String(localized: .solanaStakingNoteUnstake)
-        return [note, model.nextEpochText().map { "\($0)." }].compactMap { $0 }.joined(separator: " ")
+        return [note, model.nextEpochText().map { "\($0)." }].compactMap(\.self).joined(separator: " ")
     }
 
     var withdrawNote: String {
@@ -726,7 +728,7 @@ private extension SolanaStakingSheet {
             do {
                 try await Task.sleep(for: .seconds(0.5))
             } catch {
-                return  // cancelled during the delay
+                return // cancelled during the delay
             }
 
             await prepare()

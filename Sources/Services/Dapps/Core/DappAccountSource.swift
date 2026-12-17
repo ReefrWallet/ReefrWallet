@@ -27,7 +27,7 @@ struct DatabaseDappAccountSource: DappAccountSource {
         for account in accounts where namespace.matches(account.blockchain) {
             let key = "\(account.keyStoreId)"
             if names[key] == nil {
-                names[key] = (try? await databaseService.fetchKeyStore(id: account.keyStoreId))?.name ?? ""
+                names[key] = await (try? databaseService.fetchKeyStore(id: account.keyStoreId))?.name ?? ""
             }
 
             choices.append(DappAccountChoice(account: account, keyStoreName: names[key] ?? ""))

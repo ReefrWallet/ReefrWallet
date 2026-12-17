@@ -22,10 +22,10 @@ import Foundation
 import JavaScriptCore
 @testable import ReefrWallet
 
-// `Swift.Error`, not `Error`: `ReefrWallet` declares its own `enum Error`
-// (`Sources/Extensions/.../Error.swift`-style app error), which shadows
-// the standard library protocol for any unqualified `Error` once
-// `@testable import ReefrWallet` is in scope.
+/// `Swift.Error`, not `Error`: `ReefrWallet` declares its own `enum Error`
+/// (`Sources/Extensions/.../Error.swift`-style app error), which shadows
+/// the standard library protocol for any unqualified `Error` once
+/// `@testable import ReefrWallet` is in scope.
 struct DappWalletStandardJSHarnessError: Swift.Error, CustomStringConvertible {
     let description: String
 }

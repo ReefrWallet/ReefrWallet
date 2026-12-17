@@ -62,7 +62,7 @@ extension TronDappProvider {
         return await withCheckedContinuation { continuation in
             pending.withLock { $0 = continuation }
             let work = Task {
-                resume(try? await body())
+                await resume(try? body())
             }
 
             Task {

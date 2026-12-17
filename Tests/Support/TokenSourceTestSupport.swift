@@ -15,11 +15,11 @@ struct TokenSourceFixture {
 
         let keyStore = try await databaseService.watchOnlyKeyStore()
 
-        var account = ReefrWallet.Account(
+        var account = try ReefrWallet.Account(
             address: "0x" + String(repeating: "11", count: 20),
             blockchain: Self.blockchain,
             derivationPath: nil,
-            keyStoreId: try #require(keyStore.id),
+            keyStoreId: #require(keyStore.id),
             name: "Source Test"
         )
 

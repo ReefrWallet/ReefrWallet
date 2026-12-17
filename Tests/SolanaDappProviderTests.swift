@@ -91,7 +91,9 @@ struct SolanaDappProviderTests {
 
         do {
             _ = try await fixture.provider.handle(
-                method: "connect", params: .object(["onlyIfTrusted": .bool(true)]), context: context
+                method: "connect",
+                params: .object(["onlyIfTrusted": .bool(true)]),
+                context: context
             )
 
             Issue.record("expected connect(onlyIfTrusted: true) to reject when not yet permitted")
@@ -157,7 +159,7 @@ struct SolanaDappProviderTests {
         var flipped = fixture.account.address
         let original = flipped[flippedIndex]
         let swapped = original.isLowercase ? Character(original.uppercased()) : Character(original.lowercased())
-        flipped.replaceSubrange(flippedIndex...flippedIndex, with: String(swapped))
+        flipped.replaceSubrange(flippedIndex ... flippedIndex, with: String(swapped))
         #expect(flipped != fixture.account.address)
 
         let params = JSONValue.object([
@@ -253,7 +255,9 @@ struct SolanaDappProviderTests {
     }
 
     private func expectSignMessageRejects(
-        _ bytes: Data, fixture: SolanaDappProviderFixture, context: DappRequestContext
+        _ bytes: Data,
+        fixture: SolanaDappProviderFixture,
+        context: DappRequestContext
     ) async throws {
         let params = JSONValue.object([
             "message": .string(bytes.base64EncodedString()),
@@ -309,11 +313,13 @@ struct SolanaDappProviderTests {
         // payer) — a sponsored transaction. `feePayerSignature` stands in
         // for a signature some other party already produced.
         let messageBytes = fixture.legacyMessageBytes(
-            staticAccountKeys: [feePayer, accountAddress], numRequiredSignatures: 2
+            staticAccountKeys: [feePayer, accountAddress],
+            numRequiredSignatures: 2
         )
 
         let transactionBytes = fixture.wrapTransaction(
-            messageBytes: messageBytes, signatures: [feePayerSignature, Data(repeating: 0, count: 64)]
+            messageBytes: messageBytes,
+            signatures: [feePayerSignature, Data(repeating: 0, count: 64)]
         )
 
         let params = JSONValue.object([
@@ -347,7 +353,8 @@ struct SolanaDappProviderTests {
         // readonly-unsigned (account is present but not a signer).
         let messageBytes = fixture.legacyMessageBytes(
             staticAccountKeys: [otherSigner, accountAddress],
-            numRequiredSignatures: 1, numReadonlyUnsignedAccounts: 1
+            numRequiredSignatures: 1,
+            numReadonlyUnsignedAccounts: 1
         )
 
         let transactionBytes = fixture.wrapTransaction(
@@ -373,7 +380,7 @@ struct SolanaDappProviderTests {
         let (fixture, context) = try await connectedFixture()
 
         let params = JSONValue.object([
-            "transaction": .string(Data([0xFF, 0xFF, 0xFF]).base64EncodedString()),
+            "transaction": .string(Data([0xff, 0xff, 0xff]).base64EncodedString()),
             "account": .object(["address": .string(fixture.account.address)])
         ])
 
@@ -416,7 +423,7 @@ struct SolanaDappProviderTests {
         // Deliberately not connected.
 
         let params = JSONValue.object([
-            "transaction": .string(Data([0xFF]).base64EncodedString()),
+            "transaction": .string(Data([0xff]).base64EncodedString()),
             "account": .object(["address": .string(fixture.account.address)])
         ])
 
@@ -462,7 +469,7 @@ struct SolanaDappProviderTests {
         let (fixture, context) = try await connectedFixture()
 
         let params = JSONValue.object([
-            "transaction": .string(Data([0xFF]).base64EncodedString()),
+            "transaction": .string(Data([0xff]).base64EncodedString()),
             "account": .object(["address": .string(fixture.account.address)]),
             "options": options
         ])

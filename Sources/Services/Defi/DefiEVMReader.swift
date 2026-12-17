@@ -10,13 +10,13 @@ import Foundation
 import WalletKit
 
 /// A block identified by number and hash, so later reads can detect a reorg.
-struct BlockRef: Codable, Equatable, Hashable, Sendable {
+struct BlockRef: Codable, Equatable, Hashable {
     let hash: String
     let number: UInt64
     let timestamp: Date
 }
 
-enum BlockTag: Equatable, Sendable {
+enum BlockTag: Equatable {
     case finalized
     case latest
     case number(UInt64)
@@ -30,12 +30,12 @@ enum BlockTag: Equatable, Sendable {
     }
 }
 
-struct EVMCall: Equatable, Sendable {
+struct EVMCall: Equatable {
     let data: Data
     let target: EthereumAddress
 }
 
-struct EVMCallResult: Equatable, Sendable {
+struct EVMCallResult: Equatable {
     let data: Data
     let isSuccess: Bool
 
@@ -51,7 +51,7 @@ struct EVMCallResult: Equatable, Sendable {
     static let errorSelector = EthereumABI.selector("Error(string)")
 }
 
-struct EVMLog: Equatable, Sendable {
+struct EVMLog: Equatable {
     let blockHash: String
     let blockNumber: UInt64
     let data: Data
@@ -185,7 +185,7 @@ struct LiveDefiEVMReader: DefiEVMReader {
 
     private func ethCall(_ transaction: [String: String], block: Any) async throws -> Data {
         let params = try JSONSerialization.data(withJSONObject: [transaction, block])
-        let hex = try JSONDecoder().decode(String.self, from: await client.request(method: "eth_call", params: params))
+        let hex = try await JSONDecoder().decode(String.self, from: client.request(method: "eth_call", params: params))
         return try Data(hexString: hex)
     }
 

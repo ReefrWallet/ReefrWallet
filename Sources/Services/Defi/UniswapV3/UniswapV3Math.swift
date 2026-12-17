@@ -81,7 +81,7 @@ enum UniswapV3Math {
     // MARK: - Fees
 
     /// A tick's `feeGrowthOutside` for both tokens.
-    struct FeeGrowth: Equatable, Sendable {
+    struct FeeGrowth: Equatable {
         let token0: BigUInt
         let token1: BigUInt
     }

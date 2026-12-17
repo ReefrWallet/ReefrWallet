@@ -81,24 +81,23 @@ struct SolanaDappProvider: DappProvider {
     /// Wallet Standard defines no numeric error-code convention, so this
     /// is a plain message with no `code` key, matching ``SuiDappProvider``.
     func wireError(_ error: DappError) -> JSONValue {
-        let message: String
-        switch error {
+        let message: String = switch error {
         case .userRejected:
-            message = "User rejected the request."
+            "User rejected the request."
         case .unauthorized:
-            message = "This account is not connected to this site."
+            "This account is not connected to this site."
         case .unsupportedMethod:
-            message = "This method is not supported."
+            "This method is not supported."
         case let .invalidParams(reason):
-            message = reason
+            reason
         case .disconnected:
-            message = "No Solana account is connected."
+            "No Solana account is connected."
         case .chainNotFound:
-            message = "Unrecognized Solana network."
+            "Unrecognized Solana network."
         case let .internalError(reason):
-            message = reason
+            reason
         case .cardano:
-            message = "Unexpected Cardano error."
+            "Unexpected Cardano error."
         }
 
         return .object(["message": .string(message)])
@@ -191,7 +190,8 @@ private extension SolanaDappProvider {
     /// ``SuiDappProvider/authorizedAccount(matching:context:)``) this
     /// compares decoded addresses rather than case-insensitive strings.
     func authorizedAccount(
-        matching addressString: String, context: DappRequestContext
+        matching addressString: String,
+        context: DappRequestContext
     ) async throws(DappError) -> Account {
         guard
             await context.session.isPermitted(.solana),
@@ -272,7 +272,8 @@ private extension SolanaDappProvider {
     /// payer) while still rejecting a transaction this account has no
     /// business signing, before any approval prompt.
     func validateAndSign( // swiftlint:disable:this function_body_length
-        params: JSONValue, context: DappRequestContext
+        params: JSONValue,
+        context: DappRequestContext
     ) async throws(DappError) -> SolanaValidatedSignature {
         let signingStarted = Date()
 
@@ -332,7 +333,10 @@ private extension SolanaDappProvider {
             let envelope = try SolanaUnsignedTransaction(message: transaction.messageBytes).encoded()
             let signature = try await transactionService.signTransaction(envelope, account: account)
             return SolanaValidatedSignature(
-                account: account, signature: signature, signingStarted: signingStarted, transaction: transaction
+                account: account,
+                signature: signature,
+                signingStarted: signingStarted,
+                transaction: transaction
             )
         } catch {
             throw .internalError("\(error)")
@@ -421,12 +425,12 @@ private extension SolanaDappProvider {
             throw .invalidParams("options must be an object")
         }
 
-        return SolanaSendTransactionOptions(
-            commitment: try commitment(fields, "commitment"),
-            maxRetries: try nonNegativeUInt(fields, "maxRetries"),
-            minContextSlot: try nonNegativeUInt64(fields, "minContextSlot"),
-            preflightCommitment: try commitment(fields, "preflightCommitment"),
-            skipPreflight: try boolean(fields, "skipPreflight")
+        return try SolanaSendTransactionOptions(
+            commitment: commitment(fields, "commitment"),
+            maxRetries: nonNegativeUInt(fields, "maxRetries"),
+            minContextSlot: nonNegativeUInt64(fields, "minContextSlot"),
+            preflightCommitment: commitment(fields, "preflightCommitment"),
+            skipPreflight: boolean(fields, "skipPreflight")
         )
     }
 

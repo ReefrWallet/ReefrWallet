@@ -121,7 +121,9 @@ struct TronDappProviderTests {
         let approving = TronRecordingApproving(result: .approved)
 
         let result = try await fixture.provider.handle(
-            method: "connect", params: .object([:]), context: fixture.context(approving: approving)
+            method: "connect",
+            params: .object([:]),
+            context: fixture.context(approving: approving)
         )
 
         #expect(await fixture.session.isPermitted(.tron))
@@ -214,7 +216,7 @@ struct TronDappProviderTests {
         #expect(await dappError {
             try await fixture.provider.handle(
                 method: "signTransaction",
-                params: fixture.signTransactionParams(try fixture.transferRawData()),
+                params: fixture.signTransactionParams(fixture.transferRawData()),
                 context: fixture.context(approving: TronRecordingApproving(result: .approved))
             )
         } == "unauthorized")
@@ -228,7 +230,7 @@ struct TronDappProviderTests {
         #expect(await dappError {
             try await fixture.provider.handle(
                 method: "signTransaction",
-                params: fixture.signTransactionParams(try fixture.transferRawData()),
+                params: fixture.signTransactionParams(fixture.transferRawData()),
                 context: fixture.context(approving: TronRecordingApproving(result: .rejected))
             )
         } == "userRejected")
@@ -259,13 +261,13 @@ struct TronDappProviderTests {
     func sessionDidChangeReportsTheAccountOnlyWhenPermitted() async throws {
         let fixture = try await TronDappProviderFixture.make()
 
-        let before = fixture.provider.sessionDidChange(await fixture.session.snapshot())
+        let before = await fixture.provider.sessionDidChange(fixture.session.snapshot())
         #expect(before.first?.payload["account"] == .null)
         #expect(before.first?.payload["chainId"]?.stringValue == "0x2b6653dc")
 
         try await fixture.connect()
 
-        let after = fixture.provider.sessionDidChange(await fixture.session.snapshot())
+        let after = await fixture.provider.sessionDidChange(fixture.session.snapshot())
         #expect(after.first?.name == "change")
         #expect(after.first?.payload["account"]?["address"]?.stringValue == fixture.account.address)
     }
@@ -288,9 +290,9 @@ struct TronDappProviderTests {
     func wireErrorsUseTronLinkCodes() async throws {
         let fixture = try await TronDappProviderFixture.make()
 
-        #expect(fixture.provider.wireError(.userRejected)["code"] == .number(4001))
-        #expect(fixture.provider.wireError(.unauthorized)["code"] == .number(4100))
-        #expect(fixture.provider.wireError(.invalidParams("x"))["code"] == .number(-32602))
+        #expect(fixture.provider.wireError(.userRejected)["code"] == .number(4_001))
+        #expect(fixture.provider.wireError(.unauthorized)["code"] == .number(4_100))
+        #expect(fixture.provider.wireError(.invalidParams("x"))["code"] == .number(-32_602))
     }
 
     @Test(arguments: [

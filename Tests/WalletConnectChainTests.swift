@@ -8,13 +8,17 @@
 
 import Testing
 import WalletKit
-
 @testable import ReefrWallet
 
 @Suite
 struct WalletConnectChainTests {
     @Test(arguments: [
-        "aptos:1", "eip155:1", "eip155:137", "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp", "sui:mainnet", "tron:0x2b6653dc"
+        "aptos:1",
+        "eip155:1",
+        "eip155:137",
+        "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+        "sui:mainnet",
+        "tron:0x2b6653dc"
     ])
     func caipRoundTrips(chain: String) throws {
         let blockchain = try #require(WalletConnectChain.blockchain(caip2: chain))

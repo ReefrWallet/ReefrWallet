@@ -13,7 +13,7 @@ import Foundation
 /// ``EthereumDappProvider`` uses EIP-1193's numeric codes (4001, 4100,
 /// 4200, 4900, 4902, -32602, -32603) via `wireError(_:)`; CIP-30's
 /// `APIError`/`TxSignError` do the same for Cardano via ``cardano(_:)``.
-enum DappError: LocalizedError, Sendable {
+enum DappError: LocalizedError {
     /// The user rejected the request (declined a connect/sign/send prompt).
     case userRejected
 

@@ -21,7 +21,11 @@ struct WalletConnectRequestRouter {
         approving: any DappApproving,
         signingService: DappSigningService,
         providers: [any DappProvider] = [
-            AptosDappProvider(), EthereumDappProvider(), SolanaDappProvider(), SuiDappProvider(), TronDappProvider()
+            AptosDappProvider(),
+            EthereumDappProvider(),
+            SolanaDappProvider(),
+            SuiDappProvider(),
+            TronDappProvider()
         ]
     ) {
         self.approving = approving
@@ -32,7 +36,12 @@ struct WalletConnectRequestRouter {
     /// `account` is the one the user approved for the request's chain;
     /// `session` holds the grant for the dapp's origin.
     func handle(
-        method: String, params: Data, chainId: String, account: Account, origin: String, session: DappSession
+        method: String,
+        params: Data,
+        chainId: String,
+        account: Account,
+        origin: String,
+        session: DappSession
     ) async -> Result<Data, WalletConnectRPCError> {
         Logger.verbose("WC route: \(method) chain: \(chainId) account: \(account.address) origin: \(origin)")
 
@@ -48,25 +57,21 @@ struct WalletConnectRequestRouter {
         do {
             let requestParams = try JSONValue(data: params)
             let adapted = try WalletConnectMethodAdapter.adaptRequest(
-                method: method, params: requestParams, namespace: namespace, account: account
+                method: method,
+                params: requestParams,
+                namespace: namespace,
+                account: account
             )
 
             Logger.verbose("WC route: adapted to \(adapted.method)")
 
-            // The proposal approval is the user's consent to this account.
-            await session.replaceActiveAccount(account)
-            guard await session.grantPermission(namespace, origin: origin, account: account) else {
-                let details = await session.diagnostics(namespace)
-                Logger.verbose("WC route: grant refused for \(account.address) at \(origin); \(details)")
-
-                throw DappError.unauthorized
-            }
-
-            let granted = await session.diagnostics(namespace)
-            Logger.verbose("WC route: granted; \(granted)")
+            try await grantPermission(namespace, origin: origin, account: account, session: session)
 
             let context = DappRequestContext(
-                origin: origin, session: session, approving: approving, signingService: signingService
+                origin: origin,
+                session: session,
+                approving: approving,
+                signingService: signingService
             )
 
             let result = try await DappRequestScope.run(approving: approving) { () async throws(DappError) in
@@ -78,29 +83,51 @@ struct WalletConnectRequestRouter {
             Logger.verbose("WC route: provider result \(result)")
 
             let response = try WalletConnectMethodAdapter.adaptResult(
-                method: method, result: result, namespace: namespace, request: requestParams
+                method: method,
+                result: result,
+                namespace: namespace,
+                request: requestParams
             )
 
-            return .success(try JSONEncoder().encode(response))
+            return try .success(JSONEncoder().encode(response))
         } catch let error as DappError {
             Logger.verbose("WC route: DappError \(error) for \(method) on \(chainId), account \(account.address)")
             return .failure(Self.rpcError(error))
         } catch {
             Logger.verbose("WC route: error \(error)")
-            return .failure(WalletConnectRPCError(code: -32603, message: "\(error)"))
+            return .failure(WalletConnectRPCError(code: -32_603, message: "\(error)"))
         }
+    }
+
+    /// The proposal approval is the user's consent to this account.
+    private func grantPermission(
+        _ namespace: DappNamespace,
+        origin: String,
+        account: Account,
+        session: DappSession
+    ) async throws(DappError) {
+        await session.replaceActiveAccount(account)
+        guard await session.grantPermission(namespace, origin: origin, account: account) else {
+            let details = await session.diagnostics(namespace)
+            Logger.verbose("WC route: grant refused for \(account.address) at \(origin); \(details)")
+
+            throw .unauthorized
+        }
+
+        let granted = await session.diagnostics(namespace)
+        Logger.verbose("WC route: granted; \(granted)")
     }
 
     static func rpcError(_ error: DappError) -> WalletConnectRPCError {
         switch error {
-        case .cardano: WalletConnectRPCError(code: -32603, message: error.localizedDescription)
-        case .chainNotFound: WalletConnectRPCError(code: 4902, message: error.localizedDescription)
-        case .disconnected: WalletConnectRPCError(code: 4900, message: error.localizedDescription)
-        case .internalError: WalletConnectRPCError(code: -32603, message: error.localizedDescription)
-        case .invalidParams: WalletConnectRPCError(code: -32602, message: error.localizedDescription)
-        case .unauthorized: WalletConnectRPCError(code: 4100, message: error.localizedDescription)
-        case .unsupportedMethod: WalletConnectRPCError(code: 4200, message: error.localizedDescription)
-        case .userRejected: WalletConnectRPCError(code: 4001, message: error.localizedDescription)
+        case .cardano: WalletConnectRPCError(code: -32_603, message: error.localizedDescription)
+        case .chainNotFound: WalletConnectRPCError(code: 4_902, message: error.localizedDescription)
+        case .disconnected: WalletConnectRPCError(code: 4_900, message: error.localizedDescription)
+        case .internalError: WalletConnectRPCError(code: -32_603, message: error.localizedDescription)
+        case .invalidParams: WalletConnectRPCError(code: -32_602, message: error.localizedDescription)
+        case .unauthorized: WalletConnectRPCError(code: 4_100, message: error.localizedDescription)
+        case .unsupportedMethod: WalletConnectRPCError(code: 4_200, message: error.localizedDescription)
+        case .userRejected: WalletConnectRPCError(code: 4_001, message: error.localizedDescription)
         }
     }
 }

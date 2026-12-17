@@ -25,7 +25,8 @@ struct QRScannerView: UIViewControllerRepresentable {
         }
 
         let scanner = DataScannerViewController(
-            recognizedDataTypes: [.barcode(symbologies: [.qr])], isHighlightingEnabled: true
+            recognizedDataTypes: [.barcode(symbologies: [.qr])],
+            isHighlightingEnabled: true
         )
 
         scanner.delegate = context.coordinator
@@ -44,7 +45,9 @@ struct QRScannerView: UIViewControllerRepresentable {
         }
 
         func dataScanner(
-            _ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]
+            _ dataScanner: DataScannerViewController,
+            didAdd addedItems: [RecognizedItem],
+            allItems: [RecognizedItem]
         ) {
             guard !didReport else {
                 return

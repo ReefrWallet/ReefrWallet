@@ -2,9 +2,9 @@
 // received before the first sync (a transaction the account didn't send) is discovered.
 
 import Foundation
-@testable import ReefrWallet
 import Testing
 import WalletKit
+@testable import ReefrWallet
 
 struct BlockscoutBackfillTests {
     private static let owner = BlockscoutFixtures.owner
@@ -21,11 +21,11 @@ struct BlockscoutBackfillTests {
     private func makeAccount() async throws -> ReefrWallet.Account {
         let databaseService = try makeDatabaseService()
         let keyStore = try await makeWatchOnlyKeyStore(databaseService: databaseService, name: "Blockscout Backfill")
-        var account = ReefrWallet.Account(
+        var account = try ReefrWallet.Account(
             address: Self.owner,
             blockchain: Self.sepolia,
             derivationPath: nil,
-            keyStoreId: try #require(keyStore.id),
+            keyStoreId: #require(keyStore.id),
             name: "Blockscout"
         )
 
@@ -55,7 +55,7 @@ struct BlockscoutBackfillTests {
             "\(Self.owner)/token-transfers": BlockscoutFixtures.list([BlockscoutFixtures.transfer(hash: "0xreceived", block: 100, value: "20000000")])
         ])
 
-        let page = try await backfill(makeSource(stub), account: try await makeAccount())
+        let page = try await backfill(makeSource(stub), account: makeAccount())
 
         let received = try #require(page.transactions.first { $0.identifier == "0xreceived" })
         let effect = try #require(received.effects.first { $0.kind == .tokenTransfer })
@@ -102,7 +102,7 @@ struct BlockscoutBackfillTests {
 
         let page = try await backfill(
             makeSource(stub),
-            account: try await makeAccount(),
+            account: makeAccount(),
             cursor: Data(legacy.utf8)
         )
 
@@ -120,13 +120,13 @@ struct BlockscoutBackfillTests {
             "\(Self.owner)/token-transfers": BlockscoutFixtures.list([])
         ])
 
-        let page = try await backfill(makeSource(stub), account: try await makeAccount())
+        let page = try await backfill(makeSource(stub), account: makeAccount())
 
         #expect(page.transactions.map(\.identifier) == ["0xmined"])
         #expect(page.reachedBoundary)
     }
 
-    @Test func aConfirmedItemThatDoesNotDecodeFailsThePage() async throws {
+    @Test func aConfirmedItemThatDoesNotDecodeFailsThePage() async {
         let broken = #"{"block_number":150,"hash":"0xbroken"}"#
         let stub = BlockscoutStubURLProtocol.make(routes: [
             "\(Self.owner)/transactions": BlockscoutFixtures.list([broken]),
@@ -134,7 +134,7 @@ struct BlockscoutBackfillTests {
         ])
 
         await #expect(throws: (any Error).self) {
-            _ = try await backfill(makeSource(stub), account: try await makeAccount())
+            _ = try await backfill(makeSource(stub), account: makeAccount())
         }
     }
 
@@ -148,7 +148,7 @@ struct BlockscoutBackfillTests {
         ])
 
         let page = try await makeSource(stub).transactionHistory(
-            account: try await makeAccount(),
+            account: makeAccount(),
             request: BlockchainTransactionHistoryRequest(
                 cursor: nil,
                 direction: .ascending,

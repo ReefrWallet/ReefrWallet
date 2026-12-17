@@ -7,7 +7,7 @@ import Testing
 @testable import ReefrWallet
 
 struct AptosWalletStandardProviderScriptTests {
-    private static let address = Data(repeating: 0xAB, count: 32)
+    private static let address = Data(repeating: 0xab, count: 32)
     private static let publicKey = Data(repeating: 0x11, count: 32)
     private static let publicKeyBcs = Data([0x20]) + publicKey
 
@@ -46,9 +46,13 @@ struct AptosWalletStandardProviderScriptTests {
         #expect(wallet.objectForKeyedSubscript("chains").toArray() as? [String] == ["aptos:mainnet", "aptos:testnet"])
 
         let required = [
-            "aptos:account": "account", "aptos:connect": "connect", "aptos:disconnect": "disconnect",
-            "aptos:network": "network", "aptos:onAccountChange": "onAccountChange",
-            "aptos:onNetworkChange": "onNetworkChange", "aptos:signMessage": "signMessage",
+            "aptos:account": "account",
+            "aptos:connect": "connect",
+            "aptos:disconnect": "disconnect",
+            "aptos:network": "network",
+            "aptos:onAccountChange": "onAccountChange",
+            "aptos:onNetworkChange": "onNetworkChange",
+            "aptos:signMessage": "signMessage",
             "aptos:signTransaction": "signTransaction"
         ]
 
@@ -83,7 +87,7 @@ struct AptosWalletStandardProviderScriptTests {
 
     @Test func userRejectionResolvesAsRejected() throws {
         let harness = try makeHarness()
-        harness.handleRequest = { _, _, _ in .failure(.object(["code": .number(4001), "message": .string("no")])) }
+        harness.handleRequest = { _, _, _ in .failure(.object(["code": .number(4_001), "message": .string("no")])) }
 
         let result = try harness.invoke("__capturedWallet.features['aptos:connect'].connect()")
         #expect(result["status"]?.stringValue == "Rejected")

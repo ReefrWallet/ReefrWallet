@@ -96,9 +96,9 @@ private extension SolanaValidatorPicker {
 
                 if let commission = validator.commission {
                     Text(.solanaStakingCommission(
-                        (Double(commission) / 100).formatted(.percent.precision(.fractionLength(0...2)))
+                        (Double(commission) / 100).formatted(.percent.precision(.fractionLength(0 ... 2)))
                     ))
-                        .style(.small, foreground: .secondary)
+                    .style(.small, foreground: .secondary)
                 }
             }
 
@@ -106,9 +106,9 @@ private extension SolanaValidatorPicker {
 
             if let apy = validator.apy {
                 Text(.solanaStakingApy(
-                    (apy / 100.0).formatted(.percent.precision(.fractionLength(0...2)))
+                    (apy / 100.0).formatted(.percent.precision(.fractionLength(0 ... 2)))
                 ))
-                    .style(.medium, foreground: .primary)
+                .style(.medium, foreground: .primary)
             }
         }
         .accessibilityIdentifier("validator-\(validator.id)")
@@ -180,7 +180,7 @@ private extension SolanaValidatorPicker {
         voteAddress: "PreviewVote3".padding(toLength: 44, withPad: "x", startingAt: 0)
     )
 
-    let validators = (1...30).map { index in
+    let validators = (1 ... 30).map { index in
         SolanaValidator(
             apy: Decimal(480 + index * 5) / 100,
             commission: 0,

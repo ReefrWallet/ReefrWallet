@@ -204,7 +204,7 @@ final class TronStakingService: @unchecked Sendable {
         let position = try await state
         await positionLoader.record(state: position, startedAt: stateStartedAt, account: account)
 
-        try Self.validate(action, state: position, balance: try await balance)
+        try await Self.validate(action, state: position, balance: balance)
 
         let unsigned = try await client.buildStakingTransaction(action.contract(owner: owner))
         let raw = try TronRawTransaction(envelope: unsigned)
@@ -243,7 +243,7 @@ final class TronStakingService: @unchecked Sendable {
         let client = try clientProvider.tronClient(for: account)
         let body = try JSONSerialization.data(withJSONObject: ["value": hash])
 
-        for _ in 0..<Self.confirmationPollLimit {
+        for _ in 0 ..< Self.confirmationPollLimit {
             let data = try? await client.relay(path: "wallet/gettransactioninfobyid", body: body)
             let info = data.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
 

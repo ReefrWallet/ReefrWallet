@@ -14,7 +14,7 @@ import WalletKit
 /// quantity is subtracted. See ADR-072.
 enum NFTReconciler {
     /// What a snapshot proves, taken from the same response(s) as its holdings.
-    enum Evidence: Sendable {
+    enum Evidence {
         /// EVM ledgers: `txHash|assetKey` of every stored event.
         case ledger(transferKeys: Set<String>)
         case listing(NFTSnapshotPosition?)
@@ -26,7 +26,7 @@ enum NFTReconciler {
         let reflected: Set<String>
     }
 
-    static let waitingThreshold: TimeInterval = 3600
+    static let waitingThreshold: TimeInterval = 3_600
 
     static func apply(
         holdings: [OwnedNFT],

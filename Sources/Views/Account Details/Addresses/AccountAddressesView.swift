@@ -108,7 +108,7 @@ struct AccountAddressesView: View {
         guard
             let accountId = account.id,
             !isRefreshing,
-            (try? await databaseService.receiveAddressesObservedAt(accountId: accountId)) == nil
+            await (try? databaseService.receiveAddressesObservedAt(accountId: accountId)) == nil
         else {
             return
         }
@@ -143,8 +143,14 @@ struct AccountAddressesView: View {
     context.insert(account)
 
     let amounts: [(Bool?, BigUInt?)] = [
-        (true, 147_300_064), (true, 1_159_390), (true, 750_000_000), (true, 1_194_251_270),
-        (false, 0), (false, 0), (nil, nil), (false, 0)
+        (true, 147_300_064),
+        (true, 1_159_390),
+        (true, 750_000_000),
+        (true, 1_194_251_270),
+        (false, 0),
+        (false, 0),
+        (nil, nil),
+        (false, 0)
     ]
 
     for (index, entry) in amounts.enumerated() {

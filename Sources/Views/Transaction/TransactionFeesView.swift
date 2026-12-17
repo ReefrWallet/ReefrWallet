@@ -276,7 +276,7 @@ private extension TransactionFeesView {
         // POSIX decimal point, matching the editable gwei fields below.
         let gwei = Decimal(sign: .plus, exponent: -9, significand: Decimal(wei))
         let format = Decimal.FormatStyle.number
-            .precision(.fractionLength(0...2))
+            .precision(.fractionLength(0 ... 2))
             .grouping(.never)
             .locale(Locale(identifier: "en_US_POSIX"))
         return String(localized: .transactionFeesGwei(gwei.formatted(format)))
@@ -518,7 +518,7 @@ enum Gwei {
         let parts = gwei.split(separator: ".", omittingEmptySubsequences: false)
 
         guard
-            (1...2).contains(parts.count),
+            (1 ... 2).contains(parts.count),
             let whole = parts.first, !whole.isEmpty, whole.allSatisfy(\.isASCIIDigit)
         else {
             return nil

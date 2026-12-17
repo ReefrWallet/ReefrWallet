@@ -13,7 +13,7 @@ private func address(_ byte: UInt8) throws -> TronAddress {
 }
 
 private func vote(_ byte: UInt8, _ count: UInt64) throws -> TronRawTransaction.Vote {
-    TronRawTransaction.Vote(address: try address(byte), count: count)
+    try TronRawTransaction.Vote(address: address(byte), count: count)
 }
 
 /// 130 TRX staked for bandwidth and 240 for energy (370 votes).
@@ -43,7 +43,7 @@ private func state(
 }
 
 private func pending(_ count: Int) -> [TronStakingState.Unfrozen] {
-    (0..<count).map { index in
+    (0 ..< count).map { index in
         .init(amount: 1_000_000, expiration: now.addingTimeInterval(TimeInterval(1_000 + index)), resource: .energy)
     }
 }
@@ -122,17 +122,17 @@ struct TronStakingServiceTests {
     }
 
     @Test func votesForAtMostNineDistinctRepresentatives() throws {
-        try validate(.vote((1...9).map { try vote(UInt8($0), 10) }))
+        try validate(.vote((1 ... 9).map { try vote(UInt8($0), 10) }))
 
         #expect(throws: TronStakingError.tooManyRepresentatives) {
-            try validate(.vote((1...10).map { try vote(UInt8($0), 10) }))
+            try validate(.vote((1 ... 10).map { try vote(UInt8($0), 10) }))
         }
 
         #expect(throws: TronStakingError.duplicateRepresentative) { try validate(.vote([vote(1, 10), vote(1, 20)])) }
     }
 
     /// Vote counts come from text fields: a sum that overflows must be refused, not trap.
-    @Test func refusesVotesWhoseSumOverflows() throws {
+    @Test func refusesVotesWhoseSumOverflows() {
         #expect(throws: TronStakingError.insufficientVotePower) {
             try validate(.vote([vote(1, UInt64(Int64.max)), vote(2, UInt64(Int64.max)), vote(3, 5)]))
         }
@@ -142,12 +142,12 @@ struct TronStakingServiceTests {
         }
     }
 
-    @Test func refusesEmptyVotes() throws {
+    @Test func refusesEmptyVotes() {
         #expect(throws: TronStakingError.noVotes) { try validate(.vote([])) }
         #expect(throws: TronStakingError.invalidAmount) { try validate(.vote([vote(1, 0)])) }
     }
 
-    @Test func cannotVoteWithoutAStake() throws {
+    @Test func cannotVoteWithoutAStake() {
         let unstaked = TronStakingState(
             bandwidth: .init(limit: 600, remaining: 600),
             energy: .init(limit: 0, remaining: 0),
@@ -183,7 +183,7 @@ struct TronStakingServiceTests {
 
     @Test func mapsEachActionToItsContract() throws {
         let owner = try address(9)
-        let votes = [try vote(1, 5)]
+        let votes = try [vote(1, 5)]
 
         #expect(TronStakingAction.stake(sun: 5, resource: .energy).contract(owner: owner)
             == .freezeBalanceV2(owner: owner, amount: 5, resource: .energy))

@@ -125,7 +125,8 @@ private extension WatchOnlyTronAccountUITests {
 
         let count = Int(transactionCount.text.split(separator: " ").first ?? "") ?? 0
         XCTAssertGreaterThanOrEqual(
-            count, 2,
+            count,
+            2,
             "Expected a few synced transactions, got: \(transactionCount.text)"
         )
     }

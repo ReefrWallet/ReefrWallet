@@ -63,7 +63,11 @@ struct AccountNFTsView: View {
             #endif
             .confirmationDialog(
                 Text(.nftsForgetTitle),
-                isPresented: Binding(get: { forgetting != nil }, set: { if !$0 { forgetting = nil } }),
+                isPresented: Binding(get: { forgetting != nil }, set: {
+                    if !$0 {
+                        forgetting = nil
+                    }
+                }),
                 presenting: forgetting
             ) { nft in
                 Button(.nftsForget, role: .destructive) {

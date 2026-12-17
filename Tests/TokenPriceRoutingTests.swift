@@ -99,7 +99,7 @@ struct TokenPriceRoutingTests {
     }
 
     @Test func chainlinkRejectsAnAnswerThatWasNeverUpdated() async {
-        #expect(isStale(await chainlinkResult(updatedAt: 0)))
+        #expect(await isStale(chainlinkResult(updatedAt: 0)))
     }
 
     @Test func chainlinkAcceptsClockSkewUpToFiveMinutes() async throws {
@@ -109,8 +109,8 @@ struct TokenPriceRoutingTests {
     }
 
     @Test func chainlinkRejectsTimestampsBeyondTheSkewAllowance() async {
-        #expect(isStale(await chainlinkResult(updatedAt: now + 301)))
-        #expect(isStale(await chainlinkResult(updatedAt: now + 10_000_000)))
+        #expect(await isStale(chainlinkResult(updatedAt: now + 301)))
+        #expect(await isStale(chainlinkResult(updatedAt: now + 10_000_000)))
     }
 
     @Test func ethereumFeedsAllowTwentyFourHoursPlusGrace() async throws {
@@ -183,7 +183,7 @@ struct TokenPriceRoutingTests {
 
     // MARK: Uniswap
 
-    @Test func uniswapQueriesTheInjectedFactoryWithTheInjectedQuote() async throws {
+    @Test func uniswapQueriesTheInjectedFactoryWithTheInjectedQuote() async {
         let tokenAddress = "0x" + String(repeating: "33", count: 20)
 
         struct Expected {
@@ -279,7 +279,7 @@ private let tokenFeed = ChainlinkPriceSource.Feed(address: "0x" + String(repeati
 
 private func capture<T>(_ work: () async throws -> T) async -> Result<T, any Swift.Error> {
     do {
-        return .success(try await work())
+        return try await .success(work())
     } catch {
         return .failure(error)
     }
@@ -423,12 +423,11 @@ private func coinGeckoProvider(
         endpointClosure: { target in
             paths.record(target.path)
 
-            let keys: [String]
-            switch target {
+            let keys: [String] = switch target {
             case let .nativePrice(_, _, coinGeckoIds):
-                keys = coinGeckoIds
+                coinGeckoIds
             case let .tokenPrice(addresses, _, _, _):
-                keys = addresses
+                addresses
             }
 
             let body = "{" + keys.filter { isListed($0.lowercased()) }.map { "\"\($0)\":{\"usd\":1}" }

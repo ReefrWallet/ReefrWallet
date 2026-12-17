@@ -66,7 +66,7 @@ struct SuiStakingModelTests {
 
     @Test func theRewardsLineIsAnEstimateAndSaysWhenItIsPartial() {
         let known = suiPosition(reward: 1_000_000_000)
-        let unknown = suiPosition(suiStakedSui(byte: 0xCC), reward: nil)
+        let unknown = suiPosition(suiStakedSui(byte: 0xcc), reward: nil)
 
         func line(_ positions: [SuiStakePosition]) -> String? {
             SuiStakingModel.rewardsLine(details: details(positions), suiPrice: nil)
@@ -84,7 +84,7 @@ struct SuiStakingModelTests {
         #expect(line.hasSuffix("US$)"))
     }
 
-    @Test func theNextEpochIsCountedFromTheNodesTiming() throws {
+    @Test func theNextEpochIsCountedFromTheNodesTiming() {
         let stored = details([])
         let start = Date(timeIntervalSince1970: 1_800_000_000)
 
@@ -104,7 +104,11 @@ struct SuiStakingModelTests {
 
     @Test func commissionIsShownAsAPercentage() {
         let pool = SuiStakingPool(
-            id: "p", activationEpoch: 1, deactivationEpoch: nil, rewardsPool: 0, suiBalance: 0,
+            id: "p",
+            activationEpoch: 1,
+            deactivationEpoch: nil,
+            rewardsPool: 0,
+            suiBalance: 0,
             exchangeRatesTableId: "t"
         )
 

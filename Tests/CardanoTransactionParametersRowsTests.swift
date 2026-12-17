@@ -14,12 +14,12 @@ struct CardanoTransactionParametersRowsTests {
         let fixture = try await CardanoDappProviderFixture.make()
         let bytes = try await fixture.unsignedTransaction()
 
-        return CardanoTransactionPreview(
+        return try CardanoTransactionPreview(
             missingSignerCount: missing,
             partialSign: missing > 0,
             rawBytes: bytes,
             signingPaths: paths,
-            transaction: try CardanoDappTransaction(decoding: bytes),
+            transaction: CardanoDappTransaction(decoding: bytes),
             unresolvedCount: unresolved,
             validWitnessCount: validWitnesses
         )
@@ -30,7 +30,7 @@ struct CardanoTransactionParametersRowsTests {
     }
 
     @Test func rowsFollowPenpotsOrderAndOmitWhatIsEmpty() async throws {
-        let rows = CardanoTransactionParametersView.rows(for: try await preview())
+        let rows = try await CardanoTransactionParametersView.rows(for: preview())
 
         #expect(rows.map(\.label) == ["Signs with", "Inputs", "Outputs"])
         #expect(value("Signs with", in: rows) == "Payment #0")
@@ -41,9 +41,9 @@ struct CardanoTransactionParametersRowsTests {
     }
 
     @Test func otherSignersAppearOnlyWhenSomeoneElseIsInvolved() async throws {
-        let waiting = CardanoTransactionParametersView.rows(for: try await preview(missing: 2))
-        let signed = CardanoTransactionParametersView.rows(for: try await preview(validWitnesses: 1))
-        let alone = CardanoTransactionParametersView.rows(for: try await preview())
+        let waiting = try await CardanoTransactionParametersView.rows(for: preview(missing: 2))
+        let signed = try await CardanoTransactionParametersView.rows(for: preview(validWitnesses: 1))
+        let alone = try await CardanoTransactionParametersView.rows(for: preview())
 
         #expect(value("Other signers", in: waiting) == "2 · sign after you")
         #expect(value("Other signers", in: signed) == "1 already signed")
@@ -51,7 +51,7 @@ struct CardanoTransactionParametersRowsTests {
     }
 
     @Test func unresolvedRequirementsAreNotCountedAsSigners() async throws {
-        let rows = CardanoTransactionParametersView.rows(for: try await preview(unresolved: 3))
+        let rows = try await CardanoTransactionParametersView.rows(for: preview(unresolved: 3))
 
         #expect(value("Other signers", in: rows) == nil)
         #expect(value("Not checked", in: rows) == "3 requirement(s)")

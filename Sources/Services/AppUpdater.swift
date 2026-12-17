@@ -38,8 +38,12 @@ final class AppUpdater {
             updaterDelegate: nil,
             userDriverDelegate: nil
         )
+
         automaticallyChecksForUpdates = controller.updater.automaticallyChecksForUpdates
-        observation = controller.updater.observe(\.canCheckForUpdates, options: [.initial, .new]) { [weak self] updater, _ in
+        observation = controller.updater.observe(
+            \.canCheckForUpdates,
+            options: [.initial, .new]
+        ) { [weak self] updater, _ in
             MainActor.assumeIsolated {
                 self?.canCheckForUpdates = updater.canCheckForUpdates
             }

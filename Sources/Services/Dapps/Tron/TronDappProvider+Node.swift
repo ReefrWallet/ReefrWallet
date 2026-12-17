@@ -65,7 +65,7 @@ extension TronDappProvider {
         case "get" where isWalletAPI || isEventAPI:
             var query: [URLQueryItem] = []
             for (key, value) in payload.sorted(by: { $0.key < $1.key }) {
-                query.append(URLQueryItem(name: key, value: try queryValue(value)))
+                try query.append(URLQueryItem(name: key, value: queryValue(value)))
             }
 
             return NodeRequestTarget(path: path, query: query, body: nil)
@@ -83,13 +83,16 @@ extension TronDappProvider {
     private static func queryValue(_ value: JSONValue) throws(DappError) -> String {
         switch value {
         case let .bool(bool):
-            return bool ? "true" : "false"
+            bool ? "true" : "false"
         case let .number(number):
-            return number.truncatingRemainder(dividingBy: 1) == 0 && abs(number) < 1e15
-                ? String(Int64(number))
-                : String(number)
+            if number.truncatingRemainder(dividingBy: 1) == 0, abs(number) < 1e15 {
+                String(Int64(number))
+            } else {
+                String(number)
+            }
+
         case let .string(string):
-            return string
+            string
         case .array, .null, .object:
             throw .invalidParams("unsupported query parameter")
         }

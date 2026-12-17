@@ -39,14 +39,19 @@ private final class BrowserController {
     init(initialURL: URL) {
         let approver = DappApprover()
         let session = DappSession(
-            origin: Self.origin(for: initialURL), persistence: DI.injectOrFail(ConnectedDappStore.self)
+            origin: Self.origin(for: initialURL),
+            persistence: DI.injectOrFail(ConnectedDappStore.self)
         )
 
         let signingService = DI.injectOrFail(DappSigningService.self)
         let bridge = DappBridge(
             providers: [
-                AptosDappProvider(), CardanoDappProvider(), EthereumDappProvider(), SolanaDappProvider(),
-                SuiDappProvider(), TronDappProvider()
+                AptosDappProvider(),
+                CardanoDappProvider(),
+                EthereumDappProvider(),
+                SolanaDappProvider(),
+                SuiDappProvider(),
+                TronDappProvider()
             ],
             session: session,
             approving: approver,
@@ -101,11 +106,10 @@ private final class BrowserController {
         await restoreConnections()
 
         // A window opened for one chain starts on that chain's account.
-        let remembered: String?
-        if let namespace, let address = await session.grantedAddress(namespace) {
-            remembered = address
+        let remembered: String? = if let namespace, let address = await session.grantedAddress(namespace) {
+            address
         } else {
-            remembered = await session.rememberedAddress()
+            await session.rememberedAddress()
         }
 
         guard let address = remembered else {
@@ -140,11 +144,11 @@ struct BrowserView {
     @Query private var keyStoreModels: [KeyStoreModel]
     @Query private var connectedDapps: [ConnectedDappModel]
 
-#if os(macOS)
+    #if os(macOS)
     @Environment(\.dismissWindow) private var dismissWindow
-#else
+    #else
     @Environment(\.dismiss) private var dismiss
-#endif
+    #endif
 
     @State private var addressText: String
     @State private var controller: BrowserController
@@ -226,11 +230,11 @@ extension BrowserView: View {
 private extension BrowserView {
     @ToolbarContentBuilder
     var navigationButtons: some ToolbarContent {
-#if os(macOS)
+        #if os(macOS)
         let placement = ToolbarItemPlacement.automatic
-#else
+        #else
         let placement = ToolbarItemPlacement.bottomBar
-#endif
+        #endif
 
         ToolbarItem(placement: placement) {
             Button {
@@ -277,7 +281,7 @@ private extension BrowserView {
             BrowserAccountSelector(connected: connectedAccounts)
         }
 
-#if os(macOS)
+        #if os(macOS)
         ToolbarItem {
             Button {
                 dismissWindow(id: "browser", value: BrowserWindowTarget(url: initialURL, namespace: namespace))
@@ -286,7 +290,7 @@ private extension BrowserView {
             }
             .accessibilityIdentifier("browser-close-button")
         }
-#else
+        #else
         ToolbarItem(placement: .topBarTrailing) {
             Button {
                 dismiss()
@@ -295,7 +299,7 @@ private extension BrowserView {
             }
             .accessibilityIdentifier("browser-close-button")
         }
-#endif
+        #endif
     }
 }
 

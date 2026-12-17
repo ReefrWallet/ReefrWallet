@@ -70,7 +70,7 @@ struct TronStakingNileTests {
             for: .vote([.init(address: owner, count: state.votePower + 1)])
         )
 
-        let tooMany = (0..<(TronStakingService.maxRepresentatives + 1)).map { _ in
+        let tooMany = (0 ..< (TronStakingService.maxRepresentatives + 1)).map { _ in
             TronRawTransaction.Vote(address: owner, count: 1)
         }
 
@@ -219,7 +219,7 @@ private struct NileFixture {
         // Each call takes the next unused index, so the last one is `accountIndex`.
         var account: ReefrWallet.Account?
 
-        for _ in 0...accountIndex {
+        for _ in 0 ... accountIndex {
             account = try await accountService.makeAccount(.tron(.testnet), keyStore: keyStore)
         }
 
@@ -243,7 +243,7 @@ private struct NileFixture {
     @discardableResult
     func perform(_ action: TronStakingAction) async throws -> TronStakingTransaction {
         let transaction = try await service.prepare(action, account: account)
-        #expect(transaction.raw.contract == action.contract(owner: try TronAddress(string: account.address)))
+        #expect(try transaction.raw.contract == action.contract(owner: TronAddress(string: account.address)))
 
         let signature = try await service.sign(transaction, account: account)
         let hash = try await service.broadcast(transaction, signature: signature, account: account)

@@ -52,7 +52,7 @@ struct TokenIdentityTests {
         #expect(listing.externalId(platform: "solana", address: "abcd") == nil)
     }
 
-    @Test func aListingIsFetchedOncePerDayAndOnlyWhenNeeded() async throws {
+    @Test func aListingIsFetchedOncePerDayAndOnlyWhenNeeded() async {
         let provider = StubListingProvider(entries: [listed("A", "a")])
         let clock = Box(Date.now)
         let source = identitySource(provider, clock: clock)
@@ -117,7 +117,7 @@ struct TokenIdentityTests {
         #expect(provider.fetches.count == 2)
     }
 
-    @Test func aListingSurvivesRelaunchThroughItsCacheFile() async throws {
+    @Test func aListingSurvivesRelaunchThroughItsCacheFile() async {
         let url = URL.temporaryDirectory.appending(path: "listing-\(UUID().uuidString)/listing.json")
         let provider = StubListingProvider(entries: [listed("A", "a")])
         _ = await CachedTokenListing(provider: provider, cacheURL: url).access()

@@ -3,7 +3,7 @@ import Testing
 import WalletKit
 @testable import ReefrWallet
 
-private struct ChainCase: CustomTestStringConvertible, Sendable {
+private struct ChainCase: CustomTestStringConvertible {
     let blockchain: Blockchain
     var curve: Curve?
     var scriptType: BitcoinScriptType?
@@ -15,52 +15,76 @@ private struct ChainCase: CustomTestStringConvertible, Sendable {
 
 private let chainCases: [ChainCase] = [
     ChainCase(
-        blockchain: .aptos(.mainnet), curve: .ed25519,
-        first: "m/44'/637'/0'/0'/0'", second: "m/44'/637'/1'/0'/0'"
+        blockchain: .aptos(.mainnet),
+        curve: .ed25519,
+        first: "m/44'/637'/0'/0'/0'",
+        second: "m/44'/637'/1'/0'/0'"
     ),
     ChainCase(
-        blockchain: .aptos(.testnet), curve: .secp256k1,
-        first: "m/44'/637'/0'/0/0", second: "m/44'/637'/1'/0/0"
+        blockchain: .aptos(.testnet),
+        curve: .secp256k1,
+        first: "m/44'/637'/0'/0/0",
+        second: "m/44'/637'/1'/0/0"
     ),
     ChainCase(
-        blockchain: .bitcoin(.mainnet), scriptType: .p2wpkh,
-        first: "m/84'/0'/0'", second: "m/84'/0'/1'"
+        blockchain: .bitcoin(.mainnet),
+        scriptType: .p2wpkh,
+        first: "m/84'/0'/0'",
+        second: "m/84'/0'/1'"
     ),
     ChainCase(
-        blockchain: .bitcoin(.testnet), scriptType: .p2tr,
-        first: "m/86'/1'/0'", second: "m/86'/1'/1'"
+        blockchain: .bitcoin(.testnet),
+        scriptType: .p2tr,
+        first: "m/86'/1'/0'",
+        second: "m/86'/1'/1'"
     ),
     ChainCase(
-        blockchain: .cardano(.preprod), curve: .ed25519,
-        first: "m/1852'/1815'/0'", second: "m/1852'/1815'/1'"
+        blockchain: .cardano(.preprod),
+        curve: .ed25519,
+        first: "m/1852'/1815'/0'",
+        second: "m/1852'/1815'/1'"
     ),
     ChainCase(
-        blockchain: .evm(.custom(31_337)), curve: .secp256k1,
-        first: "m/44'/60'/0'/0/0", second: "m/44'/60'/0'/0/1"
+        blockchain: .evm(.custom(31_337)),
+        curve: .secp256k1,
+        first: "m/44'/60'/0'/0/0",
+        second: "m/44'/60'/0'/0/1"
     ),
     ChainCase(
-        blockchain: .evm(.ethereum(.mainnet)), curve: .secp256k1,
-        first: "m/44'/60'/0'/0/0", second: "m/44'/60'/0'/0/1"
+        blockchain: .evm(.ethereum(.mainnet)),
+        curve: .secp256k1,
+        first: "m/44'/60'/0'/0/0",
+        second: "m/44'/60'/0'/0/1"
     ),
     ChainCase(
-        blockchain: .evm(.ethereum(.sepolia)), curve: .secp256k1,
-        first: "m/44'/60'/0'/0/0", second: "m/44'/60'/0'/0/1"
+        blockchain: .evm(.ethereum(.sepolia)),
+        curve: .secp256k1,
+        first: "m/44'/60'/0'/0/0",
+        second: "m/44'/60'/0'/0/1"
     ),
     ChainCase(
-        blockchain: .solana(.devnet), curve: .ed25519,
-        first: "m/44'/501'/0'/0'", second: "m/44'/501'/1'/0'"
+        blockchain: .solana(.devnet),
+        curve: .ed25519,
+        first: "m/44'/501'/0'/0'",
+        second: "m/44'/501'/1'/0'"
     ),
     ChainCase(
-        blockchain: .sui(.mainnet), curve: .ed25519,
-        first: "m/44'/784'/0'/0'/0'", second: "m/44'/784'/0'/0'/1'"
+        blockchain: .sui(.mainnet),
+        curve: .ed25519,
+        first: "m/44'/784'/0'/0'/0'",
+        second: "m/44'/784'/0'/0'/1'"
     ),
     ChainCase(
-        blockchain: .sui(.testnet), curve: .secp256k1,
-        first: "m/54'/784'/0'/0'/0'", second: "m/54'/784'/0'/0'/1'"
+        blockchain: .sui(.testnet),
+        curve: .secp256k1,
+        first: "m/54'/784'/0'/0'/0'",
+        second: "m/54'/784'/0'/0'/1'"
     ),
     ChainCase(
-        blockchain: .tron(.testnet), curve: .secp256k1,
-        first: "m/44'/195'/0'/0/0", second: "m/44'/195'/0'/0/1"
+        blockchain: .tron(.testnet),
+        curve: .secp256k1,
+        first: "m/44'/195'/0'/0/0",
+        second: "m/44'/195'/0'/0/1"
     )
 ]
 
@@ -109,7 +133,7 @@ struct NextDerivationPathTests {
             ReefrWallet.Account(
                 address: "\(blockchain.displayName) \(path ?? UUID().uuidString)",
                 blockchain: blockchain,
-                derivationPath: try path.map { try DerivationPath(string: $0) },
+                derivationPath: path.map { try DerivationPath(string: $0) },
                 keyStoreId: keyStoreId,
                 name: "Seeded",
                 rpcURLOverride: nil,

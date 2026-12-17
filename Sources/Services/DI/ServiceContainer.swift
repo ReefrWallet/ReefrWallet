@@ -57,7 +57,7 @@ final class ServiceContainer {
     }
 
     func resolveOrFail<T>(_ serviceType: T.Type) -> T {
-        guard let service = self.resolve(serviceType) else {
+        guard let service = resolve(serviceType) else {
             preconditionFailure("Service \(serviceType) not found")
         }
 

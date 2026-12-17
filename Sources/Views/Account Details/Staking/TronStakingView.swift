@@ -174,10 +174,10 @@ private extension TronStakingView {
     func rewardsLine(_ state: TronStakingState) -> String {
         let usd = model.usd(sun: state.rewards).map { "\($0.formattedAbbreviated()) US$" }
         let rate = model.rewardsRate.map {
-            String(localized: .tronStakingApr(($0 / 100).formatted(.percent.precision(.fractionLength(0...2)))))
+            String(localized: .tronStakingApr(($0 / 100).formatted(.percent.precision(.fractionLength(0 ... 2)))))
         }
 
-        let details = [usd, rate].compactMap { $0 }.joined(separator: " \(String.dot) ")
+        let details = [usd, rate].compactMap(\.self).joined(separator: " \(String.dot) ")
         let line = "\(String(localized: .tronStakingSummaryRewardsLabel)) \(TronTransactionParametersView.trx(state.rewards))"
 
         return details.isEmpty ? line : "\(line) (\(details))"

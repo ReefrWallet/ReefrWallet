@@ -115,10 +115,10 @@ struct BrowserDappDetailsView: View {
             return
         }
 
-#if os(macOS)
+        #if os(macOS)
         openWindow(id: "browser", value: BrowserWindowTarget(url: url))
-#else
+        #else
         presentSheet?(.browser(url))
-#endif
+        #endif
     }
 }

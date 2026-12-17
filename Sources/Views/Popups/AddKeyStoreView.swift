@@ -54,36 +54,36 @@ struct AddKeyStoreView: View {
 
     var body: some View {
         layout
-        .interactiveDismissDisabled(restore.isRestoring || discovery?.isAdding == true)
-        .onDisappear {
-            restore.cancel()
-            discovery?.close()
-        }
-        .onChange(of: selectedOption) { _, newValue in
-            switch newValue {
-            case Options.connectTrezor:
-                isNextButtonDisabled = false
-            case Options.generateNewKey:
-                isNextButtonDisabled = false
-            case Options.restoreFromBackup:
-                isNextButtonDisabled = false
-            default:
-                break
+            .interactiveDismissDisabled(restore.isRestoring || discovery?.isAdding == true)
+            .onDisappear {
+                restore.cancel()
+                discovery?.close()
             }
-        }
-        .alert(.commonError, isPresented: $isAlertPresented) {
-            Button(.commonOk) {
-                isAlertPresented = false
-
-                if case .alreadyExists = error as? ReefrError {
-                    return
+            .onChange(of: selectedOption) { _, newValue in
+                switch newValue {
+                case Options.connectTrezor:
+                    isNextButtonDisabled = false
+                case Options.generateNewKey:
+                    isNextButtonDisabled = false
+                case Options.restoreFromBackup:
+                    isNextButtonDisabled = false
+                default:
+                    break
                 }
-
-                dismiss()
             }
-        } message: {
-            Text(verbatim: alertMessage(error))
-        }
+            .alert(.commonError, isPresented: $isAlertPresented) {
+                Button(.commonOk) {
+                    isAlertPresented = false
+
+                    if case .alreadyExists = error as? ReefrError {
+                        return
+                    }
+
+                    dismiss()
+                }
+            } message: {
+                Text(verbatim: alertMessage(error))
+            }
     }
 }
 

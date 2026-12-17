@@ -19,10 +19,22 @@ struct EthereumDappProvider: DappProvider {
     /// endpoint — no approval, since they don't touch the key or send
     /// anything.
     private static let readOnlyAllowlist: Set<String> = [
-        "eth_blockNumber", "eth_call", "eth_estimateGas", "eth_feeHistory", "eth_gasPrice",
-        "eth_getBalance", "eth_getBlockByHash", "eth_getBlockByNumber", "eth_getCode", "eth_getLogs",
-        "eth_getStorageAt", "eth_getTransactionByHash", "eth_getTransactionByBlockHashAndIndex",
-        "eth_getTransactionByBlockNumberAndIndex", "eth_getTransactionCount", "eth_getTransactionReceipt",
+        "eth_blockNumber",
+        "eth_call",
+        "eth_estimateGas",
+        "eth_feeHistory",
+        "eth_gasPrice",
+        "eth_getBalance",
+        "eth_getBlockByHash",
+        "eth_getBlockByNumber",
+        "eth_getCode",
+        "eth_getLogs",
+        "eth_getStorageAt",
+        "eth_getTransactionByHash",
+        "eth_getTransactionByBlockHashAndIndex",
+        "eth_getTransactionByBlockNumberAndIndex",
+        "eth_getTransactionCount",
+        "eth_getTransactionReceipt",
         "eth_maxPriorityFeePerGas"
     ]
 
@@ -104,28 +116,28 @@ struct EthereumDappProvider: DappProvider {
         let message: String
         switch error {
         case .userRejected:
-            code = 4001
+            code = 4_001
             message = "User rejected the request."
         case .unauthorized:
-            code = 4100
+            code = 4_100
             message = "The requested method and/or account has not been authorized by the user."
         case .unsupportedMethod:
-            code = 4200
+            code = 4_200
             message = "The requested method is not supported by this Ethereum provider."
         case .disconnected:
-            code = 4900
+            code = 4_900
             message = "The provider is disconnected from all chains."
         case .chainNotFound:
-            code = 4902
+            code = 4_902
             message = "Unrecognized chain ID."
         case let .invalidParams(reason):
-            code = -32602
+            code = -32_602
             message = reason
         case let .internalError(reason):
-            code = -32603
+            code = -32_603
             message = reason
         case .cardano:
-            code = -32603
+            code = -32_603
             message = "Unexpected Cardano error."
         }
 
@@ -198,7 +210,7 @@ private extension EthereumDappProvider {
         return .array([
             .object([
                 "parentCapability": .string("eth_accounts"),
-                "date": .number(Date().timeIntervalSince1970 * 1000)
+                "date": .number(Date().timeIntervalSince1970 * 1_000)
             ])
         ])
     }
@@ -231,7 +243,8 @@ private extension EthereumDappProvider {
     /// The origin must be permitted, and `from` must equal the currently
     /// selected account, before signing/sending anything.
     func authorizedAccount(
-        matching addressString: String, context: DappRequestContext
+        matching addressString: String,
+        context: DappRequestContext
     ) async throws(DappError) -> Account {
         guard
             await context.session.isPermitted(.ethereum),
@@ -310,7 +323,8 @@ private extension EthereumDappProvider {
         let siblings: [Account]
         do {
             siblings = try await databaseService.fetchAccounts(
-                keyStoreId: currentAccount.keyStoreId, blockchain: target
+                keyStoreId: currentAccount.keyStoreId,
+                blockchain: target
             )
         } catch {
             throw .internalError("\(error)")
@@ -432,6 +446,23 @@ private extension EthereumDappProvider {
 // MARK: - Sending a transaction
 
 private extension EthereumDappProvider {
+    func estimateCall(
+        _ request: EthereumTransactionRequest,
+        account: Account
+    ) async throws(DappError) -> (gasLimit: BigUInt, rates: EthereumFeeRates) {
+        do {
+            return try await feeEstimationService.estimateCall(
+                to: request.to,
+                value: request.value,
+                data: request.data,
+                gasLimit: request.gasLimit,
+                account: account
+            )
+        } catch {
+            throw .internalError("\(error)")
+        }
+    }
+
     func sendTransaction(params: JSONValue, context: DappRequestContext) async throws(DappError) -> JSONValue {
         guard let txJSON = params[0] else {
             throw .invalidParams("eth_sendTransaction expects [tx] with a from address")
@@ -442,20 +473,16 @@ private extension EthereumDappProvider {
 
         Logger.verbose("Eth sendTransaction: to \(request.toString ?? "nil") value \(request.value) from \(account.address)")
 
-        let estimate: (gasLimit: BigUInt, rates: EthereumFeeRates)
-        do {
-            estimate = try await feeEstimationService.estimateCall(
-                to: request.to, value: request.value, data: request.data, gasLimit: request.gasLimit, account: account
-            )
-        } catch {
-            throw .internalError("\(error)")
-        }
+        let estimate = try await estimateCall(request, account: account)
 
         // Dapp overrides are merged in before the prompt, so the sheet
         // shows exactly what gets signed.
         let (maxFee, maxPriorityFee) = request.feeCaps(rates: estimate.rates)
         let fees = feeEstimationService.ethereumFees(
-            rates: estimate.rates, gasLimit: estimate.gasLimit, maxFee: maxFee, maxPriorityFee: maxPriorityFee
+            rates: estimate.rates,
+            gasLimit: estimate.gasLimit,
+            maxFee: maxFee,
+            maxPriorityFee: maxPriorityFee
         )
 
         let call = EthereumCallPreview(
@@ -469,18 +496,25 @@ private extension EthereumDappProvider {
         let approval = await context.session.withExclusiveApproval {
             await context.approving.approve(
                 .sendTransaction(
-                    origin: context.origin, namespace: .ethereum, account: account, preview: .ethereum(call, fees)
+                    origin: context.origin,
+                    namespace: .ethereum,
+                    account: account,
+                    preview: .ethereum(call, fees)
                 )
             )
         }
 
         Logger.verbose("Eth sendTransaction approval: \(approval)")
 
-        let options = [try Self.feeOverride(approval: approval, previewFees: fees, gasLimit: estimate.gasLimit)]
+        let options = try [Self.feeOverride(approval: approval, previewFees: fees, gasLimit: estimate.gasLimit)]
 
         do {
             let hash = try await broadcast(
-                sender: account, to: request.to, value: request.value, data: request.data, options: options,
+                sender: account,
+                to: request.to,
+                value: request.value,
+                data: request.data,
+                options: options,
                 authorize: { try await context.authorize(.ethereum, account: account) }
             )
 
@@ -517,7 +551,9 @@ private extension EthereumDappProvider {
 
 private extension EthereumDappProvider {
     func passthrough(
-        method: String, params: JSONValue, context: DappRequestContext
+        method: String,
+        params: JSONValue,
+        context: DappRequestContext
     ) async throws(DappError) -> JSONValue {
         guard let account = await context.session.selectedAccount(.ethereum) else {
             throw .disconnected

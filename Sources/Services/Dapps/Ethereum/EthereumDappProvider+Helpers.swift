@@ -19,7 +19,7 @@ func decodeHexData(_ hex: String) -> Data? {
     var index = trimmed.startIndex
     while index < trimmed.endIndex {
         let next = trimmed.index(index, offsetBy: 2)
-        guard let byte = UInt8(trimmed[index..<next], radix: 16) else {
+        guard let byte = UInt8(trimmed[index ..< next], radix: 16) else {
             return nil
         }
 
@@ -44,7 +44,9 @@ extension EthereumDappProvider {
     /// The approved fees (the user's edits, if any) are final; nothing
     /// from the original request is applied on top of them.
     static func feeOverride(
-        approval: DappApprovalResult, previewFees: Fees, gasLimit: BigUInt
+        approval: DappApprovalResult,
+        previewFees: Fees,
+        gasLimit: BigUInt
     ) throws(DappError) -> BlockchainTransactionBuilderOptions {
         let finalFees: Fees
         switch approval {

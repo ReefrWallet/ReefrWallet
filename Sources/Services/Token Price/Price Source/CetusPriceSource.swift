@@ -17,7 +17,7 @@ struct CetusPriceSource: PriceSource {
         }
 
         let client = try clientProvider.suiClient(blockchain: .sui(network), rpcURL: rpcURL)
-        return Decimal(try await cetusPoolPrice(client: client, pool: Self.pool, token: Self.suiCoinType))
+        return try await Decimal(cetusPoolPrice(client: client, pool: Self.pool, token: Self.suiCoinType))
     }
 }
 
@@ -40,7 +40,7 @@ private extension CetusPriceSource {
             throw BlockchainClientError.decodingFailed(reason: "token is neither of the pool's two coin types")
         }
 
-        guard case .stringValue(let sqrtPriceString)? = poolObject.json.structValue.fields["current_sqrt_price"]?.kind,
+        guard case let .stringValue(sqrtPriceString)? = poolObject.json.structValue.fields["current_sqrt_price"]?.kind,
               let sqrtPriceX64 = BigUInt(sqrtPriceString)
         else {
             throw BlockchainClientError.decodingFailed(reason: "pool object has no readable current_sqrt_price")

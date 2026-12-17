@@ -99,9 +99,9 @@ private extension DappRequestSheet {
             connectButtons
         }
         .padding(20)
-#if os(macOS)
+        #if os(macOS)
         .frame(width: 480)
-#endif
+        #endif
     }
 
     var connectButtons: some View {
@@ -123,7 +123,11 @@ private extension DappRequestSheet {
 
     @ViewBuilder
     func messageSheet(account: Account, preview: DappMessagePreview) -> some View {
-        let isTypedData = if case .ethereumTypedData = preview { true } else { false }
+        let isTypedData = if case .ethereumTypedData = preview {
+            true
+        } else {
+            false
+        }
 
         let title = isTypedData
             ? String(localized: .dappRequestSignTypedData)
@@ -227,7 +231,7 @@ private extension DappRequestSheet {
             ? String(localized: .dappRequestDappFeeWarning)
             : nil
 
-        let messages = [reestimateError, siteSet].compactMap { $0 }
+        let messages = [reestimateError, siteSet].compactMap(\.self)
         return messages.isEmpty ? nil : messages.joined(separator: "\n")
     }
 
@@ -252,7 +256,7 @@ private extension DappRequestSheet {
             do {
                 let service = DI.injectOrFail(FeeEstimationService.self)
                 let estimate = try await service.estimateCall(
-                    to: try call.to.map { try EthereumAddress(string: $0) },
+                    to: call.to.map { try EthereumAddress(string: $0) },
                     value: call.value,
                     data: call.data,
                     gasLimit: call.gasLimit,

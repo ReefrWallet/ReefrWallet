@@ -4683,6 +4683,18 @@
     "https://app.example.com" : {
 
     },
+    "keyStore.localDescription" : {
+      "comment" : "KeyStoreDetailsView: window subtitle for a local key store",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local Key Store (on this computer)"
+          }
+        }
+      }
+    },
     "keyStore.localName" : {
       "comment" : "Default key store names",
       "extractionState" : "manual",

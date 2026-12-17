@@ -12,8 +12,8 @@ final class BlockscoutStubURLProtocol: URLProtocol, @unchecked Sendable {
     }
 
     private static let lock = NSLock()
-    nonisolated(unsafe) private static var routes: [String: [String: String]] = [:]
-    nonisolated(unsafe) private static var captured: [String: [URLRequest]] = [:]
+    private nonisolated(unsafe) static var routes: [String: [String: String]] = [:]
+    private nonisolated(unsafe) static var captured: [String: [URLRequest]] = [:]
 
     /// `routes` maps `"<address>/<list>"` or `"<address>/<list>?<sorted query>"` to a JSON body.
     static func make(routes: [String: String]) -> Stub {

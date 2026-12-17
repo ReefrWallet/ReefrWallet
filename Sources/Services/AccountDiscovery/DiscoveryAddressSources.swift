@@ -28,7 +28,7 @@ struct SoftwareDiscoverySource: DiscoveryAddressSource {
         var shared: [DerivationPath: String] = [:]
 
         for item in series {
-            table[item] = try (0..<AccountDiscoveryService.cap(of: item)).map { index in
+            table[item] = try (0 ..< AccountDiscoveryService.cap(of: item)).map { index in
                 let path = try accountService.defaultPath(
                     for: item.blockchain,
                     accountIndex: UInt64(index),
@@ -129,7 +129,7 @@ actor TrezorDiscoverySource: DiscoveryAddressSource {
 
     func prepare(_ series: [DiscoverySeries], count: (DiscoverySeries) -> Int) async throws {
         let batch = try series.flatMap { item in
-            try (0..<count(item)).flatMap { try self.requests(for: item, index: $0) }
+            try (0 ..< count(item)).flatMap { try self.requests(for: item, index: $0) }
         }
 
         try await read(batch)
@@ -236,7 +236,7 @@ private extension TrezorDiscoverySource {
     }
 
     func requests(for series: DiscoverySeries, index: Int) throws -> [HardwareKeyRequest] {
-        let path = try self.path(of: series, index: index)
+        let path = try path(of: series, index: index)
 
         switch series.blockchain {
         case .bitcoin:

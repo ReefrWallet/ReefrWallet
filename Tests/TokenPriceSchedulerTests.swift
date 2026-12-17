@@ -130,11 +130,11 @@ private struct Fixture {
 
         let keyStore = try await databaseService.watchOnlyKeyStore()
 
-        var account = Account(
+        var account = try Account(
             address: "0x0000000000000000000000000000000000000000000000000000000000000001",
             blockchain: Self.blockchain,
             derivationPath: nil,
-            keyStoreId: try #require(keyStore.id),
+            keyStoreId: #require(keyStore.id),
             name: "Price Test"
         )
 

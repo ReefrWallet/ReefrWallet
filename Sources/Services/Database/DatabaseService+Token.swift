@@ -24,10 +24,10 @@ extension DatabaseService {
         let serializedBlockchain = try blockchain.asJSONString()
         let predicate = #Predicate<TokenModel> { token in
             if let address = token.address {
-                return token.blockchain?.serialized == serializedBlockchain
+                token.blockchain?.serialized == serializedBlockchain
                     && tokenAddress == address
             } else {
-                return false
+                false
             }
         }
 
@@ -91,14 +91,14 @@ extension DatabaseService {
             return [:]
         }
 
-        let nonNilAddresses = Set(addresses.compactMap { $0 })
+        let nonNilAddresses = Set(addresses.compactMap(\.self))
         let includesNativeToken = addresses.contains(nil)
 
         let predicate = #Predicate<TokenModel> { token in
             if let address = token.address {
-                return token.blockchain?.serialized == serializedBlockchain && nonNilAddresses.contains(address)
+                token.blockchain?.serialized == serializedBlockchain && nonNilAddresses.contains(address)
             } else {
-                return includesNativeToken && token.blockchain?.serialized == serializedBlockchain
+                includesNativeToken && token.blockchain?.serialized == serializedBlockchain
             }
         }
 
@@ -253,7 +253,7 @@ extension DatabaseService {
 }
 
 /// A token due for a price fetch, with the RPC endpoint its on-chain sources should use.
-struct TokenPriceRequest: Sendable {
+struct TokenPriceRequest {
     let rpcURL: URL
     let token: Token
 }

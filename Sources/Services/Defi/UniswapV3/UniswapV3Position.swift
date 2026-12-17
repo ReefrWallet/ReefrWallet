@@ -9,7 +9,7 @@ import BigInt
 import Foundation
 
 /// The stored payload of one Uniswap V3 LP position. See ADR-075.
-struct UniswapV3Position: Codable, Equatable, Sendable {
+struct UniswapV3Position: Codable, Equatable {
     /// Lifetime fees since mint at current prices ÷ deployed value ÷ age, as a fraction.
     let apr: Decimal?
     let chainId: UInt64
@@ -64,7 +64,7 @@ struct UniswapV3Position: Codable, Equatable, Sendable {
     // MARK: - Types
 
     /// Raw token amounts in base units, as decimal strings.
-    struct Amounts: Codable, Equatable, Sendable {
+    struct Amounts: Codable, Equatable {
         let token0: String
         let token1: String
 
@@ -97,7 +97,7 @@ struct UniswapV3Position: Codable, Equatable, Sendable {
     }
 
     /// History progress, persisted only through reorg-safe blocks and rechecked by hash.
-    struct History: Codable, Equatable, Sendable {
+    struct History: Codable, Equatable {
         /// The newest block whose Collect and DecreaseLiquidity logs are in the sums.
         var checkpoint: BlockRef?
         var collected: Amounts = .zero
@@ -110,26 +110,26 @@ struct UniswapV3Position: Codable, Equatable, Sendable {
         static let empty = Self()
     }
 
-    enum HistoryState: String, Codable, Sendable {
+    enum HistoryState: String, Codable {
         case complete
         case loading
         case unavailable
     }
 
-    enum Status: String, Sendable {
+    enum Status: String {
         case inRange
         case outOfRange
         case withdrawn
     }
 
     /// A contract holding the position NFT on the account's behalf. See ADR-077.
-    struct Custodian: Codable, Equatable, Sendable {
+    struct Custodian: Codable, Equatable {
         let kind: DefiPluginKind
         /// The custodian contract's address.
         let vault: String
     }
 
-        struct Token: Codable, Equatable, Sendable {
+    struct Token: Codable, Equatable {
         let address: String
         let decimals: Int
         let imageURL: URL?

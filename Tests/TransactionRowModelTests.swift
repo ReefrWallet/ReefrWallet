@@ -77,7 +77,7 @@ struct TransactionRowModelTests {
         #expect(row.subtitle == "From \(Self.counterparty)")
         #expect(row.fromLabel == Self.counterparty)
         #expect(row.toLabel == account.name)
-        let amount = Decimal(0.25).formatted(.number.precision(.fractionLength(0...6)))
+        let amount = Decimal(0.25).formatted(.number.precision(.fractionLength(0 ... 6)))
         #expect(row.amountText == "+\(amount) ETH")
         #expect(row.rawAmountText == "\(amount) ETH")
         #expect(row.fee == Decimal(string: "0.000021"))
@@ -112,10 +112,16 @@ struct TransactionRowModelTests {
                 status: .confirmed,
                 effects: [
                     BlockchainTransactionEffect(
-                        index: 0, kind: .balanceChange, assetIdentifier: "0x2::sui::SUI", amount: "-1"
+                        index: 0,
+                        kind: .balanceChange,
+                        assetIdentifier: "0x2::sui::SUI",
+                        amount: "-1"
                     ),
                     BlockchainTransactionEffect(
-                        index: 1, kind: .balanceChange, assetIdentifier: "0x5::usdc::USDC", amount: "2"
+                        index: 1,
+                        kind: .balanceChange,
+                        assetIdentifier: "0x5::usdc::USDC",
+                        amount: "2"
                     )
                 ]
             ),
@@ -174,7 +180,11 @@ struct TransactionRowModelTests {
         #expect(TransactionRowPresenters.presenter(for: .cardano(.mainnet)).schema.fromTitle == nil)
 
         let compact: [Blockchain] = [
-            .evm(.ethereum(.mainnet)), .solana(.mainnet), .sui(.mainnet), .ton(.mainnet), .tron(.mainnet)
+            .evm(.ethereum(.mainnet)),
+            .solana(.mainnet),
+            .sui(.mainnet),
+            .ton(.mainnet),
+            .tron(.mainnet)
         ]
         for blockchain in compact {
             let schema = TransactionRowPresenters.presenter(for: blockchain).schema
@@ -188,7 +198,7 @@ struct TransactionRowModelTests {
     func erc20TransferShowsRecipientAndPayloadSymbol() async throws {
         let account = try await makeAccount(blockchain: .evm(.ethereum(.mainnet)))
         let usdc = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
-        let payload = try #require(#"{"tokenDecimal":"6","tokenSymbol":"USDC"}"#.data(using: .utf8))
+        let payload = Data(#"{"tokenDecimal":"6","tokenSymbol":"USDC"}"#.utf8)
         let row = try model(
             BlockchainTransaction(
                 identifier: "0xabc",
@@ -212,7 +222,7 @@ struct TransactionRowModelTests {
             account
         )
 
-        let amount = Decimal(1.5).formatted(.number.precision(.fractionLength(0...6)))
+        let amount = Decimal(1.5).formatted(.number.precision(.fractionLength(0 ... 6)))
         #expect(row.kind == .sent)
         #expect(row.recipient == Self.counterparty)
         #expect(row.toLabel == Self.counterparty)
@@ -305,7 +315,7 @@ struct TransactionRowModelTests {
     }
 }
 
-struct BlockLabelCase: Sendable, CustomTestStringConvertible {
+struct BlockLabelCase: CustomTestStringConvertible {
     let blockchain: Blockchain
     let confirmed: String
     let pending: String
@@ -319,11 +329,11 @@ private extension TransactionRowModelTests {
     func makeAccount(blockchain: Blockchain, service: DatabaseService? = nil) async throws -> ReefrWallet.Account {
         let service = try service ?? makeDatabaseService()
         let keyStore = try await service.watchOnlyKeyStore()
-        var account = Account(
+        var account = try Account(
             address: Self.owner,
             blockchain: blockchain,
             derivationPath: nil,
-            keyStoreId: try #require(keyStore.id),
+            keyStoreId: #require(keyStore.id),
             name: "Main Account"
         )
 
@@ -334,22 +344,22 @@ private extension TransactionRowModelTests {
     func makeDatabaseService() throws -> DatabaseService {
         let container = try ModelContainer(
             for: AccountModel.self,
-                ApprovalModel.self,
-                ApprovalScanModel.self,
-                DefiPositionModel.self,
-                NFTModel.self,
-                NFTPendingSendModel.self,
-                NFTScanModel.self,
-                NFTTransferEventModel.self,
-                BalanceModel.self,
-                BlockchainModel.self,
-                KeyStoreModel.self,
-                TokenModel.self,
-                SavedAddressModel.self,
-                StakingModel.self,
-                WalletTransactionModel.self,
-                WalletTransactionEffectModel.self,
-                WalletTransactionSyncStateModel.self,
+            ApprovalModel.self,
+            ApprovalScanModel.self,
+            DefiPositionModel.self,
+            NFTModel.self,
+            NFTPendingSendModel.self,
+            NFTScanModel.self,
+            NFTTransferEventModel.self,
+            BalanceModel.self,
+            BlockchainModel.self,
+            KeyStoreModel.self,
+            TokenModel.self,
+            SavedAddressModel.self,
+            StakingModel.self,
+            WalletTransactionModel.self,
+            WalletTransactionEffectModel.self,
+            WalletTransactionSyncStateModel.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
 
@@ -357,8 +367,8 @@ private extension TransactionRowModelTests {
     }
 
     func model(_ transaction: BlockchainTransaction, _ account: ReefrWallet.Account) throws -> TransactionRowModel {
-        TransactionRowPresenters
+        try TransactionRowPresenters
             .presenter(for: account.blockchain)
-            .makeRowModel(try WalletTransaction(account: account, transaction: transaction), account: account)
+            .makeRowModel(WalletTransaction(account: account, transaction: transaction), account: account)
     }
 }

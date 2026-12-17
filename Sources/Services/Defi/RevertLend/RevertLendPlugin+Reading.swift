@@ -15,7 +15,7 @@ extension RevertLendPlugin {
     static let secondsPerYear = BigUInt(31_536_000)
 
     /// The vault as the account sees it at one block.
-    struct VaultState: Sendable {
+    struct VaultState {
         let borrowRateX64: BigUInt?
         /// USDC the account lent, with interest.
         let lent: BigUInt
@@ -26,7 +26,7 @@ extension RevertLendPlugin {
         let tokenIds: [BigUInt]
     }
 
-    struct LoanInfo: Sendable {
+    struct LoanInfo {
         let collateralValue: BigUInt
         let debt: BigUInt
         let fullValue: BigUInt
@@ -86,10 +86,10 @@ extension RevertLendPlugin {
 
         let rates = second.count > tokenIds.count ? second[tokenIds.count] : nil
 
-        return VaultState(
+        return try await VaultState(
             borrowRateX64: rates.flatMap { uint($0, word: 0) },
             lent: lent,
-            loans: try await readLoans(tokenIds, vault: vault, reader: reader, at: block),
+            loans: readLoans(tokenIds, vault: vault, reader: reader, at: block),
             supplyRateX64: rates.flatMap { uint($0, word: 1) },
             tokenIds: tokenIds
         )

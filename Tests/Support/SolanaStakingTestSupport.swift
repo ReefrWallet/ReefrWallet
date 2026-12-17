@@ -86,7 +86,7 @@ func storedSolanaDetails(
     _ databaseService: DatabaseService,
     _ account: ReefrWallet.Account
 ) async throws -> SolanaStakingDetails {
-    let staking = try await databaseService.fetchStaking(accountId: try idOf(account))
+    let staking = try await databaseService.fetchStaking(accountId: idOf(account))
 
     guard case let .solana(details)? = staking?.details else {
         throw ReefrError.notFound

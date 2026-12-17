@@ -56,7 +56,7 @@ final class TokenPriceService: @unchecked Sendable {
         _ requests: [TokenPriceRequest],
         now: Date = .now
     ) async -> [Result<ResolvedTokenPrice, any Swift.Error>] {
-        var pass = Pass(statuses: await statuses(for: requests))
+        var pass = await Pass(statuses: statuses(for: requests))
         var results = [Result<ResolvedTokenPrice, any Swift.Error>?](repeating: nil, count: requests.count)
         // Tokens waiting for CoinGecko, with the sources to try if it has no price.
         var deferred: [Int: [any PriceSource]] = [:]
@@ -215,7 +215,7 @@ private extension TokenPriceService {
     }
 }
 
-struct ResolvedTokenPrice: Sendable {
+struct ResolvedTokenPrice {
     let coinGeckoId: String?
     let sourceId: String
     let usdPrice: Decimal

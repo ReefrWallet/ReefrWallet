@@ -183,8 +183,8 @@ private struct AnvilBalancesFixture {
             #expect(try await databaseService.fetchAccount(id: accountId) == account)
         }
 
-        let storedAddresses = Set(try await databaseService.fetchAccounts(
-            keyStoreId: try #require(accounts.first?.keyStoreId)
+        let storedAddresses = try await Set(databaseService.fetchAccounts(
+            keyStoreId: #require(accounts.first?.keyStoreId)
         ).map(\.address))
         #expect(storedAddresses == Set(accounts.map(\.address)))
     }

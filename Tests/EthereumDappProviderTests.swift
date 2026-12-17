@@ -42,13 +42,17 @@ struct EthereumDappProviderTests {
         let context = fixture.context(approving: StubApproving(result: .approved))
 
         let chainIdResult = try await fixture.provider.handle(
-            method: "eth_chainId", params: .array([]), context: context
+            method: "eth_chainId",
+            params: .array([]),
+            context: context
         )
         #expect(chainIdResult == .string("0x" + String(fixture.node.chainId, radix: 16)))
 
         let balanceParams = JSONValue.array([.string(fixture.account.address), .string("latest")])
         let balanceResult = try await fixture.provider.handle(
-            method: "eth_getBalance", params: balanceParams, context: context
+            method: "eth_getBalance",
+            params: balanceParams,
+            context: context
         )
 
         guard case let .string(hex) = balanceResult, let balance = BigUInt(hex.dropFirst(2), radix: 16) else {
@@ -69,7 +73,9 @@ struct EthereumDappProviderTests {
         #expect(before == .array([]))
 
         let requestResult = try await fixture.provider.handle(
-            method: "eth_requestAccounts", params: .array([]), context: context
+            method: "eth_requestAccounts",
+            params: .array([]),
+            context: context
         )
         #expect(requestResult == .array([.string(fixture.account.address)]))
 
@@ -148,7 +154,9 @@ struct EthereumDappProviderTests {
         ])
 
         let result = try await fixture.provider.handle(
-            method: "eth_sendTransaction", params: .array([tx]), context: context
+            method: "eth_sendTransaction",
+            params: .array([tx]),
+            context: context
         )
 
         guard case let .string(hash) = result else {
@@ -176,7 +184,7 @@ struct EthereumDappProviderTests {
             _ = try await fixture.provider.handle(method: "eth_requestAccounts", params: .array([]), context: context)
             Issue.record("expected eth_requestAccounts to throw")
         } catch {
-            #expect(fixture.provider.wireError(error)["code"] == .number(4900))
+            #expect(fixture.provider.wireError(error)["code"] == .number(4_900))
         }
 
         #expect(await fixture.session.origin == "https://b.example")
@@ -219,7 +227,8 @@ struct EthereumDappProviderTests {
         let editedMaxFee = BigUInt(50_000_000_000)
         let editedMaxPriorityFee = BigUInt(1_000_000_000)
         let edited = Fees(
-            ethereumMaxFee: editedMaxFee.description, ethereumMaxPriorityFee: editedMaxPriorityFee.description
+            ethereumMaxFee: editedMaxFee.description,
+            ethereumMaxPriorityFee: editedMaxPriorityFee.description
         )
 
         let hash = try await fixture.sendOverriddenTransfer(
@@ -240,7 +249,9 @@ struct EthereumDappProviderTests {
         _ = try await fixture.provider.handle(method: "eth_requestAccounts", params: .array([]), context: context)
 
         let malformed: [(String, JSONValue)] = [
-            ("value", .string("not-hex")), ("data", .string("0xabc")), ("gas", .number(123))
+            ("value", .string("not-hex")),
+            ("data", .string("0xabc")),
+            ("gas", .number(123))
         ]
 
         for (key, bad) in malformed {
@@ -248,12 +259,14 @@ struct EthereumDappProviderTests {
             let tx: JSONValue = .object(["from": address, "to": address, key: bad])
             do {
                 _ = try await fixture.provider.handle(
-                    method: "eth_sendTransaction", params: .array([tx]), context: context
+                    method: "eth_sendTransaction",
+                    params: .array([tx]),
+                    context: context
                 )
 
                 Issue.record("expected \(key) to be rejected")
             } catch {
-                #expect(fixture.provider.wireError(error)["code"] == .number(-32602))
+                #expect(fixture.provider.wireError(error)["code"] == .number(-32_602))
             }
         }
     }
@@ -268,7 +281,7 @@ struct EthereumDappProviderTests {
             _ = try await fixture.provider.handle(method: "eth_requestAccounts", params: .array([]), context: context)
             Issue.record("expected eth_requestAccounts to throw")
         } catch {
-            #expect(fixture.provider.wireError(error)["code"] == .number(4001))
+            #expect(fixture.provider.wireError(error)["code"] == .number(4_001))
         }
     }
 
@@ -280,12 +293,14 @@ struct EthereumDappProviderTests {
 
         do {
             _ = try await fixture.provider.handle(
-                method: "wallet_addEthereumChain", params: .array([]), context: context
+                method: "wallet_addEthereumChain",
+                params: .array([]),
+                context: context
             )
 
             Issue.record("expected an unsupportedMethod error")
         } catch {
-            #expect(fixture.provider.wireError(error)["code"] == .number(4200))
+            #expect(fixture.provider.wireError(error)["code"] == .number(4_200))
         }
     }
 
@@ -303,7 +318,9 @@ struct EthereumDappProviderTests {
 
         let switchParams = JSONValue.array([.object(["chainId": .string("0x" + String(siblingChainId, radix: 16))])])
         let result = try await fixture.provider.handle(
-            method: "wallet_switchEthereumChain", params: switchParams, context: context
+            method: "wallet_switchEthereumChain",
+            params: switchParams,
+            context: context
         )
         #expect(result == .null)
         #expect(await fixture.session.selectedAccount(.ethereum) == sibling)
@@ -322,12 +339,14 @@ struct EthereumDappProviderTests {
 
         do {
             _ = try await fixture.provider.handle(
-                method: "wallet_switchEthereumChain", params: switchParams, context: context
+                method: "wallet_switchEthereumChain",
+                params: switchParams,
+                context: context
             )
 
             Issue.record("expected a chainNotFound error")
         } catch {
-            #expect(fixture.provider.wireError(error)["code"] == .number(4902))
+            #expect(fixture.provider.wireError(error)["code"] == .number(4_902))
         }
     }
 
@@ -346,7 +365,9 @@ struct EthereumDappProviderTests {
 
         do {
             _ = try await fixture.provider.handle(
-                method: "wallet_switchEthereumChain", params: switchParams, context: context
+                method: "wallet_switchEthereumChain",
+                params: switchParams,
+                context: context
             )
 
             Issue.record("expected an unauthorized error")
@@ -372,12 +393,14 @@ struct EthereumDappProviderTests {
 
         do {
             _ = try await fixture.provider.handle(
-                method: "wallet_switchEthereumChain", params: switchParams, context: context
+                method: "wallet_switchEthereumChain",
+                params: switchParams,
+                context: context
             )
 
             Issue.record("expected a disconnected error")
         } catch {
-            #expect(fixture.provider.wireError(error)["code"] == .number(4900))
+            #expect(fixture.provider.wireError(error)["code"] == .number(4_900))
         }
     }
 }
@@ -408,7 +431,9 @@ private struct EthereumDappProviderFixture {
 
         let keyStore = try await makeLocalKeyStore(databaseService: databaseService)
         let account = try await accountService.makeAccount(
-            blockchain, keyStore: keyStore, rpcURLOverride: node.endpoint
+            blockchain,
+            keyStore: keyStore,
+            rpcURLOverride: node.endpoint
         )
 
         let senderAddress = try EthereumAddress(string: account.address)
@@ -418,7 +443,10 @@ private struct EthereumDappProviderFixture {
         let deployer = try await makeFundedDeployer(node: node, blockchain: blockchain)
         let mockUSDCAddress = try await deployMockUSDC(deployer: deployer)
         try await mintMockUSDC(
-            deployer: deployer, mockUSDCAddress: mockUSDCAddress, wallet: senderAddress, amount: BigUInt(1_000_000_000)
+            deployer: deployer,
+            mockUSDCAddress: mockUSDCAddress,
+            wallet: senderAddress,
+            amount: BigUInt(1_000_000_000)
         )
 
         let provider = EthereumDappProvider(
@@ -477,7 +505,9 @@ private struct EthereumDappProviderFixture {
     func connect() async throws {
         let approving = StubApproving(result: .approved)
         _ = try await provider.handle(
-            method: "eth_requestAccounts", params: .array([]), context: context(approving: approving)
+            method: "eth_requestAccounts",
+            params: .array([]),
+            context: context(approving: approving)
         )
     }
 
@@ -510,7 +540,7 @@ private struct EthereumDappProviderFixture {
             throw ReefrError.invalidData
         }
 
-        let seed = try Seed(rawBytes: try keyStore.plainSeed())
+        let seed = try Seed(rawBytes: keyStore.plainSeed())
         let privateKey = try seed.masterKey(curve: .secp256k1).derive(derivationPath).privateKey()
         return try EthereumPKeySigner(chainId: chain.chainId, privateKey: privateKey, derivationPath: derivationPath)
     }

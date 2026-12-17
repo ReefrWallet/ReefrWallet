@@ -10,7 +10,7 @@ import Foundation
 /// Network-wide `/info` metadata shared by every account's run for a short
 /// while, so per-account runs spend weight only on user state. See ADR-076.
 actor HyperliquidMetadataCache {
-    struct Metadata: Sendable {
+    struct Metadata {
         let dexes: [String]
         let fetchedAt: Date
         let perpMetas: [Hyperliquid.PerpMeta]

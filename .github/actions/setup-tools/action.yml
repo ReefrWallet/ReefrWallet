@@ -34,5 +34,5 @@ runs:
     - uses: actions/cache@v6
       with:
         path: Tuist/.build
-        key: tuist-deps-${{ runner.os }}-${{ hashFiles('Tuist/Package.swift', 'Tuist/Package.resolved', '.mise.toml', 'mise.toml') }}
+        key: tuist-deps-${{ runner.os }}-${{ hashFiles('Tuist/Package.swift', 'Tuist/Package.resolved', 'mise.toml') }}
         restore-keys: tuist-deps-${{ runner.os }}-

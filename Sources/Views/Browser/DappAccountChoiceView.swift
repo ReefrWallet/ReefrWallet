@@ -37,7 +37,7 @@ struct DappAccountChoiceView: View {
                         }
                     }
                 }
-        }
+            }
         )
     }
 }

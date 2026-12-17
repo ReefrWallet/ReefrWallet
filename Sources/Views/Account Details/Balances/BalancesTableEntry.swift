@@ -80,12 +80,12 @@ enum BalancesTableEntry: Identifiable {
     var isIncludedInBalance: Bool {
         if case let .balance(balance) = self {
             if let isIncludedInBalance = balance.token.isIncludedInBalance {
-                return isIncludedInBalance
+                isIncludedInBalance
             } else {
-                return !balance.token.isHidden
+                !balance.token.isHidden
             }
         } else {
-            return false
+            false
         }
     }
 

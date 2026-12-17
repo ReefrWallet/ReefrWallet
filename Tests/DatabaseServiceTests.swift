@@ -31,7 +31,7 @@ struct DatabaseServiceTests { // swiftlint:disable:this type_body_length
         let service = try makeDatabaseService()
         var names: [String] = []
 
-        for _ in 0..<3 {
+        for _ in 0 ..< 3 {
             let id = try await service.insertKeyStore(makeKeyStore(name: "Local Key"))
             try await names.append(#require(service.fetchKeyStore(id: id)).name)
         }
@@ -67,7 +67,7 @@ struct DatabaseServiceTests { // swiftlint:disable:this type_body_length
 
         let task = Task { () -> Bool in
             withUnsafeCurrentTask { $0?.cancel() }
-            return (try? await service.insertKeyStore(makeKeyStore(name: "Cancelled"))) != nil
+            return await (try? service.insertKeyStore(makeKeyStore(name: "Cancelled"))) != nil
         }
 
         #expect(await task.value == false)
@@ -319,7 +319,7 @@ struct DatabaseServiceTests { // swiftlint:disable:this type_body_length
 
         try await service.saveTransactions([transaction, transaction], for: account)
 
-        let stored = try await service.fetchTransactions(accountId: try #require(account.id))
+        let stored = try await service.fetchTransactions(accountId: #require(account.id))
         #expect(stored.count == 1)
         #expect(stored[0].effects.count == 2)
         #expect(stored[0].effects.contains { effect in
@@ -331,24 +331,24 @@ struct DatabaseServiceTests { // swiftlint:disable:this type_body_length
         try await service.saveBalance(Balance(account: account, amount: 25, token: token, usdValue: nil))
         try await service.linkTransactionTokens(for: account)
 
-        let linked = try await service.fetchTransactions(accountId: try #require(account.id))
+        let linked = try await service.fetchTransactions(accountId: #require(account.id))
         #expect(linked[0].effects.compactMap(\.balance).map(\.token.address) == [token.address])
 
-        var state = try await service.transactionSyncState(accountId: try #require(account.id))
+        var state = try await service.transactionSyncState(accountId: #require(account.id))
         state.initialBackfillHead = 42
         state.currentHead = 43
         state.descendingCursor = Data([1, 2])
         try await service.saveTransactionSyncState(state)
 
-        let restored = try await service.transactionSyncState(accountId: try #require(account.id))
+        let restored = try await service.transactionSyncState(accountId: #require(account.id))
         #expect(restored.initialBackfillHead == 42)
         #expect(restored.currentHead == 43)
         #expect(restored.descendingCursor == Data([1, 2]))
 
         try await service.deleteAllTransactions()
 
-        #expect(try await service.fetchTransactions(accountId: try #require(account.id)).isEmpty)
-        let resetState = try await service.transactionSyncState(accountId: try #require(account.id))
+        #expect(try await service.fetchTransactions(accountId: #require(account.id)).isEmpty)
+        let resetState = try await service.transactionSyncState(accountId: #require(account.id))
         #expect(resetState.initialBackfillHead == nil)
         #expect(resetState.currentHead == nil)
         #expect(resetState.descendingCursor == nil)
@@ -389,7 +389,7 @@ struct DatabaseServiceTests { // swiftlint:disable:this type_body_length
         let spender = "0x0000000000000000000000000000000000000003"
         try await service.replaceApprovals(
             account: account,
-            updates: (1...45).map {
+            updates: (1 ... 45).map {
                 ApprovalUpdate(
                     allowance: 1,
                     approvedAt: nil,
@@ -413,7 +413,7 @@ struct DatabaseServiceTests { // swiftlint:disable:this type_body_length
         account.id = accountId
 
         for start in stride(from: 0, to: 1_001, by: 40) {
-            let transactions = (start..<min(start + 40, 1_001)).map {
+            let transactions = (start ..< min(start + 40, 1_001)).map {
                 BlockchainTransaction(identifier: "tx-\($0)", status: .confirmed)
             }
 
@@ -512,7 +512,7 @@ struct DatabaseServiceTests { // swiftlint:disable:this type_body_length
         account.id = try await service.insertAccount(account, keyStore: keyStore)
         let accountId = try #require(account.id)
 
-        let transactions = (0..<500).map { index in
+        let transactions = (0 ..< 500).map { index in
             BlockchainTransaction(
                 identifier: "0xtx\(index)",
                 blockHeight: UInt64(index),

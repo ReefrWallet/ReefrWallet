@@ -35,7 +35,7 @@ struct TonTestnetServiceTests {
         let keyStore = try await makeLocalKeyStore(
             databaseService: databaseService,
             name: "TON Testnet",
-            mnemonic: try Mnemonic.fromPhrase(phrase)
+            mnemonic: Mnemonic.fromPhrase(phrase)
         )
 
         let sender = try await accountService.makeAccount(blockchain, keyStore: keyStore)
@@ -115,7 +115,7 @@ struct TonTestnetServiceTests {
             )
 
             let history = try await TonClient(network: .testnet).transactionHistory(
-                try TonAddress(string: sender.address),
+                TonAddress(string: sender.address),
                 request: BlockchainTransactionHistoryRequest(direction: .descending, limit: 10)
             )
 

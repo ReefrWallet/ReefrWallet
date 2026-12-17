@@ -47,7 +47,7 @@ struct SeedPhraseFieldModelTests {
     }
 
     @Test
-    func editingAMiddleWordKeepsTheOrder() throws {
+    func editingAMiddleWordKeepsTheOrder() {
         let field = model()
         field.load(phrase: Self.twelve)
         let third = field.entries[2].id
@@ -62,7 +62,7 @@ struct SeedPhraseFieldModelTests {
     }
 
     @Test
-    func pasteIntoAMiddleEditorInsertsInPlace() throws {
+    func pasteIntoAMiddleEditorInsertsInPlace() {
         let field = model()
         field.load(phrase: "abandon ability able")
         let id = field.insertEditor(at: 1)
@@ -84,7 +84,7 @@ struct SeedPhraseFieldModelTests {
     }
 
     @Test
-    func pasteOverTheCapIsRejectedWholeAndKeepsThePreviousInput() throws {
+    func pasteOverTheCapIsRejectedWholeAndKeepsThePreviousInput() {
         let field = model(count: 12)
         field.load(phrase: "abandon ability able")
         let id = field.insertEditor(at: 3)
@@ -122,7 +122,7 @@ struct SeedPhraseFieldModelTests {
     }
 
     @Test
-    func unsupportedSlip39LengthIsReported() throws {
+    func unsupportedSlip39LengthIsReported() {
         let field = model(count: 20, wordlist: .slip39)
         let paste = Array(repeating: "academic", count: 59).joined(separator: " ")
 
@@ -133,7 +133,7 @@ struct SeedPhraseFieldModelTests {
     }
 
     @Test
-    func removingAWordRenumbersTheRestAndClearsTheOverflow() throws {
+    func removingAWordRenumbersTheRestAndClearsTheOverflow() {
         let field = model(count: 3)
         field.load(phrase: "abandon ability able about")
         #expect(field.inputError == .tooManyWords(count: 4))

@@ -13,7 +13,7 @@ struct LocalDappServer {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try fixtureHTML.write(to: directory.appendingPathComponent("index.html"), atomically: true, encoding: .utf8)
 
-        let port = UInt16.random(in: 51000 ... 51999)
+        let port = UInt16.random(in: 51_000 ... 51_999)
         let process = Process()
         // Homebrew's real Python binary, not `/usr/bin/python3` — that
         // one is an `xcrun`-dispatching shim (Command Line Tools), and

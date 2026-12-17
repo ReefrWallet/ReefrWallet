@@ -140,7 +140,8 @@ struct AccountTransactionsView: View {
 
         let container = databaseService.modelContainer
         await container.observeSaves(affecting: [
-            "WalletTransactionModel", "WalletTransactionEffectModel"
+            "WalletTransactionModel",
+            "WalletTransactionEffectModel"
         ]) {
             totalTransactionCount = try await container.readSnapshot { reader in
                 try await reader.transactionCount(accountId: accountId)

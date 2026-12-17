@@ -49,7 +49,7 @@ struct HyperliquidPluginTests {
         let databaseService = try makeDatabaseService()
         let fixture = try HyperliquidFixture("hyperliquid-unified-isolated")
         let client = FakeHyperliquidInfoClient(fixture.responses)
-        let plugin = plugin(client, databaseService, try await account(databaseService, fixture))
+        let plugin = try await plugin(client, databaseService, account(databaseService, fixture))
 
         let unified = try #require(try await run(plugin, databaseService))
         client.set(.userAbstraction(user: fixture.user), json: #""default""#)
@@ -140,12 +140,12 @@ struct HyperliquidPluginTests {
 
         let value = try #require(mainnet.portfolioValue.usd)
         let total = try await databaseService.usdValue(keyStoreId: keyStoreId)
-        let testnet = try await databaseService.usdValue(accountId: try #require(accounts[1].id))
+        let testnet = try await databaseService.usdValue(accountId: #require(accounts[1].id))
 
         // The store keeps fewer Decimal digits than the computation.
         #expect(abs(total - value) < Decimal(string: "0.000001")!)
         #expect(testnet == 0)
-        #expect(try await databaseService.accountUSDValues()[try #require(accounts[0].id)] == total)
+        #expect(try await databaseService.accountUSDValues()[#require(accounts[0].id)] == total)
     }
 
     // MARK: - Migration
@@ -168,6 +168,6 @@ struct HyperliquidPluginTests {
         #expect(byKey["complete"]?.usdValue == 100)
         #expect(byKey["partial"]?.usdValue == 40)
         #expect(byKey["unpriced"]?.usdValue == 0)
-        #expect(try await databaseService.usdValue(accountId: try #require(account.id)) == 140)
+        #expect(try await databaseService.usdValue(accountId: #require(account.id)) == 140)
     }
 }

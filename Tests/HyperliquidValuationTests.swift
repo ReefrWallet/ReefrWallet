@@ -105,7 +105,7 @@ struct HyperliquidValuationTests {
     @Test func aNegativeUnpricedBalanceMakesPortfolioValuePartial() async throws {
         var input = try await HyperliquidFixture("hyperliquid-pm-debt").input()
         let json = #"{"balances":[{"coin":"+1","total":"-5.0","hold":"0.0","entryNtl":"0.0"}]}"#
-        input = input.replacing(spot: try json.decoded())
+        input = try input.replacing(spot: json.decoded())
 
         let position = try #require(HyperliquidValuation.value(input))
         #expect(position.portfolioValue.state == .partial)

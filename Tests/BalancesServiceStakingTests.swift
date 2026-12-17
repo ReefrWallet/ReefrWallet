@@ -88,7 +88,7 @@ struct BalancesServiceStakingTests {
 
         var reads = 0
 
-        for _ in 0..<600 where reads == 0 {
+        for _ in 0 ..< 600 where reads == 0 {
             try await Task.sleep(for: .milliseconds(10))
             reads = await fixture.refresher.accounts.count
         }

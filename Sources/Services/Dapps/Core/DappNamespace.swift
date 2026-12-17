@@ -14,7 +14,7 @@ import WalletKit
 /// Cardano. Bitcoin plugs in the same way later: chain-agnostic
 /// bridge/session/approval code dispatches on this case, while only the
 /// namespace's own `DappProvider` and JS files know anything chain-specific.
-enum DappNamespace: String, CaseIterable, Sendable {
+enum DappNamespace: String, CaseIterable {
     case aptos
     case cardano
     case ethereum

@@ -91,7 +91,9 @@ let resourcesPath = scriptsUrl.deletingLastPathComponent().appendingPathComponen
 run("npm", "ci", "--silent", "--ignore-scripts", "--no-audit", "--no-fund", in: web3iconsUrl)
 
 run(
-    "node", "build.mjs", resourcesPath,
+    "node",
+    "build.mjs",
+    resourcesPath,
     in: web3iconsUrl,
     environment: [
         "NETWORKS": networks.joined(separator: "\n"),

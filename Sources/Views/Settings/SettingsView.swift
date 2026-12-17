@@ -48,15 +48,19 @@ struct SettingsView: View {
         } detail: {
             page(selection ?? .general)
         }
-        // "Other EVM" leaves the list with its last account.
         .onChange(of: Blockchain.settingsList(accountChains: accountChains)) { _, list in
+            // "Other EVM" leaves the list with its last account.
             if case let .blockchain(blockchain) = selection, !list.contains(blockchain) {
                 selection = .general
             }
         }
         .frame(
-            minWidth: 720, idealWidth: 760, maxWidth: .infinity,
-            minHeight: 480, idealHeight: 560, maxHeight: .infinity
+            minWidth: 720,
+            idealWidth: 760,
+            maxWidth: .infinity,
+            minHeight: 480,
+            idealHeight: 560,
+            maxHeight: .infinity
         )
         #else
         NavigationStack {

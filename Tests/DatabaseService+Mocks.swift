@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
-@testable import ReefrWallet
 import WalletKit
+@testable import ReefrWallet
 
 extension DatabaseService {
     func keyStoreCount() throws -> Int {
@@ -117,11 +117,11 @@ private extension DatabaseService {
     ) throws -> String {
         switch blockchain {
         case .aptos:
-            return try AptosAddress(publicKey: privateKey.publicKey, curve: curve).string
+            try AptosAddress(publicKey: privateKey.publicKey, curve: curve).string
         case .evm:
-            return try EthereumPKeySigner(privateKey: privateKey, derivationPath: path).address().checksummed
+            try EthereumPKeySigner(privateKey: privateKey, derivationPath: path).address().checksummed
         case .sui:
-            return try SuiAddress(publicKey: privateKey.publicKey, curve: curve).string
+            try SuiAddress(publicKey: privateKey.publicKey, curve: curve).string
         default:
             throw ReefrError.notImplemented
         }
