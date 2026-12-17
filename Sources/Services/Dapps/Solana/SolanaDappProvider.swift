@@ -299,8 +299,8 @@ private extension SolanaDappProvider {
         guard
             let authorizedAddress = try? SolanaAddress(string: account.address),
             transaction.staticAccountKeys
-                .prefix(Int(transaction.header.numRequiredSignatures))
-                .contains(where: { $0.rawBytes == authorizedAddress.rawBytes })
+            .prefix(Int(transaction.header.numRequiredSignatures))
+            .contains(where: { $0.rawBytes == authorizedAddress.rawBytes })
         else {
             throw .invalidParams("this account is not a required signer of this transaction")
         }
@@ -421,12 +421,12 @@ private extension SolanaDappProvider {
             throw .invalidParams("options must be an object")
         }
 
-        return SolanaSendTransactionOptions(
-            commitment: try commitment(fields, "commitment"),
-            maxRetries: try nonNegativeUInt(fields, "maxRetries"),
-            minContextSlot: try nonNegativeUInt64(fields, "minContextSlot"),
-            preflightCommitment: try commitment(fields, "preflightCommitment"),
-            skipPreflight: try boolean(fields, "skipPreflight")
+        return try SolanaSendTransactionOptions(
+            commitment: commitment(fields, "commitment"),
+            maxRetries: nonNegativeUInt(fields, "maxRetries"),
+            minContextSlot: nonNegativeUInt64(fields, "minContextSlot"),
+            preflightCommitment: commitment(fields, "preflightCommitment"),
+            skipPreflight: boolean(fields, "skipPreflight")
         )
     }
 

@@ -169,7 +169,7 @@ final class DappBridge: NSObject {
     private func prepareConnection(_ namespace: DappNamespace, origin: String) async -> DappError? {
         await session.noteConnectRequest(namespace)
 
-        guard let accounts, !(await session.isPermitted(namespace)) else {
+        guard let accounts, await !(session.isPermitted(namespace)) else {
             return nil
         }
 
@@ -254,7 +254,7 @@ final class DappBridge: NSObject {
             }
 
             let offered = Set(choices.map(\.account.address))
-            let preferred = [activeAccount?.address, await session.grantedAddress(namespace)]
+            let preferred = await [activeAccount?.address, session.grantedAddress(namespace)]
                 .compactMap { $0 }
                 .first(where: offered.contains)
 

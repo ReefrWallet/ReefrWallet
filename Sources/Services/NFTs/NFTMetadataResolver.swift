@@ -9,8 +9,8 @@ import Foundation
 
 /// Resolves NFT metadata JSON (name, image) from `https`, `ipfs` and `data`
 /// URIs. Best effort: a failure is recorded on the row and retried a day later.
-struct NFTMetadataResolver: Sendable {
-    struct Metadata: Equatable, Sendable {
+struct NFTMetadataResolver {
+    struct Metadata: Equatable {
         let image: String?
         let name: String?
     }

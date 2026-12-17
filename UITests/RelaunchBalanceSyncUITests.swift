@@ -1,7 +1,7 @@
 import BigInt
 import Foundation
-import XCTest
 import WalletKitTesting
+import XCTest
 
 /// UI regression coverage for "balances don't update after the initial
 /// save", on every chain with a local node (Bitcoin excluded):
@@ -41,7 +41,7 @@ final class RelaunchBalanceSyncUITests: XCTestCase {
         let node = try await EthereumNode.start()
         stopNode = node.stop
 
-        let signers = try (0 ..< 2).map { index in
+        let signers = try (0..<2).map { index in
             try EthereumPKeySigner(
                 chainId: node.chainId,
                 privateKey: privateKey(path: "m/44'/60'/0'/0/\(index)", curve: .secp256k1),
@@ -78,8 +78,8 @@ final class RelaunchBalanceSyncUITests: XCTestCase {
                 signer: signers[0],
                 token: usdc,
                 recipient: addresses[1],
-                amount: try randomTokenAmount(
-                    available: try await client.erc20Balance(token: usdc, owner: addresses[0]),
+                amount: randomTokenAmount(
+                    available: client.erc20Balance(token: usdc, owner: addresses[0]),
                     reserve: reserve
                 )
             )
@@ -94,7 +94,7 @@ final class RelaunchBalanceSyncUITests: XCTestCase {
         let node = try await SolanaNode.start()
         stopNode = node.stop
 
-        let signers = try (0 ..< 2).map { index in
+        let signers = try (0..<2).map { index in
             try SolanaPKeySigner(
                 network: .devnet,
                 privateKey: privateKey(path: "m/44'/501'/\(index)'/0'", curve: .ed25519),
@@ -123,7 +123,7 @@ final class RelaunchBalanceSyncUITests: XCTestCase {
 
             let signature = try await client.broadcast(
                 transaction: unsigned,
-                signature: try await signers[0].sign(transaction: unsigned)
+                signature: signers[0].sign(transaction: unsigned)
             )
 
             try await node.waitForConfirmation(signature: signature)
@@ -144,12 +144,12 @@ final class RelaunchBalanceSyncUITests: XCTestCase {
                 Asset(symbol: mintSymbol, decimals: 6) { try await client.getBalance(addresses[1], token: mint.string) }
             ]
         ) { reserve in
-            let tokenAmount = try randomTokenAmount(
-                available: try await client.getBalance(addresses[0], token: mint.string),
+            let tokenAmount = try await randomTokenAmount(
+                available: client.getBalance(addresses[0], token: mint.string),
                 reserve: reserve
             )
 
-            return [try await transfer(nil, 250_000_000), try await transfer(mint.string, tokenAmount)]
+            return try await [transfer(nil, 250_000_000), transfer(mint.string, tokenAmount)]
         })
     }
 
@@ -157,7 +157,7 @@ final class RelaunchBalanceSyncUITests: XCTestCase {
         let node = try await SuiNode.start()
         stopNode = node.stop
 
-        let signers = try (0 ..< 2).map { index in
+        let signers = try (0..<2).map { index in
             try SuiPKeySigner(
                 curve: .ed25519,
                 privateKey: privateKey(path: "m/44'/784'/0'/0'/\(index)'", curve: .ed25519),
@@ -190,7 +190,7 @@ final class RelaunchBalanceSyncUITests: XCTestCase {
 
             let digest = try await client.broadcast(
                 transactionData: unsigned,
-                signature: try await signers[0].sign(transaction: unsigned)
+                signature: signers[0].sign(transaction: unsigned)
             )
 
             _ = try await node.waitForEffects(digest)
@@ -209,12 +209,12 @@ final class RelaunchBalanceSyncUITests: XCTestCase {
         try XCTSkipIf(testnetMnemonic.isEmpty, "Set REEFR_TESTNET_MNEMONIC to run against Sepolia.")
         let chainId: UInt64 = 11_155_111
         let usdc = try EthereumAddress(string: "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238")
-        let client = EthereumRPCClient(
-            endpoint: try XCTUnwrap(URL(string: "https://ethereum-sepolia-rpc.publicnode.com")),
+        let client = try EthereumRPCClient(
+            endpoint: XCTUnwrap(URL(string: "https://ethereum-sepolia-rpc.publicnode.com")),
             chainId: chainId
         )
 
-        let signers = try (0 ..< 2).map { index in
+        let signers = try (0..<2).map { index in
             let path = "m/44'/60'/0'/0/\(index)"
             return try EthereumPKeySigner(
                 chainId: chainId,
@@ -235,7 +235,7 @@ final class RelaunchBalanceSyncUITests: XCTestCase {
         }
 
         // A random amount up to the sender's whole balance; the same amount is sent back.
-        let amount = try randomTokenAmount(available: try await client.erc20Balance(token: usdc, owner: addresses[0]))
+        let amount = try await randomTokenAmount(available: client.erc20Balance(token: usdc, owner: addresses[0]))
 
         let send: (Int, Int) async throws -> String = { from, to in
             try await sendSepoliaUSDC(
@@ -257,7 +257,7 @@ final class RelaunchBalanceSyncUITests: XCTestCase {
                 Asset(symbol: "USDC", decimals: 6) { try await client.erc20Balance(token: usdc, owner: addresses[1]) }
             ]
         ) { _ in
-            [try await send(0, 1)]
+            try await [send(0, 1)]
         }
 
         // Public endpoints and the indexer lag behind the chain: allow one minute
@@ -311,14 +311,14 @@ private func sendSepoliaUSDC(
     amount: BigUInt
 ) async throws -> String {
     let unsigned = try await EthereumTransactionBuilder(client: client).buildTransfer(
-        sender: try signer.address(),
+        sender: signer.address(),
         recipient: recipient,
         amount: amount,
         token: token.string,
         options: []
     )
 
-    let hash = try await client.broadcast(try await signer.sign(transaction: unsigned))
+    let hash = try await client.broadcast(signer.sign(transaction: unsigned))
     let params = try JSONSerialization.data(withJSONObject: [hash])
     let deadline = Date.now.addingTimeInterval(60)
 
@@ -471,7 +471,7 @@ private extension RelaunchBalanceSyncUITests {
             var shown = "(no \(asset.symbol) row)"
 
             repeat {
-                expected = formatted(try await asset.chainBalance(), decimals: asset.decimals)
+                expected = try await formatted(asset.chainBalance(), decimals: asset.decimals)
 
                 if cell.exists {
                     shown = cell.text

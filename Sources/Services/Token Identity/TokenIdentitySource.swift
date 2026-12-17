@@ -11,7 +11,7 @@ protocol TokenIdentitySource: Sendable {
     func identities(of tokens: [Token]) async -> [Result<TokenIdentity?, any Swift.Error>]
 }
 
-struct TokenIdentity: Sendable {
+struct TokenIdentity {
     /// The source's own id for the token, e.g. a CoinGecko coin id.
     let externalId: String?
 }
@@ -24,12 +24,12 @@ protocol TokenMetadataSource: Sendable {
     func metadata(for tokens: [Token]) async -> [Result<TokenMetadata?, any Swift.Error>]
 }
 
-struct TokenMetadata: Sendable {
+struct TokenMetadata {
     let imageURL: URL?
 }
 
 /// Backs off after rate limiting: 30 s, doubling to 10 min, reset by a success.
-struct RateLimitBackoff: Sendable {
+struct RateLimitBackoff {
     static let maxDelay: TimeInterval = 10 * 60
     static let minDelay: TimeInterval = 30
 

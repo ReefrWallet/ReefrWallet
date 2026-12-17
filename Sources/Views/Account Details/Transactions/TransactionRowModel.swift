@@ -1,14 +1,14 @@
 import Foundation
 import WalletKit
 
-enum TransactionDirection: String, Hashable, Sendable {
+enum TransactionDirection: String, Hashable {
     case incoming = "IN"
     case none = ""
     case outgoing = "OUT"
     case selfTransfer = "SELF"
 }
 
-enum TransactionRowKind: String, Hashable, Sendable {
+enum TransactionRowKind: String, Hashable {
     case approval
     case contractCall
     case multiAsset
@@ -18,12 +18,12 @@ enum TransactionRowKind: String, Hashable, Sendable {
     case unknown
 }
 
-enum TransactionAssetClass: Hashable, Sendable {
+enum TransactionAssetClass: Hashable {
     case nft(tokenId: String)
     case token
 }
 
-struct TransactionRowEffect: Identifiable, Hashable, Sendable {
+struct TransactionRowEffect: Identifiable, Hashable {
     let amount: Decimal?
     let assetClass: TransactionAssetClass
     let assetIdentifier: String?
@@ -35,7 +35,7 @@ struct TransactionRowEffect: Identifiable, Hashable, Sendable {
     let symbol: String
 }
 
-struct TransactionRowModel: Identifiable, Hashable, Sendable {
+struct TransactionRowModel: Identifiable, Hashable {
     let blockHeight: UInt64?
     /// Chain-specific block coordinate, e.g. "Block #1", "Slot 1", "Version 1".
     let blockLabel: String

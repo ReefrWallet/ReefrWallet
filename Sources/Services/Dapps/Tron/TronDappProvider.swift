@@ -41,7 +41,7 @@ struct TronDappProvider: DappProvider {
             await context.session.revokePermission(.tron)
             return .null
         case "network":
-            return Self.networkPayload(for: await context.session.selectedAccount(.tron))
+            return await Self.networkPayload(for: context.session.selectedAccount(.tron))
         case "nodeRequest":
             return try await nodeRequest(params: params, context: context)
         case "signMessage":

@@ -11,7 +11,7 @@ import WalletKit
 /// A strictly parsed `eth_sendTransaction` transaction object. An absent
 /// (or `null`) field takes its default; a present but malformed one is
 /// rejected with `invalidParams` rather than silently defaulted.
-struct EthereumTransactionRequest: Sendable {
+struct EthereumTransactionRequest {
     /// Below this no transaction can execute.
     static let minimumGasLimit = BigUInt(21_000)
 

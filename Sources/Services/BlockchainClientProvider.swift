@@ -7,7 +7,7 @@ import WalletKit
 /// Creating one is cheap — WalletKit pools the expensive parts (Bitcoin's
 /// Electrum connection and address discovery, Sui's gRPC connection) per
 /// endpoint.
-struct BlockchainClientProvider: Sendable {
+struct BlockchainClientProvider {
     /// Session used by Ethereum clients; tests replace it to stub the network.
     var urlSession: URLSession = .shared
 

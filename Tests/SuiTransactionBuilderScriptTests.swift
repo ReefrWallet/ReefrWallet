@@ -46,8 +46,8 @@ struct SuiTransactionBuilderScriptTests {
         // swiftlint:disable all
         try harness.run("""
         window.__testInput = {
-            transaction: { toJSON: function () { return Promise.resolve(\(try jsString(transactionJSON))); } },
-            account: { address: \(try jsString(sender)) },
+            transaction: { toJSON: function () { return Promise.resolve(\(jsString(transactionJSON))); } },
+            account: { address: \(jsString(sender)) },
             chain: 'sui:testnet',
         };
         """)
@@ -199,7 +199,7 @@ struct SuiTransactionBuilderScriptTests {
 
 /// `TestVectors/sui-dapp-transactions.json` — see that file's own
 /// `_comment` for how each vector's `expectedBytesBase64` was produced.
-struct TransactionVector: Decodable, Sendable, CustomTestStringConvertible {
+struct TransactionVector: Decodable, CustomTestStringConvertible {
     let name: String
     let description: String
     let sender: String

@@ -82,7 +82,7 @@ final class FakeUniswapV3Chain: DefiEVMReader, @unchecked Sendable {
     /// Changes the hash of `block` and everything after it, dropping their logs.
     func reorg(from block: UInt64, salt: String) {
         locked {
-            for number in block ... _head {
+            for number in block..._head {
                 _forks[number] = salt
             }
 

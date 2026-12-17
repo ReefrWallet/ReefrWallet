@@ -8,12 +8,12 @@ import WalletKit
 private let ethereum = DiscoverySeries(blockchain: .evm(.ethereum(.mainnet)), curve: .secp256k1, scriptType: nil)
 
 private func discovered(_ index: Int, series: DiscoverySeries = ethereum) throws -> DiscoveredAccount {
-    DiscoveredAccount(
+    try DiscoveredAccount(
         series: series,
         candidate: DiscoveryCandidate(
             address: "0x\(String(repeating: "\(index % 10)", count: 40))",
             index: index,
-            path: try DerivationPath(string: "m/44'/60'/0'/0/\(index)"),
+            path: DerivationPath(string: "m/44'/60'/0'/0/\(index)"),
             publicKey: nil
         )
     )
@@ -36,20 +36,20 @@ struct DiscoveredAccountInsertTests {
 
     @Test func accountsAreNamedByIndexAndCommittedTogether() async throws {
         let insertion = try await accountService.addDiscoveredAccounts(
-            [try discovered(0), try discovered(3)],
+            [discovered(0), discovered(3)],
             keyStore: keyStore
         )
 
         #expect(insertion.inserted.map(\.name) == ["Ethereum #1", "Ethereum #4"])
         #expect(insertion.inserted.allSatisfy { $0.id != nil })
-        #expect(try await databaseService.fetchAccounts(keyStoreId: try #require(keyStore.id)).count == 2)
+        #expect(try await databaseService.fetchAccounts(keyStoreId: #require(keyStore.id)).count == 2)
     }
 
     @Test func takenPathsAreSkippedInsideTheTransaction() async throws {
-        _ = try await accountService.addDiscoveredAccounts([try discovered(0)], keyStore: keyStore)
+        _ = try await accountService.addDiscoveredAccounts([discovered(0)], keyStore: keyStore)
 
         let insertion = try await accountService.addDiscoveredAccounts(
-            [try discovered(0), try discovered(1), try discovered(1)],
+            [discovered(0), discovered(1), discovered(1)],
             keyStore: keyStore
         )
 
@@ -82,7 +82,7 @@ struct AccountActivityCheckerTests {
     private let keyStoreId: PersistentIdentifier
 
     init() async throws {
-        keyStoreId = try #require(try await makeLocalKeyStore(databaseService: try makeDatabaseService()).id)
+        keyStoreId = try #require(try await makeLocalKeyStore(databaseService: makeDatabaseService()).id)
     }
 
     private func emptyPage(next: UInt8?) -> BlockchainTransactionPage {
@@ -153,10 +153,10 @@ private struct UsedChecker: AccountActivityChecking {
 private struct NamedSource: DiscoveryAddressSource {
     func candidates(of series: DiscoverySeries, indices: Range<Int>) async throws -> [DiscoveryCandidate] {
         try indices.map {
-            DiscoveryCandidate(
+            try DiscoveryCandidate(
                 address: "\(series.id)#\($0)",
                 index: $0,
-                path: try DerivationPath(string: "m/44'/60'/0'/0/\($0)"),
+                path: DerivationPath(string: "m/44'/60'/0'/0/\($0)"),
                 publicKey: nil
             )
         }
@@ -203,7 +203,7 @@ struct AccountDiscoveryModelTests {
 
         model.findAccounts()
         try await waitForReview(model)
-        model.selection.remove(try #require(model.found.first).id)
+        try model.selection.remove(#require(model.found.first).id)
         await model.addSelected()
 
         #expect(added.map(\.path.string) == ["m/44'/60'/0'/0/2"])

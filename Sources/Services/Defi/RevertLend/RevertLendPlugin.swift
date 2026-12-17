@@ -15,7 +15,7 @@ struct RevertLendPlugin: DefiPlugin {
     static let kind = DefiPluginKind.revertLend
 
     /// A run's outcomes for both record kinds it writes.
-    struct Outcomes: Sendable {
+    struct Outcomes {
         var collateral: [DefiPositionOutcome] = []
         var lending: [DefiPositionOutcome] = []
     }

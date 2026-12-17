@@ -7,7 +7,6 @@
 //
 
 import SwiftUI
-
 import WalletKit
 
 /// The Staking tab's content for the account's chain.

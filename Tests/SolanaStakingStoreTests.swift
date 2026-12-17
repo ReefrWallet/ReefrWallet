@@ -20,8 +20,8 @@ struct SolanaStakingStoreTests {
         let databaseService = try makeDatabaseService()
         let source = FakeSolanaStakingSource()
 
-        return Setup(
-            account: try await makeSolanaStakingAccount(databaseService),
+        return try await Setup(
+            account: makeSolanaStakingAccount(databaseService),
             databaseService: databaseService,
             loader: SolanaStakingPositionLoader(
                 databaseService: databaseService,
@@ -41,7 +41,7 @@ struct SolanaStakingStoreTests {
         at seconds: TimeInterval
     ) async throws -> SolanaStakingDetails {
         try await setup.databaseService.saveStakingState(
-            accountId: try idOf(setup.account),
+            accountId: idOf(setup.account),
             observation: SolanaStakingObservation(read: read, rewards: rewards, validators: validators),
             startedAt: stakingDate(seconds)
         )
@@ -145,7 +145,7 @@ struct SolanaStakingStoreTests {
         let setup = try await setup()
 
         try await save(setup, solanaRead(), at: 1)
-        try await setup.loader.addPending(solanaPending(), accountId: try idOf(setup.account))
+        try await setup.loader.addPending(solanaPending(), accountId: idOf(setup.account))
 
         let details = try await save(setup, solanaRead(accounts: [stakeAccount("a")]), at: 2)
 

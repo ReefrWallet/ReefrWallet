@@ -167,7 +167,7 @@ struct TonTokenIdentityTests {
     }
 
     @Test func aProviderWideFailureEndsThePassAcrossBatches() async {
-        let masters = (0 ..< 51).map { "M\($0)" }
+        let masters = (0..<51).map { "M\($0)" }
         let batches = CoinGeckoPriceSource.batches(of: masters)
         let rejection = reply(400, body: sizeRejection)
 
@@ -185,7 +185,7 @@ struct TonTokenIdentityTests {
             }
 
             // The batch, then the first single; master 51 is never asked for, and later passes inherit the halt.
-            #expect(await asked.requests == [Array(masters[0 ..< 50]), ["M0"]])
+            #expect(await asked.requests == [Array(masters[0..<50]), ["M0"]])
             #expect(outcomes.count == 51)
             #expect(halt != nil)
         }

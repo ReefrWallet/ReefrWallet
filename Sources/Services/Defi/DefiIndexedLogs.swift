@@ -118,7 +118,7 @@ extension IndexedLogsDefiEVMReader {
 // MARK: - Etherscan-compatible logs
 
 /// `module=logs&action=getLogs` on Etherscan v2 or a Blockscout instance's `/api`.
-struct EtherscanCompatibleLogs: Sendable {
+struct EtherscanCompatibleLogs {
     /// Both APIs return at most 1,000 logs per query.
     static let pageSize = 1_000
 
@@ -224,7 +224,7 @@ struct EtherscanCompatibleLogs: Sendable {
     }
 
     private func request(provider: MoyaProvider<DefiLogsAPI>, parameters: [String: String]) async throws -> [EVMLog] {
-        for attempt in 0 ..< 3 {
+        for attempt in 0..<3 {
             do {
                 let response: CompatibleLogsResponse = try await provider.request(
                     DefiLogsAPI(baseURL: baseURL, parameters: parameters)

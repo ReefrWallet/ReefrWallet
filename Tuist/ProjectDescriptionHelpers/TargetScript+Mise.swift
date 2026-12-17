@@ -5,11 +5,11 @@ public extension TargetScript {
     /// Trusts them before the target builds.
     static let trustMise: TargetScript = .pre(
         script: """
-                for dir in "$SRCROOT" "$SRCROOT/WalletKit"; do
-                    [ -d "$dir" ] && $HOME/.local/bin/mise -C "$dir" trust --all --quiet
-                done
-                true
-                """,
+        for dir in "$SRCROOT" "$SRCROOT/WalletKit"; do
+            [ -d "$dir" ] && $HOME/.local/bin/mise -C "$dir" trust --all --quiet
+        done
+        true
+        """,
         name: "Trust mise",
         basedOnDependencyAnalysis: false
     )
@@ -18,9 +18,9 @@ public extension TargetScript {
     static func swiftLint(_ directory: String) -> TargetScript {
         .post(
             script: """
-                    $HOME/.local/bin/mise x swiftlint -- \\
-                    swiftlint --quiet --no-cache --config .swiftlint.yml \(directory)
-                    """,
+            $HOME/.local/bin/mise x swiftlint -- \\
+            swiftlint --quiet --no-cache --config .swiftlint.yml \(directory)
+            """,
             name: "SwiftLint",
             inputPaths: [".mise.toml", "mise.toml", ".swiftlint.yml", "\(directory)/**/*.swift"],
             basedOnDependencyAnalysis: false
@@ -31,9 +31,9 @@ public extension TargetScript {
     static func swiftLintWalletKit(_ paths: String...) -> TargetScript {
         .post(
             script: """
-                    $HOME/.local/bin/mise -C $SRCROOT x swiftlint -- \\
-                    swiftlint --quiet --config ../.swiftlint.yml \(paths.joined(separator: " "))
-                    """,
+            $HOME/.local/bin/mise -C $SRCROOT x swiftlint -- \\
+            swiftlint --quiet --config ../.swiftlint.yml \(paths.joined(separator: " "))
+            """,
             name: "SwiftLint",
             basedOnDependencyAnalysis: false
         )

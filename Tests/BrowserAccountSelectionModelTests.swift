@@ -43,10 +43,10 @@ private func insertAccount(
         throw ReefrError.invalidData
     }
 
-    let account = Account(
+    let account = try Account(
         address: address,
         blockchain: blockchain,
-        derivationPath: try DerivationPath(string: "m/44'/60'/0'/0/0"),
+        derivationPath: DerivationPath(string: "m/44'/60'/0'/0/0"),
         keyStoreId: keyStoreId,
         name: name
     )
@@ -75,17 +75,17 @@ private struct SelectionModelFixture {
 
     static func make() async throws -> SelectionModelFixture {
         let databaseService = try makeDatabaseService()
-        return SelectionModelFixture(
+        return try await SelectionModelFixture(
             databaseService: databaseService,
             session: DappSession(origin: "https://dapp.example"),
-            trezorKeyStore: try await makeTrezorKeyStore(databaseService: databaseService),
-            localKeyStore: try await makeLocalKeyStore(databaseService: databaseService),
-            watchOnlyKeyStore: try await makeWatchOnlyKeyStore(databaseService: databaseService)
+            trezorKeyStore: makeTrezorKeyStore(databaseService: databaseService),
+            localKeyStore: makeLocalKeyStore(databaseService: databaseService),
+            watchOnlyKeyStore: makeWatchOnlyKeyStore(databaseService: databaseService)
         )
     }
 
     func groups() throws -> [BrowserAccountSelectionGroup] {
-        BrowserAccountOrdering.groups(from: try fetchKeyStoreModels(databaseService: databaseService))
+        try BrowserAccountOrdering.groups(from: fetchKeyStoreModels(databaseService: databaseService))
     }
 }
 
@@ -176,7 +176,7 @@ struct BrowserAccountSelectionModelTests {
         let counter = BridgeNotificationCounter()
         let model = BrowserAccountSelectionModel(session: fixture.session) { counter.increment() }
 
-        await wait(model.reconcile(groups: try fixture.groups()))
+        try await wait(model.reconcile(groups: fixture.groups()))
 
         #expect(model.selectedKeyStoreId == fixture.trezorKeyStore.id)
         #expect(await fixture.session.activeAccount?.name == "Trezor ETH")
@@ -225,12 +225,12 @@ struct BrowserAccountSelectionModelTests {
         let model = BrowserAccountSelectionModel(session: fixture.session) { counter.increment() }
 
         // Trezor sorts first, so the default pick lands there.
-        await wait(model.reconcile(groups: try fixture.groups()))
+        try await wait(model.reconcile(groups: fixture.groups()))
         let initialAccountId = try #require(model.selectedAccountId)
         #expect(counter.callCount == 0)
 
         try await fixture.databaseService.deleteAccount(id: initialAccountId)
-        await wait(model.reconcile(groups: try fixture.groups()))
+        try await wait(model.reconcile(groups: fixture.groups()))
 
         #expect(model.selectedAccountId != initialAccountId)
         #expect(model.selectedKeyStoreId == fixture.localKeyStore.id) // the only account left
@@ -253,7 +253,7 @@ struct BrowserAccountSelectionModelTests {
         )
 
         let model = BrowserAccountSelectionModel(session: fixture.session) {}
-        await wait(model.reconcile(groups: try fixture.groups()))
+        try await wait(model.reconcile(groups: fixture.groups()))
 
         let connectedAccountId = try #require(model.selectedAccountId)
         let connectedAccount = try #require(await fixture.session.activeAccount)
@@ -262,7 +262,7 @@ struct BrowserAccountSelectionModelTests {
         ))
 
         try await fixture.databaseService.deleteAccount(id: connectedAccountId)
-        await wait(model.reconcile(groups: try fixture.groups()))
+        try await wait(model.reconcile(groups: fixture.groups()))
 
         #expect(model.selectedAccountId != connectedAccountId)
         #expect(await fixture.session.isPermitted(.ethereum) == false)

@@ -35,8 +35,8 @@ struct SuiWalletStandardProviderScriptTests {
         // swiftlint:disable all
         try harness.run("""
         window.__testInput = {
-            transaction: { toJSON: function () { return Promise.resolve(\(try jsString(transactionJSON))); } },
-            account: { address: \(try jsString(sender)) },
+            transaction: { toJSON: function () { return Promise.resolve(\(jsString(transactionJSON))); } },
+            account: { address: \(jsString(sender)) },
             chain: 'sui:testnet',
         };
         """)

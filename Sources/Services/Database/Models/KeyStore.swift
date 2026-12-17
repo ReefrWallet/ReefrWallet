@@ -11,7 +11,7 @@ import WalletKit
 
 // MARK: - KeyStore
 
-struct KeyStore: Equatable, Hashable, Sendable {
+struct KeyStore: Equatable, Hashable {
     enum Kind: String, Codable {
         case local
         case trezor
@@ -291,18 +291,18 @@ extension KeyStoreModel {
 
 /* #if DEBUG
 
-extension KeyStore {
-    static func mockLocal() throws -> KeyStore {
-        let keyStore = KeyStoreModel(.local, name: "Local Key Store")
-        keyStore.accounts = try [.mockEth(keyStore: keyStore), .mockSui(keyStore: keyStore)]
-        return keyStore
-    }
+ extension KeyStore {
+     static func mockLocal() throws -> KeyStore {
+         let keyStore = KeyStoreModel(.local, name: "Local Key Store")
+         keyStore.accounts = try [.mockEth(keyStore: keyStore), .mockSui(keyStore: keyStore)]
+         return keyStore
+     }
 
-    static func mockWatchOnly() throws -> KeyStoreModel {
-        let keyStore = KeyStoreModel(.watchOnly, name: "Watch-Only Key Store")
-        keyStore.accounts = try [.mockEth(keyStore: keyStore), .mockSui(keyStore: keyStore)]
-        return keyStore
-    }
-}
+     static func mockWatchOnly() throws -> KeyStoreModel {
+         let keyStore = KeyStoreModel(.watchOnly, name: "Watch-Only Key Store")
+         keyStore.accounts = try [.mockEth(keyStore: keyStore), .mockSui(keyStore: keyStore)]
+         return keyStore
+     }
+ }
 
-#endif */
+ #endif */

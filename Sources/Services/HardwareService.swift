@@ -273,7 +273,7 @@ private extension HardwareService {
     /// The manager drops a disconnected device from its cache only once its
     /// worker thread has stopped.
     func waitUntilDisconnected(_ device: HardwareDevice) async {
-        for _ in 0 ..< 20 where device.isConnected {
+        for _ in 0..<20 where device.isConnected {
             try? await Task.sleep(for: .milliseconds(50))
         }
     }

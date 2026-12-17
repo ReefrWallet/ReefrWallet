@@ -36,7 +36,7 @@ struct WalletConnectProposalSheet: View {
                         }
                     }
                 }
-        }
+            }
         )
     }
 }

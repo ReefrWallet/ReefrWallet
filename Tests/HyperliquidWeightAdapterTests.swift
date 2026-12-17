@@ -22,7 +22,7 @@ struct HyperliquidWeightAdapterTests {
 
     private func send(_ provider: MoyaProvider<HyperliquidTarget>, count: Int) async throws {
         try await withThrowingTaskGroup(of: Void.self) { group in
-            for index in 0 ..< count {
+            for index in 0..<count {
                 group.addTask {
                     let request = HyperliquidRequest.userAbstraction(user: "0x\(index)")
                     _ = try await provider.requestData(HyperliquidTarget(network: .testnet, request: request))

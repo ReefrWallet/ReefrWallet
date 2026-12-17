@@ -101,14 +101,14 @@ struct MainView: View {
                     BackupKeyStoreView(keyStore: keyStore, phrase: phrase)
 
                 case let .browser(url):
-#if os(iOS)
+                    #if os(iOS)
                     NavigationStack {
                         BrowserView(initialURL: url)
                             .navigationBarTitleDisplayMode(.inline)
                     }
-#else
+                    #else
                     BrowserView(initialURL: url)
-#endif
+                    #endif
 
                 case .settings:
                     SettingsView()

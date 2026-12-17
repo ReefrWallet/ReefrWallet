@@ -1,6 +1,6 @@
 import Foundation
-import XCTest
 import WalletKitTesting
+import XCTest
 
 /// Regression coverage for the forward-sync gap: a transaction broadcast
 /// after the initial backfill completes must still reach the recipient's
@@ -112,7 +112,7 @@ final class BitcoinForwardSyncUITests: XCTestCase {
         // Regtest doesn't auto-mine — mine a block so the broadcast
         // transaction gets a height and the app's next poll reports it
         // confirmed.
-        try await bitcoinNode.mine(1, to: try bitcoinNode.newWalletAddress())
+        try await bitcoinNode.mine(1, to: bitcoinNode.newWalletAddress())
 
         let secondAccount = app.firstDescendant(withIdentifier: "sidebar-account-label-Regtest #2")
         XCTAssertTrue(secondAccount.waitForExistence(timeout: 10))
@@ -199,7 +199,7 @@ private extension BitcoinForwardSyncUITests {
     /// transaction row's amount, so the expected string matches regardless
     /// of the current locale's decimal separator.
     func formattedAmount(_ amount: String) -> String {
-        (Decimal(string: amount) ?? 0).formatted(.number.precision(.fractionLength(0 ... 6)))
+        (Decimal(string: amount) ?? 0).formatted(.number.precision(.fractionLength(0...6)))
     }
 
     func fundBitcoinAccounts(node: BitcoinNode) async throws -> [String] {
@@ -207,7 +207,7 @@ private extension BitcoinForwardSyncUITests {
         let masterKey = try seed.masterKey(curve: .secp256k1)
         let masterFingerprint = try BitcoinDescriptor.fingerprint(of: masterKey.publicKey)
 
-        let addresses = try (0 ..< 2).map { index -> String in
+        let addresses = try (0..<2).map { index -> String in
             let accountPath = try DerivationPath.bitcoinAccount(
                 network: .regtest, scriptType: .p2wpkh, accountIndex: UInt32(index)
             )

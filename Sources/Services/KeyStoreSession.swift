@@ -61,7 +61,7 @@ actor KeyStoreSession {
         let session = KeyStoreSession()
         let result: Result<T, E> = await $current.withValue(session) {
             do throws(E) {
-                return .success(try await body())
+                return try await .success(body())
             } catch {
                 return .failure(error)
             }

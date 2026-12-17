@@ -67,7 +67,7 @@ struct DatabaseServiceTests { // swiftlint:disable:this type_body_length
 
         let task = Task { () -> Bool in
             withUnsafeCurrentTask { $0?.cancel() }
-            return (try? await service.insertKeyStore(makeKeyStore(name: "Cancelled"))) != nil
+            return await (try? service.insertKeyStore(makeKeyStore(name: "Cancelled"))) != nil
         }
 
         #expect(await task.value == false)
@@ -319,7 +319,7 @@ struct DatabaseServiceTests { // swiftlint:disable:this type_body_length
 
         try await service.saveTransactions([transaction, transaction], for: account)
 
-        let stored = try await service.fetchTransactions(accountId: try #require(account.id))
+        let stored = try await service.fetchTransactions(accountId: #require(account.id))
         #expect(stored.count == 1)
         #expect(stored[0].effects.count == 2)
         #expect(stored[0].effects.contains { effect in
@@ -331,24 +331,24 @@ struct DatabaseServiceTests { // swiftlint:disable:this type_body_length
         try await service.saveBalance(Balance(account: account, amount: 25, token: token, usdValue: nil))
         try await service.linkTransactionTokens(for: account)
 
-        let linked = try await service.fetchTransactions(accountId: try #require(account.id))
+        let linked = try await service.fetchTransactions(accountId: #require(account.id))
         #expect(linked[0].effects.compactMap(\.balance).map(\.token.address) == [token.address])
 
-        var state = try await service.transactionSyncState(accountId: try #require(account.id))
+        var state = try await service.transactionSyncState(accountId: #require(account.id))
         state.initialBackfillHead = 42
         state.currentHead = 43
         state.descendingCursor = Data([1, 2])
         try await service.saveTransactionSyncState(state)
 
-        let restored = try await service.transactionSyncState(accountId: try #require(account.id))
+        let restored = try await service.transactionSyncState(accountId: #require(account.id))
         #expect(restored.initialBackfillHead == 42)
         #expect(restored.currentHead == 43)
         #expect(restored.descendingCursor == Data([1, 2]))
 
         try await service.deleteAllTransactions()
 
-        #expect(try await service.fetchTransactions(accountId: try #require(account.id)).isEmpty)
-        let resetState = try await service.transactionSyncState(accountId: try #require(account.id))
+        #expect(try await service.fetchTransactions(accountId: #require(account.id)).isEmpty)
+        let resetState = try await service.transactionSyncState(accountId: #require(account.id))
         #expect(resetState.initialBackfillHead == nil)
         #expect(resetState.currentHead == nil)
         #expect(resetState.descendingCursor == nil)

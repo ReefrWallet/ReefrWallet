@@ -252,8 +252,8 @@ private extension TronApprovalService {
                 query.append(URLQueryItem(name: "fingerprint", value: fingerprint))
             }
 
-            let page = try JSONValue(
-                data: await client.relay(path: "v1/accounts/\(owner.string)/transactions", query: query, body: nil)
+            let page = try await JSONValue(
+                data: client.relay(path: "v1/accounts/\(owner.string)/transactions", query: query, body: nil)
             )
 
             for item in page["data"]?.arrayValue ?? [] {
@@ -319,7 +319,7 @@ private extension TronApprovalService {
     }
 
     func post(_ client: TronClient, _ path: String, _ body: [String: Any]) async throws -> JSONValue {
-        try JSONValue(data: await client.relay(path: path, body: JSONSerialization.data(withJSONObject: body)))
+        try await JSONValue(data: client.relay(path: path, body: JSONSerialization.data(withJSONObject: body)))
     }
 }
 

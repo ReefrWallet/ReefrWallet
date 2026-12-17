@@ -1,8 +1,8 @@
 import Foundation
-@testable import ReefrWallet
 import SwiftData
 import Testing
 import WalletKit
+@testable import ReefrWallet
 
 /// Live Blockfrost-backed coverage for a funded CIP-1852 mainnet account.
 ///
@@ -14,7 +14,7 @@ struct CardanoMainnetServiceTests {
     @Test(.enabled(if: CardanoMainnetAccount.isEnabled))
     func derivesTheKnownPaymentAddressesFromTheAccountKey() throws {
         let descriptor = try CardanoMainnetAccount.descriptor()
-        let derived = try (0 ..< 20).map { index in
+        let derived = try (0..<20).map { index in
             try descriptor.address(role: 0, index: UInt32(index)).string
         }
 
@@ -70,7 +70,7 @@ struct CardanoMainnetServiceTests {
         let deadline = ContinuousClock.now.advanced(by: .seconds(60))
 
         while ContinuousClock.now < deadline {
-            if !(try await databaseService.fetchTransactions(accountId: accountId)).isEmpty {
+            if try await !(databaseService.fetchTransactions(accountId: accountId)).isEmpty {
                 return
             }
 
@@ -95,8 +95,8 @@ private extension CardanoMainnetServiceTests {
         let keyStore = try await databaseService.watchOnlyKeyStore()
         let keyStoreId = try #require(keyStore.id)
 
-        var account = Account(
-            address: try CardanoMainnetAccount.descriptor().string,
+        var account = try Account(
+            address: CardanoMainnetAccount.descriptor().string,
             blockchain: CardanoMainnetAccount.blockchain,
             derivationPath: nil,
             keyStoreId: keyStoreId,
@@ -111,22 +111,22 @@ private extension CardanoMainnetServiceTests {
         let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
         let container = try ModelContainer(
             for: AccountModel.self,
-                ApprovalModel.self,
-                ApprovalScanModel.self,
-                DefiPositionModel.self,
-                NFTModel.self,
-                NFTPendingSendModel.self,
-                NFTScanModel.self,
-                NFTTransferEventModel.self,
-                BalanceModel.self,
-                BlockchainModel.self,
-                KeyStoreModel.self,
-                TokenModel.self,
-                SavedAddressModel.self,
-                StakingModel.self,
-                WalletTransactionModel.self,
-                WalletTransactionEffectModel.self,
-                WalletTransactionSyncStateModel.self,
+            ApprovalModel.self,
+            ApprovalScanModel.self,
+            DefiPositionModel.self,
+            NFTModel.self,
+            NFTPendingSendModel.self,
+            NFTScanModel.self,
+            NFTTransferEventModel.self,
+            BalanceModel.self,
+            BlockchainModel.self,
+            KeyStoreModel.self,
+            TokenModel.self,
+            SavedAddressModel.self,
+            StakingModel.self,
+            WalletTransactionModel.self,
+            WalletTransactionEffectModel.self,
+            WalletTransactionSyncStateModel.self,
             configurations: configuration
         )
 

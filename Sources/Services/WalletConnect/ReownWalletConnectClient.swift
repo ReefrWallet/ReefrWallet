@@ -26,10 +26,10 @@ final class ReownWalletConnectClient: WalletConnectClient {
 
     private var cancellables: Set<AnyCancellable> = []
     private var isConfigured = false
-#if os(macOS)
+    #if os(macOS)
     private var isSocketConnected = false
     private var reconnectTask: Task<Void, Never>?
-#endif
+    #endif
 
     func approve(proposalId: String, namespaces: [WalletConnectApprovedNamespace]) async throws {
         var sessionNamespaces: [String: SessionNamespace] = [:]
@@ -106,7 +106,7 @@ final class ReownWalletConnectClient: WalletConnectClient {
         switch result {
         case let .success(data):
             Logger.verbose("WC respond success id: \(requestId) result: \(String(data: data, encoding: .utf8) ?? "")")
-            response = .response(try JSONDecoder().decode(AnyCodable.self, from: data))
+            response = try .response(JSONDecoder().decode(AnyCodable.self, from: data))
         case let .failure(error):
             Logger.verbose("WC respond error id: \(requestId) code: \(error.code) message: \(error.message)")
             response = .error(JSONRPCError(code: error.code, message: error.message))
@@ -223,13 +223,13 @@ private extension ReownWalletConnectClient {
     func socketStatusChanged(_ status: SocketConnectionStatus) {
         Logger.verbose("WC relay socket: \(status)")
 
-#if os(macOS)
+        #if os(macOS)
         isSocketConnected = status == .connected
 
         if !isSocketConnected {
             reconnect()
         }
-#endif
+        #endif
     }
 
     func subscribe() {

@@ -15,7 +15,7 @@ import WalletKit
 
 /// An account's staking position as last observed: the part every chain shows
 /// (staked, rewards, rate) and the chain-specific ``details`` the Staking tab renders.
-struct Staking: Equatable, Sendable {
+struct Staking: Equatable {
     let accountId: PersistentIdentifier
     var apr: Decimal?
     var details: StakingDetails
@@ -31,7 +31,7 @@ struct Staking: Equatable, Sendable {
 }
 
 /// One case per staking chain.
-enum StakingDetails: Codable, Equatable, Sendable {
+enum StakingDetails: Codable, Equatable {
     case cardano(CardanoStakingDetails)
     case solana(SolanaStakingDetails)
     case sui(SuiStakingDetails)

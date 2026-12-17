@@ -12,7 +12,7 @@ import WalletKit
 /// One thing a dapp is asking the wallet to approve — connecting, signing
 /// a message, or sending a transaction. Chain-agnostic; the interesting
 /// per-chain detail lives in the associated preview value.
-enum DappApprovalRequest: Sendable {
+enum DappApprovalRequest {
     case connect(origin: String, namespace: DappNamespace, account: Account)
     case signMessage(origin: String, namespace: DappNamespace, account: Account, preview: DappMessagePreview)
     case sendTransaction(origin: String, namespace: DappNamespace, account: Account, preview: DappTransactionPreview)
@@ -21,7 +21,7 @@ enum DappApprovalRequest: Sendable {
 }
 
 /// One chain's accounts offered when a dapp first connects, and the one preselected.
-struct DappAccountSelection: Identifiable, Hashable, Sendable {
+struct DappAccountSelection: Identifiable, Hashable {
     let choices: [DappAccountChoice]
     let defaultAddress: String
     let namespace: DappNamespace
@@ -34,7 +34,7 @@ struct DappAccountSelection: Identifiable, Hashable, Sendable {
 }
 
 /// An account offered when a dapp connects, with the key store it belongs to.
-struct DappAccountChoice: Identifiable, Hashable, Sendable {
+struct DappAccountChoice: Identifiable, Hashable {
     let account: Account
     let keyStoreName: String
 
@@ -60,7 +60,7 @@ struct DappAccountChoice: Identifiable, Hashable, Sendable {
 
 /// A message a dapp asked the user to sign, per chain — mirrors
 /// ADR-018's per-chain presenter pattern for browser approval sheets.
-enum DappMessagePreview: Sendable {
+enum DappMessagePreview {
     /// The full AIP-62 message the wallet assembled and will sign.
     case aptosMessage(String)
     /// A CIP-8 `signData` payload and the address it is signed for.
@@ -76,7 +76,7 @@ enum DappMessagePreview: Sendable {
 }
 
 /// A transaction a dapp asked the user to send, per chain.
-enum DappTransactionPreview: Sendable {
+enum DappTransactionPreview {
     case aptos(AptosTransactionPreview)
     case cardano(CardanoTransactionPreview)
     case ethereum(EthereumCallPreview, Fees)
@@ -88,7 +88,7 @@ enum DappTransactionPreview: Sendable {
 }
 
 /// Which key signs a CIP-8 message.
-enum CardanoKeyRole: Sendable {
+enum CardanoKeyRole {
     case payment
     case stake
 }
@@ -97,7 +97,7 @@ enum CardanoKeyRole: Sendable {
 /// detail view. `transaction` is decoded fail-closed from `rawBytes` before
 /// this is constructed; ``CardanoDappProvider`` rejects anything it can't
 /// decode, or that isn't signable as requested, before any prompt.
-struct CardanoTransactionPreview: Sendable {
+struct CardanoTransactionPreview {
     /// Required signers with no valid witness and no key in this account.
     let missingSignerCount: Int
     let partialSign: Bool
@@ -117,12 +117,12 @@ struct CardanoTransactionPreview: Sendable {
 /// constructed — ``SolanaDappProvider`` rejects a transaction outright
 /// (before any approval prompt) if it fails to parse or the authorized
 /// account doesn't occupy one of its required-signer slots.
-struct AptosTransactionPreview: Sendable {
+struct AptosTransactionPreview {
     let rawBytes: Data
     let transaction: AptosRawTransaction
 }
 
-struct SolanaTransactionPreview: Sendable {
+struct SolanaTransactionPreview {
     let feePayer: SolanaAddress
     let programIds: [SolanaAddress]
     let rawBytes: Data
@@ -137,7 +137,7 @@ struct SolanaTransactionPreview: Sendable {
 /// sender doesn't match the authorized account, so there's no
 /// "undecoded fallback" state here the way ``EthereumCallPreview``
 /// tolerates raw hex for undecoded contract call `data`.
-struct SuiTransactionPreview: Sendable {
+struct SuiTransactionPreview {
     let rawBytes: Data
     let summary: SuiTransactionDataSummary
 }
@@ -146,9 +146,9 @@ struct SuiTransactionPreview: Sendable {
 /// approval detail view. `transaction` is decoded from the exact bytes
 /// that get signed — ``TronDappProvider`` rejects anything it can't fully
 /// decode, or whose owner isn't the authorized account, before any prompt.
-struct TronTransactionPreview: Sendable {
+struct TronTransactionPreview {
     /// The called TRC-20 token's symbol and decimals, for display.
-    struct Token: Sendable {
+    struct Token {
         let decimals: UInt8
         let symbol: String
     }
@@ -170,7 +170,7 @@ struct TronTransactionPreview: Sendable {
 /// call, for the transaction-approval detail view. `gasLimit` is the one
 /// that gets signed; the accompanying ``Fees`` already include any
 /// dapp-supplied fee caps.
-struct EthereumCallPreview: Sendable {
+struct EthereumCallPreview {
     let to: String?
     let value: BigUInt
     let data: Data
@@ -184,7 +184,7 @@ struct EthereumCallPreview: Sendable {
 /// the signed payload (it determines each field's encoding), so it's
 /// included alongside domain/message rather than left out of the
 /// preview.
-struct EthereumTypedDataSummary: Sendable {
+struct EthereumTypedDataSummary {
     let primaryType: String
     let domainJSON: String
     let messageJSON: String
@@ -192,7 +192,7 @@ struct EthereumTypedDataSummary: Sendable {
 }
 
 /// What the user decided about a ``DappApprovalRequest``.
-enum DappApprovalResult: Sendable {
+enum DappApprovalResult {
     case approved
     case approvedWithFees(Fees)
     case rejected
@@ -242,7 +242,7 @@ enum DappRequestScope {
     ) async throws(E) -> T {
         let result: Result<T, E> = await $id.withValue(requestId) {
             do throws(E) {
-                return .success(try await operation())
+                return try await .success(operation())
             } catch {
                 return .failure(error)
             }

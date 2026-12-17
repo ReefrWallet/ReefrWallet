@@ -10,7 +10,6 @@ import Foundation
 import SwiftData
 import Testing
 import WalletKit
-
 @testable import ReefrWallet
 
 @Suite

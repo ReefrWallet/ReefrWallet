@@ -2,7 +2,7 @@ import SwiftData
 import WalletKit
 
 /// One source's answer for one token.
-struct TokenSourceResult: Sendable {
+struct TokenSourceResult {
     let outcome: TokenSourceOutcome
     let sourceId: String
     let token: Token
@@ -153,7 +153,7 @@ extension DatabaseService {
 
 private extension DatabaseService {
     func accountBlockchains() throws -> Set<String> {
-        Set(try modelContext.fetch(FetchDescriptor<AccountModel>()).map(\.blockchain.serialized))
+        try Set(modelContext.fetch(FetchDescriptor<AccountModel>()).map(\.blockchain.serialized))
     }
 
     /// `nil` when the token isn't stored.

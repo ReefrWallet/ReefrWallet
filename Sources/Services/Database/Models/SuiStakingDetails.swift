@@ -13,7 +13,7 @@ import WalletKit
 
 /// Sui: the receipts as read, the epoch's timing, and signed transactions whose outcome isn't known
 /// yet. There is no rate: Sui has no source for it. See ADR-060.
-struct SuiStakingDetails: Codable, Equatable, Sendable {
+struct SuiStakingDetails: Codable, Equatable {
     static let currentVersion = 1
 
     var epoch: UInt64

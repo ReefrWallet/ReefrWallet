@@ -12,9 +12,9 @@ import SwiftData
 import WalletKit
 
 /// Tron: the node's position plus what the voted representatives are called and pay.
-struct TronStakingDetails: Codable, Equatable, Sendable {
+struct TronStakingDetails: Codable, Equatable {
     /// Name and annual rate of a voted representative; either may be unknown.
-    struct Representative: Codable, Equatable, Sendable {
+    struct Representative: Codable, Equatable {
         var name: String?
         /// Percent, kept as text: JSON numbers would round-trip a `Decimal` through `Double`.
         var rate: String?

@@ -65,7 +65,7 @@ extension TronDappProvider {
         case "get" where isWalletAPI || isEventAPI:
             var query: [URLQueryItem] = []
             for (key, value) in payload.sorted(by: { $0.key < $1.key }) {
-                query.append(URLQueryItem(name: key, value: try queryValue(value)))
+                try query.append(URLQueryItem(name: key, value: queryValue(value)))
             }
 
             return NodeRequestTarget(path: path, query: query, body: nil)

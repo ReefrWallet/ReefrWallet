@@ -42,7 +42,7 @@ struct UniswapV3Row: Identifiable {
 
     /// "0.05%".
     static func feeTier(_ fee: UInt32) -> String {
-        (Decimal(fee) / 1_000_000).formatted(.percent.precision(.fractionLength(0 ... 2)))
+        (Decimal(fee) / 1_000_000).formatted(.percent.precision(.fractionLength(0...2)))
     }
 
     /// The pair base first: the quote is a stablecoin when one side is, else token1.

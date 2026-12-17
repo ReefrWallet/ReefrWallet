@@ -39,9 +39,9 @@ extension TransferParametersView {
         ParameterSection(String(localized: .transferParametersData)) {
             extraField(text: $extras.callDataText, prompt: .transferParametersDataPrompt, id: "transfer-data-field")
                 .autocorrectionDisabled()
-#if os(iOS)
+            #if os(iOS)
                 .textInputAutocapitalization(.never)
-#endif
+            #endif
 
             removeRow(.transferParametersRemoveData, id: "transfer-remove-data-button") {
                 extras.callDataText = nil
@@ -75,7 +75,7 @@ extension TransferParametersView {
     /// where Add Data and Add Note are sheet buttons.
     @ViewBuilder
     var extrasSections: some View {
-#if os(iOS)
+        #if os(iOS)
         if extras.callDataText != nil {
             callDataSection
         }
@@ -99,7 +99,7 @@ extension TransferParametersView {
         if extras.noteText != nil {
             noteSection
         }
-#else
+        #else
         if extras.noteText != nil {
             noteSection
         }
@@ -107,7 +107,7 @@ extension TransferParametersView {
         if extras.callDataText != nil {
             callDataSection
         }
-#endif
+        #endif
     }
 
     var noteSection: some View {
@@ -152,16 +152,16 @@ extension TransferParametersView {
     /// A centered row on iOS, a trailing button on Mac. Animates the removal on iOS.
     func removeRow(_ title: LocalizedStringResource, id: String, action: @escaping () -> Void) -> some View {
         HStack {
-#if os(macOS)
+            #if os(macOS)
             Spacer()
-#endif
+            #endif
 
             Button(String(localized: title)) {
                 withSectionAnimation(action)
             }
-#if os(iOS)
+            #if os(iOS)
             .frame(maxWidth: .infinity)
-#endif
+            #endif
             .accessibilityIdentifier(id)
         }
     }
@@ -193,7 +193,7 @@ extension TransferParametersView {
         }
         .labelsHidden()
 
-#if os(iOS)
+        #if os(iOS)
         // Not `ParameterRow`: `LabeledContent` centers the label on both lines and dims the picker.
         return VStack(alignment: .trailing, spacing: 4) {
             HStack {
@@ -207,14 +207,14 @@ extension TransferParametersView {
 
             tokenBalance(draft.wrappedValue)
         }
-#else
+        #else
         return ParameterRow(String(localized: .commonToken)) {
             VStack(alignment: .leading, spacing: 4) {
                 picker
                 tokenBalance(draft.wrappedValue)
             }
         }
-#endif
+        #endif
     }
 
     @ViewBuilder

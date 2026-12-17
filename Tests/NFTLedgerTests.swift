@@ -311,17 +311,17 @@ struct NFTSourceParsingTests {
 
     @Test func blockscoutSingleAndArrayTotalsBecomeEvents() throws {
         let items = try blockscoutItems("""
-            [
-              {"block_hash": "0xh", "block_number": 10, "from": {"hash": "\(zero)"}, "to": {"hash": "\(owner)"},
-               "log_index": 4, "transaction_hash": "0xt1",
-               "token": {"address_hash": "\(contract)", "name": "Coll", "type": "ERC-721"},
-               "total": {"token_id": "7", "token_instance": {"image_url": "https://i", "metadata": {"name": "Seven"}}}},
-              {"block_hash": "0xh", "block_number": 11, "from": {"hash": "\(owner)"}, "to": {"hash": "\(other)"},
-               "log_index": 2, "transaction_hash": "0xt2",
-               "token": {"address_hash": "\(contract)", "name": "Coll", "type": "ERC-1155"},
-               "total": [{"token_id": "1", "value": "3"}, {"token_id": "2", "value": "4"}]}
-            ]
-            """)
+        [
+          {"block_hash": "0xh", "block_number": 10, "from": {"hash": "\(zero)"}, "to": {"hash": "\(owner)"},
+           "log_index": 4, "transaction_hash": "0xt1",
+           "token": {"address_hash": "\(contract)", "name": "Coll", "type": "ERC-721"},
+           "total": {"token_id": "7", "token_instance": {"image_url": "https://i", "metadata": {"name": "Seven"}}}},
+          {"block_hash": "0xh", "block_number": 11, "from": {"hash": "\(owner)"}, "to": {"hash": "\(other)"},
+           "log_index": 2, "transaction_hash": "0xt2",
+           "token": {"address_hash": "\(contract)", "name": "Coll", "type": "ERC-1155"},
+           "total": [{"token_id": "1", "value": "3"}, {"token_id": "2", "value": "4"}]}
+        ]
+        """)
 
         let events = BlockscoutNFTSource.events(items).sorted(by: NFTTransferEvent.ledgerOrder)
         #expect(events.map(\.tokenId) == ["7", "1", "2"])
@@ -337,9 +337,9 @@ struct NFTSourceParsingTests {
 
     @Test func etherscanReceiptLogsGiveLogIndexAndBatchPositions() throws {
         let template = try JSONDecoder().decode(EtherscanNFTTransfer.self, from: Data("""
-            {"blockHash": "0xh", "blockNumber": "20", "contractAddress": "\(contract)", "from": "\(owner)",
-             "hash": "0xtx", "to": "\(other)", "tokenID": "1", "transactionIndex": "3"}
-            """.utf8))
+        {"blockHash": "0xh", "blockNumber": "20", "contractAddress": "\(contract)", "from": "\(owner)",
+         "hash": "0xtx", "to": "\(other)", "tokenID": "1", "transactionIndex": "3"}
+        """.utf8))
 
         func topic(_ address: String) -> JSONValue {
             .string("0x" + String(repeating: "0", count: 24) + address.dropFirst(2))

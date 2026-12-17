@@ -92,9 +92,9 @@ private extension RestoreBackupView {
             if model.usesPassphrase {
                 SecureField("Passphrase", text: $model.passphrase)
                     .autocorrectionDisabled()
-                    #if os(iOS)
+                #if os(iOS)
                     .textInputAutocapitalization(.never)
-                    #endif
+                #endif
                     .disabled(model.isRestoring)
 
                 if !model.isPassphraseValid, !model.passphrase.isEmpty {
@@ -104,10 +104,10 @@ private extension RestoreBackupView {
             }
 
             Text(model.isRestoring
-                 ? "Restoring… this can take a while."
-                 : model.usesPassphrase
-                 ? "Used exactly as typed: case and spaces matter. A wrong passphrase opens a different wallet."
-                 : "Leave off if your backup has no passphrase. An empty passphrase is used.")
+                ? "Restoring… this can take a while."
+                : model.usesPassphrase
+                ? "Used exactly as typed: case and spaces matter. A wrong passphrase opens a different wallet."
+                : "Leave off if your backup has no passphrase. An empty passphrase is used.")
                 .style(.small, foreground: .secondary)
 
             if let failure = model.failure {

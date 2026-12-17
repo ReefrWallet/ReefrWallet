@@ -460,7 +460,7 @@ private extension CardanoStakingSheet {
     }
 
     func loadInitialValues() async {
-        balance = (try? await service.availableBalance(for: model.account)) ?? 0
+        balance = await (try? service.availableBalance(for: model.account)) ?? 0
 
         if let workflow = model.workflow, workflow.intent == kind.intent, case .needsVoteDelegation = workflow.phase {
             drep = CardanoDRepChoice(drep: workflow.drep, name: model.details?.drepName)
@@ -524,7 +524,7 @@ private extension CardanoStakingSheet {
             do {
                 try await Task.sleep(for: .seconds(0.5))
             } catch {
-                return  // cancelled during the delay
+                return // cancelled during the delay
             }
 
             await prepare()
@@ -623,7 +623,7 @@ private extension CardanoStakingSheet {
         try? await service.checkAgain(model.account)
 
         // A resolved submission leaves the record; the tab shows what came of it.
-        guard !(await service.isPending(hash, account: model.account)) else {
+        guard await !(service.isPending(hash, account: model.account)) else {
             return
         }
 

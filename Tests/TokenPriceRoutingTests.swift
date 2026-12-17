@@ -99,7 +99,7 @@ struct TokenPriceRoutingTests {
     }
 
     @Test func chainlinkRejectsAnAnswerThatWasNeverUpdated() async {
-        #expect(isStale(await chainlinkResult(updatedAt: 0)))
+        #expect(await isStale(chainlinkResult(updatedAt: 0)))
     }
 
     @Test func chainlinkAcceptsClockSkewUpToFiveMinutes() async throws {
@@ -109,8 +109,8 @@ struct TokenPriceRoutingTests {
     }
 
     @Test func chainlinkRejectsTimestampsBeyondTheSkewAllowance() async {
-        #expect(isStale(await chainlinkResult(updatedAt: now + 301)))
-        #expect(isStale(await chainlinkResult(updatedAt: now + 10_000_000)))
+        #expect(await isStale(chainlinkResult(updatedAt: now + 301)))
+        #expect(await isStale(chainlinkResult(updatedAt: now + 10_000_000)))
     }
 
     @Test func ethereumFeedsAllowTwentyFourHoursPlusGrace() async throws {
@@ -279,7 +279,7 @@ private let tokenFeed = ChainlinkPriceSource.Feed(address: "0x" + String(repeati
 
 private func capture<T>(_ work: () async throws -> T) async -> Result<T, any Swift.Error> {
     do {
-        return .success(try await work())
+        return try await .success(work())
     } catch {
         return .failure(error)
     }

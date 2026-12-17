@@ -55,14 +55,14 @@ private final class ReownRelaySocket: NSObject, WebSocketConnecting, URLSessionW
         // The session retains its delegate; Reown keeps one socket for the app's lifetime.
         session = URLSession(configuration: .default, delegate: self, delegateQueue: nil)
 
-#if os(macOS)
+        #if os(macOS)
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification, object: nil, queue: nil
         ) { [weak self] _ in
             Logger.verbose("WC socket: system woke, checking connection")
             self?.pingCurrentTask()
         }
-#endif
+        #endif
     }
 
     func connect() {

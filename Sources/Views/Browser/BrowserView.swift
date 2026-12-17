@@ -140,11 +140,11 @@ struct BrowserView {
     @Query private var keyStoreModels: [KeyStoreModel]
     @Query private var connectedDapps: [ConnectedDappModel]
 
-#if os(macOS)
+    #if os(macOS)
     @Environment(\.dismissWindow) private var dismissWindow
-#else
+    #else
     @Environment(\.dismiss) private var dismiss
-#endif
+    #endif
 
     @State private var addressText: String
     @State private var controller: BrowserController
@@ -226,11 +226,11 @@ extension BrowserView: View {
 private extension BrowserView {
     @ToolbarContentBuilder
     var navigationButtons: some ToolbarContent {
-#if os(macOS)
+        #if os(macOS)
         let placement = ToolbarItemPlacement.automatic
-#else
+        #else
         let placement = ToolbarItemPlacement.bottomBar
-#endif
+        #endif
 
         ToolbarItem(placement: placement) {
             Button {
@@ -277,7 +277,7 @@ private extension BrowserView {
             BrowserAccountSelector(connected: connectedAccounts)
         }
 
-#if os(macOS)
+        #if os(macOS)
         ToolbarItem {
             Button {
                 dismissWindow(id: "browser", value: BrowserWindowTarget(url: initialURL, namespace: namespace))
@@ -286,7 +286,7 @@ private extension BrowserView {
             }
             .accessibilityIdentifier("browser-close-button")
         }
-#else
+        #else
         ToolbarItem(placement: .topBarTrailing) {
             Button {
                 dismiss()
@@ -295,7 +295,7 @@ private extension BrowserView {
             }
             .accessibilityIdentifier("browser-close-button")
         }
-#endif
+        #endif
     }
 }
 

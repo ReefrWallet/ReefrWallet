@@ -340,7 +340,7 @@ private extension BalancesService {
             }
 
             if let token = storedToken {
-                balances.append(try await makeBalance(account: account, amount: amount, token: token))
+                try await balances.append(makeBalance(account: account, amount: amount, token: token))
             } else {
                 // A node can report a coin that this endpoint cannot describe
                 // (for example, a package coin from another localnet). Skip
@@ -351,7 +351,7 @@ private extension BalancesService {
                 }
 
                 let token = Token(address: effectiveAddress, blockchain: account.blockchain, tokenInfo: tokenInfo)
-                balances.append(try await makeBalance(account: account, amount: amount, token: token))
+                try await balances.append(makeBalance(account: account, amount: amount, token: token))
             }
         }
 
@@ -395,7 +395,7 @@ private extension BalancesService {
 
         for balance in stored {
             if let address = balance.token.address, let amount = read[address] {
-                result.append(try await makeBalance(account: account, amount: amount, token: balance.token))
+                try await result.append(makeBalance(account: account, amount: amount, token: balance.token))
             }
         }
 
@@ -556,7 +556,7 @@ private extension BalancesService {
         printDebug("Requesting bulk balances for \(account.address)")
 
         let batches = stride(from: 0, to: tokenAddresses.count, by: Self.balanceBatchSize).map {
-            Array(tokenAddresses[$0 ..< min($0 + Self.balanceBatchSize, tokenAddresses.count)])
+            Array(tokenAddresses[$0..<min($0 + Self.balanceBatchSize, tokenAddresses.count)])
         }
 
         let errors = await withTaskGroup(of: (any Swift.Error)?.self) { group in
@@ -638,8 +638,8 @@ extension BalancesService {
 
         // The snapshot is complete: stored units it no longer holds are now zero.
         for stored in try await databaseService.fetchBalances(accountId: accountId)
-        where snapshot.balances[stored.token.address ?? "lovelace"] == nil && stored.amount != 0 {
-            balances.append(try await makeBalance(account: account, amount: 0, token: stored.token))
+            where snapshot.balances[stored.token.address ?? "lovelace"] == nil && stored.amount != 0 {
+            try await balances.append(makeBalance(account: account, amount: 0, token: stored.token))
         }
 
         try await databaseService.updateBalances(account: account, updates: balances)

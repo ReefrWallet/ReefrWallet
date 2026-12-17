@@ -248,7 +248,7 @@ extension AccountDiscoveryModel {
 
         let makeSource: MakeSource = {
             let (seed, cardanoRoot) = try await session.run {
-                (try await keyStore.localSeed(), try await keyStore.localCardanoRoot())
+                try await (keyStore.localSeed(), keyStore.localCardanoRoot())
             }
 
             await session.end()
@@ -294,11 +294,11 @@ extension AccountDiscoveryModel {
         let accountService = DI.injectOrFail(AccountService.self)
         var checker: any AccountActivityChecking = AccountActivityChecker(keyStoreId: keyStoreId)
 
-#if DEBUG
+        #if DEBUG
         if CommandLine.arguments.contains("--stub-account-discovery") {
             checker = StubActivityChecker()
         }
-#endif
+        #endif
 
         return AccountDiscoveryModel(
             keyStore: keyStore,

@@ -125,8 +125,8 @@ final class EthereumApprovalService: @unchecked Sendable {
             to: token, value: 0, data: data, gasLimit: nil, account: account
         )
 
-        let transaction = UnsignedEIP1559Transaction(
-            nonce: try await BigUInt(nonce),
+        let transaction = try await UnsignedEIP1559Transaction(
+            nonce: BigUInt(nonce),
             maxPriorityFeePerGas: rates.maxPriorityFeePerGas,
             maxFeePerGas: rates.maxFeePerGas,
             gasLimit: gasLimit,
@@ -190,8 +190,8 @@ private extension EthereumApprovalService {
         let params = try JSONValue.array([.string(hash)]).encoded()
 
         for _ in 0..<Self.receiptPollLimit {
-            let receipt = try? JSONValue(
-                data: await client.request(method: "eth_getTransactionReceipt", params: params)
+            let receipt = try? await JSONValue(
+                data: client.request(method: "eth_getTransactionReceipt", params: params)
             )
 
             if let status = receipt?["status"]?.stringValue {
@@ -277,8 +277,8 @@ private extension EthereumApprovalService {
 
 private extension EthereumApprovalService {
     func blockNumber(_ client: EthereumRPCClient) async throws -> UInt64 {
-        let value = try JSONValue(
-            data: await client.request(method: "eth_blockNumber", params: JSONValue.array([]).encoded())
+        let value = try await JSONValue(
+            data: client.request(method: "eth_blockNumber", params: JSONValue.array([]).encoded())
         )
 
         guard let hex = value.stringValue, let number = UInt64(hex.dropFirst(2), radix: 16) else {
@@ -300,7 +300,7 @@ private extension EthereumApprovalService {
         userDefaults
             .string(forKey: EtherscanTransactionHistorySource.apiKeyDefaultsKey)?
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        ?? ""
+            ?? ""
     }
 
     /// The most recent `Approval` log per (token, spender) in `from...to`. ERC-721 `Approval`

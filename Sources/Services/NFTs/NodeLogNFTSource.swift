@@ -80,7 +80,7 @@ struct NodeLogNFTSource: NFTSource {
     }
 
     private func blockNumber(_ client: EthereumRPCClient) async throws -> UInt64 {
-        let value = try JSONValue(data: await client.request(method: "eth_blockNumber", params: Data("[]".utf8)))
+        let value = try await JSONValue(data: client.request(method: "eth_blockNumber", params: Data("[]".utf8)))
 
         guard let head = value.stringValue.flatMap({ UInt64($0.dropFirst(2), radix: 16) }) else {
             throw BlockchainClientError.invalidResponse(reason: "eth_blockNumber returned no block")
@@ -100,8 +100,8 @@ struct NodeLogNFTSource: NFTSource {
             "toBlock": .string("0x" + String(to, radix: 16)),
             "topics": topics
         ])
-        let response = try JSONValue(
-            data: await client.request(method: "eth_getLogs", params: JSONValue.array([filter]).encoded())
+        let response = try await JSONValue(
+            data: client.request(method: "eth_getLogs", params: JSONValue.array([filter]).encoded())
         )
 
         return (response.arrayValue ?? []).flatMap(Self.events)

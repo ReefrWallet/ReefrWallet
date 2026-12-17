@@ -12,7 +12,7 @@ import SwiftData
 
 // MARK: - Balance
 
-struct Balance: Equatable, Hashable, Identifiable, Sendable {
+struct Balance: Equatable, Hashable, Identifiable {
     let account: Account
     var amount: BigUInt
     /// `Decimal(amount)` shifted by the token's decimals count. Computed once
@@ -60,7 +60,7 @@ final class BalanceModel: Identifiable {
 
 extension Balance {
     init(model: BalanceModel) throws {
-        self.init(model: model, account: try Account(model: model.account))
+        try self.init(model: model, account: Account(model: model.account))
     }
 
     init(model: BalanceModel, account: Account) {

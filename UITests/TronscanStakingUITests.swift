@@ -262,7 +262,7 @@ private extension TronscanStakingUITests {
             return viewport.contains(element.frame)
         }
 
-        for _ in 0 ..< attempts where !isVisible() {
+        for _ in 0..<attempts where !isVisible() {
             let direction: CGFloat = element.frame.midY > web.frame.midY ? -1 : 1
             web.scroll(byDeltaX: 0, deltaY: direction * 200)
         }

@@ -1,6 +1,6 @@
 import Foundation
-import XCTest
 import WalletKitTesting
+import XCTest
 
 /// Sends a native TRX transfer on Nile from account 0 ("Nile #1") to account 1
 /// and checks the recipient's on-chain balance.

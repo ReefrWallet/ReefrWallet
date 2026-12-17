@@ -349,7 +349,7 @@ struct DappAccountSelectionTests {
         #expect(sol == .providerError(.object(["error": .string("userRejected")])))
         #expect(await session.grantedAddress(.solana) == nil)
         // Both chains are on the dapp's entry, so its pane offers a selector for each.
-        #expect(Set(await persistence.noted) == [.cardano, .solana])
+        #expect(await Set(persistence.noted) == [.cardano, .solana])
     }
 
     @Test func choicesAreLabelledLikeTheAccountHeader() async throws {
@@ -471,7 +471,7 @@ struct ConnectedDappRequestedChainsTests {
 
     @Test func connectingFromTheDetailsPaneSetsTheGrantAndTheSelection() throws {
         let (store, _) = try store()
-        let model = store.addBrowserDapp(url: try #require(URL(string: "https://dapp.example")))
+        let model = try store.addBrowserDapp(url: #require(URL(string: "https://dapp.example")))
 
         store.connect(model, accountAddress: "cardano:one", namespace: "cardano")
         #expect(model.selectedAccountAddress == "cardano:one")
@@ -484,7 +484,7 @@ struct ConnectedDappRequestedChainsTests {
 
     @Test func disconnectingOneChainLeavesTheOthersAndForgetsItsRememberedAccount() throws {
         let (store, _) = try store()
-        let model = store.addBrowserDapp(url: try #require(URL(string: "https://dapp.example")))
+        let model = try store.addBrowserDapp(url: #require(URL(string: "https://dapp.example")))
         store.connect(model, accountAddress: "0xaa", namespace: "ethereum")
         store.connect(model, accountAddress: "sol1", namespace: "solana")
         store.select(model, accountAddress: "0xaa")
@@ -531,7 +531,7 @@ struct BrowserWindowTargetTests {
     }
 
     @Test func aTargetSurvivesEncodingAsWindowStateDoes() throws {
-        let target = BrowserWindowTarget(url: try #require(URL(string: "https://dapp.example")), namespace: .cardano)
+        let target = try BrowserWindowTarget(url: #require(URL(string: "https://dapp.example")), namespace: .cardano)
 
         let decoded = try JSONDecoder().decode(BrowserWindowTarget.self, from: JSONEncoder().encode(target))
 

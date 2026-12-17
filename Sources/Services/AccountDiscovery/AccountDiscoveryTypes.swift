@@ -13,7 +13,7 @@ import WalletKit
 
 /// One family of default derivation paths that discovery walks: a
 /// blockchain with its curve (Aptos, Sui) or script type (Bitcoin).
-struct DiscoverySeries: Hashable, Identifiable, Sendable {
+struct DiscoverySeries: Hashable, Identifiable {
     let blockchain: Blockchain
     let curve: Curve?
     let scriptType: BitcoinScriptType?
@@ -73,7 +73,7 @@ struct DiscoverySeries: Hashable, Identifiable, Sendable {
 // MARK: - DiscoveryCandidate
 
 /// A derived address of a series, before it is checked.
-struct DiscoveryCandidate: Equatable, Sendable {
+struct DiscoveryCandidate: Equatable {
     /// The account's address as ``Account/address`` stores it (a
     /// descriptor for Bitcoin and Cardano).
     let address: String
@@ -86,7 +86,7 @@ struct DiscoveryCandidate: Equatable, Sendable {
 // MARK: - DiscoveredAccount
 
 /// A used account discovery found, ready for ``AccountService/addDiscoveredAccounts(_:keyStore:)``.
-struct DiscoveredAccount: Equatable, Hashable, Identifiable, Sendable {
+struct DiscoveredAccount: Equatable, Hashable, Identifiable {
     let address: String
     let bitcoinBackend: BitcoinBackendKind?
     let bitcoinScriptType: BitcoinScriptType?
@@ -113,7 +113,7 @@ struct DiscoveredAccount: Equatable, Hashable, Identifiable, Sendable {
 // MARK: - ActivityEvidence
 
 /// What a check says about one address.
-enum ActivityEvidence: Equatable, Sendable {
+enum ActivityEvidence: Equatable {
     /// The check couldn't tell: not added, and doesn't count toward the gap.
     case inconclusive
     case unused
@@ -123,7 +123,7 @@ enum ActivityEvidence: Equatable, Sendable {
 // MARK: - SeriesProgress
 
 /// Where a series' scan stands.
-enum SeriesProgress: Equatable, Sendable {
+enum SeriesProgress: Equatable {
     /// Done; `partial` when some addresses were inconclusive.
     case completed(partial: Bool)
     /// A check failed; what was found before it is kept.
@@ -145,7 +145,7 @@ enum SeriesProgress: Equatable, Sendable {
 }
 
 /// A change in one series' scan.
-struct SeriesUpdate: Sendable {
+struct SeriesUpdate {
     let found: [DiscoveredAccount]
     let progress: SeriesProgress
     let series: DiscoverySeries

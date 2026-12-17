@@ -75,10 +75,10 @@ private struct AptosDappFixture {
     }
 
     func rawTransaction(sender: AptosAddress? = nil, chainId: UInt8 = chainId) throws -> Data {
-        AptosRawTransaction(
-            sender: try sender ?? AptosAddress(string: account.address),
+        try AptosRawTransaction(
+            sender: sender ?? AptosAddress(string: account.address),
             sequenceNumber: 0,
-            payload: .aptTransfer(to: try AptosAddress(string: "0x1"), amount: 1),
+            payload: .aptTransfer(to: AptosAddress(string: "0x1"), amount: 1),
             maxGasAmount: 2_000,
             gasUnitPrice: 100,
             expirationTimestampSecs: 2_000_000_000,

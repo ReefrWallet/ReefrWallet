@@ -10,7 +10,7 @@ import Foundation
 import WalletKit
 
 /// The HyperCore network behind a HyperEVM account. See ADR-076.
-enum HyperliquidNetwork: String, Codable, Sendable {
+enum HyperliquidNetwork: String, Codable {
     case mainnet
     case testnet
 
@@ -23,7 +23,7 @@ enum HyperliquidNetwork: String, Codable, Sendable {
 }
 
 /// One `POST /info` query.
-enum HyperliquidRequest: Hashable, Sendable {
+enum HyperliquidRequest: Hashable {
     case allPerpMetas
     case borrowLendUserState(user: String)
     case clearinghouseState(user: String, dex: String)

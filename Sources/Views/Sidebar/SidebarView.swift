@@ -82,10 +82,10 @@ struct SidebarView {
     @State private var editingName: String = ""
 
     @State private var expansionOverrides: [PersistentIdentifier: Bool] = [:]
-#if os(macOS)
+    #if os(macOS)
     @State private var accountValues: [PersistentIdentifier: Decimal] = [:]
     @State private var hover = SidebarHover()
-#endif
+    #endif
     @State private var isListEditing = false
     @State private var isDeletingAccount = false
     @State private var isUpdating = false
@@ -159,13 +159,13 @@ extension SidebarView: View {
                         .style(.medium, foreground: .secondary)
                         .padding(.vertical)
 
-#if os(iOS)
+                    #if os(iOS)
                     Button(.sidebarNewKeyStore) {
                         presentSheet?(.addKeyStore)
                     }
                     .buttonStyle(.borderedProminent)
                     .sheetSource(PresentedSheet.addKeyStore.id)
-#endif
+                    #endif
                 }
                 .contextMenu {
                     addMenu
@@ -182,89 +182,89 @@ extension SidebarView: View {
             }
         }
         .listStyle(.sidebar)
-#if os(macOS)
-        .onContinuousHover(coordinateSpace: .global) { phase in
-            switch phase {
-            case let .active(location):
-                hover.location.send(location)
-            case .ended:
-                hover.location.send(nil)
-            }
-        }
-        .environment(\.sidebarHover, hover)
-        .scrollContentBackground(.hidden)
-        .background(Color.sidebarBackground)
-        .statusBar(background: .sidebarBackground) {
-            if !keyStores.isEmpty {
-                SidebarTotalValueFooter(value: totalValueExcludingWatchOnlyAccounts())
-            }
-        }
-        .task {
-            await observeAccountValues()
-        }
-#else
-        .navigationTitle(totalValueExcludingWatchOnlyAccounts().map { "\($0.formattedAbbreviated()) US$" } ?? "")
-        .navigationBarTitleDisplayMode(.large)
-        .animation(.default, value: isListEditing)
-        .refreshable {
-            await refreshAllAccounts()
-        }
-#endif
-        .focused($isAccountsListFocused)
-        .onChange(of: sidebarSelection.wrappedValue) {
-            // Switching accounts/key stores in the sidebar should steal
-            // keyboard focus back from wherever it landed (e.g. the
-            // balances table in AccountDetailsView), so arrow keys keep
-            // navigating this list.
-            if sidebarSelection.wrappedValue != nil {
-                isAccountsListFocused = true
-                isListEditing = false
-            }
-        }
-        .toolbar {
-#if os(iOS)
-            if !isListEditing {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        presentSheet?(.settings)
-                    } label: {
-                        Label(.commonSettings, systemImage: "gearshape")
-                    }
-                    .sheetSource(PresentedSheet.settings.id)
+        #if os(macOS)
+            .onContinuousHover(coordinateSpace: .global) { phase in
+                switch phase {
+                case let .active(location):
+                    hover.location.send(location)
+                case .ended:
+                    hover.location.send(nil)
                 }
             }
-
-            if isListEditing {
-                ToolbarItem(placement: .topBarTrailing) {
-                    if isPhone {
-                        doneButton.buttonStyle(.borderedProminent)
-                    } else {
-                        doneButton
+            .environment(\.sidebarHover, hover)
+            .scrollContentBackground(.hidden)
+            .background(Color.sidebarBackground)
+            .statusBar(background: .sidebarBackground) {
+                if !keyStores.isEmpty {
+                    SidebarTotalValueFooter(value: totalValueExcludingWatchOnlyAccounts())
+                }
+            }
+            .task {
+                await observeAccountValues()
+            }
+        #else
+            .navigationTitle(totalValueExcludingWatchOnlyAccounts().map { "\($0.formattedAbbreviated()) US$" } ?? "")
+            .navigationBarTitleDisplayMode(.large)
+            .animation(.default, value: isListEditing)
+            .refreshable {
+                await refreshAllAccounts()
+            }
+        #endif
+            .focused($isAccountsListFocused)
+            .onChange(of: sidebarSelection.wrappedValue) {
+                // Switching accounts/key stores in the sidebar should steal
+                // keyboard focus back from wherever it landed (e.g. the
+                // balances table in AccountDetailsView), so arrow keys keep
+                // navigating this list.
+                if sidebarSelection.wrappedValue != nil {
+                    isAccountsListFocused = true
+                    isListEditing = false
+                }
+            }
+            .toolbar {
+                #if os(iOS)
+                if !isListEditing {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button {
+                            presentSheet?(.settings)
+                        } label: {
+                            Label(.commonSettings, systemImage: "gearshape")
+                        }
+                        .sheetSource(PresentedSheet.settings.id)
                     }
                 }
 
-                ToolbarItem(placement: .bottomBar) {
-                    Spacer()
-                }
+                if isListEditing {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        if isPhone {
+                            doneButton.buttonStyle(.borderedProminent)
+                        } else {
+                            doneButton
+                        }
+                    }
 
-                ToolbarItem(placement: .bottomBar) {
-                    Button(.sidebarNewKeyStore) {
-                        presentSheet?(.addKeyStore)
+                    ToolbarItem(placement: .bottomBar) {
+                        Spacer()
                     }
-                    .sheetSource(PresentedSheet.addKeyStore.id)
-                }
-            } else if !keyStores.isEmpty {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(.commonEdit) {
-                        isListEditing = true
+
+                    ToolbarItem(placement: .bottomBar) {
+                        Button(.sidebarNewKeyStore) {
+                            presentSheet?(.addKeyStore)
+                        }
+                        .sheetSource(PresentedSheet.addKeyStore.id)
+                    }
+                } else if !keyStores.isEmpty {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button(.commonEdit) {
+                            isListEditing = true
+                        }
                     }
                 }
+                #else
+                addMenu
+                updateMenu
+                #endif
             }
-#else
-            addMenu
-            updateMenu
-#endif
-        }
     }
 
     @ViewBuilder
@@ -539,7 +539,7 @@ private extension SidebarView {
     @MainActor @ViewBuilder
     func makeKeyStoreSection(_ keyStore: KeyStoreModel, accounts: [AccountModel]) -> some View {
         SidebarSection(isExpanded: expansionBinding(keyStore)) {
-#if os(macOS)
+            #if os(macOS)
             SidebarAddButton(
                 accessibilityLabel: .commonAddAccount,
                 accessibilityId: "sidebar-add-account-button-\(keyStore.name)",
@@ -547,7 +547,7 @@ private extension SidebarView {
             ) {
                 addAccount(to: keyStore)
             }
-#endif
+            #endif
         } content: {
             ForEach(accounts.sorted()) { account in
                 makeAccountItem(account)
@@ -682,11 +682,11 @@ private extension SidebarView {
     }
 
     func accountValue(_ account: AccountModel) -> Decimal? {
-#if os(macOS)
+        #if os(macOS)
         accountValues[account.id]
-#else
+        #else
         account.usdValue()
-#endif
+        #endif
     }
 
     func totalValue(_ accounts: [AccountModel]) -> Decimal? {
@@ -718,7 +718,7 @@ private extension SidebarView {
 // MARK: - Logic
 
 extension SidebarView {
-#if os(macOS)
+    #if os(macOS)
     private func observeAccountValues() async {
         let entities = ["AccountModel", "BalanceModel", "DefiPositionModel", "StakingModel", "TokenModel"]
         await databaseService.modelContainer.observeSaves(affecting: Set(entities)) {
@@ -732,7 +732,7 @@ extension SidebarView {
             }
         }
     }
-#endif
+    #endif
 
     var selectedAccount: AccountModel? {
         allAccounts.first { $0.id == sidebarSelection.wrappedValue }

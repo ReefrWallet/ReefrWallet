@@ -14,7 +14,7 @@ import SwiftData
 
 /// One external address of a Cardano account. `isUsed` and `lovelace` are `nil` until a
 /// refresh has checked the address.
-struct ReceiveAddress: Equatable, Hashable, Identifiable, Sendable {
+struct ReceiveAddress: Equatable, Hashable, Identifiable {
     let address: String
     let index: UInt32
     let isUsed: Bool?

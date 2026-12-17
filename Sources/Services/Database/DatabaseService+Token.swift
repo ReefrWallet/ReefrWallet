@@ -253,7 +253,7 @@ extension DatabaseService {
 }
 
 /// A token due for a price fetch, with the RPC endpoint its on-chain sources should use.
-struct TokenPriceRequest: Sendable {
+struct TokenPriceRequest {
     let rpcURL: URL
     let token: Token
 }

@@ -217,10 +217,10 @@ struct APIKeySheet: View {
         HStack {
             TextField(String(localized: setting.title), text: $value, prompt: prompt)
                 .autocorrectionDisabled()
-                #if os(iOS)
+            #if os(iOS)
                 .textInputAutocapitalization(.never)
                 .keyboardType(setting.defaultURL == nil ? .default : .URL)
-                #endif
+            #endif
                 .onSubmit(save)
                 .accessibilityIdentifier("api-key-field")
 

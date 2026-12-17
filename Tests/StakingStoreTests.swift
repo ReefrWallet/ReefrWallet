@@ -29,7 +29,7 @@ struct StakingStoreTests {
         at seconds: TimeInterval
     ) async throws -> Bool {
         try await databaseService.saveStakingState(
-            accountId: try idOf(account),
+            accountId: idOf(account),
             state: state,
             representatives: representatives,
             startedAt: stakingDate(seconds)
@@ -37,7 +37,7 @@ struct StakingStoreTests {
     }
 
     private func fetched(_ databaseService: DatabaseService, _ account: ReefrWallet.Account) async throws -> Staking {
-        try #require(try await databaseService.fetchStaking(accountId: try idOf(account)))
+        try #require(try await databaseService.fetchStaking(accountId: idOf(account)))
     }
 
     private func tronDetails(_ staking: Staking) throws -> TronStakingDetails {
@@ -55,7 +55,7 @@ struct StakingStoreTests {
         let account = try await makeStakingAccount(databaseService)
         let state = stakingPosition(rewards: 685_004, votes: vote())
 
-        #expect(try await databaseService.fetchStaking(accountId: try idOf(account)) == nil)
+        #expect(try await databaseService.fetchStaking(accountId: idOf(account)) == nil)
         #expect(try await saved(databaseService, account, state, representatives: named("P2P", apr: 3.27), at: 1))
 
         let staking = try await fetched(databaseService, account)
@@ -93,7 +93,7 @@ struct StakingStoreTests {
         let account = try await makeStakingAccount(databaseService)
         try await saved(databaseService, account, at: 1)
 
-        try await databaseService.deleteAccount(id: try idOf(account))
+        try await databaseService.deleteAccount(id: idOf(account))
 
         #expect(try storedStakingRows(databaseService).isEmpty)
     }
@@ -107,7 +107,7 @@ struct StakingStoreTests {
         try #require(context.fetch(FetchDescriptor<StakingModel>()).first).serializedDetails = Data("nope".utf8)
         try context.save()
 
-        #expect(try await databaseService.fetchStaking(accountId: try idOf(account)) == nil)
+        #expect(try await databaseService.fetchStaking(accountId: idOf(account)) == nil)
 
         // Even an older read replaces what can't be read.
         #expect(try await saved(databaseService, account, stakingPosition(rewards: 7), at: 0))
@@ -230,13 +230,13 @@ struct StakingStoreTests {
         try await saved(databaseService, account, stakingPosition(bandwidth: 300), at: 20)
 
         let applied = try await databaseService.saveStakingResources(
-            accountId: try idOf(account),
+            accountId: idOf(account),
             resources: resources(bandwidth: 600, energy: 600),
             startedAt: stakingDate(10)
         )
 
         #expect(!applied)
-        #expect(try tronDetails(try await fetched(databaseService, account)).state.bandwidth.remaining == 300)
+        #expect(try await tronDetails(fetched(databaseService, account)).state.bandwidth.remaining == 300)
         #expect(try await fetched(databaseService, account).revision == 1)
     }
 

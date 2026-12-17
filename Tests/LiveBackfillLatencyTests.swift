@@ -6,10 +6,10 @@
 // available (`ETHERSCAN_API_KEY` or the app's stored key).
 
 import Foundation
-@testable import ReefrWallet
 import SwiftData
 import Testing
 import WalletKit
+@testable import ReefrWallet
 
 private enum LiveLatency {
     static var isEnabled: Bool {
@@ -20,7 +20,7 @@ private enum LiveLatency {
 
 @Suite(.enabled(if: LiveLatency.isEnabled), .serialized, .timeLimit(.minutes(5)))
 struct LiveBackfillLatencyTests {
-    struct Subject: Sendable, CustomTestStringConvertible {
+    struct Subject: CustomTestStringConvertible {
         let name: String
         let address: String
 
@@ -70,7 +70,7 @@ struct LiveBackfillLatencyTests {
                 : nil
 
             let balances = await Self.measure("\(label) balances") { try await balancesService.updateBalances(watched) }
-            return (balances, await approvals)
+            return await (balances, approvals)
         }
 
         let baseline = await refresh("baseline")
@@ -151,7 +151,7 @@ struct LiveBackfillLatencyTests {
             }
         }
 
-        while !(await finished.isDone), ContinuousClock.now - start < .seconds(45) {
+        while await !(finished.isDone), ContinuousClock.now - start < .seconds(45) {
             try? await Task.sleep(for: .milliseconds(200))
         }
 

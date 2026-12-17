@@ -277,7 +277,7 @@ final class WalletConnectService {
 
         var keyNames: [PersistentIdentifier: String] = [:]
         for account in accounts where keyNames[account.keyStoreId] == nil {
-            keyNames[account.keyStoreId] = (try? await databaseService.fetchKeyStore(id: account.keyStoreId))?.name
+            keyNames[account.keyStoreId] = await (try? databaseService.fetchKeyStore(id: account.keyStoreId))?.name
         }
 
         let choices = chainsByNamespace.keys.sorted().map { namespace -> WalletConnectNamespaceChoice in
@@ -394,10 +394,10 @@ final class WalletConnectService {
             let blockchain = WalletConnectChain.blockchain(caip2: request.chainId),
             let all = try? await databaseService.fetchAllAccounts(),
             let account = all.first(where: { $0.address == approved.address && $0.blockchain == blockchain })
-                ?? all.first(where: {
-                    $0.address == approved.address
-                        && WalletConnectChain.dappNamespace(caip2: request.chainId)?.matches($0.blockchain) == true
-                })
+            ?? all.first(where: {
+                $0.address == approved.address
+                    && WalletConnectChain.dappNamespace(caip2: request.chainId)?.matches($0.blockchain) == true
+            })
         else {
             let session = sessions.first(where: { $0.topic == request.topic })
             let approvedChains = session?.accounts.map { "\($0.chain)=\($0.address)" } ?? []

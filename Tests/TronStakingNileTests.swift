@@ -243,7 +243,7 @@ private struct NileFixture {
     @discardableResult
     func perform(_ action: TronStakingAction) async throws -> TronStakingTransaction {
         let transaction = try await service.prepare(action, account: account)
-        #expect(transaction.raw.contract == action.contract(owner: try TronAddress(string: account.address)))
+        #expect(try transaction.raw.contract == action.contract(owner: TronAddress(string: account.address)))
 
         let signature = try await service.sign(transaction, account: account)
         let hash = try await service.broadcast(transaction, signature: signature, account: account)

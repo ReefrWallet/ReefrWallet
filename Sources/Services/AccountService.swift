@@ -45,7 +45,7 @@ final class AccountService {
     ///
     /// - Parameter accounts: Accounts already removed from the database.
     func disconnectDapps(from accounts: [Account]) async {
-        let remaining = Set(((try? await databaseService.fetchAllAccounts()) ?? []).map(\.address))
+        let remaining = await Set(((try? databaseService.fetchAllAccounts()) ?? []).map(\.address))
         let addresses = Set(accounts.map(\.address)).subtracting(remaining)
 
         guard !addresses.isEmpty else {

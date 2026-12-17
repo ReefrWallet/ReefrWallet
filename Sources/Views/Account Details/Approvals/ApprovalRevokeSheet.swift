@@ -97,9 +97,9 @@ private struct ApprovalRevokeStep: View {
 
         return VStack(alignment: alignment, spacing: 2) {
             Text("\(approval.token.name) (\(approval.token.symbol))")
-                #if os(macOS)
+            #if os(macOS)
                 .style(.medium, foreground: .primary)
-                #endif
+            #endif
                 .textSelection(.disabled)
 
             if let address = approval.token.address {

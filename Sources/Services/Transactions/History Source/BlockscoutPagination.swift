@@ -25,7 +25,7 @@ struct BlockscoutBackfillCursor: Codable {
         if let cursor = try? JSONDecoder().decode(Self.self, from: storedCursor) {
             self = cursor
         } else {
-            self.init(transactions: try JSONDecoder().decode(BlockscoutPageParameters.self, from: storedCursor))
+            try self.init(transactions: JSONDecoder().decode(BlockscoutPageParameters.self, from: storedCursor))
         }
     }
 }
@@ -71,7 +71,7 @@ enum BlockscoutScalar: Codable {
         } else if let value = try? container.decode(Double.self) {
             self = .number(value)
         } else {
-            self = .string(try container.decode(String.self))
+            self = try .string(container.decode(String.self))
         }
     }
 

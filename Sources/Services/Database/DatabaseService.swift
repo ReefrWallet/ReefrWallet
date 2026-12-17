@@ -1,7 +1,7 @@
 import SwiftData
 import WalletKit
 
-struct AccountPage<Row: Sendable>: Sendable {
+struct AccountPage<Row: Sendable> {
     let rows: [Row]
     let hasMore: Bool
 }

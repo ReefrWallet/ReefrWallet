@@ -305,7 +305,7 @@ struct TransactionRowModelTests {
     }
 }
 
-struct BlockLabelCase: Sendable, CustomTestStringConvertible {
+struct BlockLabelCase: CustomTestStringConvertible {
     let blockchain: Blockchain
     let confirmed: String
     let pending: String
@@ -319,11 +319,11 @@ private extension TransactionRowModelTests {
     func makeAccount(blockchain: Blockchain, service: DatabaseService? = nil) async throws -> ReefrWallet.Account {
         let service = try service ?? makeDatabaseService()
         let keyStore = try await service.watchOnlyKeyStore()
-        var account = Account(
+        var account = try Account(
             address: Self.owner,
             blockchain: blockchain,
             derivationPath: nil,
-            keyStoreId: try #require(keyStore.id),
+            keyStoreId: #require(keyStore.id),
             name: "Main Account"
         )
 
@@ -334,22 +334,22 @@ private extension TransactionRowModelTests {
     func makeDatabaseService() throws -> DatabaseService {
         let container = try ModelContainer(
             for: AccountModel.self,
-                ApprovalModel.self,
-                ApprovalScanModel.self,
-                DefiPositionModel.self,
-                NFTModel.self,
-                NFTPendingSendModel.self,
-                NFTScanModel.self,
-                NFTTransferEventModel.self,
-                BalanceModel.self,
-                BlockchainModel.self,
-                KeyStoreModel.self,
-                TokenModel.self,
-                SavedAddressModel.self,
-                StakingModel.self,
-                WalletTransactionModel.self,
-                WalletTransactionEffectModel.self,
-                WalletTransactionSyncStateModel.self,
+            ApprovalModel.self,
+            ApprovalScanModel.self,
+            DefiPositionModel.self,
+            NFTModel.self,
+            NFTPendingSendModel.self,
+            NFTScanModel.self,
+            NFTTransferEventModel.self,
+            BalanceModel.self,
+            BlockchainModel.self,
+            KeyStoreModel.self,
+            TokenModel.self,
+            SavedAddressModel.self,
+            StakingModel.self,
+            WalletTransactionModel.self,
+            WalletTransactionEffectModel.self,
+            WalletTransactionSyncStateModel.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
 
@@ -357,8 +357,8 @@ private extension TransactionRowModelTests {
     }
 
     func model(_ transaction: BlockchainTransaction, _ account: ReefrWallet.Account) throws -> TransactionRowModel {
-        TransactionRowPresenters
+        try TransactionRowPresenters
             .presenter(for: account.blockchain)
-            .makeRowModel(try WalletTransaction(account: account, transaction: transaction), account: account)
+            .makeRowModel(WalletTransaction(account: account, transaction: transaction), account: account)
     }
 }

@@ -12,14 +12,14 @@ import WalletKit
 // MARK: - Reading
 
 extension UniswapV3Plugin {
-    struct Candidate: Sendable {
+    struct Candidate {
         /// `chainId:tokenId`, the record key.
         let key: String
         let nftKey: String
         let tokenId: BigUInt
     }
 
-    struct State: Sendable {
+    struct State {
         let feeGrowthInsideLast: UniswapV3Math.FeeGrowth
         let fee: UInt32
         let liquidity: BigUInt
@@ -47,19 +47,19 @@ extension UniswapV3Plugin {
         }
     }
 
-    struct PoolState: Sendable {
+    struct PoolState {
         let feeGrowthGlobal: UniswapV3Math.FeeGrowth
         let sqrtPrice: BigUInt
         let tick: Int
     }
 
-    enum ReadResult: Sendable {
+    enum ReadResult {
         case failed
         case live(State)
         case removed
     }
 
-    struct LivePosition: Sendable {
+    struct LivePosition {
         let candidate: Candidate
         let chainId: UInt64
         let state: State
@@ -199,7 +199,7 @@ extension UniswapV3Plugin {
 
         var pools: [PoolKey: EthereumAddress] = [:]
 
-        for (key, result) in zip(keys, try await reader.call(calls, at: block)) {
+        for (key, result) in try await zip(keys, reader.call(calls, at: block)) {
             if result.isSuccess, let word = EthereumABI.words(result.data).first,
                let pool = try? EthereumABI.decodeAddress(word), pool != .zero {
                 pools[key] = pool
@@ -236,7 +236,7 @@ extension UniswapV3Plugin {
         var poolStates: [String: PoolState] = [:]
 
         for (index, pool) in pools.enumerated() {
-            poolStates[pool.string.lowercased()] = Self.decodePool(Array(returned[3 * index ..< 3 * index + 3]))
+            poolStates[pool.string.lowercased()] = Self.decodePool(Array(returned[3 * index..<3 * index + 3]))
         }
 
         var results: [String: ReadResult] = [:]

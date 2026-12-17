@@ -18,7 +18,7 @@ struct AddressValue: View {
     var keyStoreName: String?
 
     var body: some View {
-#if os(macOS)
+        #if os(macOS)
         VStack(alignment: .leading, spacing: 3) {
             Text(verbatim: address)
                 .style(.medium, foreground: .primary)
@@ -29,7 +29,7 @@ struct AddressValue: View {
             Text(verbatim: subtitle)
                 .style(.small, foreground: .secondary)
         }
-#else
+        #else
         VStack(alignment: .trailing, spacing: 4) {
             Text(verbatim: address)
                 .style(.body, foreground: .secondary)
@@ -39,7 +39,7 @@ struct AddressValue: View {
             Text(verbatim: subtitle)
                 .style(.small, foreground: .secondary)
         }
-#endif
+        #endif
     }
 
     private var subtitle: String {
@@ -60,7 +60,7 @@ struct FromRow: View {
         row
             .task(id: account.keyStoreId) {
                 let databaseService = DI.injectOrFail(DatabaseService.self)
-                keyStoreName = (try? await databaseService.fetchKeyStore(id: account.keyStoreId))?.name
+                keyStoreName = await (try? databaseService.fetchKeyStore(id: account.keyStoreId))?.name
             }
     }
 
@@ -75,7 +75,7 @@ struct FromRow: View {
 
     @ViewBuilder
     private var row: some View {
-#if os(iOS)
+        #if os(iOS)
         // Not `ParameterRow`: `LabeledContent` wraps a long address under the label.
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Text(verbatim: title)
@@ -85,11 +85,11 @@ struct FromRow: View {
 
             value
         }
-#else
+        #else
         ParameterRow(title) {
             value
         }
-#endif
+        #endif
     }
 
     private var value: some View {
@@ -116,14 +116,14 @@ struct ParameterBlock: View {
     var body: some View {
         ParameterSection(title) {
             ScrollingMonoText(text, maxLines: maxLines)
-#if os(macOS)
-            .padding(12)
-            .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 6))
-            .overlay {
-                RoundedRectangle(cornerRadius: 6)
-                    .strokeBorder(.quaternary)
-            }
-#endif
+            #if os(macOS)
+                .padding(12)
+                .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 6))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 6)
+                        .strokeBorder(.quaternary)
+                }
+            #endif
         }
     }
 }
@@ -188,7 +188,7 @@ struct ParameterRow<Content: View>: View {
     }
 
     var body: some View {
-#if os(macOS)
+        #if os(macOS)
         // Penpot: 440 pt rows with a right-aligned label column ending at 188 pt.
         HStack(alignment: .firstTextBaseline, spacing: ParameterLayout.columnSpacing) {
             Text(verbatim: label)
@@ -199,13 +199,13 @@ struct ParameterRow<Content: View>: View {
             content
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-#else
+        #else
         LabeledContent {
             content
         } label: {
             Text(verbatim: label)
         }
-#endif
+        #endif
     }
 }
 
@@ -227,9 +227,9 @@ struct TransactionCostRow: View {
         ParameterRow(label.string) {
             // Keep the value's height and baseline while the USD cost is unavailable.
             Text(verbatim: value.isEmpty ? "0" : value)
-                #if os(macOS)
+            #if os(macOS)
                 .style(.medium, foreground: .primary)
-                #endif
+            #endif
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .textSelection(.enabled)
@@ -263,7 +263,7 @@ struct ParameterSection<Content: View>: View {
     }
 
     var body: some View {
-#if os(macOS)
+        #if os(macOS)
         VStack(alignment: .leading, spacing: 12) {
             if let title {
                 Text(verbatim: title)
@@ -278,7 +278,7 @@ struct ParameterSection<Content: View>: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-#else
+        #else
         Section {
             content
         } header: {
@@ -291,7 +291,7 @@ struct ParameterSection<Content: View>: View {
                     .style(.small, foreground: footerColor)
             }
         }
-#endif
+        #endif
     }
 }
 
@@ -304,7 +304,7 @@ struct ParameterValue: View {
     let value: String
 
     var body: some View {
-#if os(macOS)
+        #if os(macOS)
         VStack(alignment: .leading, spacing: 2) {
             Text(verbatim: value)
                 .style(.medium, foreground: .primary)
@@ -318,7 +318,7 @@ struct ParameterValue: View {
                     .style(.small, foreground: .secondary)
             }
         }
-#else
+        #else
         VStack(alignment: .trailing, spacing: 2) {
             Text(verbatim: value)
                 .lineLimit(lineLimit)
@@ -331,7 +331,7 @@ struct ParameterValue: View {
                     .style(.small, foreground: .secondary)
             }
         }
-#endif
+        #endif
     }
 }
 
@@ -344,7 +344,7 @@ struct SignerSection: View {
     let site: String
 
     var body: some View {
-#if os(macOS)
+        #if os(macOS)
         ParameterSection {
             ParameterRow(String(localized: .commonSite), value: site)
         }
@@ -352,11 +352,11 @@ struct SignerSection: View {
         ParameterSection {
             FromRow(account: account, title: String(localized: .commonAccount))
         }
-#else
+        #else
         ParameterSection {
             ParameterRow(String(localized: .commonSite), value: site)
             FromRow(account: account, title: String(localized: .commonAccount))
         }
-#endif
+        #endif
     }
 }

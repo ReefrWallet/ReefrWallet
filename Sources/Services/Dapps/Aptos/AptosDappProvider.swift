@@ -115,9 +115,9 @@ private extension AptosDappProvider {
             }
         }
 
-        return .object([
-            "account": try await accountJSON(account),
-            "network": try await networkJSON(account)
+        return try await .object([
+            "account": accountJSON(account),
+            "network": networkJSON(account)
         ])
     }
 
@@ -130,7 +130,7 @@ private extension AptosDappProvider {
             return .object(["account": .null])
         }
 
-        return .object(["account": try await accountJSON(account)])
+        return try await .object(["account": accountJSON(account)])
     }
 
     func network(context: DappRequestContext) async throws(DappError) -> JSONValue {
@@ -146,12 +146,12 @@ private extension AptosDappProvider {
 
         do {
             let address = try AptosAddress(string: account.address)
-            return .object([
+            return try .object([
                 "address": .string(address.rawBytes.base64EncodedString()),
                 "addressString": .string(address.string),
-                "chain": .string(try Self.chainString(for: account)),
-                "publicKey": .string(try signer.publicKeyBytes().base64EncodedString()),
-                "publicKeyBcs": .string(try signer.publicKeyBcs().base64EncodedString())
+                "chain": .string(Self.chainString(for: account)),
+                "publicKey": .string(signer.publicKeyBytes().base64EncodedString()),
+                "publicKeyBcs": .string(signer.publicKeyBcs().base64EncodedString())
             ])
         } catch {
             throw .internalError("\(error)")

@@ -29,7 +29,7 @@ struct StakingStateServiceTests {
         let source: ControlledTronStakingSource
 
         func staking() async throws -> Staking? {
-            try await databaseService.fetchStaking(accountId: try idOf(account))
+            try await databaseService.fetchStaking(accountId: idOf(account))
         }
 
         func details() async throws -> TronStakingDetails {

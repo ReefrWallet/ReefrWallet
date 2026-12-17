@@ -188,7 +188,7 @@ struct EtherscanNFTSource: NFTSource, @unchecked Sendable {
         client: EthereumRPCClient
     ) async throws -> [NFTTransferEvent] {
         let params = try JSONValue.array([.string(hash)]).encoded()
-        let receipt = try? JSONValue(data: await client.request(method: "eth_getTransactionReceipt", params: params))
+        let receipt = try? await JSONValue(data: client.request(method: "eth_getTransactionReceipt", params: params))
 
         guard let receipt, let logs = receipt["logs"]?.arrayValue else {
             throw EtherscanNFTError.receiptUnavailable(hash)
@@ -426,7 +426,7 @@ private struct EtherscanNFTResponse: Decodable {
 
 /// One row of `tokennfttx` or `token1155tx`. Keys are converted from snake
 /// case by the shared decoder; Etherscan's are already camel case.
-struct EtherscanNFTTransfer: Decodable, Sendable {
+struct EtherscanNFTTransfer: Decodable {
     let blockHash: String?
     let blockNumber: String
     let contractAddress: String

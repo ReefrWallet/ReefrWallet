@@ -1,6 +1,6 @@
 import Foundation
-import XCTest
 import WalletKitTesting
+import XCTest
 
 /// Sends a Jetton (RTJ, 6 decimals) on the TON testnet from "Testnet #1" to "Testnet #2" through the Send UI and
 /// checks both RTJ balances and both transaction lists.
@@ -12,7 +12,7 @@ final class TonTestnetJettonUITests: XCTestCase {
     private static let locale = Locale(identifier: "en_US")
     private static let master = "kQDDqfCUyXigJ0xBa5m482BBZd56ebMnSIO2OLZVsqtpjF31"
     /// Random per run (1.000 to 1.500), so this run's transfers stand out from any earlier one.
-    private let sent = Decimal(Int.random(in: 1000 ... 1500)) / 1000
+    private let sent = Decimal(Int.random(in: 1000...1500)) / 1000
 
     private var app: XCUIApplication!
     private var recipientAddress = ""
@@ -70,7 +70,7 @@ final class TonTestnetJettonUITests: XCTestCase {
 
         // The starting balances come from the chain, for this master, never from a row that may not have loaded.
         let (recipientRTJ, senderRTJ) = try await phase("chain balances") {
-            (try await chainRTJ(of: recipientAddress), try await chainRTJ(of: senderAddress))
+            try await (chainRTJ(of: recipientAddress), chainRTJ(of: senderAddress))
         }
 
         XCTAssertGreaterThanOrEqual(senderRTJ, sent, "Account 0 needs at least \(sent) RTJ, it holds \(senderRTJ).")
@@ -197,7 +197,7 @@ private extension TonTestnetJettonUITests {
     func chainRTJ(of address: String) async throws -> Decimal {
         let client = TonClient(network: .testnet, apiKey: ProcessInfo.processInfo.environment["TONCENTER_API_KEY"])
         // Without a key toncenter allows about one request a second.
-        for _ in 0 ..< 8 {
+        for _ in 0..<8 {
             do {
                 let raw = try await client.getBalance(client.makeAddress(address), token: Self.master)
                 return Decimal(sign: .plus, exponent: -6, significand: Decimal(string: raw.description) ?? 0)

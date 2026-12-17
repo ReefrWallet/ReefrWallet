@@ -90,9 +90,9 @@ private extension SeedPhraseField {
             .focused($focusedId, equals: id)
             .textFieldStyle(.plain)
             .autocorrectionDisabled()
-            #if os(iOS)
+        #if os(iOS)
             .textInputAutocapitalization(.never)
-            #endif
+        #endif
             .style(.medium, foreground: .primary)
             .padding(.leading, 8)
             .frame(maxWidth: .infinity, alignment: .leading)

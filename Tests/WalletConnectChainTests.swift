@@ -8,7 +8,6 @@
 
 import Testing
 import WalletKit
-
 @testable import ReefrWallet
 
 @Suite

@@ -13,7 +13,7 @@ private func address(_ byte: UInt8) throws -> TronAddress {
 }
 
 private func vote(_ byte: UInt8, _ count: UInt64) throws -> TronRawTransaction.Vote {
-    TronRawTransaction.Vote(address: try address(byte), count: count)
+    try TronRawTransaction.Vote(address: address(byte), count: count)
 }
 
 /// 130 TRX staked for bandwidth and 240 for energy (370 votes).
@@ -183,7 +183,7 @@ struct TronStakingServiceTests {
 
     @Test func mapsEachActionToItsContract() throws {
         let owner = try address(9)
-        let votes = [try vote(1, 5)]
+        let votes = try [vote(1, 5)]
 
         #expect(TronStakingAction.stake(sun: 5, resource: .energy).contract(owner: owner)
             == .freezeBalanceV2(owner: owner, amount: 5, resource: .energy))

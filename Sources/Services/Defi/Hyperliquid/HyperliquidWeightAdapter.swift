@@ -13,7 +13,7 @@ import Synchronization
 /// Runs after WalletKit's gate on every attempt, so retries are charged and a
 /// backlog released after backoff is still paced. See ADR-076.
 final class HyperliquidWeightAdapter: RequestAdapter, EventMonitor, Sendable {
-    struct Bucket: Sendable {
+    struct Bucket {
         /// Half the 1,200/min IP limit, leaving room for the in-app browser.
         static let standard = Bucket(capacity: 100, refillPerSecond: 10)
 

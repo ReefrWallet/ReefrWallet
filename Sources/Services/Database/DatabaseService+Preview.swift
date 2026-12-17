@@ -14,10 +14,10 @@ extension DatabaseService {
             throw ReefrError.invalidData
         }
 
-        var account = Account(
+        var account = try Account(
             address: "0x0",
             blockchain: blockchain,
-            derivationPath: try DerivationPath(string: "m/44'/60'/0'/0/0"),
+            derivationPath: DerivationPath(string: "m/44'/60'/0'/0/0"),
             keyStoreId: keyStoreId,
             name: "Ethereum #1"
         )

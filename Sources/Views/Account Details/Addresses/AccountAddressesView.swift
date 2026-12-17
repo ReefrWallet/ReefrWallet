@@ -108,7 +108,7 @@ struct AccountAddressesView: View {
         guard
             let accountId = account.id,
             !isRefreshing,
-            (try? await databaseService.receiveAddressesObservedAt(accountId: accountId)) == nil
+            await (try? databaseService.receiveAddressesObservedAt(accountId: accountId)) == nil
         else {
             return
         }

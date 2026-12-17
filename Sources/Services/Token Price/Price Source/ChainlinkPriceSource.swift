@@ -45,7 +45,7 @@ struct ChainlinkPriceSource: PriceSource {
             data: EthereumABI.encodeCall(selector: EthereumABI.selector("decimals()"))
         )
 
-        guard let decimalsWord = EthereumABI.words(try await decimalsData).first,
+        guard let decimalsWord = try await EthereumABI.words(decimalsData).first,
               let decimals = Int(exactly: EthereumABI.decodeUInt256(decimalsWord))
         else {
             throw BlockchainClientError.decodingFailed(reason: "empty or invalid decimals() response for price feed")
@@ -71,7 +71,7 @@ struct ChainlinkPriceSource: PriceSource {
 
     private func latestRoundData(feed: EthereumAddress, client: EthereumRPCClient) async throws -> ChainlinkRoundData {
         let data = EthereumABI.encodeCall(selector: EthereumABI.selector("latestRoundData()"))
-        let words = EthereumABI.words(try await client.call(to: feed, data: data))
+        let words = try await EthereumABI.words(client.call(to: feed, data: data))
 
         guard !words.isEmpty else {
             throw BlockchainClientError.decodingFailed(reason: "empty latestRoundData() response")
@@ -91,13 +91,13 @@ struct ChainlinkPriceSource: PriceSource {
 
 extension ChainlinkPriceSource {
     /// A feed's proxy address and the longest it may go without updating.
-    struct Feed: Sendable {
+    struct Feed {
         let address: String
         let heartbeat: TimeInterval
     }
 
     /// How a token's feed is found.
-    enum FeedLookup: Sendable {
+    enum FeedLookup {
         /// Fixed feeds: `native` for the chain's native token, `tokens` by lowercased contract address.
         case table(native: Feed, tokens: [String: Feed])
     }

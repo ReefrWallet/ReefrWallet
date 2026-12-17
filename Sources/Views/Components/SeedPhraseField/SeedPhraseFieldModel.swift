@@ -252,7 +252,7 @@ extension SeedPhraseFieldModel {
 
         let committed = segments.map { Entry.word(id: UUID(), text: $0) }
         let editorId = renewsEditor && !committed.isEmpty ? UUID() : id
-        entries.replaceSubrange(position ... position, with: committed + [.editor(id: editorId, text: tail)])
+        entries.replaceSubrange(position...position, with: committed + [.editor(id: editorId, text: tail)])
         return (editorId, !committed.isEmpty)
     }
 }

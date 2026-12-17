@@ -6,7 +6,7 @@
 import SwiftData
 import WalletKit
 
-struct WalletTransactionEffect: Identifiable, Sendable {
+struct WalletTransactionEffect: Identifiable {
     let id: PersistentIdentifier?
     let stableId: String
     let index: UInt64

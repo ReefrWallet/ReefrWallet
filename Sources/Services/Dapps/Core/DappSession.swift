@@ -13,7 +13,7 @@
 /// store, which restores them when the origin is next visited (ADR-035).
 actor DappSession {
     /// One namespace/origin/account permission grant.
-    struct Permission: Hashable, Sendable {
+    struct Permission: Hashable {
         let origin: String
         let namespace: DappNamespace
         let accountAddress: String
@@ -58,7 +58,7 @@ actor DappSession {
             return
         }
 
-        permissions.formUnion(await persistence.loadPermissions(origin: origin))
+        await permissions.formUnion(persistence.loadPermissions(origin: origin))
         rememberedSelection = await persistence.loadSelectedAccount(origin: origin)
     }
 
@@ -343,7 +343,7 @@ actor DappSession {
 /// A `Sendable` snapshot of a ``DappSession``'s state, for
 /// ``DappProvider/sessionDidChange(_:)`` to compute the events it should
 /// emit without holding a reference to the actor itself.
-struct DappSessionSnapshot: Equatable, Sendable {
+struct DappSessionSnapshot: Equatable {
     let origin: String
     let accounts: [DappNamespace: Account]
     let permittedNamespaces: Set<DappNamespace>

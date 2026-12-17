@@ -4,7 +4,7 @@ import WalletKit
 ///
 /// Names are only lowercased before hashing, not UTS-46 normalized, so names with
 /// non-ASCII labels are not supported. Wildcard (ENSIP-10) and CCIP-Read names are not either.
-struct ENSResolver: Sendable {
+struct ENSResolver {
     // swiftlint:disable force_try
     private static let registry = try! EthereumAddress(string: "0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e")
     // swiftlint:enable force_try
@@ -40,7 +40,7 @@ struct ENSResolver: Sendable {
             parameters: [.bytes32(node)]
         )
 
-        guard let resolverWord = EthereumABI.words(try await client.call(to: Self.registry, data: resolverData)).first
+        guard let resolverWord = try await EthereumABI.words(client.call(to: Self.registry, data: resolverData)).first
         else {
             throw BlockchainClientError.decodingFailed(reason: "empty resolver(bytes32) response")
         }
@@ -55,7 +55,7 @@ struct ENSResolver: Sendable {
             parameters: [.bytes32(node)]
         )
 
-        guard let addressWord = EthereumABI.words(try await client.call(to: resolver, data: addressData)).first else {
+        guard let addressWord = try await EthereumABI.words(client.call(to: resolver, data: addressData)).first else {
             throw BlockchainClientError.decodingFailed(reason: "empty addr(bytes32) response")
         }
 

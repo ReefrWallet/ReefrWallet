@@ -28,17 +28,17 @@ struct KeyStoreDetailsView: View {
         }
         .navigationTitle(keyStore.name)
         #if os(macOS)
-        .navigationSubtitle("\(keyStore.description) · \(formattedTotalValue)")
+            .navigationSubtitle("\(keyStore.description) · \(formattedTotalValue)")
         #else
-        .navigationBarTitleDisplayMode(.large)
+            .navigationBarTitleDisplayMode(.large)
         #endif
-        // Reloads on saves too, so an open view never shows a stale total.
-        .task(id: keyStore.id) {
-            let entities: Set = ["AccountModel", "BalanceModel", "DefiPositionModel", "StakingModel", "TokenModel"]
-            await DI.injectOrFail(DatabaseService.self).modelContainer.observeSaves(affecting: entities) {
-                await loadAccountRows()
+            // Reloads on saves too, so an open view never shows a stale total.
+            .task(id: keyStore.id) {
+                let entities: Set = ["AccountModel", "BalanceModel", "DefiPositionModel", "StakingModel", "TokenModel"]
+                await DI.injectOrFail(DatabaseService.self).modelContainer.observeSaves(affecting: entities) {
+                    await loadAccountRows()
+                }
             }
-        }
     }
 }
 
@@ -93,7 +93,7 @@ private extension KeyStoreDetailsView {
                 continue
             }
 
-            let usdValue = (try? await balancesService.usdValue(accountId: accountId)) ?? 0
+            let usdValue = await (try? balancesService.usdValue(accountId: accountId)) ?? 0
             rows.append(AccountRow(account: account, usdValue: usdValue))
         }
 

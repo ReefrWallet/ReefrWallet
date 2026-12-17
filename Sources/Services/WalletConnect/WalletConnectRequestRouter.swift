@@ -81,7 +81,7 @@ struct WalletConnectRequestRouter {
                 method: method, result: result, namespace: namespace, request: requestParams
             )
 
-            return .success(try JSONEncoder().encode(response))
+            return try .success(JSONEncoder().encode(response))
         } catch let error as DappError {
             Logger.verbose("WC route: DappError \(error) for \(method) on \(chainId), account \(account.address)")
             return .failure(Self.rpcError(error))

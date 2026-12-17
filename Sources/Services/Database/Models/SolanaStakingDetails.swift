@@ -13,9 +13,9 @@ import WalletKit
 
 /// Solana: the stake accounts as read, what's known of last epoch's rewards, and transactions whose
 /// outcome isn't known yet. See ADR-054.
-struct SolanaStakingDetails: Codable, Equatable, Sendable {
+struct SolanaStakingDetails: Codable, Equatable {
     /// What a delegated validator is called and pays; any of it may be unknown.
-    struct Validator: Codable, Equatable, Sendable {
+    struct Validator: Codable, Equatable {
         var commission: Int?
         var name: String?
         /// Percent, kept as text: JSON numbers would round-trip a `Decimal` through `Double`.
@@ -121,7 +121,7 @@ struct SolanaStakingDetails: Codable, Equatable, Sendable {
 
 /// What one Solana position read found. Rewards and validators are best effort: `nil`
 /// rewards keep what's stored, and absent validator names never erase known ones.
-struct SolanaStakingObservation: Sendable {
+struct SolanaStakingObservation {
     let read: SolanaStakingRead
     var rewards: SolanaStakingRewards?
     var validators: [String: SolanaStakingDetails.Validator] = [:]

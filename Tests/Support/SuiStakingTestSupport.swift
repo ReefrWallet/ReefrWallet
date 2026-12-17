@@ -56,19 +56,19 @@ func suiPrepared(stake: SuiStakedSui = suiStakedSui(), digestByte: UInt8 = 0xD1)
     )
 
     let transaction = try SuiStakingTransactions.withdraw(
-        stakedSui: try stake.reference(),
+        stakedSui: stake.reference(),
         envelope: SuiStakingEnvelope(
             sender: owner, gasPayment: [gas], gasPrice: 1_000, gasBudget: 5_000_000, expirationEpoch: 101
         )
     )
 
-    return SuiPreparedStaking(
+    return try SuiPreparedStaking(
         action: .unstake(stake),
         chainId: "chain",
         digest: Data(repeating: digestByte, count: 32),
         expirationEpoch: 101,
         gasBudget: 5_000_000,
-        inputs: [SuiInputRef(gas), SuiInputRef(try stake.reference())],
+        inputs: [SuiInputRef(gas), SuiInputRef(stake.reference())],
         leftForGas: 1_000_000,
         netFee: 1_000_000,
         startCheckpoint: 5_000,

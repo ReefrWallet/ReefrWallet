@@ -63,7 +63,7 @@ enum CardanoStakingOutcome: Equatable {
 }
 
 /// What a transaction is in the larger action it belongs to.
-enum CardanoStepRole: Equatable, Sendable {
+enum CardanoStepRole: Equatable {
     /// The action is the transaction.
     case standalone
     /// Step 1 of 2: a vote delegation that lets `intent` follow.

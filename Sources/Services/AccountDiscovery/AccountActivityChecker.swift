@@ -52,7 +52,7 @@ struct AccountActivityChecker: AccountActivityChecking {
 
         return try await withThrowingTaskGroup(of: (Int, [Output]).self) { group in
             for (offset, chunk) in chunks.enumerated() {
-                group.addTask { (offset, try await work(chunk)) }
+                group.addTask { try await (offset, work(chunk)) }
             }
 
             var results = [[Output]](repeating: [], count: chunks.count)
@@ -194,7 +194,7 @@ private extension AccountActivityChecker {
 
         for address in addresses {
             try Task.checkCancellation()
-            result.append(try await logged("\(blockchain.displayName) \(address)") { try await check(address) })
+            try await result.append(logged("\(blockchain.displayName) \(address)") { try await check(address) })
         }
 
         return result
@@ -219,7 +219,7 @@ private extension AccountActivityChecker {
                 continue
             }
 
-            result.append(try await logged("\(blockchain.displayName) \(address) indexer") {
+            try await result.append(logged("\(blockchain.displayName) \(address) indexer") {
                 try await indexerEvidence(address, on: blockchain, source: source)
             })
         }

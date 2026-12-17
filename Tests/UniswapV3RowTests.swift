@@ -79,11 +79,11 @@ struct UniswapV3RowTests {
         json["valueUSD"] = nil
         edit(&json)
 
-        let record = DefiPosition(
+        let record = try DefiPosition(
             id: preview.id,
             key: preview.key,
             kind: preview.kind,
-            payload: try JSONSerialization.data(withJSONObject: json),
+            payload: JSONSerialization.data(withJSONObject: json),
             updatedAt: preview.updatedAt,
             usdValue: 0
         )

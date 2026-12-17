@@ -418,7 +418,7 @@ extension SuiStakingSheet {
     }
 
     func loadInitialValues() async {
-        balance = (try? await service.availableBalance(for: model.account)) ?? 0
+        balance = await (try? service.availableBalance(for: model.account)) ?? 0
 
         await model.refreshValidators()
 

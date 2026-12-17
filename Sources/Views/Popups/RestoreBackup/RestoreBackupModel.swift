@@ -101,7 +101,7 @@ extension RestoreBackupModel {
             return true
         }
 
-        return !passphrase.isEmpty && passphrase.unicodeScalars.allSatisfy { (32 ... 126).contains($0.value) }
+        return !passphrase.isEmpty && passphrase.unicodeScalars.allSatisfy { (32...126).contains($0.value) }
     }
 
     var isNextEnabled: Bool {
@@ -269,7 +269,7 @@ private extension RestoreBackupModel {
         }
 
         let passphrase = usesPassphrase ? passphrase : ""
-        await run { .slip39(try await encryptedSecret.decrypt(passphrase: passphrase)) }
+        await run { try await .slip39(encryptedSecret.decrypt(passphrase: passphrase)) }
     }
 
     /// Produces and saves a secret as one tracked attempt: `cancel()` stops

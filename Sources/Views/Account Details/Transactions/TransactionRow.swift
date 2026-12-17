@@ -27,10 +27,10 @@ struct TransactionRow: View {
                             .style(.callout, foreground: .secondary)
                     }
 
-#if os(iOS)
+                    #if os(iOS)
                     Image(systemName: "chevron.right")
                         .style(.smallIcon, foreground: .secondary)
-#endif
+                    #endif
                 }
 
                 TransactionAmountText(model: model, size: isPhone ? .large : .medium)

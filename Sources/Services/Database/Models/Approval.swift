@@ -14,7 +14,7 @@ import WalletKit
 // MARK: - TokenApproval
 
 /// An active ERC-20 allowance an account has granted to a spender.
-struct TokenApproval: Equatable, Hashable, Identifiable, Sendable {
+struct TokenApproval: Equatable, Hashable, Identifiable {
     /// At or above this, an allowance is shown as "Unlimited" (2^255).
     static let unlimitedThreshold = BigUInt(1) << 255
 
@@ -41,7 +41,7 @@ struct TokenApproval: Equatable, Hashable, Identifiable, Sendable {
 
 // MARK: - ApprovalUpdate
 
-struct ApprovalUpdate: Sendable {
+struct ApprovalUpdate {
     let allowance: BigUInt
     let approvedAt: Date?
     let spender: String
@@ -51,7 +51,7 @@ struct ApprovalUpdate: Sendable {
 // MARK: - ApprovalCandidate
 
 /// A (token, spender) pair found by a scan, to be confirmed against its live allowance.
-struct ApprovalCandidate: Sendable {
+struct ApprovalCandidate {
     let approvedAt: Date?
     let spender: String
     let token: String
@@ -102,7 +102,7 @@ extension TokenApproval {
 
 /// How far an account's approval log scan has got, keyed by ``ApprovalScanState/allTokensKey``
 /// (one Etherscan scan covers every token).
-struct ApprovalScanState: Equatable, Sendable {
+struct ApprovalScanState: Equatable {
     static let allTokensKey = "*"
 
     /// Newest block (EVM) or block timestamp in ms (Tron) scanned; `nil` before the first scan.

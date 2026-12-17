@@ -79,9 +79,9 @@ struct BlockscoutTransactionHistorySource: TransactionHistorySource {
         let merged = mergedRecords(transactions: transactions?.items ?? [], transfers: transfers?.items ?? [])
         let reachedBoundary = next.transactionsFinished && next.tokenTransfersFinished
 
-        return BlockchainTransactionPage(
+        return try BlockchainTransactionPage(
             transactions: merged,
-            nextCursor: reachedBoundary ? nil : try JSONEncoder().encode(next),
+            nextCursor: reachedBoundary ? nil : JSONEncoder().encode(next),
             reachedBoundary: reachedBoundary,
             head: merged.compactMap(\.blockHeight).max()
         )
@@ -99,9 +99,9 @@ extension BlockscoutTransactionHistorySource {
             .tokenTransfers(address: account.address, baseURL: apiBaseURL, pagination: pagination)
         )
 
-        return BlockchainTransactionPage(
+        return try BlockchainTransactionPage(
             transactions: mergedRecords(transactions: [], transfers: response.items),
-            nextCursor: try response.nextPageParams.map(JSONEncoder().encode),
+            nextCursor: response.nextPageParams.map(JSONEncoder().encode),
             reachedBoundary: response.nextPageParams == nil,
             head: nil
         )
@@ -191,7 +191,7 @@ private extension BlockscoutTransactionHistorySource {
         var items: [Item] = []
         var pagination: BlockscoutPageParameters?
 
-        for _ in 0 ..< Self.maxForwardPages {
+        for _ in 0..<Self.maxForwardPages {
             let currentTarget = target(pagination)
             let pageProvider = provider(for: currentTarget.baseURL)
             let response: BlockscoutListResponse<Item> = try await pageProvider.request(currentTarget)

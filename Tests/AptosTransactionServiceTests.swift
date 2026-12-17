@@ -26,7 +26,7 @@ struct AptosTransactionServiceTests {
 
         let sender = try await accountService.makeAccount(
             blockchain,
-            keyStore: try await makeLocalKeyStore(databaseService: databaseService, name: "Aptos Sender"),
+            keyStore: makeLocalKeyStore(databaseService: databaseService, name: "Aptos Sender"),
             rpcURLOverride: node.rpcURL,
             signatureScheme: curve
         )
@@ -36,9 +36,9 @@ struct AptosTransactionServiceTests {
         let recipientKey = try PrivateKey(curve: .ed25519, rawBytes: randomBytes)
         let recipient = try await accountService.makeAccount(
             blockchain,
-            keyStore: try await makeWatchOnlyKeyStore(databaseService: databaseService, name: "Aptos Recipient"),
+            keyStore: makeWatchOnlyKeyStore(databaseService: databaseService, name: "Aptos Recipient"),
             rpcURLOverride: node.rpcURL,
-            watchOnlyAddress: try AptosAddress(publicKey: recipientKey.publicKey, curve: .ed25519).string
+            watchOnlyAddress: AptosAddress(publicKey: recipientKey.publicKey, curve: .ed25519).string
         )
 
         try await node.fund(AptosAddress(string: sender.address), octas: Self.funded)
@@ -56,8 +56,8 @@ struct AptosTransactionServiceTests {
             recipient: recipient.address,
             account: sender
         )
-        #expect(UInt64(try #require(fees.aptosGasUnitPrice)) != nil)
-        #expect(UInt64(try #require(fees.nativeFeeReserve)) != nil)
+        #expect(try UInt64(#require(fees.aptosGasUnitPrice)) != nil)
+        #expect(try UInt64(#require(fees.nativeFeeReserve)) != nil)
 
         let transaction = try await transactionService.makeTransaction(
             token: nativeBalance.token,

@@ -12,7 +12,7 @@ import Foundation
 /// `Codable` for straightforward serialization; `Sendable` so it can
 /// cross the actor boundary between `DappBridge` (`@MainActor`) and
 /// `DappSession`/`DappProvider` (actors).
-enum JSONValue: Sendable, Equatable {
+enum JSONValue: Equatable {
     case null
     case bool(Bool)
     case number(Double)
@@ -110,7 +110,7 @@ extension JSONValue {
     /// Decodes raw JSON bytes — e.g.
     /// ``EthereumRPCClient/request(method:params:)``'s raw `result`.
     init(data: Data) throws {
-        self = JSONValue(any: try JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]))
+        self = try JSONValue(any: JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]))
     }
 
     /// Encodes this value as raw JSON bytes — the wire format

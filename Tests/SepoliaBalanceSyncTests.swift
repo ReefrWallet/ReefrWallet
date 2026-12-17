@@ -41,7 +41,7 @@ struct SepoliaBalanceSyncTests {
         let blockchain = Blockchain.evm(.ethereum(.sepolia))
         let chainId: UInt64 = 11_155_111
 
-        let signers = try (0 ..< 2).map { index in
+        let signers = try (0..<2).map { index in
             let path = "m/44'/60'/0'/0/\(index)"
             return try EthereumPKeySigner(
                 chainId: chainId,
@@ -65,8 +65,8 @@ struct SepoliaBalanceSyncTests {
         try await requireFunding(client: client, addresses: addresses, token: token)
 
         // A random amount up to the sender's whole balance; the same amount is sent back.
-        let amount = try randomTransferAmount(
-            available: try await client.erc20Balance(token: token, owner: addresses[0])
+        let amount = try await randomTransferAmount(
+            available: client.erc20Balance(token: token, owner: addresses[0])
         )
 
         let send: (Int, Int) async throws -> String = { from, to in
@@ -177,14 +177,14 @@ private extension SepoliaBalanceSyncTests {
         amount: BigUInt
     ) async throws -> String {
         let unsigned = try await EthereumTransactionBuilder(client: client).buildTransfer(
-            sender: try signer.address(),
+            sender: signer.address(),
             recipient: recipient,
             amount: amount,
             token: usdc,
             options: []
         )
 
-        let hash = try await client.broadcast(try await signer.sign(transaction: unsigned))
+        let hash = try await client.broadcast(signer.sign(transaction: unsigned))
         try await waitForSuccess(hash, client: client)
         return hash
     }

@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
-@testable import ReefrWallet
 import WalletKit
+@testable import ReefrWallet
 
 extension DatabaseService {
     func keyStoreCount() throws -> Int {
@@ -83,7 +83,7 @@ private extension DatabaseService {
 
         let seed = try Seed(rawBytes: keyStore.plainSeed())
 
-        return try (0 ..< count).map { index in
+        return try (0..<count).map { index in
             let derivationPath = try DerivationPath(string: path(index))
             let privateKey = try seed.masterKey(curve: curve).derive(derivationPath).privateKey()
 

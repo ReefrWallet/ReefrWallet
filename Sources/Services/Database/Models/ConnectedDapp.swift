@@ -9,13 +9,13 @@
 import Foundation
 import SwiftData
 
-enum ConnectedDappKind: String, Codable, Sendable {
+enum ConnectedDappKind: String, Codable {
     case browser
     case walletConnect
 }
 
 /// One namespace/account pair a dapp may see.
-struct ConnectedDappGrant: Codable, Hashable, Sendable {
+struct ConnectedDappGrant: Codable, Hashable {
     let accountAddress: String
     let namespace: String
 }

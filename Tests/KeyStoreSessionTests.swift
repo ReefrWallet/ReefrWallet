@@ -36,7 +36,7 @@ struct KeyStoreSessionTests {
     private let keyStore: KeyStore
 
     init() async throws {
-        keyStore = try await makeLocalKeyStore(databaseService: try makeDatabaseService())
+        keyStore = try await makeLocalKeyStore(databaseService: makeDatabaseService())
     }
 
     @Test func concurrentUsesShareOnePrompt() async throws {
@@ -53,7 +53,7 @@ struct KeyStoreSessionTests {
         }
 
         #expect(vault.opens == 1)
-        #expect(Set(secrets) == [try #require(keyStore.sealedEntropy)])
+        #expect(try Set(secrets) == [#require(keyStore.sealedEntropy)])
         _ = try await session.secret(for: keyStore, reason: "test")
         #expect(vault.opens == 1)
     }
@@ -90,7 +90,7 @@ struct KeyStoreSessionTests {
         let vault = CountingVault()
         let session = KeyStoreSession(keyVault: vault)
         let secret = Data(repeating: 7, count: 16)
-        await session.seed(keyStoreId: try #require(keyStore.id), secret: secret)
+        try await session.seed(keyStoreId: #require(keyStore.id), secret: secret)
 
         let entropy = try await session.run { try await keyStore.localEntropy() }
 

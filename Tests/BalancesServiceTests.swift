@@ -148,22 +148,22 @@ private extension BalancesServiceTests {
         let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
         let container = try ModelContainer(
             for: AccountModel.self,
-                ApprovalModel.self,
-                ApprovalScanModel.self,
-                DefiPositionModel.self,
-                NFTModel.self,
-                NFTPendingSendModel.self,
-                NFTScanModel.self,
-                NFTTransferEventModel.self,
-                BalanceModel.self,
-                BlockchainModel.self,
-                KeyStoreModel.self,
-                TokenModel.self,
-                SavedAddressModel.self,
-                StakingModel.self,
-                WalletTransactionModel.self,
-                WalletTransactionEffectModel.self,
-                WalletTransactionSyncStateModel.self,
+            ApprovalModel.self,
+            ApprovalScanModel.self,
+            DefiPositionModel.self,
+            NFTModel.self,
+            NFTPendingSendModel.self,
+            NFTScanModel.self,
+            NFTTransferEventModel.self,
+            BalanceModel.self,
+            BlockchainModel.self,
+            KeyStoreModel.self,
+            TokenModel.self,
+            SavedAddressModel.self,
+            StakingModel.self,
+            WalletTransactionModel.self,
+            WalletTransactionEffectModel.self,
+            WalletTransactionSyncStateModel.self,
             configurations: configuration
         )
 
@@ -270,9 +270,9 @@ private extension BalancesServiceTests {
         let listedZero = try address(2)
         let listedFunded = try address(3)
         let wasZero = try address(4)
-        let listed: [String: BigUInt] = [
-            try #require(BalancesService.tonIdentity(listedZero)): 0,
-            try #require(BalancesService.tonIdentity(listedFunded)): 5
+        let listed: [String: BigUInt] = try [
+            #require(BalancesService.tonIdentity(listedZero)): 0,
+            #require(BalancesService.tonIdentity(listedFunded)): 5
         ]
 
         // The snapshot may encode a master differently from the stored row.

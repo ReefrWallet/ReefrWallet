@@ -10,7 +10,7 @@ protocol TransactionRowPresenter: Sendable {
 }
 
 /// Column titles for the iPad/Mac transactions table; a `nil` title hides that column.
-struct TransactionTableSchema: Hashable, Sendable {
+struct TransactionTableSchema: Hashable {
     let amountTitle: String
     let blockTitle: String?
     let feeTitle: String?

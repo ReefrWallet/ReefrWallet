@@ -34,7 +34,7 @@ protocol DefiPlugin: Sendable {
     func view(_ position: DefiPosition) -> Body
 }
 
-enum DefiPluginKind: String, CaseIterable, Codable, Sendable {
+enum DefiPluginKind: String, CaseIterable, Codable {
     case hyperliquid
     case revertLend
     case uniswapV3
@@ -54,7 +54,7 @@ enum DefiPlugins {
 }
 
 /// One position's result in a plugin run.
-enum DefiPositionOutcome: Equatable, Sendable {
+enum DefiPositionOutcome: Equatable {
     /// Reading failed; the stored record stays as it is.
     case failed(key: String)
     /// Confirmed gone: transferred, burned or emptied.
@@ -69,7 +69,7 @@ enum DefiPositionOutcome: Equatable, Sendable {
     }
 }
 
-struct DefiPositionRecord: Equatable, Sendable {
+struct DefiPositionRecord: Equatable {
     let key: String
     let payload: Data
     /// The sum of the position's priced parts; 0 when nothing is priced yet.

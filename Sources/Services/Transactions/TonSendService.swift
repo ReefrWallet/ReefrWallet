@@ -205,7 +205,7 @@ final class TonSendService: @unchecked Sendable {
             return []
         }
 
-        return (0 ..< min(count, items.count)).map { items[(offset + $0) % items.count] }
+        return (0..<min(count, items.count)).map { items[(offset + $0) % items.count] }
     }
 
     private func client(for account: Account) throws -> TonClient {
@@ -256,12 +256,12 @@ final class TonSendService: @unchecked Sendable {
         for envelope: TonUnsignedTransaction,
         pending: TonPendingSend
     ) throws -> BlockchainTransaction {
-        BlockchainTransaction(
+        try BlockchainTransaction(
             identifier: pending.normalizedHash,
             sender: envelope.sender,
             recipient: envelope.jetton?.recipient ?? envelope.recipient,
             status: .broadcast,
-            rawPayload: try JSONEncoder().encode(pending),
+            rawPayload: JSONEncoder().encode(pending),
             effects: [
                 // A Jetton send's payment is the token; the Gram only carries it.
                 envelope.jetton?.placeholderEffect(sender: envelope.sender) ?? BlockchainTransactionEffect(

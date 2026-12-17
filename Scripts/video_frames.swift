@@ -4,8 +4,8 @@
 // Usage: Scripts/video_frames.swift <video.mp4> [every-n-frames=1] [out-dir]
 // Output: <out-dir>/frame_<index>_<time>.png (default out-dir: <video>-frames)
 
-import AVFoundation
 import AppKit
+import AVFoundation
 
 func write(_ message: String, to handle: FileHandle) {
     handle.write(Data((message + "\n").utf8))

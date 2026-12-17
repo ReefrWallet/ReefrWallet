@@ -2,9 +2,9 @@
 // finished before it included ERC-20 transfers get one resumable pass that keeps forward progress.
 
 import Foundation
-@testable import ReefrWallet
 import Testing
 import WalletKit
+@testable import ReefrWallet
 
 struct TokenTransferBackfillTests {
     private let owner = BlockscoutFixtures.owner
@@ -13,11 +13,11 @@ struct TokenTransferBackfillTests {
 
     private func makeAccount(_ databaseService: DatabaseService) async throws -> ReefrWallet.Account {
         let keyStore = try await makeWatchOnlyKeyStore(databaseService: databaseService, name: "Token Backfill")
-        var account = ReefrWallet.Account(
+        var account = try ReefrWallet.Account(
             address: owner,
             blockchain: sepolia,
             derivationPath: nil,
-            keyStoreId: try #require(keyStore.id),
+            keyStoreId: #require(keyStore.id),
             name: "Token Backfill"
         )
 

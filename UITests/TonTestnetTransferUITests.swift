@@ -1,6 +1,6 @@
 import Foundation
-import XCTest
 import WalletKitTesting
+import XCTest
 
 /// Sends Gram on the TON testnet from "Testnet #1" to "Testnet #2" through the Send UI and checks that both
 /// balances update and the transfer shows up in both transaction lists.

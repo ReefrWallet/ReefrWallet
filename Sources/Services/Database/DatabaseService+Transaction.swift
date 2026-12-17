@@ -340,7 +340,7 @@ extension DatabaseService {
         for effect in effects {
             guard let tokenAddress = effect.assetIdentifier,
                   let balance = balanceIndex[tokenAddress]
-                    ?? canonicalIndex[Self.canonicalTokenAddress(tokenAddress, blockchain: account.blockchain)]
+                  ?? canonicalIndex[Self.canonicalTokenAddress(tokenAddress, blockchain: account.blockchain)]
             else {
                 continue
             }

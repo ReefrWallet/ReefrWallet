@@ -99,9 +99,9 @@ private extension DappRequestSheet {
             connectButtons
         }
         .padding(20)
-#if os(macOS)
-        .frame(width: 480)
-#endif
+        #if os(macOS)
+            .frame(width: 480)
+        #endif
     }
 
     var connectButtons: some View {
@@ -252,7 +252,7 @@ private extension DappRequestSheet {
             do {
                 let service = DI.injectOrFail(FeeEstimationService.self)
                 let estimate = try await service.estimateCall(
-                    to: try call.to.map { try EthereumAddress(string: $0) },
+                    to: call.to.map { try EthereumAddress(string: $0) },
                     value: call.value,
                     data: call.data,
                     gasLimit: call.gasLimit,

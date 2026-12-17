@@ -1,6 +1,6 @@
 import Foundation
-import XCTest
 import WalletKitTesting
+import XCTest
 
 /// Verifies that mnemonic-derived Sui accounts display balances from an ephemeral local node.
 @MainActor
@@ -37,7 +37,7 @@ final class WatchOnlySuiAccountUITests: XCTestCase {
         app.activate()
         XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 10))
 
-        for accountNumber in 1 ... 2 {
+        for accountNumber in 1...2 {
             let account = app.firstDescendant(withIdentifier: "sidebar-account-label-Testnet #\(accountNumber)")
             XCTAssertTrue(account.waitForExistence(timeout: 20))
             account.click()
@@ -89,7 +89,7 @@ final class WatchOnlySuiAccountUITests: XCTestCase {
     private func fundMnemonicAccounts(node: SuiNode) async throws {
         let seed = try Mnemonic.fromPhrase(mnemonic).toSeed()
 
-        for index in 0 ..< 2 {
+        for index in 0..<2 {
             let path = try DerivationPath(string: "m/44'/784'/0'/0'/\(index)'")
             let key = try seed.masterKey(curve: .ed25519).derive(path).privateKey()
 
@@ -99,7 +99,7 @@ final class WatchOnlySuiAccountUITests: XCTestCase {
                 derivationPath: path
             )
 
-            try await node.faucet(try signer.address())
+            try await node.faucet(signer.address())
         }
     }
 }

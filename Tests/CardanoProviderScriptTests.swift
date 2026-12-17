@@ -27,7 +27,7 @@ struct CardanoProviderScriptTests {
         let target = ["enable", "isEnabled"].contains(method) ? "window.cardano.reefr" : "window.__api"
         try harness.run("window.__out = null; \(target).\(method)('x', 'y').catch(function (e) { window.__out = e; });")
         let json = harness.context.evaluateScript("JSON.stringify(window.__out)")?.toString() ?? "null"
-        return JSONValue(any: try JSONSerialization.jsonObject(with: Data(json.utf8), options: [.fragmentsAllowed]))
+        return try JSONValue(any: JSONSerialization.jsonObject(with: Data(json.utf8), options: [.fragmentsAllowed]))
     }
 
     private func wire(_ code: Int, _ info: String = "x") -> JSONValue {
@@ -135,10 +135,10 @@ struct CardanoProviderScriptTests {
             Call("getUnusedAddresses()", "getUnusedAddresses", .array([])),
             Call("getUsedAddresses()", "getUsedAddresses", .array([.null])),
             Call("getUsedAddresses({ page: 1, limit: 5 })", "getUsedAddresses",
-             .array([.object(["page": .number(1), "limit": .number(5)])])),
+                 .array([.object(["page": .number(1), "limit": .number(5)])])),
             Call("getUtxos()", "getUtxos", .array([.null, .null])),
             Call("getUtxos('00', { page: 0, limit: 2 })", "getUtxos",
-             .array([.string("00"), .object(["page": .number(0), "limit": .number(2)])])),
+                 .array([.string("00"), .object(["page": .number(0), "limit": .number(2)])])),
             Call("signTx('84')", "signTx", .array([.string("84"), .bool(false)])),
             Call("signTx('84', true)", "signTx", .array([.string("84"), .bool(true)])),
             Call("signData('addr', 'beef')", "signData", .array([.string("addr"), .string("beef")])),

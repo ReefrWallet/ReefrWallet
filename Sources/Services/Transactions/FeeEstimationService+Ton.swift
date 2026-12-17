@@ -42,7 +42,7 @@ extension FeeEstimationService {
         }
 
         guard tokenId != nil else {
-            return Fees(nativeFeeReserve: String(try await client.estimateFee(try await build([])).total))
+            return try await Fees(nativeFeeReserve: String(client.estimateFee(build([])).total))
         }
 
         let fees = try await Self.jettonFees(

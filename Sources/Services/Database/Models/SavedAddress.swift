@@ -12,7 +12,7 @@ import WalletKit
 // MARK: - SavedAddress
 
 /// An address book record of one blockchain.
-struct SavedAddress: Equatable, Hashable, Identifiable, Sendable {
+struct SavedAddress: Equatable, Hashable, Identifiable {
     let address: String
     let comment: String
     let id: PersistentIdentifier

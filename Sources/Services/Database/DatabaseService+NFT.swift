@@ -11,20 +11,20 @@ import SwiftData
 import WalletKit
 
 /// An account's NFT scan progress per source.
-struct NFTScanState: Equatable, Sendable {
+struct NFTScanState: Equatable {
     var lastCompleteScanAt: Date?
     var scannedBlock: UInt64?
     var isSnapshotSource: Bool
 }
 
 /// A mint (`from == 0x0`) transfer seen in an account's NFT ledger.
-struct NFTMint: Equatable, Sendable {
+struct NFTMint: Equatable {
     let blockHash: String?
     let blockNumber: UInt64
 }
 
 /// An NFT whose metadata URI hasn't been resolved yet.
-struct NFTMetadataRequest: Sendable {
+struct NFTMetadataRequest {
     let key: String
     let metadataURI: String
 }

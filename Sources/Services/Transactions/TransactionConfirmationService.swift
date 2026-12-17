@@ -9,7 +9,7 @@ import Foundation
 import WalletKit
 
 /// What a chain reports about a broadcast transaction.
-enum TransactionConfirmationStatus: Equatable, Sendable {
+enum TransactionConfirmationStatus: Equatable {
     /// Failed on chain (reverted, or an execution error).
     case failed
     /// The node doesn't know it. Never proof that it won't land.
@@ -22,7 +22,7 @@ enum TransactionConfirmationStatus: Equatable, Sendable {
 }
 
 /// Reads and waits for a transaction's outcome on the NFT chains.
-struct TransactionConfirmationService: Sendable {
+struct TransactionConfirmationService {
     static let pollInterval: Duration = .seconds(3)
     static let timeout: Duration = .seconds(180)
 
@@ -89,7 +89,7 @@ struct TransactionConfirmationService: Sendable {
 
     private func ethereumStatus(hash: String, client: EthereumRPCClient) async throws -> TransactionConfirmationStatus {
         let params = try JSONValue.array([.string(hash)]).encoded()
-        let receipt = try JSONValue(data: await client.request(method: "eth_getTransactionReceipt", params: params))
+        let receipt = try await JSONValue(data: client.request(method: "eth_getTransactionReceipt", params: params))
 
         guard let status = receipt["status"]?.stringValue else {
             return .notFound

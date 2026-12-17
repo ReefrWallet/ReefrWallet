@@ -1,6 +1,6 @@
 import Foundation
-import XCTest
 import WalletKitTesting
+import XCTest
 
 /// Expected values for one row of the account transactions table.
 ///
@@ -55,7 +55,7 @@ final class SuiTransactionHistoryUITests: XCTestCase {
         // Allow the app's descending history scan to observe both committed transfers.
         sleep(20)
 
-        for accountNumber in 1 ... 2 {
+        for accountNumber in 1...2 {
             let accountLabel = app.firstDescendant(withIdentifier: "sidebar-account-label-Testnet #\(accountNumber)")
 
             XCTAssertTrue(accountLabel.waitForExistence(timeout: 20))
@@ -144,7 +144,7 @@ final class SuiTransactionHistoryUITests: XCTestCase {
     private func prepareSuiTransactions(node: SuiNode) async throws -> [ExpectedTransaction] {
         let seed = try Mnemonic.fromPhrase(mnemonic).toSeed()
 
-        let keys = try (0 ..< 2).map { index in
+        let keys = try (0..<2).map { index in
             let accountPath = try DerivationPath(string: "m/44'/784'/0'/0'/\(index)'")
             let key = try seed.masterKey(curve: .ed25519).derive(accountPath).privateKey()
 
@@ -179,12 +179,12 @@ final class SuiTransactionHistoryUITests: XCTestCase {
     ) async throws -> ExpectedTransaction {
         let sender = try signer.address()
 
-        let transaction = UnsignedSuiTransaction(
+        let transaction = try await UnsignedSuiTransaction(
             sender: sender,
             transfers: [(recipient: recipient, amount: 1_000_000_000)],
-            gasPayment: [try await node.largestSuiCoin(of: sender)],
+            gasPayment: [node.largestSuiCoin(of: sender)],
             gasOwner: sender,
-            gasPrice: try await node.referenceGasPrice(),
+            gasPrice: node.referenceGasPrice(),
             gasBudget: 10_000_000
         )
 

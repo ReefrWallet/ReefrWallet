@@ -109,7 +109,7 @@ struct UniswapV3PluginTests {
             return nil
         }.first)
 
-        return (record, try record.payload.decoded())
+        return try (record, record.payload.decoded())
     }
 
     private func previous(_ outcomes: [DefiPositionOutcome]) -> [DefiPosition] {
@@ -152,7 +152,7 @@ struct UniswapV3PluginTests {
         fixture.chain.addDecrease(1, 100, 100, block: 200)
         fixture.chain.addCollect(1, 100, 100, block: 300)
 
-        let (_, position) = try record(try await fixture.fetch([1]), 1)
+        let (_, position) = try await record(fixture.fetch([1]), 1)
 
         #expect(position.pendingFees == .init(2_000, 3_000))
         #expect(position.fees == position.pendingFees)
@@ -167,7 +167,7 @@ struct UniswapV3PluginTests {
         fixture.addPosition(1)
         fixture.chain.setPosition(1, .init(liquidity: 1_000, tokensOwed: (7, 9)))
 
-        let (_, position) = try record(try await fixture.fetch([1]), 1)
+        let (_, position) = try await record(fixture.fetch([1]), 1)
 
         #expect(position.isFeesExact)
         #expect(position.fees == .init(7, 9))
@@ -224,7 +224,7 @@ struct UniswapV3PluginTests {
         let fixture = try await makeFixture()
         fixture.addPosition(1, mintBlock: 500)
 
-        let (_, position) = try record(try await fixture.fetch([1]), 1)
+        let (_, position) = try await record(fixture.fetch([1]), 1)
 
         #expect(position.history.mint?.number == 500)
         #expect(position.createdAt == Date(timeIntervalSince1970: 500 * 12))
@@ -236,7 +236,7 @@ struct UniswapV3PluginTests {
         fixture.addPosition(1, mintBlock: 500)
 
         // No budget: the row is still published from position state.
-        let (record, position) = try record(try await fixture.fetch([1], budget: 0), 1)
+        let (record, position) = try await record(fixture.fetch([1], budget: 0), 1)
 
         #expect(position.historyState == .loading)
         #expect(position.apr == nil)
@@ -250,7 +250,7 @@ struct UniswapV3PluginTests {
         fixture.chain.setPosition(1, .init(liquidity: 1_000, tokensOwed: (7, 9)))
         let first = try await fixture.fetch([1])
 
-        let (_, position) = try record(try await fixture.fetch([1], previous: previous(first), budget: 0), 1)
+        let (_, position) = try await record(fixture.fetch([1], previous: previous(first), budget: 0), 1)
 
         #expect(position.historyState == .complete)
         #expect(position.isFeesExact)
@@ -266,7 +266,7 @@ struct UniswapV3PluginTests {
         let first = try await fixture.fetch([1])
         fixture.chain.setPosition(1, .init(liquidity: 500, tokensOwed: (7, 9)))
 
-        let (_, position) = try record(try await fixture.fetch([1], previous: previous(first), budget: 0), 1)
+        let (_, position) = try await record(fixture.fetch([1], previous: previous(first), budget: 0), 1)
 
         #expect(position.historyState == .loading)
         #expect(!position.isFeesExact)
@@ -286,7 +286,7 @@ struct UniswapV3PluginTests {
         fixture.chain.reorg(from: 992, salt: "f")
         fixture.chain.addMint(1, to: Self.owner, block: 997)
 
-        let (_, after) = try record(try await fixture.fetch([1], previous: previous(first)), 1)
+        let (_, after) = try await record(fixture.fetch([1], previous: previous(first)), 1)
         #expect(after.createdAt == Date(timeIntervalSince1970: 997 * 12))
     }
 
@@ -299,7 +299,7 @@ struct UniswapV3PluginTests {
         fixture.chain.reorg(from: 400, salt: "e")
         fixture.chain.addMint(1, to: Self.owner, block: 450)
 
-        let (_, position) = try record(try await fixture.fetch([1], previous: previous(first)), 1)
+        let (_, position) = try await record(fixture.fetch([1], previous: previous(first)), 1)
 
         #expect(position.history.mint?.number == 450)
         #expect(position.history.mint?.hash == fixture.chain.hash(450))
@@ -331,7 +331,7 @@ struct UniswapV3PluginTests {
         fixture.chain.reorg(from: 993, salt: "a")
         fixture.chain.addCollect(1, 11, 11, block: 996)
 
-        let (_, after) = try record(try await fixture.fetch([1], previous: previous(first)), 1)
+        let (_, after) = try await record(fixture.fetch([1], previous: previous(first)), 1)
         #expect(after.history.collected == .init(5, 5))
         #expect(after.lifetimeFees == .init(16, 16))
     }
@@ -347,7 +347,7 @@ struct UniswapV3PluginTests {
         fixture.chain.reorg(from: 950, salt: "b")
         fixture.chain.addCollect(1, 1, 1, block: 960)
 
-        let (_, position) = try record(try await fixture.fetch([1], previous: previous(first)), 1)
+        let (_, position) = try await record(fixture.fetch([1], previous: previous(first)), 1)
 
         #expect(position.history.collected == .init(6, 6))
         #expect(position.history.checkpoint?.hash == fixture.chain.hash(990))
@@ -386,7 +386,7 @@ struct UniswapV3PluginTests {
         let second = try await fixture.fetch([1, 2], previous: previous(first), budget: 1, rotation: 1)
         #expect(try record(second, 2).1.history.mint?.number == 100)
 
-        let (_, settled) = try record(try await fixture.fetch([1, 2], previous: previous(second), budget: 100), 1)
+        let (_, settled) = try await record(fixture.fetch([1, 2], previous: previous(second), budget: 100), 1)
         #expect(settled.historyState == .complete)
         #expect(settled.history.collected == .init(1, 1))
     }
@@ -456,7 +456,7 @@ struct UniswapV3PluginTests {
         let fixture = try await makeFixture(tokenSource: .init(price0: nil, price1: 1))
         fixture.addPosition(1)
 
-        let (record, position) = try record(try await fixture.fetch([1]), 1)
+        let (record, position) = try await record(fixture.fetch([1]), 1)
 
         // Only token1 is priced, so the record counts it alone.
         #expect(record.usdValue > 0)

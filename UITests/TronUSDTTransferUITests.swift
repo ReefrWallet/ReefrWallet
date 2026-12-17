@@ -1,6 +1,6 @@
 import Foundation
-import XCTest
 import WalletKitTesting
+import XCTest
 
 /// Sends a TRC-20 USDT transfer on Nile from account 0 ("Nile #1") to account 1
 /// and checks the recipient's on-chain balance.
@@ -27,7 +27,7 @@ final class TronUSDTTransferUITests: XCTestCase {
         try XCTSkipIf(mnemonic.isEmpty, "Set REEFR_TESTNET_MNEMONIC to send on Nile.")
 
         let seed = try Mnemonic.fromPhrase(mnemonic).toSeed()
-        let addresses = try (0 ..< 2).map { index in
+        let addresses = try (0..<2).map { index in
             let path = try DerivationPath(string: "m/44'/195'/0'/0/\(index)")
             let publicKey = try seed.masterKey(curve: .secp256k1).derive(path).privateKey().publicKey
 
@@ -103,7 +103,7 @@ final class TronUSDTTransferUITests: XCTestCase {
         }
 
         guard let usdtRow else {
-            let senderBalance = (try? await usdtBalance(of: senderAddress)) ?? 0
+            let senderBalance = await (try? usdtBalance(of: senderAddress)) ?? 0
             let rows = app.descendants(matching: .any)
                 .matching(NSPredicate(
                     format: "identifier BEGINSWITH %@ OR identifier BEGINSWITH %@",

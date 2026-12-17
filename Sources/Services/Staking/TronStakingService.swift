@@ -204,7 +204,7 @@ final class TronStakingService: @unchecked Sendable {
         let position = try await state
         await positionLoader.record(state: position, startedAt: stateStartedAt, account: account)
 
-        try Self.validate(action, state: position, balance: try await balance)
+        try await Self.validate(action, state: position, balance: balance)
 
         let unsigned = try await client.buildStakingTransaction(action.contract(owner: owner))
         let raw = try TronRawTransaction(envelope: unsigned)

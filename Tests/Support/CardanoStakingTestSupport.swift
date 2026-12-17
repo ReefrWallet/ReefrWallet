@@ -57,7 +57,7 @@ func storedCardanoDetails(
     _ databaseService: DatabaseService,
     _ account: ReefrWallet.Account
 ) async throws -> CardanoStakingDetails {
-    let staking = try await databaseService.fetchStaking(accountId: try idOf(account))
+    let staking = try await databaseService.fetchStaking(accountId: idOf(account))
 
     guard case let .cardano(details)? = staking?.details else {
         throw ReefrError.notFound

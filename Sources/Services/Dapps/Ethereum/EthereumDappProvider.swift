@@ -476,7 +476,7 @@ private extension EthereumDappProvider {
 
         Logger.verbose("Eth sendTransaction approval: \(approval)")
 
-        let options = [try Self.feeOverride(approval: approval, previewFees: fees, gasLimit: estimate.gasLimit)]
+        let options = try [Self.feeOverride(approval: approval, previewFees: fees, gasLimit: estimate.gasLimit)]
 
         do {
             let hash = try await broadcast(

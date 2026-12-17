@@ -11,7 +11,7 @@ import WalletKit
 
 // MARK: - Account
 
-struct Account: Equatable, Hashable, Identifiable, Sendable {
+struct Account: Equatable, Hashable, Identifiable {
     var id: PersistentIdentifier?
 
     let address: String

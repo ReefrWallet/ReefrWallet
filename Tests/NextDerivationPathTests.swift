@@ -3,7 +3,7 @@ import Testing
 import WalletKit
 @testable import ReefrWallet
 
-private struct ChainCase: CustomTestStringConvertible, Sendable {
+private struct ChainCase: CustomTestStringConvertible {
     let blockchain: Blockchain
     var curve: Curve?
     var scriptType: BitcoinScriptType?
@@ -109,7 +109,7 @@ struct NextDerivationPathTests {
             ReefrWallet.Account(
                 address: "\(blockchain.displayName) \(path ?? UUID().uuidString)",
                 blockchain: blockchain,
-                derivationPath: try path.map { try DerivationPath(string: $0) },
+                derivationPath: path.map { try DerivationPath(string: $0) },
                 keyStoreId: keyStoreId,
                 name: "Seeded",
                 rpcURLOverride: nil,
@@ -141,7 +141,7 @@ struct NextDerivationPathTests {
     }
 
     @Test func numberingComparesIndicesNotPathStrings() async throws {
-        for index in 0 ... 10 {
+        for index in 0...10 {
             try await seed(Self.sepolia, path: "m/44'/60'/0'/0/\(index)")
         }
 

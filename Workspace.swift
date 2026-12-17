@@ -1,6 +1,6 @@
 //
 //  Workspace.swift
-//  
+//
 //
 //  Created by Andrey Yurkevich on 06.12.25.
 //
@@ -9,7 +9,7 @@ import ProjectDescription
 
 private let workspaceName = "ReefrWallet"
 
-let workspace =  Workspace(
+let workspace = Workspace(
     name: workspaceName,
     projects: ["."],
     schemes: [

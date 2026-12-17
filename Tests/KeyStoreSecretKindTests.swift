@@ -34,7 +34,7 @@ struct KeyStoreSecretKindTests {
 
     @Test(arguments: [16, 32])
     func aSlip39KeyStoreDerivesFromItsMasterSecret(length: Int) async throws {
-        let secret = Data((0 ..< length).map { UInt8($0 + 1) })
+        let secret = Data((0..<length).map { UInt8($0 + 1) })
         let store = keyStore(secret: secret, kind: .slip39)
 
         let seed = try await store.localSeed()

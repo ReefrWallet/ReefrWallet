@@ -367,7 +367,7 @@ extension CoinGeckoPriceSource {
     }
 }
 
-struct CoinGeckoPrice: Sendable {
+struct CoinGeckoPrice {
     let coinGeckoId: String?
     let usdPrice: Decimal
 }

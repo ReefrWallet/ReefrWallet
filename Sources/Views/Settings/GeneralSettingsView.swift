@@ -31,11 +31,11 @@ struct GeneralSettingsView: View {
         }
         .navigationTitle(isIOS ? String(localized: .settingsGeneral) : "")
         #if os(iOS)
-        .navigationBarTitleDisplayMode(.inline)
+            .navigationBarTitleDisplayMode(.inline)
         #endif
-        .sheet(item: $editedKey) { setting in
-            APIKeySheet(setting: setting)
-        }
+            .sheet(item: $editedKey) { setting in
+                APIKeySheet(setting: setting)
+            }
     }
 
     private var form: some View {
@@ -82,10 +82,10 @@ struct GeneralSettingsView: View {
                         .labelsHidden()
                         .multilineTextAlignment(.trailing)
                         .autocorrectionDisabled()
-                        #if os(iOS)
+                    #if os(iOS)
                         .textInputAutocapitalization(.never)
                         .keyboardType(.URL)
-                        #endif
+                    #endif
                 } label: {
                     Text(.settingsProxyHostname)
                 }
@@ -95,9 +95,9 @@ struct GeneralSettingsView: View {
                     TextField("", value: $proxyPort, format: .number.grouping(.never))
                         .labelsHidden()
                         .multilineTextAlignment(.trailing)
-                        #if os(iOS)
+                    #if os(iOS)
                         .keyboardType(.numberPad)
-                        #endif
+                    #endif
                 } label: {
                     Text(.settingsProxyPort)
                 }

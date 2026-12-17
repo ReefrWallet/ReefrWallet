@@ -98,7 +98,7 @@ private extension SolanaValidatorPicker {
                     Text(.solanaStakingCommission(
                         (Double(commission) / 100).formatted(.percent.precision(.fractionLength(0...2)))
                     ))
-                        .style(.small, foreground: .secondary)
+                    .style(.small, foreground: .secondary)
                 }
             }
 
@@ -108,7 +108,7 @@ private extension SolanaValidatorPicker {
                 Text(.solanaStakingApy(
                     (apy / 100.0).formatted(.percent.precision(.fractionLength(0...2)))
                 ))
-                    .style(.medium, foreground: .primary)
+                .style(.medium, foreground: .primary)
             }
         }
         .accessibilityIdentifier("validator-\(validator.id)")

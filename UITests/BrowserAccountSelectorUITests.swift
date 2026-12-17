@@ -1,6 +1,6 @@
 import Foundation
-import XCTest
 import WalletKitTesting
+import XCTest
 
 /// End-to-end coverage for the unified `[ Key Store ] › [ Blockchain
 /// Account ]` browser selector — mirrors `DappBrowserUITests.swift`'s
@@ -232,7 +232,7 @@ private struct DappFixtureServer {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try fixtureHTML.write(to: directory.appendingPathComponent("index.html"), atomically: true, encoding: .utf8)
 
-        let port = UInt16.random(in: 52000 ... 52999)
+        let port = UInt16.random(in: 52000...52999)
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/opt/homebrew/bin/python3")
         process.arguments = ["-m", "http.server", String(port), "--bind", "127.0.0.1", "--directory", directory.path]

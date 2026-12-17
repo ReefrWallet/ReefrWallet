@@ -9,7 +9,7 @@
 import Foundation
 
 /// How the Verify API classified a proposal's or request's origin.
-enum WalletConnectVerification: String, Sendable {
+enum WalletConnectVerification: String {
     case invalid
     case scam
     case unknown
@@ -17,7 +17,7 @@ enum WalletConnectVerification: String, Sendable {
 }
 
 /// A dapp's request to open a session, stripped of Reown types.
-struct WalletConnectProposal: Identifiable, Sendable {
+struct WalletConnectProposal: Identifiable {
     let id: String
     let iconURL: URL?
     let name: String
@@ -32,7 +32,7 @@ struct WalletConnectProposal: Identifiable, Sendable {
 }
 
 /// One JSON-RPC request on a session.
-struct WalletConnectRequest: Identifiable, Sendable {
+struct WalletConnectRequest: Identifiable {
     let chainId: String
     let id: String
     let method: String
@@ -43,13 +43,13 @@ struct WalletConnectRequest: Identifiable, Sendable {
 }
 
 /// A CAIP-10 account a session was approved with.
-struct WalletConnectAccountRef: Hashable, Sendable {
+struct WalletConnectAccountRef: Hashable {
     let address: String
     /// CAIP-2 chain id, e.g. `eip155:1`.
     let chain: String
 }
 
-struct WalletConnectSessionInfo: Identifiable, Sendable {
+struct WalletConnectSessionInfo: Identifiable {
     let accounts: [WalletConnectAccountRef]
     let expiry: Date
     let iconURL: URL?
@@ -63,7 +63,7 @@ struct WalletConnectSessionInfo: Identifiable, Sendable {
 }
 
 /// What the wallet approves for one CAIP-2 namespace (`eip155`, `solana`, ...).
-struct WalletConnectApprovedNamespace: Sendable {
+struct WalletConnectApprovedNamespace {
     let accounts: [WalletConnectAccountRef]
     let chains: [String]
     let events: [String]
@@ -104,7 +104,7 @@ protocol WalletConnectClient: AnyObject {
     func sessions() -> [WalletConnectSessionInfo]
 }
 
-struct WalletConnectRPCError: Error, Equatable, Sendable {
+struct WalletConnectRPCError: Error, Equatable {
     let code: Int
     let message: String
 }

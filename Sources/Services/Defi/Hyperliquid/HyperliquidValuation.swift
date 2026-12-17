@@ -32,7 +32,7 @@ enum HyperliquidValuation {
         }
     }
 
-    struct Input: Sendable {
+    struct Input {
         let borrowLend: Hyperliquid.BorrowLendUserState
         /// By dex name; `""` is the first dex.
         let clearinghouses: [String: Hyperliquid.ClearinghouseState]

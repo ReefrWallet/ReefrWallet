@@ -177,14 +177,14 @@ final class SolanaStakingService: @unchecked Sendable {
         let position = try await read
         try await positionLoader.record(read: position, startedAt: startedAt, account: account)
 
-        try Self.validate(
+        try await Self.validate(
             action,
             owner: account.address,
             positions: position.positions,
             clock: position.clock,
-            balance: try await balance,
-            minimum: try await minimum,
-            rent: try await rent
+            balance: balance,
+            minimum: minimum,
+            rent: rent
         )
 
         do {

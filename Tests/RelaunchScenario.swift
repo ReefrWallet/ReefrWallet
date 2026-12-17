@@ -80,7 +80,7 @@ struct RelaunchScenario {
         for asset in assets {
             // Keep one unit back so the second round still has something to send.
             let amount = try await transferAmount(of: asset, nativeAmount: nativeAmount, reserve: 1)
-            identifiers.append(try await transfer(asset, amount))
+            try await identifiers.append(transfer(asset, amount))
         }
 
         try await afterTransfers()
@@ -141,7 +141,7 @@ extension RelaunchScenario {
             return nativeAmount
         }
 
-        return try randomTransferAmount(available: try await chainBalance(of: sender, asset: asset), reserve: reserve)
+        return try await randomTransferAmount(available: chainBalance(of: sender, asset: asset), reserve: reserve)
     }
 }
 
@@ -193,7 +193,7 @@ extension RelaunchScenario {
         var states: [String] = []
 
         for account in accounts {
-            let state = try await databaseService.transactionSyncState(accountId: try #require(account.id))
+            let state = try await databaseService.transactionSyncState(accountId: #require(account.id))
             let head = state.currentHead.map(String.init) ?? "nil"
             states.append("\(account.name): head=\(head) error=\(state.lastError ?? "none")")
         }
@@ -216,7 +216,7 @@ extension RelaunchScenario {
         }
 
         let stored = try await databaseService
-            .fetchTransactions(accountId: try #require(recipient.id))
+            .fetchTransactions(accountId: #require(recipient.id))
             .map { normalized($0.identifier) }
 
         for identifier in expectedTransactions where !stored.contains(normalized(identifier)) {

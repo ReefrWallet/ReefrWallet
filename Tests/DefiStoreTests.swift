@@ -137,7 +137,7 @@ struct DefiStoreTests {
         let account = try await account(databaseService)
         try await databaseService.saveDefiOutcomes(account: account, kind: .uniswapV3, [.updated(record("a"))])
 
-        try await databaseService.deleteAccount(id: try #require(account.id))
+        try await databaseService.deleteAccount(id: #require(account.id))
 
         let remaining = try await MainActor.run {
             try databaseService.modelContainer.mainContext.fetchCount(FetchDescriptor<DefiPositionModel>())

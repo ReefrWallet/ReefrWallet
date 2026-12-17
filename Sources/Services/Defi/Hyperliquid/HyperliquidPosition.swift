@@ -8,9 +8,9 @@
 import Foundation
 
 /// The stored payload of an account's HyperCore valuation. See ADR-076.
-struct HyperliquidPosition: Codable, Equatable, Sendable {
+struct HyperliquidPosition: Codable, Equatable {
     /// USD parts of Portfolio Value; `nil` where unpriced.
-    struct Breakdown: Codable, Equatable, Sendable {
+    struct Breakdown: Codable, Equatable {
         let borrowed: Decimal?
         let lent: Decimal?
         let perps: Decimal?
@@ -19,8 +19,8 @@ struct HyperliquidPosition: Codable, Equatable, Sendable {
         let vaults: Decimal
     }
 
-    struct Metric: Codable, Equatable, Sendable {
-        enum State: String, Codable, Sendable {
+    struct Metric: Codable, Equatable {
+        enum State: String, Codable {
             case complete
             /// Only nonnegative parts are unpriced: `usd` is a minimum.
             case lowerBound

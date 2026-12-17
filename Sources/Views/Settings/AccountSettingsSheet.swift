@@ -134,12 +134,12 @@ private extension AccountSettingsSheet {
             text: $url,
             prompt: Text(verbatim: entry.account.defaultRPCURL)
         )
-            .labelsHidden()
-            .autocorrectionDisabled()
-            #if os(iOS)
+        .labelsHidden()
+        .autocorrectionDisabled()
+        #if os(iOS)
             .textInputAutocapitalization(.never)
             .keyboardType(.URL)
-            #endif
+        #endif
             .onSubmit(save)
             .accessibilityIdentifier("rpc-url-field")
     }

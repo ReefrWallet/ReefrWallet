@@ -38,9 +38,9 @@ struct ConnectAppSheet: View {
 
                     TextField("", text: $uri, prompt: Text("wc:…"))
                         .multilineTextAlignment(.trailing)
-                        #if os(iOS)
+                    #if os(iOS)
                         .textInputAutocapitalization(.never)
-                        #endif
+                    #endif
                         .autocorrectionDisabled()
                         .accessibilityIdentifier("connect-app-uri-field")
                         .onSubmit(connect)
@@ -103,14 +103,14 @@ struct ConnectAppSheet: View {
                     .accessibilityIdentifier("connect-app-paste-button")
             }
 
-#if os(iOS)
+            #if os(iOS)
             Button {
                 isScanning = true
             } label: {
                 Label(.connectAppScanQrCode, systemImage: "qrcode.viewfinder")
             }
             .accessibilityIdentifier("connect-app-scan-button")
-#endif
+            #endif
 
             Spacer()
 
@@ -130,15 +130,15 @@ struct ConnectAppSheet: View {
         }
         .padding()
         .frame(minWidth: 380, minHeight: 200)
-#if os(iOS)
-        .sheet(isPresented: $isScanning) {
-            QRScannerView { code in
-                isScanning = false
-                uri = code
-                connect()
+        #if os(iOS)
+            .sheet(isPresented: $isScanning) {
+                QRScannerView { code in
+                    isScanning = false
+                    uri = code
+                    connect()
+                }
             }
-        }
-#endif
+        #endif
     }
 }
 
@@ -153,10 +153,10 @@ private extension ConnectAppSheet {
     }
 
     func paste() {
-#if os(macOS)
+        #if os(macOS)
         uri = NSPasteboard.general.string(forType: .string) ?? uri
-#else
+        #else
         uri = UIPasteboard.general.string ?? uri
-#endif
+        #endif
     }
 }

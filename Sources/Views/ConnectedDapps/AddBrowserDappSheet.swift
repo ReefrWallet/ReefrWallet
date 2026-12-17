@@ -32,10 +32,10 @@ struct AddBrowserDappSheet: View {
         Form {
             Section {
                 TextField("", text: $text, prompt: Text("https://app.example.com"))
-                    #if os(iOS)
+                #if os(iOS)
                     .keyboardType(.URL)
                     .textInputAutocapitalization(.never)
-                    #endif
+                #endif
                     .autocorrectionDisabled()
                     .accessibilityIdentifier("add-dapp-url-field")
                     .onSubmit(add)

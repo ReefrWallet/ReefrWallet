@@ -1,7 +1,7 @@
 import BigInt
 import Foundation
-import XCTest
 import WalletKitTesting
+import XCTest
 
 /// Expected values for one row of the account transactions table.
 private struct ExpectedTransaction {
@@ -51,7 +51,7 @@ final class AnvilTransactionHistoryUITests: XCTestCase {
         // Allow the app's descending history scan to observe both committed transfers.
         sleep(20)
 
-        for accountNumber in 1 ... 2 {
+        for accountNumber in 1...2 {
             let accountLabel = app.firstDescendant(withIdentifier: "sidebar-account-label-Sepolia #\(accountNumber)")
 
             XCTAssertTrue(accountLabel.waitForExistence(timeout: 20))
@@ -137,7 +137,7 @@ final class AnvilTransactionHistoryUITests: XCTestCase {
     private func prepareEVMTransactions(node: EthereumNode) async throws -> [ExpectedTransaction] {
         let seed = try Mnemonic.fromPhrase(mnemonic).toSeed()
 
-        let signers = try (0 ..< 2).map { index in
+        let signers = try (0..<2).map { index in
             let path = try DerivationPath(string: "m/44'/60'/0'/0/\(index)")
             let key = try seed.masterKey(curve: .secp256k1).derive(path).privateKey()
 

@@ -1,7 +1,7 @@
 import BigInt
 import Foundation
-import XCTest
 import WalletKitTesting
+import XCTest
 
 /// Regression coverage for the forward-sync gap: a transaction broadcast
 /// after the initial backfill completes must still reach the recipient's
@@ -172,13 +172,13 @@ private extension EthereumForwardSyncUITests {
     /// transaction row's amount, so the expected string matches regardless
     /// of the current locale's decimal separator.
     func formattedAmount(_ amount: String) -> String {
-        (Decimal(string: amount) ?? 0).formatted(.number.precision(.fractionLength(0 ... 6)))
+        (Decimal(string: amount) ?? 0).formatted(.number.precision(.fractionLength(0...6)))
     }
 
     func fundEVMAccounts(node: EthereumNode) async throws -> [EthereumAddress] {
         let seed = try Mnemonic.fromPhrase(mnemonic).toSeed()
 
-        let addresses = try (0 ..< 2).map { index in
+        let addresses = try (0..<2).map { index in
             let path = try DerivationPath(string: "m/44'/60'/0'/0/\(index)")
             let key = try seed.masterKey(curve: .secp256k1).derive(path).privateKey()
 

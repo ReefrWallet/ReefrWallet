@@ -44,9 +44,9 @@ struct AddTokenSheet: View {
         Form {
             Section {
                 addressField
-                    #if os(iOS)
-                    .textInputAutocapitalization(.never)
-                    #endif
+                #if os(iOS)
+                .textInputAutocapitalization(.never)
+                #endif
             } footer: {
                 Text(.tokensAddTokenFootnote)
             }

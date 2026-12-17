@@ -147,8 +147,8 @@ extension DatabaseService {
 
                 let blockchain = try blockchains[serialized]
                     ?? modelContext
-                        .fetch(FetchDescriptor(predicate: #Predicate<BlockchainModel> { $0.serialized == serialized }))
-                        .first
+                    .fetch(FetchDescriptor(predicate: #Predicate<BlockchainModel> { $0.serialized == serialized }))
+                    .first
                     ?? BlockchainModel(blockchain: account.blockchain)
                 blockchains[serialized] = blockchain
 
@@ -209,7 +209,7 @@ extension DatabaseService {
 }
 
 /// What ``DatabaseService/insertAccounts(_:keyStore:)`` committed.
-struct AccountInsertion: Sendable {
+struct AccountInsertion {
     /// The committed accounts, with their ids.
     let inserted: [Account]
     /// Accounts left out because their path was taken.

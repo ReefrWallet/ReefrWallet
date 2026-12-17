@@ -121,9 +121,9 @@ struct EtherscanTransactionHistorySource: TransactionHistorySource {
         let mergedTransactions = merge(transactions: transactions, tokenTransfers: tokenTransfers)
         let reachedBoundary = nextCursor.tokens == nil && nextCursor.transactions == nil
 
-        return BlockchainTransactionPage(
+        return try BlockchainTransactionPage(
             transactions: mergedTransactions,
-            nextCursor: reachedBoundary ? nil : try JSONEncoder().encode(nextCursor),
+            nextCursor: reachedBoundary ? nil : JSONEncoder().encode(nextCursor),
             reachedBoundary: reachedBoundary,
             head: mergedTransactions.compactMap(\.blockHeight).max()
         )
@@ -135,7 +135,7 @@ private extension EtherscanTransactionHistorySource {
         userDefaults
             .string(forKey: Self.apiKeyDefaultsKey)?
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        ?? ""
+            ?? ""
     }
 
     func history<T>(

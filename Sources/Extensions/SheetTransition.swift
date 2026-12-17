@@ -17,25 +17,25 @@ extension View {
     /// Marks the view as the origin of the sheet with `id`, so the sheet zooms out of it (iOS and iPadOS).
     @ViewBuilder
     func sheetSource(_ id: String) -> some View {
-#if os(iOS)
+        #if os(iOS)
         modifier(SheetSourceModifier(id: id))
-#else
+        #else
         self
-#endif
+        #endif
     }
 
     /// Makes a sheet's content zoom out of the view marked with ``sheetSource(_:)``.
     @ViewBuilder
     func sheetZoom(from id: String, namespace: Namespace.ID?) -> some View {
-#if os(iOS)
+        #if os(iOS)
         if let namespace {
             navigationTransition(.zoom(sourceID: id, in: namespace))
         } else {
             self
         }
-#else
+        #else
         self
-#endif
+        #endif
     }
 }
 

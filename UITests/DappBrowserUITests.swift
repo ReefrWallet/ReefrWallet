@@ -1,7 +1,7 @@
 import BigInt
 import Foundation
-import XCTest
 import WalletKitTesting
+import XCTest
 
 /// End-to-end coverage for the dapp bridge: a local HTML fixture calls
 /// `window.ethereum.request({method: 'eth_requestAccounts'})` then

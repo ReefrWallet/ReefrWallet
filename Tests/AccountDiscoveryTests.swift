@@ -10,10 +10,10 @@ import WalletKit
 private struct FakeSource: DiscoveryAddressSource {
     func candidates(of series: DiscoverySeries, indices: Range<Int>) async throws -> [DiscoveryCandidate] {
         try indices.map {
-            DiscoveryCandidate(
+            try DiscoveryCandidate(
                 address: "\(series.id)#\($0)",
                 index: $0,
-                path: try DerivationPath(string: "m/44'/60'/0'/0/\($0)"),
+                path: DerivationPath(string: "m/44'/60'/0'/0/\($0)"),
                 publicKey: nil
             )
         }
@@ -225,7 +225,7 @@ struct DiscoveryAddressSourceTests {
     private let seed: Seed
 
     init() throws {
-        accountService = AccountService(databaseService: try makeDatabaseService())
+        accountService = try AccountService(databaseService: makeDatabaseService())
         seed = Self.mnemonic.toSeed()
     }
 
@@ -301,9 +301,9 @@ struct DiscoveryAddressSourceTests {
         case .cardanoXpub:
             throw ReefrError.notSupported
         case let .extendedPublicKey(path):
-            return .extendedPublicKey(try seed.masterKey(curve: .secp256k1).derive(path).serializedPublic())
+            return try .extendedPublicKey(seed.masterKey(curve: .secp256k1).derive(path).serializedPublic())
         case let .publicKey(path, curve):
-            return .publicKey(try seed.masterKey(curve: curve).derive(path).privateKey().publicKey)
+            return try .publicKey(seed.masterKey(curve: curve).derive(path).privateKey().publicKey)
         }
     }
 }

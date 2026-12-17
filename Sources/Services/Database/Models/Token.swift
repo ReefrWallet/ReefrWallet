@@ -11,7 +11,7 @@ import WalletKit
 
 // MARK: - Token
 
-struct Token: Hashable, Sendable {
+struct Token: Hashable {
     /// CoinType on sui, contract address on Ethereum. `nil` for native token on ethereum.
     let address: String?
     let blockchain: Blockchain?

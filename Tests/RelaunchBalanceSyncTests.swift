@@ -18,7 +18,7 @@ struct RelaunchBalanceSyncTests {
         let node = try await startAnvilNode()
         defer { node.stop() }
 
-        let signers = try (0 ..< 2).map { index in
+        let signers = try (0..<2).map { index in
             let path = "m/44'/60'/0'/0/\(index)"
             return try EthereumPKeySigner(
                 chainId: node.chainId,
@@ -68,7 +68,7 @@ struct RelaunchBalanceSyncTests {
 
             return try await node.send(
                 signer: signers[0],
-                to: try EthereumAddress(string: asset),
+                to: EthereumAddress(string: asset),
                 data: EthereumABI.encodeCall(
                     selector: EthereumABI.selector("transfer(address,uint256)"),
                     parameters: [.address(addresses[1]), .uint256(amount)]
@@ -89,7 +89,7 @@ struct RelaunchBalanceSyncTests {
         let node = try await SolanaNode.start()
         defer { node.stop() }
 
-        let signers = try (0 ..< 2).map { index in
+        let signers = try (0..<2).map { index in
             let path = "m/44'/501'/\(index)'/0'"
             return try SolanaPKeySigner(
                 network: .devnet,
@@ -119,7 +119,7 @@ struct RelaunchBalanceSyncTests {
 
             let signature = try await client.broadcast(
                 transaction: unsigned,
-                signature: try await signers[0].sign(transaction: unsigned)
+                signature: signers[0].sign(transaction: unsigned)
             )
 
             try await node.waitForConfirmation(signature: signature)
@@ -153,7 +153,7 @@ struct RelaunchBalanceSyncTests {
         let node = try await SuiNode.start()
         defer { node.stop() }
 
-        let signers = try (0 ..< 2).map { index in
+        let signers = try (0..<2).map { index in
             let path = "m/44'/784'/0'/0'/\(index)'"
             return try SuiPKeySigner(
                 curve: .ed25519,
@@ -197,7 +197,7 @@ struct RelaunchBalanceSyncTests {
 
             let digest = try await client.broadcast(
                 transactionData: unsigned,
-                signature: try await signers[0].sign(transaction: unsigned)
+                signature: signers[0].sign(transaction: unsigned)
             )
 
             _ = try await node.waitForEffects(digest)
