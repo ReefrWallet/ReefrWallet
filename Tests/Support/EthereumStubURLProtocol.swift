@@ -22,8 +22,8 @@ final class EthereumStubURLProtocol: URLProtocol, @unchecked Sendable {
     typealias Handler = @Sendable (Call) -> String?
 
     private static let lock = NSLock()
-    nonisolated(unsafe) private static var handlers: [String: Handler] = [:]
-    nonisolated(unsafe) private static var captured: [String: [Call]] = [:]
+    private nonisolated(unsafe) static var handlers: [String: Handler] = [:]
+    private nonisolated(unsafe) static var captured: [String: [Call]] = [:]
 
     static func make(handler: @escaping Handler) -> Stub {
         let host = "ethereum-\(UUID().uuidString.lowercased()).test"

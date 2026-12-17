@@ -29,6 +29,7 @@
 --rules hoistTry
 --rules indent
 --rules linebreakAtEndOfFile
+--rules modifierOrder
 --rules numberFormatting
 --rules preferKeyPath
 --rules redundantReturn
