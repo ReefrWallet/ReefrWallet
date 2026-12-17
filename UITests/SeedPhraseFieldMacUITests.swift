@@ -191,7 +191,7 @@ private extension SeedPhraseFieldMacUITests {
         XCTAssertTrue(restoreOption.waitForExistence(timeout: 5))
         restoreOption.click()
 
-        for _ in 0..<2 {
+        for _ in 0 ..< 2 {
             let next = app.buttons["Next"]
             XCTAssertTrue(next.waitForExistence(timeout: 5))
             next.click()

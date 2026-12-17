@@ -43,7 +43,7 @@ private func state(
 }
 
 private func pending(_ count: Int) -> [TronStakingState.Unfrozen] {
-    (0..<count).map { index in
+    (0 ..< count).map { index in
         .init(amount: 1_000_000, expiration: now.addingTimeInterval(TimeInterval(1_000 + index)), resource: .energy)
     }
 }
@@ -122,10 +122,10 @@ struct TronStakingServiceTests {
     }
 
     @Test func votesForAtMostNineDistinctRepresentatives() throws {
-        try validate(.vote((1...9).map { try vote(UInt8($0), 10) }))
+        try validate(.vote((1 ... 9).map { try vote(UInt8($0), 10) }))
 
         #expect(throws: TronStakingError.tooManyRepresentatives) {
-            try validate(.vote((1...10).map { try vote(UInt8($0), 10) }))
+            try validate(.vote((1 ... 10).map { try vote(UInt8($0), 10) }))
         }
 
         #expect(throws: TronStakingError.duplicateRepresentative) { try validate(.vote([vote(1, 10), vote(1, 20)])) }

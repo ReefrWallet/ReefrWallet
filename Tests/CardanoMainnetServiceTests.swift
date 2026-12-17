@@ -14,7 +14,7 @@ struct CardanoMainnetServiceTests {
     @Test(.enabled(if: CardanoMainnetAccount.isEnabled))
     func derivesTheKnownPaymentAddressesFromTheAccountKey() throws {
         let descriptor = try CardanoMainnetAccount.descriptor()
-        let derived = try (0..<20).map { index in
+        let derived = try (0 ..< 20).map { index in
             try descriptor.address(role: 0, index: UInt32(index)).string
         }
 

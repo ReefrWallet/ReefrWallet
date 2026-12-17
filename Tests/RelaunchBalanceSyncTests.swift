@@ -18,7 +18,7 @@ struct RelaunchBalanceSyncTests {
         let node = try await startAnvilNode()
         defer { node.stop() }
 
-        let signers = try (0..<2).map { index in
+        let signers = try (0 ..< 2).map { index in
             let path = "m/44'/60'/0'/0/\(index)"
             return try EthereumPKeySigner(
                 chainId: node.chainId,
@@ -89,7 +89,7 @@ struct RelaunchBalanceSyncTests {
         let node = try await SolanaNode.start()
         defer { node.stop() }
 
-        let signers = try (0..<2).map { index in
+        let signers = try (0 ..< 2).map { index in
             let path = "m/44'/501'/\(index)'/0'"
             return try SolanaPKeySigner(
                 network: .devnet,
@@ -153,7 +153,7 @@ struct RelaunchBalanceSyncTests {
         let node = try await SuiNode.start()
         defer { node.stop() }
 
-        let signers = try (0..<2).map { index in
+        let signers = try (0 ..< 2).map { index in
             let path = "m/44'/784'/0'/0'/\(index)'"
             return try SuiPKeySigner(
                 curve: .ed25519,

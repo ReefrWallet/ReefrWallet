@@ -53,7 +53,7 @@ struct WalletConnectServiceTests {
     }
 
     private static func waitForAttempts(_ count: Int, _ client: FakeWalletConnectClient) async throws {
-        for _ in 0..<500 where client.respondAttempts.count < count {
+        for _ in 0 ..< 500 where client.respondAttempts.count < count {
             try await Task.sleep(for: .milliseconds(10))
         }
 

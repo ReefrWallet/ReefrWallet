@@ -224,7 +224,7 @@ struct EtherscanCompatibleLogs {
     }
 
     private func request(provider: MoyaProvider<DefiLogsAPI>, parameters: [String: String]) async throws -> [EVMLog] {
-        for attempt in 0..<3 {
+        for attempt in 0 ..< 3 {
             do {
                 let response: CompatibleLogsResponse = try await provider.request(
                     DefiLogsAPI(baseURL: baseURL, parameters: parameters)

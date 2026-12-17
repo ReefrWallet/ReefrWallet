@@ -158,7 +158,7 @@ private extension SuiForwardSyncUITests {
     func fundSuiAccounts(node: SuiNode) async throws -> [SuiAddress] {
         let seed = try Mnemonic.fromPhrase(mnemonic).toSeed()
 
-        let addresses = try (0..<2).map { index in
+        let addresses = try (0 ..< 2).map { index in
             let path = try DerivationPath(string: "m/44'/784'/0'/0'/\(index)'")
             let key = try seed.masterKey(curve: .ed25519).derive(path).privateKey()
 

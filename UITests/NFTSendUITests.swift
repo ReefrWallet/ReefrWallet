@@ -98,7 +98,7 @@ final class NFTSendUITests: XCTestCase {
     /// Mints ERC-721 #7 and 5 of ERC-1155 #3 to `Sepolia #1`; returns `Sepolia #2`'s address.
     private func mintNFTs(node: EthereumNode) async throws -> String {
         let seed = try Mnemonic.fromPhrase(mnemonic).toSeed()
-        let signers = try (0..<2).map { index in
+        let signers = try (0 ..< 2).map { index in
             let path = try DerivationPath(string: "m/44'/60'/0'/0/\(index)")
             let key = try seed.masterKey(curve: .secp256k1).derive(path).privateKey()
             return try EthereumPKeySigner(chainId: node.chainId, privateKey: key, derivationPath: path)

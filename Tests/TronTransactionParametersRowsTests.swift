@@ -28,7 +28,7 @@ private let cancelAllUnfreezeHex =
 private func hexData(_ hex: String) -> Data {
     Data(stride(from: 0, to: hex.count, by: 2).map { offset in
         let start = hex.index(hex.startIndex, offsetBy: offset)
-        return UInt8(hex[start..<hex.index(start, offsetBy: 2)], radix: 16) ?? 0
+        return UInt8(hex[start ..< hex.index(start, offsetBy: 2)], radix: 16) ?? 0
     })
 }
 

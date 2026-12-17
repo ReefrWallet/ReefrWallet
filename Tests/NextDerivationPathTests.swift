@@ -141,7 +141,7 @@ struct NextDerivationPathTests {
     }
 
     @Test func numberingComparesIndicesNotPathStrings() async throws {
-        for index in 0...10 {
+        for index in 0 ... 10 {
             try await seed(Self.sepolia, path: "m/44'/60'/0'/0/\(index)")
         }
 

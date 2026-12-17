@@ -167,7 +167,7 @@ private extension EtherscanTransactionHistorySource {
             startBlock: startBlock
         )
 
-        for attempt in 0..<3 {
+        for attempt in 0 ..< 3 {
             do {
                 return try await decodedAndCounted(target)
             } catch EtherscanAPIError.rateLimited where attempt < 2 {

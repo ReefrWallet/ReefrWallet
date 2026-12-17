@@ -553,7 +553,7 @@ private extension BalancesService {
         printDebug("Requesting bulk balances for \(account.address)")
 
         let batches = stride(from: 0, to: tokenAddresses.count, by: Self.balanceBatchSize).map {
-            Array(tokenAddresses[$0..<min($0 + Self.balanceBatchSize, tokenAddresses.count)])
+            Array(tokenAddresses[$0 ..< min($0 + Self.balanceBatchSize, tokenAddresses.count)])
         }
 
         let errors = await withTaskGroup(of: (any Swift.Error)?.self) { group in

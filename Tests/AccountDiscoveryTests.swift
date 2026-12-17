@@ -109,7 +109,7 @@ struct AccountDiscoveryTests {
     @Test func inconclusiveAddressesDoNotCloseTheGap() async {
         let checker = FakeChecker()
         checker.used = [0, 30]
-        checker.inconclusive = Set(1...10)
+        checker.inconclusive = Set(1 ... 10)
 
         let result = await outcome(ethereum, checker: checker)
 
@@ -119,7 +119,7 @@ struct AccountDiscoveryTests {
 
     @Test func scansStopAtTheIndexCap() async {
         let checker = FakeChecker()
-        checker.used = Set(0..<500)
+        checker.used = Set(0 ..< 500)
 
         #expect(await outcome(ethereum, checker: checker).found.count == AccountDiscoveryService.indexCap)
     }
@@ -238,14 +238,14 @@ struct DiscoveryAddressSourceTests {
             accountService: accountService
         )
 
-        let evm = try await source.candidates(of: ethereum, indices: 0..<2)
+        let evm = try await source.candidates(of: ethereum, indices: 0 ..< 2)
 
         #expect(evm.first?.address == "0x9858EfFD232B4033E47d90003D41EC34EcaEda94")
         #expect(evm.first?.path.string == "m/44'/60'/0'/0/0")
-        #expect(try await source.candidates(of: base, indices: 0..<2) == evm)
-        #expect(try await source.candidates(of: solana, indices: 0..<1).first?.address
+        #expect(try await source.candidates(of: base, indices: 0 ..< 2) == evm)
+        #expect(try await source.candidates(of: solana, indices: 0 ..< 1).first?.address
             == "HAgk14JpMQLgt6rVgv7cBQFJWFto5Dqxi472uT3DKpqk")
-        #expect(try await source.candidates(of: ethereum, indices: 98..<120).count == 2)
+        #expect(try await source.candidates(of: ethereum, indices: 98 ..< 120).count == 2)
     }
 
     @Test func trezorCandidatesMatchSoftwareOnes() async throws {
@@ -268,7 +268,7 @@ struct DiscoveryAddressSourceTests {
         try await trezor.prepare(series) { AccountDiscoveryService.window(of: $0) }
 
         for item in series {
-            let window = 0..<AccountDiscoveryService.window(of: item)
+            let window = 0 ..< AccountDiscoveryService.window(of: item)
             #expect(try await trezor.candidates(of: item, indices: window).map(\.address)
                 == software.candidates(of: item, indices: window).map(\.address))
         }
@@ -284,10 +284,10 @@ struct DiscoveryAddressSourceTests {
             return try batch.map { try answer($0, seed: call == 1 ? seed : other) }
         }
 
-        _ = try await trezor.candidates(of: ethereum, indices: 0..<20)
+        _ = try await trezor.candidates(of: ethereum, indices: 0 ..< 20)
 
         await #expect(throws: AccountDiscoveryError.differentWallet) {
-            _ = try await trezor.candidates(of: solana, indices: 0..<20)
+            _ = try await trezor.candidates(of: solana, indices: 0 ..< 20)
         }
     }
 

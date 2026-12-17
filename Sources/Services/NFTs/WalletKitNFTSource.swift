@@ -41,7 +41,7 @@ struct WalletKitNFTSource: NFTSource {
         var positions: [NFTSnapshotPosition] = []
         var cursor: String?
 
-        for _ in 0..<Self.maxPages {
+        for _ in 0 ..< Self.maxPages {
             let page = try await listing.ownedNFTs(
                 account.address,
                 cursor: cursor,

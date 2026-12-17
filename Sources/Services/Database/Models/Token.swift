@@ -257,7 +257,7 @@ extension Token {
 
         // Scale by 10^decimals without losing integer precision.
         var multiplier = Decimal(1)
-        for _ in 0..<decimalsCount { multiplier *= 10 }
+        for _ in 0 ..< decimalsCount { multiplier *= 10 }
 
         let scaled = NSDecimalNumber(decimal: decimal * multiplier)
 

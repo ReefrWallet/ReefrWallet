@@ -68,7 +68,7 @@ struct HyperliquidPluginTests {
         let client = FakeHyperliquidInfoClient(fixture.responses)
         let metadata = HyperliquidMetadataCache()
 
-        for _ in 0..<2 {
+        for _ in 0 ..< 2 {
             let account = try await account(databaseService, fixture)
             _ = try await run(plugin(client, metadata: metadata, databaseService, account), databaseService)
         }

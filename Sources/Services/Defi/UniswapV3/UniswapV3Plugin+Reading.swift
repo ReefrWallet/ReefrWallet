@@ -236,7 +236,7 @@ extension UniswapV3Plugin {
         var poolStates: [String: PoolState] = [:]
 
         for (index, pool) in pools.enumerated() {
-            poolStates[pool.string.lowercased()] = Self.decodePool(Array(returned[3 * index..<3 * index + 3]))
+            poolStates[pool.string.lowercased()] = Self.decodePool(Array(returned[3 * index ..< 3 * index + 3]))
         }
 
         var results: [String: ReadResult] = [:]

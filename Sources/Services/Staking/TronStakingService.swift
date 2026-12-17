@@ -243,7 +243,7 @@ final class TronStakingService: @unchecked Sendable {
         let client = try clientProvider.tronClient(for: account)
         let body = try JSONSerialization.data(withJSONObject: ["value": hash])
 
-        for _ in 0..<Self.confirmationPollLimit {
+        for _ in 0 ..< Self.confirmationPollLimit {
             let data = try? await client.relay(path: "wallet/gettransactioninfobyid", body: body)
             let info = data.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
 

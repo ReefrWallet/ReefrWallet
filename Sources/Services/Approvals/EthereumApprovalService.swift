@@ -189,7 +189,7 @@ private extension EthereumApprovalService {
     func waitForSuccess(_ hash: String, client: EthereumRPCClient) async throws {
         let params = try JSONValue.array([.string(hash)]).encoded()
 
-        for _ in 0..<Self.receiptPollLimit {
+        for _ in 0 ..< Self.receiptPollLimit {
             let receipt = try? await JSONValue(
                 data: client.request(method: "eth_getTransactionReceipt", params: params)
             )
@@ -359,7 +359,7 @@ private extension EthereumApprovalService {
     /// Etherscan reports rate limits in-band (HTTP 200), invisible to the interceptor; a
     /// concurrent history backfill hits them often. Push the shared gate and retry (ADR-026).
     func logs(_ target: ApprovalLogsAPI) async throws -> [ApprovalLogsResponse.Log] {
-        for attempt in 0..<Self.rateLimitRetries {
+        for attempt in 0 ..< Self.rateLimitRetries {
             let response: ApprovalLogsResponse = try await provider.request(target)
 
             guard response.isRateLimited else {

@@ -101,7 +101,7 @@ extension RestoreBackupModel {
             return true
         }
 
-        return !passphrase.isEmpty && passphrase.unicodeScalars.allSatisfy { (32...126).contains($0.value) }
+        return !passphrase.isEmpty && passphrase.unicodeScalars.allSatisfy { (32 ... 126).contains($0.value) }
     }
 
     var isNextEnabled: Bool {

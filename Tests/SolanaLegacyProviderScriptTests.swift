@@ -371,7 +371,7 @@ struct SolanaLegacyProviderScriptTests {
             }
 
             var signed = inputBytes
-            signed.replaceSubrange(1..<65, with: Data(repeating: 0x05, count: 64))
+            signed.replaceSubrange(1 ..< 65, with: Data(repeating: 0x05, count: 64))
             return .success(.object(["signedTransaction": .string(signed.base64EncodedString())]))
         }
 

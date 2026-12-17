@@ -31,7 +31,7 @@ struct DatabaseServiceTests { // swiftlint:disable:this type_body_length
         let service = try makeDatabaseService()
         var names: [String] = []
 
-        for _ in 0..<3 {
+        for _ in 0 ..< 3 {
             let id = try await service.insertKeyStore(makeKeyStore(name: "Local Key"))
             try await names.append(#require(service.fetchKeyStore(id: id)).name)
         }
@@ -389,7 +389,7 @@ struct DatabaseServiceTests { // swiftlint:disable:this type_body_length
         let spender = "0x0000000000000000000000000000000000000003"
         try await service.replaceApprovals(
             account: account,
-            updates: (1...45).map {
+            updates: (1 ... 45).map {
                 ApprovalUpdate(
                     allowance: 1,
                     approvedAt: nil,
@@ -413,7 +413,7 @@ struct DatabaseServiceTests { // swiftlint:disable:this type_body_length
         account.id = accountId
 
         for start in stride(from: 0, to: 1_001, by: 40) {
-            let transactions = (start..<min(start + 40, 1_001)).map {
+            let transactions = (start ..< min(start + 40, 1_001)).map {
                 BlockchainTransaction(identifier: "tx-\($0)", status: .confirmed)
             }
 
@@ -512,7 +512,7 @@ struct DatabaseServiceTests { // swiftlint:disable:this type_body_length
         account.id = try await service.insertAccount(account, keyStore: keyStore)
         let accountId = try #require(account.id)
 
-        let transactions = (0..<500).map { index in
+        let transactions = (0 ..< 500).map { index in
             BlockchainTransaction(
                 identifier: "0xtx\(index)",
                 blockHeight: UInt64(index),

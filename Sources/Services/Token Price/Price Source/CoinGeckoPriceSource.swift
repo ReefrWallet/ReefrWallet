@@ -153,7 +153,7 @@ extension CoinGeckoPriceSource {
 
     static func batches(of keys: [String]) -> [[String]] {
         stride(from: 0, to: keys.count, by: maxBatchSize).map {
-            Array(keys[$0..<min($0 + maxBatchSize, keys.count)])
+            Array(keys[$0 ..< min($0 + maxBatchSize, keys.count)])
         }
     }
 

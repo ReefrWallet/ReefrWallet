@@ -41,7 +41,7 @@ struct SepoliaBalanceSyncTests {
         let blockchain = Blockchain.evm(.ethereum(.sepolia))
         let chainId: UInt64 = 11_155_111
 
-        let signers = try (0..<2).map { index in
+        let signers = try (0 ..< 2).map { index in
             let path = "m/44'/60'/0'/0/\(index)"
             return try EthereumPKeySigner(
                 chainId: chainId,

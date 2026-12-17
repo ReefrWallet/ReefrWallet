@@ -235,7 +235,7 @@ private extension WalletApp {
                         continue
                     }
 
-                    for _ in 0..<2 {
+                    for _ in 0 ..< 2 {
                         try await accountService.makeAccount(
                             configuration.blockchain,
                             keyStore: keyStore,

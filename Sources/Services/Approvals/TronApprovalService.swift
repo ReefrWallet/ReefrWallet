@@ -301,7 +301,7 @@ private extension TronApprovalService {
     }
 
     func waitForSuccess(_ hash: String, client: TronClient) async throws {
-        for _ in 0..<Self.receiptPollLimit {
+        for _ in 0 ..< Self.receiptPollLimit {
             let info = try? await post(client, "wallet/gettransactioninfobyid", ["value": hash])
 
             if let result = info?["receipt"]?["result"]?.stringValue {
@@ -343,7 +343,7 @@ private extension TronApprovalService {
         while index < hex.endIndex {
             let next = hex.index(index, offsetBy: 2)
 
-            guard let byte = UInt8(hex[index..<next], radix: 16) else {
+            guard let byte = UInt8(hex[index ..< next], radix: 16) else {
                 return nil
             }
 

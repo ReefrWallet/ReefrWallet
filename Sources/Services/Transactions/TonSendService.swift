@@ -205,7 +205,7 @@ final class TonSendService: @unchecked Sendable {
             return []
         }
 
-        return (0..<min(count, items.count)).map { items[(offset + $0) % items.count] }
+        return (0 ..< min(count, items.count)).map { items[(offset + $0) % items.count] }
     }
 
     private func client(for account: Account) throws -> TonClient {

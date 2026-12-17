@@ -79,7 +79,7 @@ enum CardanoStakingFormat {
 
     /// Six decimals when needed: a fee is 0.172233 ADA.
     static func ada(_ lovelace: BigUInt) -> String {
-        let amount = decimalAda(lovelace).formatted(.number.precision(.fractionLength(0...6)))
+        let amount = decimalAda(lovelace).formatted(.number.precision(.fractionLength(0 ... 6)))
         return String(localized: .commonAmountWithSymbol(amount, "ADA"))
     }
 
@@ -93,7 +93,7 @@ enum CardanoStakingFormat {
 
     /// `2.5%`, from Blockfrost's fraction.
     static func percent(_ fraction: Double) -> String {
-        (fraction).formatted(.percent.precision(.fractionLength(0...2)))
+        (fraction).formatted(.percent.precision(.fractionLength(0 ... 2)))
     }
 }
 
@@ -469,7 +469,7 @@ private extension CardanoStakingService {
     ) async -> CardanoStakingOutcome {
         let pending = CardanoPendingSubmission(hash: hash, inputs: inputs, ttl: ttl)
 
-        for attempt in 0..<confirmationPollLimit {
+        for attempt in 0 ..< confirmationPollLimit {
             if attempt > 0 {
                 try? await _Concurrency.Task.sleep(for: confirmationPollInterval)
             }

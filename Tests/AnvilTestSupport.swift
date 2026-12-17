@@ -137,7 +137,7 @@ func registerMockUSDCToken(
 /// Generates a fresh secp256k1 key for wallets that only need an address
 /// (deployer, watch-only recipients) — no need for a shared/well-known key.
 func randomEthereumPrivateKey() throws -> PrivateKey {
-    let rawBytes = Data((0..<32).map { _ in UInt8.random(in: 0...255) })
+    let rawBytes = Data((0 ..< 32).map { _ in UInt8.random(in: 0 ... 255) })
     return try PrivateKey(curve: .secp256k1, rawBytes: rawBytes)
 }
 
@@ -158,7 +158,7 @@ func decodeHex(_ hexString: String) -> Data {
     var index = hex.startIndex
     while index < hex.endIndex {
         let next = hex.index(index, offsetBy: 2)
-        data.append(UInt8(hex[index..<next], radix: 16)!) // swiftlint:disable:this force_unwrapping
+        data.append(UInt8(hex[index ..< next], radix: 16)!) // swiftlint:disable:this force_unwrapping
         index = next
     }
 

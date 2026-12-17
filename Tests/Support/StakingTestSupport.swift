@@ -162,7 +162,7 @@ final class SteppingClock: @unchecked Sendable {
 
 /// Polls until `condition` holds, for up to five seconds.
 func eventually(_ condition: @Sendable () -> Bool) async throws {
-    for _ in 0..<500 where !condition() {
+    for _ in 0 ..< 500 where !condition() {
         try await Task.sleep(for: .milliseconds(10))
     }
 

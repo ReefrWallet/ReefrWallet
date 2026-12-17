@@ -233,6 +233,6 @@ extension TransferParametersView {
     }
 
     static func multiplier(decimals: UInt8) -> Decimal {
-        (0..<decimals).reduce(Decimal(1)) { result, _ in result * 10 }
+        (0 ..< decimals).reduce(Decimal(1)) { result, _ in result * 10 }
     }
 }

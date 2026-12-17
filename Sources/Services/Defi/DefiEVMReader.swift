@@ -114,7 +114,7 @@ struct LiveDefiEVMReader: DefiEVMReader {
         var results: [EVMCallResult] = []
 
         for start in stride(from: 0, to: calls.count, by: Self.callChunkSize) {
-            let chunk = Array(calls[start..<min(start + Self.callChunkSize, calls.count)])
+            let chunk = Array(calls[start ..< min(start + Self.callChunkSize, calls.count)])
             let data = Multicall3.encodeAggregate3(chunk)
             let returned = try await ethCall(data: data, at: block)
             let decoded = try Multicall3.decodeAggregate3(returned)
@@ -226,7 +226,7 @@ enum Multicall3 {
         let count = try int(data, at: arrayStart)
         let base = arrayStart + 32
 
-        return try (0..<count).map { index in
+        return try (0 ..< count).map { index in
             let tupleStart = try base + int(data, at: base + 32 * index)
             let isSuccess = try int(data, at: tupleStart) != 0
             let bytesStart = try tupleStart + int(data, at: tupleStart + 32)
@@ -237,7 +237,7 @@ enum Multicall3 {
             }
 
             return EVMCallResult(
-                data: data.subdata(in: bytesStart + 32..<bytesStart + 32 + length),
+                data: data.subdata(in: bytesStart + 32 ..< bytesStart + 32 + length),
                 isSuccess: isSuccess
             )
         }
@@ -247,7 +247,7 @@ enum Multicall3 {
 
     private static func int(_ data: Data, at offset: Int) throws -> Int {
         guard offset >= 0, offset + 32 <= data.count,
-              let value = Int(exactly: EthereumABI.decodeUInt256(data.subdata(in: offset..<offset + 32)))
+              let value = Int(exactly: EthereumABI.decodeUInt256(data.subdata(in: offset ..< offset + 32)))
         else {
             throw BlockchainClientError.decodingFailed(reason: "aggregate3 return data out of bounds")
         }

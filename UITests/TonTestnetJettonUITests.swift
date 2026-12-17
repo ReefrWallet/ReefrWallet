@@ -12,7 +12,7 @@ final class TonTestnetJettonUITests: XCTestCase {
     private static let locale = Locale(identifier: "en_US")
     private static let master = "kQDDqfCUyXigJ0xBa5m482BBZd56ebMnSIO2OLZVsqtpjF31"
     /// Random per run (1.000 to 1.500), so this run's transfers stand out from any earlier one.
-    private let sent = Decimal(Int.random(in: 1_000...1_500)) / 1_000
+    private let sent = Decimal(Int.random(in: 1_000 ... 1_500)) / 1_000
 
     private var app: XCUIApplication!
     private var recipientAddress = ""
@@ -197,7 +197,7 @@ private extension TonTestnetJettonUITests {
     func chainRTJ(of address: String) async throws -> Decimal {
         let client = TonClient(network: .testnet, apiKey: ProcessInfo.processInfo.environment["TONCENTER_API_KEY"])
         // Without a key toncenter allows about one request a second.
-        for _ in 0..<8 {
+        for _ in 0 ..< 8 {
             do {
                 let raw = try await client.getBalance(client.makeAddress(address), token: Self.master)
                 return Decimal(sign: .plus, exponent: -6, significand: Decimal(string: raw.description) ?? 0)

@@ -45,7 +45,7 @@ struct KeyStoreSessionTests {
         let keyStore = keyStore
 
         let secrets = try await withThrowingTaskGroup(of: Data.self) { group in
-            for _ in 0..<5 {
+            for _ in 0 ..< 5 {
                 group.addTask { try await session.secret(for: keyStore, reason: "test") }
             }
 

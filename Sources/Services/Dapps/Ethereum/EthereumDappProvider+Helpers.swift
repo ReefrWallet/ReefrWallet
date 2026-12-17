@@ -19,7 +19,7 @@ func decodeHexData(_ hex: String) -> Data? {
     var index = trimmed.startIndex
     while index < trimmed.endIndex {
         let next = trimmed.index(index, offsetBy: 2)
-        guard let byte = UInt8(trimmed[index..<next], radix: 16) else {
+        guard let byte = UInt8(trimmed[index ..< next], radix: 16) else {
             return nil
         }
 

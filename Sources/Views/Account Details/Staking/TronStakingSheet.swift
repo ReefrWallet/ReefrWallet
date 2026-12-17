@@ -243,7 +243,7 @@ private extension TronStakingSheet {
                 if let apr = representative.apr {
                     Text(
                         .tronStakingApr(
-                            (apr / 100).formatted(.percent.precision(.fractionLength(0...2)))
+                            (apr / 100).formatted(.percent.precision(.fractionLength(0 ... 2)))
                         )
                     )
                     .style(.small, foreground: .secondary)

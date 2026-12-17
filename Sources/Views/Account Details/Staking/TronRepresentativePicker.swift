@@ -107,7 +107,7 @@ private extension TronRepresentativePicker {
             if let apr = representative.apr {
                 Text(
                     .tronStakingApr(
-                        (apr / 100.0).formatted(.percent.precision(.fractionLength(0...2)))
+                        (apr / 100.0).formatted(.percent.precision(.fractionLength(0 ... 2)))
                     )
                 )
                 .style(.medium, foreground: .secondary)

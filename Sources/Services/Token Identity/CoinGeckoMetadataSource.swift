@@ -49,7 +49,7 @@ struct CoinGeckoMetadataSource: TokenMetadataSource {
         let ids = indices.keys.sorted()
 
         for start in stride(from: 0, to: ids.count, by: Self.batchSize) {
-            let batch = Array(ids[start..<min(start + Self.batchSize, ids.count)])
+            let batch = Array(ids[start ..< min(start + Self.batchSize, ids.count)])
 
             do {
                 let images = try await fetchImages(ids: batch, key: key)
@@ -124,7 +124,7 @@ struct CoinGeckoMetadataSource: TokenMetadataSource {
             throw BlockchainClientError.invalidResponse(reason: "no HTTP response")
         }
 
-        guard (200..<300).contains(status) else {
+        guard (200 ..< 300).contains(status) else {
             throw BlockchainClientError.invalidResponse(reason: "HTTP status \(status)")
         }
 

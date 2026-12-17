@@ -41,7 +41,7 @@ final class RelaunchBalanceSyncUITests: XCTestCase {
         let node = try await EthereumNode.start()
         stopNode = node.stop
 
-        let signers = try (0..<2).map { index in
+        let signers = try (0 ..< 2).map { index in
             try EthereumPKeySigner(
                 chainId: node.chainId,
                 privateKey: privateKey(path: "m/44'/60'/0'/0/\(index)", curve: .secp256k1),
@@ -94,7 +94,7 @@ final class RelaunchBalanceSyncUITests: XCTestCase {
         let node = try await SolanaNode.start()
         stopNode = node.stop
 
-        let signers = try (0..<2).map { index in
+        let signers = try (0 ..< 2).map { index in
             try SolanaPKeySigner(
                 network: .devnet,
                 privateKey: privateKey(path: "m/44'/501'/\(index)'/0'", curve: .ed25519),
@@ -157,7 +157,7 @@ final class RelaunchBalanceSyncUITests: XCTestCase {
         let node = try await SuiNode.start()
         stopNode = node.stop
 
-        let signers = try (0..<2).map { index in
+        let signers = try (0 ..< 2).map { index in
             try SuiPKeySigner(
                 curve: .ed25519,
                 privateKey: privateKey(path: "m/44'/784'/0'/0'/\(index)'", curve: .ed25519),
@@ -214,7 +214,7 @@ final class RelaunchBalanceSyncUITests: XCTestCase {
             chainId: chainId
         )
 
-        let signers = try (0..<2).map { index in
+        let signers = try (0 ..< 2).map { index in
             let path = "m/44'/60'/0'/0/\(index)"
             return try EthereumPKeySigner(
                 chainId: chainId,

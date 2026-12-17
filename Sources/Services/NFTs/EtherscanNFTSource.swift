@@ -132,7 +132,7 @@ struct EtherscanNFTSource: NFTSource, @unchecked Sendable {
     }
 
     private func request(_ target: EtherscanNFTAPI) async throws -> [EtherscanNFTTransfer] {
-        for attempt in 0..<3 {
+        for attempt in 0 ..< 3 {
             do {
                 let response: EtherscanNFTResponse = try await provider.request(target)
                 await RateGateRegistry.shared.reportSuccess(origin: Self.origin, provider: .etherscan)
@@ -305,7 +305,7 @@ struct EtherscanNFTSource: NFTSource, @unchecked Sendable {
                 return []
             }
 
-            return Array(words[(start + 1)...(start + count)])
+            return Array(words[(start + 1) ... (start + count)])
         }
 
         guard words.count >= 2 else {

@@ -70,7 +70,7 @@ enum SuiStakingFormat {
 
     /// All nine decimals when needed.
     static func sui(_ mist: UInt64) -> String {
-        let amount = decimalSui(mist).formatted(.number.precision(.fractionLength(0...9)))
+        let amount = decimalSui(mist).formatted(.number.precision(.fractionLength(0 ... 9)))
         return String(localized: .commonAmountWithSymbol(amount, "SUI"))
     }
 
@@ -240,7 +240,7 @@ private extension SuiStakingService {
         account: Account,
         accountId: PersistentIdentifier
     ) async -> SuiStakingOutcome {
-        for attempt in 0..<confirmationPollLimit {
+        for attempt in 0 ..< confirmationPollLimit {
             if attempt > 0 {
                 try? await _Concurrency.Task.sleep(for: confirmationPollInterval)
             }

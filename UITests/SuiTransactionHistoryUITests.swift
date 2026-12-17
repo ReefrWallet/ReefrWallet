@@ -55,7 +55,7 @@ final class SuiTransactionHistoryUITests: XCTestCase {
         // Allow the app's descending history scan to observe both committed transfers.
         sleep(20)
 
-        for accountNumber in 1...2 {
+        for accountNumber in 1 ... 2 {
             let accountLabel = app.firstDescendant(withIdentifier: "sidebar-account-label-Testnet #\(accountNumber)")
 
             XCTAssertTrue(accountLabel.waitForExistence(timeout: 20))
@@ -144,7 +144,7 @@ final class SuiTransactionHistoryUITests: XCTestCase {
     private func prepareSuiTransactions(node: SuiNode) async throws -> [ExpectedTransaction] {
         let seed = try Mnemonic.fromPhrase(mnemonic).toSeed()
 
-        let keys = try (0..<2).map { index in
+        let keys = try (0 ..< 2).map { index in
             let accountPath = try DerivationPath(string: "m/44'/784'/0'/0'/\(index)'")
             let key = try seed.masterKey(curve: .ed25519).derive(accountPath).privateKey()
 

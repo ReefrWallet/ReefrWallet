@@ -32,7 +32,7 @@ struct ReceiveAddressTests {
     }
 
     @Test func theSheetRefusesWhenEveryIndexIsListed() {
-        let draft = ReceiveAddressDraft(rows: rows(Array(0..<1_000)))
+        let draft = ReceiveAddressDraft(rows: rows(Array(0 ..< 1_000)))
 
         #expect(draft.index == nil)
         #expect(draft.note == .allListed)

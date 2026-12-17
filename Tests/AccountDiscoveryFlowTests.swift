@@ -95,7 +95,7 @@ struct AccountActivityCheckerTests {
     }
 
     @Test func emptyPagesWithAContinuationAreInconclusive() async throws {
-        let source = FakeHistorySource(pages: (1...5).map { emptyPage(next: UInt8($0)) })
+        let source = FakeHistorySource(pages: (1 ... 5).map { emptyPage(next: UInt8($0)) })
         let checker = AccountActivityChecker(keyStoreId: keyStoreId, historySources: [source])
 
         let evidence = try await checker.indexerEvidence("0x00", on: .evm(.ethereum(.mainnet)), source: source)
@@ -113,7 +113,7 @@ struct AccountActivityCheckerTests {
     @Test func chunksRunConcurrentlyAndKeepTheOrder() async throws {
         let running = Mutex((now: 0, peak: 0))
 
-        let output = try await AccountActivityChecker.inChunks(Array(0..<7), count: 4) { chunk in
+        let output = try await AccountActivityChecker.inChunks(Array(0 ..< 7), count: 4) { chunk in
             running.withLock { $0.now += 1; $0.peak = max($0.peak, $0.now) }
             // Later chunks finish first.
             try await Task.sleep(for: .milliseconds(40 - 10 * (chunk[0] / 2)))
@@ -180,7 +180,7 @@ struct AccountDiscoveryModelTests {
     }
 
     private func waitForReview(_ model: AccountDiscoveryModel) async throws {
-        for _ in 0..<200 where model.phase != .review {
+        for _ in 0 ..< 200 where model.phase != .review {
             try await Task.sleep(for: .milliseconds(10))
         }
     }

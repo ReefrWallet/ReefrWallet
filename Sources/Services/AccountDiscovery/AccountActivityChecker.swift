@@ -48,7 +48,7 @@ struct AccountActivityChecker: AccountActivityChecking {
         _ work: @escaping @Sendable ([Item]) async throws -> [Output]
     ) async throws -> [Output] {
         let size = max(1, (items.count + count - 1) / max(1, count))
-        let chunks = stride(from: 0, to: items.count, by: size).map { Array(items[$0..<min($0 + size, items.count)]) }
+        let chunks = stride(from: 0, to: items.count, by: size).map { Array(items[$0 ..< min($0 + size, items.count)]) }
 
         return try await withThrowingTaskGroup(of: (Int, [Output]).self) { group in
             for (offset, chunk) in chunks.enumerated() {
@@ -145,7 +145,7 @@ struct AccountActivityChecker: AccountActivityChecking {
         let account = probe(address, on: blockchain)
         var cursor: Data?
 
-        for _ in 0..<Self.maxEmptyPages {
+        for _ in 0 ..< Self.maxEmptyPages {
             let page = try await source.transactionHistory(
                 account: account,
                 request: BlockchainTransactionHistoryRequest(cursor: cursor, direction: .descending, limit: 1)

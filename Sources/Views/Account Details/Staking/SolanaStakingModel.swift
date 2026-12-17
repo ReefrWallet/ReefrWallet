@@ -263,7 +263,7 @@ final class SolanaStakingModel {
     /// nothing to report.
     nonisolated static func rewardsLine(details: SolanaStakingDetails, solPrice: Decimal?) -> String? {
         let apy = details.apy.map {
-            String(localized: .solanaStakingApy(($0 / 100).formatted(.percent.precision(.fractionLength(0...2)))))
+            String(localized: .solanaStakingApy(($0 / 100).formatted(.percent.precision(.fractionLength(0 ... 2)))))
         }
 
         func withDetails(_ line: String, lamports: UInt64?) -> String {

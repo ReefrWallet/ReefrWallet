@@ -63,10 +63,10 @@ struct TonDeliveryPersistenceTests {
     }
 
     @Test func successivePassesCoverEveryOpenSend() {
-        let open = Array(0..<25)
+        let open = Array(0 ..< 25)
         var seen = Set<Int>()
 
-        for pass in 0..<3 {
+        for pass in 0 ..< 3 {
             seen.formUnion(TonSendService.rotating(open, from: pass * 10, count: 10))
         }
 
@@ -76,10 +76,10 @@ struct TonDeliveryPersistenceTests {
     }
 
     @Test func theNewestSendsAreCheckedOnEveryPass() {
-        let open = Array(0..<58)
+        let open = Array(0 ..< 58)
         var seen = Set<Int>()
 
-        for pass in 0..<9 {
+        for pass in 0 ..< 9 {
             let batch = TonSendService.deliveryBatch(open, offset: pass * 7)
             #expect(batch.count == 10)
             #expect(Array(batch.prefix(3)) == [0, 1, 2])

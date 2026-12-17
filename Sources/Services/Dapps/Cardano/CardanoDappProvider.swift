@@ -241,7 +241,7 @@ private extension CardanoDappProvider {
             throw .paginate(maxSize: items.count)
         }
 
-        return Array(items[min(start, items.count)..<min(start + paginate.limit, items.count)])
+        return Array(items[min(start, items.count) ..< min(start + paginate.limit, items.count)])
     }
 }
 

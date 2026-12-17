@@ -70,7 +70,7 @@ private actor TokenImageCache {
         let task = Task<CGImage?, Never> {
             guard let (data, response) = try? await session.data(from: url),
                   let response = response as? HTTPURLResponse,
-                  (200..<300).contains(response.statusCode),
+                  (200 ..< 300).contains(response.statusCode),
                   let source = CGImageSourceCreateWithData(data as CFData, nil)
             else {
                 return nil

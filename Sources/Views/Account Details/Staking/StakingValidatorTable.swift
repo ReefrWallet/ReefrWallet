@@ -68,7 +68,7 @@ private extension StakingValidatorTable {
     }
 
     static func percentText(_ value: Decimal?) -> some View {
-        Text(verbatim: value?.formatted(.percent.precision(.fractionLength(0...2))) ?? "—")
+        Text(verbatim: value?.formatted(.percent.precision(.fractionLength(0 ... 2))) ?? "—")
             .style(.medium)
     }
 }

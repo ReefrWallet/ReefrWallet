@@ -58,7 +58,7 @@ struct CoinGeckoListingProvider: TokenListingProvider {
             throw BlockchainClientError.invalidResponse(reason: "no HTTP response")
         }
 
-        guard (200..<300).contains(status) else {
+        guard (200 ..< 300).contains(status) else {
             throw BlockchainClientError.invalidResponse(reason: "HTTP status \(status)")
         }
 

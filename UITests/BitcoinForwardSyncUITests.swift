@@ -199,7 +199,7 @@ private extension BitcoinForwardSyncUITests {
     /// transaction row's amount, so the expected string matches regardless
     /// of the current locale's decimal separator.
     func formattedAmount(_ amount: String) -> String {
-        (Decimal(string: amount) ?? 0).formatted(.number.precision(.fractionLength(0...6)))
+        (Decimal(string: amount) ?? 0).formatted(.number.precision(.fractionLength(0 ... 6)))
     }
 
     func fundBitcoinAccounts(node: BitcoinNode) async throws -> [String] {
@@ -207,7 +207,7 @@ private extension BitcoinForwardSyncUITests {
         let masterKey = try seed.masterKey(curve: .secp256k1)
         let masterFingerprint = try BitcoinDescriptor.fingerprint(of: masterKey.publicKey)
 
-        let addresses = try (0..<2).map { index -> String in
+        let addresses = try (0 ..< 2).map { index -> String in
             let accountPath = try DerivationPath.bitcoinAccount(
                 network: .regtest, scriptType: .p2wpkh, accountIndex: UInt32(index)
             )

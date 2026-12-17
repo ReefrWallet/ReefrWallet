@@ -193,7 +193,7 @@ struct AccountDiscoveryService {
         do {
             scanning: while index < cap {
                 try Task.checkCancellation()
-                let indices = index..<min(index + Self.window(of: series), cap)
+                let indices = index ..< min(index + Self.window(of: series), cap)
                 let candidates = try await source.candidates(of: series, indices: indices)
 
                 let evidence = try await logged("\(series.id) checks \(indices)") {

@@ -78,7 +78,7 @@ enum SolanaStakingFormat {
 
     /// All nine decimals when needed: rent is 0.00228288 SOL.
     static func sol(_ lamports: UInt64) -> String {
-        let amount = decimalSol(lamports).formatted(.number.precision(.fractionLength(0...9)))
+        let amount = decimalSol(lamports).formatted(.number.precision(.fractionLength(0 ... 9)))
         return String(localized: .commonAmountWithSymbol(amount, "SOL"))
     }
 
@@ -358,7 +358,7 @@ final class SolanaStakingService: @unchecked Sendable {
 private extension SolanaStakingService {
     /// Polls briefly while the sheet is open. Only `confirmed` or better resolves anything.
     func follow(_ signature: String, account: Account, accountId: PersistentIdentifier) async -> SolanaStakingOutcome {
-        for attempt in 0..<confirmationPollLimit {
+        for attempt in 0 ..< confirmationPollLimit {
             if attempt > 0 {
                 try? await _Concurrency.Task.sleep(for: confirmationPollInterval)
             }

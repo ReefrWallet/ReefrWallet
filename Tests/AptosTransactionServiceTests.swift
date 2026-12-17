@@ -32,7 +32,7 @@ struct AptosTransactionServiceTests {
         )
         #expect(sender.signatureScheme == curve)
 
-        let randomBytes = Data((0..<32).map { _ in UInt8.random(in: 0...255) })
+        let randomBytes = Data((0 ..< 32).map { _ in UInt8.random(in: 0 ... 255) })
         let recipientKey = try PrivateKey(curve: .ed25519, rawBytes: randomBytes)
         let recipient = try await accountService.makeAccount(
             blockchain,

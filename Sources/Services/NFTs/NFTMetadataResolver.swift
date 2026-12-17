@@ -54,7 +54,7 @@ struct NFTMetadataResolver {
             request.setValue("application/json", forHTTPHeaderField: "Accept")
             let (body, response) = try await session.data(for: request)
 
-            guard (response as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? false else {
+            guard (response as? HTTPURLResponse).map({ (200 ..< 300).contains($0.statusCode) }) ?? false else {
                 throw URLError(.badServerResponse)
             }
 

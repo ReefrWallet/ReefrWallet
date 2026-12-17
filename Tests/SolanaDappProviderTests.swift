@@ -157,7 +157,7 @@ struct SolanaDappProviderTests {
         var flipped = fixture.account.address
         let original = flipped[flippedIndex]
         let swapped = original.isLowercase ? Character(original.uppercased()) : Character(original.lowercased())
-        flipped.replaceSubrange(flippedIndex...flippedIndex, with: String(swapped))
+        flipped.replaceSubrange(flippedIndex ... flippedIndex, with: String(swapped))
         #expect(flipped != fixture.account.address)
 
         let params = JSONValue.object([

@@ -58,7 +58,7 @@ extension RevertLendPlugin {
 
         let vaultDebt = uint(first[2], word: 0)
         let vaultBalance = uint(first[2], word: 2)
-        let indexes = (0..<Int(count)).map { BigUInt($0) }
+        let indexes = (0 ..< Int(count)).map { BigUInt($0) }
         var calls = indexes.map { index in
             EVMCall(data: encode("loanAtIndex(address,uint256)", [.address(owner), .uint256(index)]), target: vault)
         }

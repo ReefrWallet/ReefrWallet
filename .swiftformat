@@ -13,7 +13,6 @@
 --ifdef no-indent
 --import-grouping testable-last
 --indent 4
---no-space-operators ...,..<
 --octal-grouping none
 --pattern-let hoist
 --self remove

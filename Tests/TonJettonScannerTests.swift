@@ -74,7 +74,7 @@ struct TonJettonScannerTests {
     }
 
     @Test func theBackfillReadsEveryActionOnceAndHandsOverToTheForwardWatermark() async throws {
-        let all = (1...120).map { action($0 * 1_000_000) }
+        let all = (1 ... 120).map { action($0 * 1_000_000) }
         let step = try await scanner(Indexer(all)).step(backfill: nil, forward: nil)
 
         #expect(Set(step.actions.map(\.actionId)) == Set(all.map(\.actionId)))
@@ -85,12 +85,12 @@ struct TonJettonScannerTests {
 
     @Test func aLongBackfillResumesWhereItStoppedWithoutRereadingOrSkipping() async throws {
         let count = TonJettonScanner.pageSize * TonJettonScanner.pagesPerPass + 70
-        let indexer = Indexer((1...count).map { action(UInt64($0) * 1_000_000) })
+        let indexer = Indexer((1 ... count).map { action(UInt64($0) * 1_000_000) })
         var seen: [String] = []
         var backfill: TonJettonScanner.Backfill?
         var forward: TonJettonScanner.Forward?
 
-        for _ in 0..<3 {
+        for _ in 0 ..< 3 {
             let step = try await scanner(indexer).step(backfill: backfill, forward: forward)
             seen += step.actions.map(\.actionId)
             backfill = step.backfill
@@ -112,7 +112,7 @@ struct TonJettonScannerTests {
     }
 
     @Test func anUnreadableActionOnAFullPageDoesNotEndTheScan() async throws {
-        let all = (1...120).map { action($0 * 1_000_000) }
+        let all = (1 ... 120).map { action($0 * 1_000_000) }
         let indexer = Indexer(all)
         indexer.unreadable = [all[100].actionId]
 
@@ -123,7 +123,7 @@ struct TonJettonScannerTests {
     }
 
     @Test func anUnreadableNewestActionDoesNotSkipTheBackfill() async throws {
-        let all = (1...120).map { action($0 * 1_000_000) }
+        let all = (1 ... 120).map { action($0 * 1_000_000) }
         let indexer = Indexer(all)
         // The whole first page is unreadable, yet the provider still has more.
         indexer.unreadable = Set(all.suffix(TonJettonScanner.pageSize).map(\.actionId))
@@ -136,7 +136,7 @@ struct TonJettonScannerTests {
 
     @Test func aProbeThatFindsNothingReadableYetResumesWhereItStopped() async throws {
         let pass = TonJettonScanner.pageSize * TonJettonScanner.pagesPerPass
-        let all = (1...pass + 30).map { action(UInt64($0) * 1_000_000) }
+        let all = (1 ... pass + 30).map { action(UInt64($0) * 1_000_000) }
         let indexer = Indexer(all)
         // The newest ten pages are unreadable; the readable ones start on page 11.
         indexer.unreadable = Set(all.suffix(pass).map(\.actionId))
@@ -163,7 +163,7 @@ struct TonJettonScannerTests {
     }
 
     @Test func anActionVisibleOnlyAfterTheScanFinishedIsFoundInsideTheOverlap() async throws {
-        let indexer = Indexer((1...10).map { action(UInt64($0) * 1_000_000_000) })
+        let indexer = Indexer((1 ... 10).map { action(UInt64($0) * 1_000_000_000) })
         let first = try await scanner(indexer).step(backfill: nil, forward: nil)
         let watermark = try #require(first.forward?.watermark)
 

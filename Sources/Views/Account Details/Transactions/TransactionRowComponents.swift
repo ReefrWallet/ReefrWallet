@@ -196,7 +196,7 @@ extension TransactionRowModel {
             return effect.symbol
         }
 
-        let magnitude = abs(amount).formatted(.number.precision(.fractionLength(0...6)))
+        let magnitude = abs(amount).formatted(.number.precision(.fractionLength(0 ... 6)))
         let sign = switch kind {
         case .approval, .multiAsset, .selfTransfer, .unknown:
             ""
@@ -213,10 +213,10 @@ extension TransactionRowModel {
             return nil
         }
 
-        return "\(amount.formatted(.number.precision(.fractionLength(0...6)))) \(effect.symbol)"
+        return "\(amount.formatted(.number.precision(.fractionLength(0 ... 6)))) \(effect.symbol)"
     }
 
     var feeText: String {
-        fee.map { $0.formatted(.number.precision(.fractionLength(0...8))) } ?? "—"
+        fee.map { $0.formatted(.number.precision(.fractionLength(0 ... 8))) } ?? "—"
     }
 }

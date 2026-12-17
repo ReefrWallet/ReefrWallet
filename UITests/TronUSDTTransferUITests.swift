@@ -27,7 +27,7 @@ final class TronUSDTTransferUITests: XCTestCase {
         try XCTSkipIf(mnemonic.isEmpty, "Set REEFR_TESTNET_MNEMONIC to send on Nile.")
 
         let seed = try Mnemonic.fromPhrase(mnemonic).toSeed()
-        let addresses = try (0..<2).map { index in
+        let addresses = try (0 ..< 2).map { index in
             let path = try DerivationPath(string: "m/44'/195'/0'/0/\(index)")
             let publicKey = try seed.masterKey(curve: .secp256k1).derive(path).privateKey().publicKey
 

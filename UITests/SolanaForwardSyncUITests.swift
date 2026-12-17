@@ -156,7 +156,7 @@ private extension SolanaForwardSyncUITests {
     func fundSolanaAccounts(node: SolanaNode) async throws -> [SolanaAddress] {
         let seed = try Mnemonic.fromPhrase(mnemonic).toSeed()
 
-        let addresses = try (0..<2).map { index in
+        let addresses = try (0 ..< 2).map { index in
             let path = try DerivationPath(string: "m/44'/501'/\(index)'/0'")
             let key = try seed.masterKey(curve: .ed25519).derive(path).privateKey()
 

@@ -129,8 +129,8 @@ private extension BlockscoutTransactionHistorySource {
             .tokenTransfers(address: account.address, baseURL: apiBaseURL, pagination: pagination)
         }
 
-        let transactions = try await nativeItems.filter { (lowerBound...upperBound).contains($0.blockNumber) }
-        let transfers = try await tokenItems.filter { (lowerBound...upperBound).contains($0.blockNumber) }
+        let transactions = try await nativeItems.filter { (lowerBound ... upperBound).contains($0.blockNumber) }
+        let transfers = try await tokenItems.filter { (lowerBound ... upperBound).contains($0.blockNumber) }
         let merged = mergedRecords(transactions: transactions, transfers: transfers)
 
         return BlockchainTransactionPage(
@@ -191,7 +191,7 @@ private extension BlockscoutTransactionHistorySource {
         var items: [Item] = []
         var pagination: BlockscoutPageParameters?
 
-        for _ in 0..<Self.maxForwardPages {
+        for _ in 0 ..< Self.maxForwardPages {
             let currentTarget = target(pagination)
             let pageProvider = provider(for: currentTarget.baseURL)
             let response: BlockscoutListResponse<Item> = try await pageProvider.request(currentTarget)

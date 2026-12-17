@@ -78,7 +78,7 @@ struct TonJettonScanner {
 
         if backfill.endLt == nil {
             // The newest readable action fixes the bound; unreadable ones are skipped by following the cursor.
-            for _ in 0..<Self.pagesPerPass {
+            for _ in 0 ..< Self.pagesPerPass {
                 let page = try await fetch(false, nil, nil, Self.pageSize, backfill.cursor)
 
                 if let newest = page.actions.map(\.lt).max() {
@@ -102,7 +102,7 @@ struct TonJettonScanner {
         var actions: [TonJettonAction] = []
 
         let bound = backfill.endLt
-        for _ in 0..<Self.pagesPerPass {
+        for _ in 0 ..< Self.pagesPerPass {
             let page = try await fetch(false, nil, bound, Self.pageSize, backfill.cursor)
             actions += page.actions
 
@@ -127,7 +127,7 @@ struct TonJettonScanner {
 
         var actions: [TonJettonAction] = []
 
-        for _ in 0..<Self.pagesPerPass {
+        for _ in 0 ..< Self.pagesPerPass {
             let page = try await fetch(true, scan.startLt, nil, Self.pageSize, scan.cursor)
             actions += page.actions
             scan.highest = max(scan.highest, page.actions.map(\.lt).max() ?? 0)

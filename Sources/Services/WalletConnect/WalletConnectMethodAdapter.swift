@@ -93,7 +93,7 @@ enum WalletConnectMethodAdapter {
             return nil
         }
 
-        return wireTransaction.subdata(in: 1..<65)
+        return wireTransaction.subdata(in: 1 ..< 65)
     }
 
     private static func account(_ address: String) -> JSONValue {

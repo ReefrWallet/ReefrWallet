@@ -179,7 +179,7 @@ extension TronTransactionParametersView {
     static func argumentWords(_ data: Data) -> [Data] {
         stride(from: 4, to: data.count, by: 32).map { offset in
             let start = data.startIndex + offset
-            let word = Data(data[start..<min(start + 32, data.endIndex)])
+            let word = Data(data[start ..< min(start + 32, data.endIndex)])
             return word + Data(repeating: 0, count: 32 - word.count)
         }
     }
