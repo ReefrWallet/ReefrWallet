@@ -70,6 +70,7 @@ private struct SidebarTotalValueFooter: View {
 // MARK: - SidebarView
 
 struct SidebarView {
+    @State private var accountSettingsEntry: SettingsAccountEntry?
     @State private var deleteAccountAlertPresented = false
     @State private var deleteAccountError: String?
     @State private var deleteAccountErrorPresented = false
@@ -81,10 +82,10 @@ struct SidebarView {
     @State private var editingName: String = ""
 
     @State private var expansionOverrides: [PersistentIdentifier: Bool] = [:]
-#if os(macOS)
+    #if os(macOS)
     @State private var accountValues: [PersistentIdentifier: Decimal] = [:]
     @State private var hover = SidebarHover()
-#endif
+    #endif
     @State private var isListEditing = false
     @State private var isDeletingAccount = false
     @State private var isUpdating = false
@@ -126,6 +127,9 @@ extension SidebarView: View {
             } message: {
                 Text(verbatim: deleteAccountError ?? "")
             }
+            .sheet(item: $accountSettingsEntry) { entry in
+                AccountSettingsSheet(entry: entry)
+            }
             .sheet(isPresented: isDeleteKeyStoreSheetPresented) {
                 if let deletingKeyStore {
                     DeleteKeyStoreView(keyStore: deletingKeyStore) {
@@ -155,13 +159,13 @@ extension SidebarView: View {
                         .style(.medium, foreground: .secondary)
                         .padding(.vertical)
 
-#if os(iOS)
+                    #if os(iOS)
                     Button(.sidebarNewKeyStore) {
                         presentSheet?(.addKeyStore)
                     }
                     .buttonStyle(.borderedProminent)
                     .sheetSource(PresentedSheet.addKeyStore.id)
-#endif
+                    #endif
                 }
                 .contextMenu {
                     addMenu
@@ -178,7 +182,7 @@ extension SidebarView: View {
             }
         }
         .listStyle(.sidebar)
-#if os(macOS)
+        #if os(macOS)
         .onContinuousHover(coordinateSpace: .global) { phase in
             switch phase {
             case let .active(location):
@@ -198,14 +202,14 @@ extension SidebarView: View {
         .task {
             await observeAccountValues()
         }
-#else
+        #else
         .navigationTitle(totalValueExcludingWatchOnlyAccounts().map { "\($0.formattedAbbreviated()) US$" } ?? "")
         .navigationBarTitleDisplayMode(.large)
         .animation(.default, value: isListEditing)
         .refreshable {
             await refreshAllAccounts()
         }
-#endif
+        #endif
         .focused($isAccountsListFocused)
         .onChange(of: sidebarSelection.wrappedValue) {
             // Switching accounts/key stores in the sidebar should steal
@@ -218,7 +222,7 @@ extension SidebarView: View {
             }
         }
         .toolbar {
-#if os(iOS)
+            #if os(iOS)
             if !isListEditing {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
@@ -256,10 +260,10 @@ extension SidebarView: View {
                     }
                 }
             }
-#else
+            #else
             addMenu
             updateMenu
-#endif
+            #endif
         }
     }
 
@@ -429,11 +433,9 @@ private extension SidebarView {
         }
 
         Button {
-            sidebarSelection.wrappedValue = account.id
-            editingName = account.name
-            editingId = account.id
+            accountSettingsEntry = SettingsAccountEntry(model: account)
         } label: {
-            Label(.sidebarRenameItem(account.name), systemImage: "pencil")
+            Label(.sidebarAccountSettingsItem(account.name), systemImage: "gearshape")
         }
 
         Divider()
@@ -537,7 +539,7 @@ private extension SidebarView {
     @MainActor @ViewBuilder
     func makeKeyStoreSection(_ keyStore: KeyStoreModel, accounts: [AccountModel]) -> some View {
         SidebarSection(isExpanded: expansionBinding(keyStore)) {
-#if os(macOS)
+            #if os(macOS)
             SidebarAddButton(
                 accessibilityLabel: .commonAddAccount,
                 accessibilityId: "sidebar-add-account-button-\(keyStore.name)",
@@ -545,7 +547,7 @@ private extension SidebarView {
             ) {
                 addAccount(to: keyStore)
             }
-#endif
+            #endif
         } content: {
             ForEach(accounts.sorted()) { account in
                 makeAccountItem(account)
@@ -680,11 +682,11 @@ private extension SidebarView {
     }
 
     func accountValue(_ account: AccountModel) -> Decimal? {
-#if os(macOS)
+        #if os(macOS)
         accountValues[account.id]
-#else
+        #else
         account.usdValue()
-#endif
+        #endif
     }
 
     func totalValue(_ accounts: [AccountModel]) -> Decimal? {
@@ -716,7 +718,7 @@ private extension SidebarView {
 // MARK: - Logic
 
 extension SidebarView {
-#if os(macOS)
+    #if os(macOS)
     private func observeAccountValues() async {
         let entities = ["AccountModel", "BalanceModel", "DefiPositionModel", "StakingModel", "TokenModel"]
         await databaseService.modelContainer.observeSaves(affecting: Set(entities)) {
@@ -730,7 +732,7 @@ extension SidebarView {
             }
         }
     }
-#endif
+    #endif
 
     var selectedAccount: AccountModel? {
         allAccounts.first { $0.id == sidebarSelection.wrappedValue }

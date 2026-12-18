@@ -220,7 +220,7 @@ private extension HardwareService {
             connectedDevicesLock.unlock()
         }
 
-        connectedDevices = connectedDevices.filter { $0.value.isConnected }
+        connectedDevices = connectedDevices.filter(\.value.isConnected)
 
         return connectedDevices.values.first { device in
             device.info.vendor == vendor && device.info.transport == transport && isWanted(device.info)

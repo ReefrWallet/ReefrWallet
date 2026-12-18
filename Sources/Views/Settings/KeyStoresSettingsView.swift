@@ -87,7 +87,7 @@ struct KeyStoreBackup: Identifiable {
     /// Authenticates as the sidebar's Back Up does; `nil` if that fails or is cancelled.
     static func authenticate(_ keyStore: KeyStore) async -> KeyStoreBackup? {
         do {
-            return KeyStoreBackup(keyStore: keyStore, phrase: try await keyStore.backupPhrase())
+            return try await KeyStoreBackup(keyStore: keyStore, phrase: keyStore.backupPhrase())
         } catch {
             printError("\(keyStore.name): \(error)")
             return nil

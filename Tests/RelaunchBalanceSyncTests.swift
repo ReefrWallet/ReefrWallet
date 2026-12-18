@@ -68,7 +68,7 @@ struct RelaunchBalanceSyncTests {
 
             return try await node.send(
                 signer: signers[0],
-                to: try EthereumAddress(string: asset),
+                to: EthereumAddress(string: asset),
                 data: EthereumABI.encodeCall(
                     selector: EthereumABI.selector("transfer(address,uint256)"),
                     parameters: [.address(addresses[1]), .uint256(amount)]
@@ -119,7 +119,7 @@ struct RelaunchBalanceSyncTests {
 
             let signature = try await client.broadcast(
                 transaction: unsigned,
-                signature: try await signers[0].sign(transaction: unsigned)
+                signature: signers[0].sign(transaction: unsigned)
             )
 
             try await node.waitForConfirmation(signature: signature)
@@ -197,7 +197,7 @@ struct RelaunchBalanceSyncTests {
 
             let digest = try await client.broadcast(
                 transactionData: unsigned,
-                signature: try await signers[0].sign(transaction: unsigned)
+                signature: signers[0].sign(transaction: unsigned)
             )
 
             _ = try await node.waitForEffects(digest)

@@ -18,7 +18,7 @@ struct UniswapV3PriceSource: PriceSource {
         let client = try clientProvider.ethereumClient(blockchain: .evm(blockchain), rpcURL: rpcURL)
         let token = try EthereumAddress(string: address)
         let pool = try await pool(token: token, client: client)
-        return Decimal(try await twapPrice(token: token, pool: pool, client: client))
+        return try await Decimal(twapPrice(token: token, pool: pool, client: client))
     }
 
     private func factoryPool(
@@ -31,7 +31,7 @@ struct UniswapV3PriceSource: PriceSource {
             parameters: [.address(token), .address(deployment.usdQuote), .uint256(BigUInt(fee))]
         )
 
-        guard let word = EthereumABI.words(try await client.call(to: deployment.factory, data: data)).first else {
+        guard let word = try await EthereumABI.words(client.call(to: deployment.factory, data: data)).first else {
             throw BlockchainClientError.decodingFailed(reason: "empty getPool(address,address,uint24) response")
         }
 
@@ -50,7 +50,7 @@ struct UniswapV3PriceSource: PriceSource {
                         return nil
                     }
 
-                    return (pool, try await poolLiquidity(pool, client: client))
+                    return try await (pool, poolLiquidity(pool, client: client))
                 }
             }
 
@@ -75,7 +75,7 @@ struct UniswapV3PriceSource: PriceSource {
     private func poolLiquidity(_ pool: EthereumAddress, client: EthereumRPCClient) async throws -> BigUInt {
         let data = EthereumABI.encodeCall(selector: EthereumABI.selector("liquidity()"))
 
-        guard let word = EthereumABI.words(try await client.call(to: pool, data: data)).first else {
+        guard let word = try await EthereumABI.words(client.call(to: pool, data: data)).first else {
             throw BlockchainClientError.decodingFailed(reason: "empty liquidity() response")
         }
 
@@ -96,8 +96,8 @@ struct UniswapV3PriceSource: PriceSource {
             data: EthereumABI.encodeCall(selector: EthereumABI.selector("token1()"))
         )
 
-        guard let token0Word = EthereumABI.words(try await token0Data).first,
-              let token1Word = EthereumABI.words(try await token1Data).first
+        guard let token0Word = try await EthereumABI.words(token0Data).first,
+              let token1Word = try await EthereumABI.words(token1Data).first
         else {
             throw BlockchainClientError.decodingFailed(reason: "empty token0() or token1() response")
         }
@@ -131,7 +131,7 @@ struct UniswapV3PriceSource: PriceSource {
         }
 
         let quoteToken = token == token0 ? token1 : token0
-        let tickCumulatives = try EthereumABI.decodeInt256Array(try await observeCall)
+        let tickCumulatives = try await EthereumABI.decodeInt256Array(observeCall)
 
         guard tickCumulatives.count == 2 else {
             throw BlockchainClientError.decodingFailed(reason: "expected 2 tickCumulatives, got \(tickCumulatives.count)")
@@ -159,9 +159,9 @@ struct UniswapV3PriceSource: PriceSource {
             data: EthereumABI.encodeCall(selector: EthereumABI.selector("decimals()"))
         )
 
-        guard let tokenDecimalsWord = EthereumABI.words(try await tokenDecimalsCall).first,
+        guard let tokenDecimalsWord = try await EthereumABI.words(tokenDecimalsCall).first,
               let tokenDecimals = Int(exactly: EthereumABI.decodeUInt256(tokenDecimalsWord)),
-              let quoteDecimalsWord = EthereumABI.words(try await quoteDecimalsCall).first,
+              let quoteDecimalsWord = try await EthereumABI.words(quoteDecimalsCall).first,
               let quoteDecimals = Int(exactly: EthereumABI.decodeUInt256(quoteDecimalsWord))
         else {
             throw BlockchainClientError.decodingFailed(reason: "empty or invalid decimals() response")
@@ -183,7 +183,7 @@ struct UniswapV3PriceSource: PriceSource {
 
 extension UniswapV3PriceSource {
     /// A chain's V3 factory and the USD stablecoin its tokens are quoted against (treated as $1).
-    struct Deployment: Sendable {
+    struct Deployment {
         let factory: EthereumAddress
         let usdQuote: EthereumAddress
 

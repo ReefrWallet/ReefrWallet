@@ -48,7 +48,7 @@ struct APIKeySetting: Identifiable {
 
     /// `blockchain`'s endpoint and API key rows, in display order.
     static func all(for blockchain: Blockchain) -> [APIKeySetting] {
-        [blockfrostURL(for: blockchain), forBlockchain(blockchain)].compactMap { $0 }
+        [blockfrostURL(for: blockchain), forBlockchain(blockchain)].compactMap(\.self)
     }
 
     /// The key `blockchain`'s data sources take; `nil` if they take none.

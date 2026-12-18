@@ -5,7 +5,7 @@ Use the **Screens / Settings** page as the reference for the Mac Settings window
 ## Navigation and controls
 
 - Put **Key Stores** directly below **General**, followed by **Blockchains**. Mac uses the Settings sidebar. iPhone drills in from the Settings list. General holds app-wide settings, including the Mac dApp browser, CoinGecko, and the proxy.
-- List networks separately when their settings differ. Show the account count in the network list and include configured accounts across key stores in the detail. Key Stores lists local, hardware, and watch-only stores with their type and account count.
+- List one row per blockchain with its account count across networks. The detail switches networks with a segmented **Network** tab bar under the blockchain's logo and name; explorer, API key, and accounts (across key stores) follow the selected network. Key Stores lists local, hardware, and watch-only stores with their type and account count.
 - On Mac, use a selectable table and the linked **List Buttons** for neutral **+** and **−** controls. Enable **−** and the relevant **Account Settings…** or **Rename…** action for the selected row.
 - On iPhone, put **Edit** and **Done** in the same trailing navigation-bar position. Use the same rows in browse and edit mode. Show green add and red remove controls only in edit mode. In browse mode, tap an account for its RPC settings or a key store for its details.
 - In key-store details, offer **Back Up Recovery Phrase…** for eligible local stores and hand off to the existing backup flow, including its authentication.

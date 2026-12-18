@@ -1,6 +1,6 @@
 import Foundation
-import XCTest
 import WalletKitTesting
+import XCTest
 
 /// Sends a TRC-20 USDT transfer on Nile from account 0 ("Nile #1") to account 1
 /// and checks the recipient's on-chain balance.
@@ -43,8 +43,10 @@ final class TronUSDTTransferUITests: XCTestCase {
         app = XCUIApplication(bundleIdentifier: "xyz.reefr.wallet")
         app.launchArguments = [
             "--test",
-            "--store-path", storeDirectory.appending(path: "keystore.sqlite").path,
-            "--mnemonic", mnemonic,
+            "--store-path",
+            storeDirectory.appending(path: "keystore.sqlite").path,
+            "--mnemonic",
+            mnemonic,
             "--create-tron-accounts"
         ]
 
@@ -103,7 +105,7 @@ final class TronUSDTTransferUITests: XCTestCase {
         }
 
         guard let usdtRow else {
-            let senderBalance = (try? await usdtBalance(of: senderAddress)) ?? 0
+            let senderBalance = await (try? usdtBalance(of: senderAddress)) ?? 0
             let rows = app.descendants(matching: .any)
                 .matching(NSPredicate(
                     format: "identifier BEGINSWITH %@ OR identifier BEGINSWITH %@",

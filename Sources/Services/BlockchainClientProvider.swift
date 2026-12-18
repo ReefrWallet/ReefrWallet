@@ -7,7 +7,7 @@ import WalletKit
 /// Creating one is cheap — WalletKit pools the expensive parts (Bitcoin's
 /// Electrum connection and address discovery, Sui's gRPC connection) per
 /// endpoint.
-struct BlockchainClientProvider: Sendable {
+struct BlockchainClientProvider {
     /// Session used by Ethereum clients; tests replace it to stub the network.
     var urlSession: URLSession = .shared
 
@@ -179,7 +179,7 @@ struct BlockchainClientProvider: Sendable {
             }
 
             let useTLS = endpoint.scheme != "tcp"
-            let port = UInt16(endpoint.port ?? (useTLS ? 50002 : 50001))
+            let port = UInt16(endpoint.port ?? (useTLS ? 50_002 : 50_001))
 
             return BitcoinClient(electrumHost: host, port: port, useTLS: useTLS, network: network)
         case .esplora:

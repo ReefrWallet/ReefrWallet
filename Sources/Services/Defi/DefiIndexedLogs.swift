@@ -118,7 +118,7 @@ extension IndexedLogsDefiEVMReader {
 // MARK: - Etherscan-compatible logs
 
 /// `module=logs&action=getLogs` on Etherscan v2 or a Blockscout instance's `/api`.
-struct EtherscanCompatibleLogs: Sendable {
+struct EtherscanCompatibleLogs {
     /// Both APIs return at most 1,000 logs per query.
     static let pageSize = 1_000
 

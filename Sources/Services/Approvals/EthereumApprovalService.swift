@@ -18,7 +18,7 @@ final class EthereumApprovalService: @unchecked Sendable {
         .map { String(format: "%02x", $0) }
         .joined()
 
-    private static let logsPageSize = 1000
+    private static let logsPageSize = 1_000
     private static let maxLogPages = 10
     private static let rateLimitRetries = 5
     private static let receiptPollInterval = Duration.seconds(2)
@@ -82,13 +82,17 @@ final class EthereumApprovalService: @unchecked Sendable {
             }
 
             candidates["\(token.lowercased())-\(approval.spender.lowercased())"] = ApprovalCandidate(
-                approvedAt: approval.approvedAt, spender: approval.spender, token: token
+                approvedAt: approval.approvedAt,
+                spender: approval.spender,
+                token: token
             )
         }
 
         for log in try await latestApprovals(chainId: chain.chainId, owner: account.address, from: from, to: head) {
             candidates[log.id.lowercased()] = ApprovalCandidate(
-                approvedAt: log.timestamp, spender: log.spender, token: log.token
+                approvedAt: log.timestamp,
+                spender: log.spender,
+                token: log.token
             )
         }
 
@@ -122,11 +126,15 @@ final class EthereumApprovalService: @unchecked Sendable {
 
         async let nonce = client.nonce(of: sender)
         let (gasLimit, rates) = try await feeService.estimateCall(
-            to: token, value: 0, data: data, gasLimit: nil, account: account
+            to: token,
+            value: 0,
+            data: data,
+            gasLimit: nil,
+            account: account
         )
 
-        let transaction = UnsignedEIP1559Transaction(
-            nonce: try await BigUInt(nonce),
+        let transaction = try await UnsignedEIP1559Transaction(
+            nonce: BigUInt(nonce),
             maxPriorityFeePerGas: rates.maxPriorityFeePerGas,
             maxFeePerGas: rates.maxFeePerGas,
             gasLimit: gasLimit,
@@ -189,9 +197,9 @@ private extension EthereumApprovalService {
     func waitForSuccess(_ hash: String, client: EthereumRPCClient) async throws {
         let params = try JSONValue.array([.string(hash)]).encoded()
 
-        for _ in 0..<Self.receiptPollLimit {
-            let receipt = try? JSONValue(
-                data: await client.request(method: "eth_getTransactionReceipt", params: params)
+        for _ in 0 ..< Self.receiptPollLimit {
+            let receipt = try? await JSONValue(
+                data: client.request(method: "eth_getTransactionReceipt", params: params)
             )
 
             if let status = receipt?["status"]?.stringValue {
@@ -236,7 +244,10 @@ private extension EthereumApprovalService {
         return active.compactMap { candidate, allowance in
             tokens[candidate.token].map {
                 ApprovalUpdate(
-                    allowance: allowance, approvedAt: candidate.approvedAt, spender: candidate.spender, token: $0
+                    allowance: allowance,
+                    approvedAt: candidate.approvedAt,
+                    spender: candidate.spender,
+                    token: $0
                 )
             }
         }
@@ -277,8 +288,8 @@ private extension EthereumApprovalService {
 
 private extension EthereumApprovalService {
     func blockNumber(_ client: EthereumRPCClient) async throws -> UInt64 {
-        let value = try JSONValue(
-            data: await client.request(method: "eth_blockNumber", params: JSONValue.array([]).encoded())
+        let value = try await JSONValue(
+            data: client.request(method: "eth_blockNumber", params: JSONValue.array([]).encoded())
         )
 
         guard let hex = value.stringValue, let number = UInt64(hex.dropFirst(2), radix: 16) else {
@@ -300,7 +311,7 @@ private extension EthereumApprovalService {
         userDefaults
             .string(forKey: EtherscanTransactionHistorySource.apiKeyDefaultsKey)?
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        ?? ""
+            ?? ""
     }
 
     /// The most recent `Approval` log per (token, spender) in `from...to`. ERC-721 `Approval`
@@ -359,7 +370,7 @@ private extension EthereumApprovalService {
     /// Etherscan reports rate limits in-band (HTTP 200), invisible to the interceptor; a
     /// concurrent history backfill hits them often. Push the shared gate and retry (ADR-026).
     func logs(_ target: ApprovalLogsAPI) async throws -> [ApprovalLogsResponse.Log] {
-        for attempt in 0..<Self.rateLimitRetries {
+        for attempt in 0 ..< Self.rateLimitRetries {
             let response: ApprovalLogsResponse = try await provider.request(target)
 
             guard response.isRateLimited else {
@@ -464,7 +475,7 @@ extension ApprovalLogsAPI: TargetType {
                     "chainid": chainId,
                     "fromBlock": from,
                     "module": "logs",
-                    "offset": 1000,
+                    "offset": 1_000,
                     "page": page,
                     "toBlock": to,
                     "topic0": topic0,

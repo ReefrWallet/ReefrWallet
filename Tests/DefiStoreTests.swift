@@ -137,7 +137,7 @@ struct DefiStoreTests {
         let account = try await account(databaseService)
         try await databaseService.saveDefiOutcomes(account: account, kind: .uniswapV3, [.updated(record("a"))])
 
-        try await databaseService.deleteAccount(id: try #require(account.id))
+        try await databaseService.deleteAccount(id: #require(account.id))
 
         let remaining = try await MainActor.run {
             try databaseService.modelContainer.mainContext.fetchCount(FetchDescriptor<DefiPositionModel>())
@@ -149,6 +149,8 @@ struct DefiStoreTests {
 
     @Test func supportedBlockchainsPickThePlugins() {
         let kinds = { (blockchain: Blockchain) in
+            // A key path on a metatype crashes the compiler.
+            // swiftformat:disable:next preferKeyPath
             DefiPlugins.types.filter { $0.isSupported(blockchain) }.map { $0.kind }
         }
 

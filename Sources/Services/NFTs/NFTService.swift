@@ -266,8 +266,8 @@ actor NFTService {
         }
 
         let countParams = try JSONValue.array([.string(account.address), .string("latest")]).encoded()
-        let countValue = try JSONValue(
-            data: await client.request(method: "eth_getTransactionCount", params: countParams)
+        let countValue = try await JSONValue(
+            data: client.request(method: "eth_getTransactionCount", params: countParams)
         )
 
         guard let count = countValue.stringValue.flatMap({ UInt64($0.dropFirst(2), radix: 16) }), count > nonce else {
@@ -282,8 +282,8 @@ actor NFTService {
 
         for candidate in candidates {
             let params = try JSONValue.array([.string(candidate.identifier)]).encoded()
-            let transaction = try JSONValue(
-                data: await client.request(method: "eth_getTransactionByHash", params: params)
+            let transaction = try await JSONValue(
+                data: client.request(method: "eth_getTransactionByHash", params: params)
             )
 
             let candidateNonce = transaction["nonce"]?.stringValue.flatMap { UInt64($0.dropFirst(2), radix: 16) }
@@ -300,7 +300,7 @@ actor NFTService {
     private func observeSolanaExpiry(_ send: NFTPendingSend, account: Account) async throws {
         guard send.expirySlot == nil, let expiry = send.expiry,
               let client = try clientProvider.makeClient(blockchain: account.blockchain, rpcURL: account.rpcURLOverride)
-                as? SolanaRPCClient
+              as? SolanaRPCClient
         else {
             return
         }
@@ -315,7 +315,7 @@ actor NFTService {
     private func cardanoTipBeforeScan(account: Account, pending: [NFTPendingSend]) async throws -> UInt64? {
         guard case .cardano = account.blockchain, pending.contains(where: { $0.state == .broadcast }),
               let client = try clientProvider.makeClient(blockchain: account.blockchain, rpcURL: account.rpcURLOverride)
-                as? CardanoClient
+              as? CardanoClient
         else {
             return nil
         }

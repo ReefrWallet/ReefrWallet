@@ -14,10 +14,10 @@ extension DatabaseService {
             throw ReefrError.invalidData
         }
 
-        var account = Account(
+        var account = try Account(
             address: "0x0",
             blockchain: blockchain,
-            derivationPath: try DerivationPath(string: "m/44'/60'/0'/0/0"),
+            derivationPath: DerivationPath(string: "m/44'/60'/0'/0/0"),
             keyStoreId: keyStoreId,
             name: "Ethereum #1"
         )
@@ -95,23 +95,23 @@ extension DatabaseService {
 
         let nativeBalance = Balance(
             account: account,
-            amount: 1000000000000000000,
+            amount: 1_000_000_000_000_000_000,
             token: nativeToken,
-            usdValue: 1500.0
+            usdValue: 1_500.0
         )
 
         let usdcBalance = Balance(
             account: account,
-            amount: 100000000000,
+            amount: 100_000_000_000,
             token: usdcToken,
             usdValue: 0.0098
         )
 
         let wbtcBalance = Balance(
             account: account,
-            amount: 4200000,
+            amount: 4_200_000,
             token: wbtcToken,
-            usdValue: 65000.0
+            usdValue: 65_000.0
         )
 
         try saveBalance(nativeBalance)

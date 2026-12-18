@@ -103,7 +103,7 @@ final class SolanaStakingUITests: XCTestCase {
     /// Presses Next until the sheet closes. With 32-slot epochs, reward payout (when the program
     /// refuses stake changes) comes around often, and the sheet then reports it and stays open.
     private func sendUntilClosed(next: XCUIElement, title: XCUIElement) {
-        for _ in 0..<12 {
+        for _ in 0 ..< 12 {
             let ok = app.buttons["OK"]
 
             if ok.exists {

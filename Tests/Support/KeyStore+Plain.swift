@@ -1,6 +1,6 @@
 import Foundation
-@testable import ReefrWallet
 import WalletKit
+@testable import ReefrWallet
 
 extension KeyStore {
     /// Seed of a test key store, whose entropy is unsealed (`PassthroughKeyVault`).

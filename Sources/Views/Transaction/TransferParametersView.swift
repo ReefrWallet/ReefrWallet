@@ -54,7 +54,7 @@ struct TransferParametersView {
         }
 
         let predicate = #Predicate<BalanceModel> { item in
-           item.account.id == accountId
+            item.account.id == accountId
         }
 
         _accountBalances = Query(filter: predicate)

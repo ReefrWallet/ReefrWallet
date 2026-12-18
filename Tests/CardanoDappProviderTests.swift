@@ -143,7 +143,7 @@ struct CardanoDappProviderFixture {
         let client = CardanoClient(endpoint: stub.endpoint, projectId: "project-id", session: stub.session)
         let envelope = try await CardanoTransactionBuilder(client: client).buildTransfer(
             sender: .account(descriptor),
-            recipient: .recipient(try descriptor.address(role: 0, index: 1)),
+            recipient: .recipient(descriptor.address(role: 0, index: 1)),
             amount: 1_000_000,
             token: nil,
             options: []
@@ -151,7 +151,7 @@ struct CardanoDappProviderFixture {
 
         let unsigned = try JSONDecoder().decode(CardanoUnsignedTransaction.self, from: envelope)
 
-        return Data([0x84]) + unsigned.transactionBody + Data([0xA0, 0xF5, 0xF6])
+        return Data([0x84]) + unsigned.transactionBody + Data([0xa0, 0xf5, 0xf6])
     }
 }
 
@@ -160,7 +160,7 @@ func cardanoError(_ body: () async throws -> JSONValue) async -> CardanoDappErro
     do {
         _ = try await body()
         return nil
-    } catch DappError.cardano(let error) {
+    } catch let DappError.cardano(error) {
         return error
     } catch {
         Issue.record("unexpected error: \(error)")

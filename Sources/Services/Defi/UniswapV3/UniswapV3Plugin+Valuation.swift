@@ -139,7 +139,7 @@ extension UniswapV3Plugin {
         let claimable = state.tokensOwed + pending
         let totals = history.state == .complete ? history.totals : nil
         // tokensOwed is pure fees only when no principal was ever withdrawn.
-        let isExact = totals.map { $0.decreased.isZero } ?? settled?.isFeesExact == true
+        let isExact = totals.map(\.decreased.isZero) ?? settled?.isFeesExact == true
         let lifetime = totals.map { totals in
             UniswapV3Position.Amounts(
                 clampedSub(totals.collected.amount0 + claimable.amount0, totals.decreased.amount0),

@@ -19,7 +19,7 @@ struct SidebarSection<Add: View, Content: View, Title: View, Trailing: View>: Vi
     @ViewBuilder let title: () -> Title
     @ViewBuilder let trailing: () -> Trailing
 
-#if os(macOS)
+    #if os(macOS)
     @Environment(\.sidebarHover) private var hover
     @State private var headerFrame = CGRect.zero
     @State private var isHovered = false
@@ -28,7 +28,7 @@ struct SidebarSection<Add: View, Content: View, Title: View, Trailing: View>: Vi
 
     /// Keeps the header from growing taller on hover when the add button appears.
     @ScaledMetric(relativeTo: .caption) private var controlHeight: CGFloat = 12
-#endif
+    #endif
 
     private var animatedExpansion: Binding<Bool> {
         Binding(
@@ -53,22 +53,22 @@ struct SidebarSection<Add: View, Content: View, Title: View, Trailing: View>: Vi
                 trailing()
                     .layoutPriority(1)
 
-#if os(macOS)
+                #if os(macOS)
                 if isHovered {
                     add()
                         .frame(height: controlHeight)
                 }
-#endif
+                #endif
             }
-#if os(macOS)
+            #if os(macOS)
             // Headers sit ~14pt further right than rows; align with the row trailing edge
             // unless the system chevron is showing.
             .padding(.trailing, isHovered ? 0 : 14)
-#endif
+            #endif
             // Fill the whole header cell so its measured frame spans the row height.
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())
-#if os(macOS)
+            #if os(macOS)
             .onReceive(hover?.location.eraseToAnyPublisher() ?? Empty().eraseToAnyPublisher()) { location in
                 updateHover(location)
             }
@@ -81,11 +81,11 @@ struct SidebarSection<Add: View, Content: View, Title: View, Trailing: View>: Vi
 
                 updateHover(hover?.location.value)
             }
-#endif
+            #endif
         }
     }
 
-#if os(macOS)
+    #if os(macOS)
     private func updateHover(_ location: CGPoint?) {
         // Use the resting width so the system chevron can appear without ending the hover.
         let hitArea = CGRect(
@@ -100,7 +100,7 @@ struct SidebarSection<Add: View, Content: View, Title: View, Trailing: View>: Vi
             isHovered = hovered
         }
     }
-#endif
+    #endif
 }
 
 #if os(macOS)

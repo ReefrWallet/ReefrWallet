@@ -156,7 +156,7 @@ struct UniswapV3Plugin: DefiPlugin {
 /// Reads and values Uniswap V3 positions held by any owner; also used by custodian plugins. See ADR-077.
 extension UniswapV3Plugin {
     /// A run's pinned reads: everything valued in one run shares these.
-    struct Run: Sendable {
+    struct Run {
         let account: Account
         let blocks: Blocks
         let budget: DefiRequestBudget
@@ -166,7 +166,7 @@ extension UniswapV3Plugin {
         let tokenSource: any UniswapV3TokenSource
     }
 
-    struct Blocks: Sendable {
+    struct Blocks {
         let pinned: BlockRef
         let safe: BlockRef
     }
@@ -177,7 +177,7 @@ extension UniswapV3Plugin {
             throw BlockchainClientError.decodingFailed(reason: "no latest block")
         }
 
-        return Blocks(pinned: pinned, safe: try await safeBlock(reader: reader, pinned: pinned))
+        return try await Blocks(pinned: pinned, safe: safeBlock(reader: reader, pinned: pinned))
     }
 
     /// Every read was pinned to this block; a reorg during the run voids them all.
@@ -220,8 +220,8 @@ extension UniswapV3Plugin {
         )
 
         for position in rotated(live, by: rotation) {
-            outcomes.append(
-                try await valuate(
+            try await outcomes.append(
+                valuate(
                     position,
                     tokens: tokens,
                     mints: mints,
@@ -305,7 +305,7 @@ extension UniswapV3Plugin {
                 tokenId: position.candidate.tokenId,
                 previous: previousHistory,
                 ledgerMint: mints[position.candidate.nftKey],
-                searchFloor: await searchFloor(
+                searchFloor: searchFloor(
                     below: position.candidate.tokenId,
                     previous: previous,
                     blocks: scanner.blocks
@@ -381,7 +381,7 @@ extension UniswapV3Plugin {
             .compactMap(\.history.mint)
             .sorted { $0.number > $1.number }
 
-        for mint in mints where (try? await blocks.isCanonical(mint)) == true {
+        for mint in mints where await (try? blocks.isCanonical(mint)) == true {
             return mint.number
         }
 

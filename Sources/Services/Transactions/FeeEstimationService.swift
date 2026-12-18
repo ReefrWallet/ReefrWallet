@@ -101,14 +101,13 @@ final class FeeEstimationService: @unchecked Sendable {
         let sender = try EthereumAddress(string: account.address)
 
         async let rates = client.feeRates()
-        let resolvedGasLimit: BigUInt
-        if let gasLimit {
-            resolvedGasLimit = gasLimit
+        let resolvedGasLimit: BigUInt = if let gasLimit {
+            gasLimit
         } else {
-            resolvedGasLimit = try await client.estimateGas(from: sender, to: to, value: value, data: data)
+            try await client.estimateGas(from: sender, to: to, value: value, data: data)
         }
 
-        return (resolvedGasLimit, try await rates)
+        return try await (resolvedGasLimit, rates)
     }
 
     /// Ethereum ``Fees`` for `gasLimit` at the given caps; the displayed
@@ -190,10 +189,10 @@ private extension FeeEstimationService {
 
         let gas = try AptosRawTransaction.gasParameters(of: transaction)
 
-        return Fees(
+        return try Fees(
             aptosGasUnitPrice: String(gas.gasUnitPrice),
             aptosMaxGasAmount: String(gas.maxGasAmount),
-            nativeFeeReserve: String(try AptosRawTransaction.maxFee(of: transaction))
+            nativeFeeReserve: String(AptosRawTransaction.maxFee(of: transaction))
         )
     }
 
@@ -212,9 +211,9 @@ private extension FeeEstimationService {
             token: nil
         )
 
-        return Fees(
-            bitcoinFeeRate: String(try await feeRate),
-            nativeFeeReserve: String(try client.fee(psbt: psbt))
+        return try await Fees(
+            bitcoinFeeRate: String(feeRate),
+            nativeFeeReserve: String(client.fee(psbt: psbt))
         )
     }
 
@@ -282,7 +281,10 @@ private extension FeeEstimationService {
         )
 
         return try await estimateFees(
-            to: EthereumAddress(string: tokenAddress), value: 0, data: calldata, account: account
+            to: EthereumAddress(string: tokenAddress),
+            value: 0,
+            data: calldata,
+            account: account
         )
     }
 
@@ -329,12 +331,12 @@ private extension FeeEstimationService {
             token: token.isNativeToken ? nil : token.address
         )
 
-        let grossCost = String(try await client.gasCostSummary(transactionData: bcs).grossCost)
+        let grossCost = try await String(client.gasCostSummary(transactionData: bcs).grossCost)
 
-        return Fees(
+        return try await Fees(
             nativeFeeReserve: grossCost,
             suiGasBudget: grossCost,
-            suiGasPrice: String(try await gasPrice)
+            suiGasPrice: String(gasPrice)
         )
     }
 }
@@ -401,10 +403,10 @@ private extension FeeEstimationService {
 
         let gas = try AptosRawTransaction.gasParameters(of: transaction)
 
-        return Fees(
+        return try Fees(
             aptosGasUnitPrice: String(gas.gasUnitPrice),
             aptosMaxGasAmount: String(gas.maxGasAmount),
-            nativeFeeReserve: String(try AptosRawTransaction.maxFee(of: transaction))
+            nativeFeeReserve: String(AptosRawTransaction.maxFee(of: transaction))
         )
     }
 
@@ -471,8 +473,8 @@ private extension FeeEstimationService {
             options: []
         )
 
-        let grossCost = String(try await client.gasCostSummary(transactionData: bcs).grossCost)
+        let grossCost = try await String(client.gasCostSummary(transactionData: bcs).grossCost)
 
-        return Fees(nativeFeeReserve: grossCost, suiGasBudget: grossCost, suiGasPrice: String(try await gasPrice))
+        return try await Fees(nativeFeeReserve: grossCost, suiGasBudget: grossCost, suiGasPrice: String(gasPrice))
     }
 }

@@ -1,6 +1,6 @@
 import Foundation
-import XCTest
 import WalletKitTesting
+import XCTest
 
 /// Verifies that mnemonic-derived Sui accounts display balances from an ephemeral local node.
 @MainActor
@@ -99,7 +99,7 @@ final class WatchOnlySuiAccountUITests: XCTestCase {
                 derivationPath: path
             )
 
-            try await node.faucet(try signer.address())
+            try await node.faucet(signer.address())
         }
     }
 }

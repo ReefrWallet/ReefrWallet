@@ -159,7 +159,7 @@ struct RestoreBackupModelTests {
         model.passphrase = "TREZOR"
         _ = model.back()
 
-        model.removeShare(try #require(model.shares.shares.first))
+        try model.removeShare(#require(model.shares.shares.first))
 
         #expect(!model.sharesCombine)
         #expect(model.passphrase.isEmpty)

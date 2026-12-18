@@ -63,11 +63,11 @@ func makeFundedDeployer(node: EthereumNode, blockchain: Blockchain) async throws
     let address = try signer.address()
     try await node.setBalance(address, wei: BigUInt(10_000_000_000_000_000_000))
 
-    return Deployer(
+    return try await Deployer(
         node: node,
         address: address,
         client: EthereumRPCClient(endpoint: node.endpoint, chainId: node.chainId),
-        gasPrice: try await node.gasPrice(),
+        gasPrice: node.gasPrice(),
         signer: signer
     )
 }

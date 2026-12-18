@@ -41,7 +41,7 @@ struct TronDappProvider: DappProvider {
             await context.session.revokePermission(.tron)
             return .null
         case "network":
-            return Self.networkPayload(for: await context.session.selectedAccount(.tron))
+            return await Self.networkPayload(for: context.session.selectedAccount(.tron))
         case "nodeRequest":
             return try await nodeRequest(params: params, context: context)
         case "signMessage":
@@ -73,28 +73,28 @@ struct TronDappProvider: DappProvider {
         let message: String
         switch error {
         case .userRejected:
-            code = 4001
+            code = 4_001
             message = "User rejected the request."
         case .unauthorized:
-            code = 4100
+            code = 4_100
             message = "This account is not connected to this site."
         case .unsupportedMethod:
-            code = 4200
+            code = 4_200
             message = "This method is not supported."
         case let .invalidParams(reason):
-            code = -32602
+            code = -32_602
             message = reason
         case .disconnected:
-            code = 4900
+            code = 4_900
             message = "No Tron account is connected."
         case .chainNotFound:
-            code = 4901
+            code = 4_901
             message = "Unrecognized Tron network."
         case let .internalError(reason):
-            code = -32603
+            code = -32_603
             message = reason
         case .cardano:
-            code = -32603
+            code = -32_603
             message = "Unexpected Cardano error."
         }
 
@@ -117,7 +117,11 @@ extension TronDappProvider {
     static func networkPayload(for account: Account?) -> JSONValue {
         let blockchain = account?.blockchain ?? .tron(.mainnet)
         let host = account?.rpcURLOverride ?? blockchain.rpcURL
-        let chainId = if case .tron(.testnet) = blockchain { "0xcd8690dc" } else { "0x2b6653dc" }
+        let chainId = if case .tron(.testnet) = blockchain {
+            "0xcd8690dc"
+        } else {
+            "0x2b6653dc"
+        }
 
         return .object(["chainId": .string(chainId), "host": .string(host.absoluteString)])
     }
@@ -236,7 +240,7 @@ private extension TronDappProvider {
             throw await failure(error, context: context)
         }
 
-        let preview = await self.preview(of: transaction, account: account)
+        let preview = await preview(of: transaction, account: account)
         let result = await context.session.withExclusiveApproval {
             await context.approving.approve(
                 .sendTransaction(origin: context.origin, namespace: .tron, account: account, preview: .tron(preview))

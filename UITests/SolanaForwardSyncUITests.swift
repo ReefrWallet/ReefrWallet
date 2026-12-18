@@ -1,6 +1,6 @@
 import Foundation
-import XCTest
 import WalletKitTesting
+import XCTest
 
 /// Regression coverage for the forward-sync gap: a transaction broadcast
 /// after the initial backfill completes must still reach the recipient's
@@ -120,7 +120,8 @@ final class SolanaForwardSyncUITests: XCTestCase {
         let statusCell = app.firstDescendant(withIdentifier: "transaction-status-\(identifier)")
         XCTAssertTrue(statusCell.waitForExistence(timeout: 10))
         XCTAssertEqual(
-            statusCell.text, "Confirmed",
+            statusCell.text,
+            "Confirmed",
             "Expected the local validator to have confirmed the transaction by now."
         )
     }

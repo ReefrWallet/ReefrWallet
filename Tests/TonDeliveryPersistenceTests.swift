@@ -10,11 +10,11 @@ struct TonDeliveryPersistenceTests {
     private let reference = TonDeliveryReference(outMessageHash: "hash")
 
     private func makeSend(age: TimeInterval = 60) throws -> BlockchainTransaction {
-        BlockchainTransaction(
+        try BlockchainTransaction(
             identifier: "send",
             timestamp: Date.now.addingTimeInterval(-age),
             status: .confirmed,
-            rawPayload: try reference.encoded()
+            rawPayload: reference.encoded()
         )
     }
 
@@ -28,14 +28,14 @@ struct TonDeliveryPersistenceTests {
         let databaseService = try makeDatabaseService()
         let account = try await makeAccount(databaseService)
         let accountId = try #require(account.id)
-        let send = try makeSend(age: 3 * 24 * 3600)
+        let send = try makeSend(age: 3 * 24 * 3_600)
         try await databaseService.saveTransactions([send], for: account)
 
         // Open however old it is.
         let open = try await databaseService.fetchUndecidedDeliveries(accountId: accountId)
         #expect(open.count == 1)
 
-        try await databaseService.recordDelivery(stableId: try #require(open.first).stableId, outcome: .failed)
+        try await databaseService.recordDelivery(stableId: #require(open.first).stableId, outcome: .failed)
 
         // The sender's page is replayed: plain `confirmed` with a payload that knows no outcome.
         try await databaseService.saveTransactions([send], for: account)
@@ -51,11 +51,11 @@ struct TonDeliveryPersistenceTests {
         let databaseService = try makeDatabaseService()
         let account = try await makeAccount(databaseService)
         let accountId = try #require(account.id)
-        try await databaseService.saveTransactions([try makeSend()], for: account)
+        try await databaseService.saveTransactions([makeSend()], for: account)
 
         let open = try await databaseService.fetchUndecidedDeliveries(accountId: accountId)
-        try await databaseService.recordDelivery(stableId: try #require(open.first).stableId, outcome: .delivered)
-        try await databaseService.saveTransactions([try makeSend()], for: account)
+        try await databaseService.recordDelivery(stableId: #require(open.first).stableId, outcome: .delivered)
+        try await databaseService.saveTransactions([makeSend()], for: account)
 
         let stored = try #require(try await databaseService.fetchTransactions(accountId: accountId).first)
         #expect(stored.status == .confirmed)
@@ -101,8 +101,8 @@ struct TonDeliveryPersistenceTests {
             lookup: { reference in
                 switch reference.outMessageHash {
                 case "a": throw Offline()
-                case "b": return .delivered
-                default: return .bounced
+                case "b": .delivered
+                default: .bounced
                 }
             },
             record: { recorded[$0] = $1 },
@@ -124,7 +124,7 @@ struct TonDeliveryPersistenceTests {
         try await databaseService.saveTransactionSyncState(own)
 
         let backfill = try TonJettonScanner.Backfill(cursor: "c50", endLt: 9).encoded()
-        try await databaseService.saveJettonSync([try makeSend()], for: account, backfill: backfill, forward: nil)
+        try await databaseService.saveJettonSync([makeSend()], for: account, backfill: backfill, forward: nil)
 
         let stored = try await databaseService.fetchJettonSyncProgress(accountId: accountId)
         #expect(stored.backfill == backfill)
@@ -209,8 +209,15 @@ struct TonDeliveryPersistenceTests {
 
         let entries = ["0123456789abcdef0001", "0123456789abcdef0002"].map {
             TonJettonAction(
-                actionId: $0, amount: 1, lt: 9, master: master, queryId: "5", receiver: receiver,
-                requestHash: "req", sender: owner, traceId: "t"
+                actionId: $0,
+                amount: 1,
+                lt: 9,
+                master: master,
+                queryId: "5",
+                receiver: receiver,
+                requestHash: "req",
+                sender: owner,
+                traceId: "t"
             ).transaction(owner: owner)
         }
 
@@ -228,8 +235,14 @@ struct TonDeliveryPersistenceTests {
 
         let entries = ["0123456789abcdef0001", "0123456789abcdef0002"].map {
             TonJettonAction(
-                actionId: $0, amount: 1, lt: 9, master: master, receiver: receiver,
-                requestHash: "req", sender: owner, traceId: "t"
+                actionId: $0,
+                amount: 1,
+                lt: 9,
+                master: master,
+                receiver: receiver,
+                requestHash: "req",
+                sender: owner,
+                traceId: "t"
             ).transaction(owner: owner)
         }
 
@@ -256,11 +269,11 @@ struct TonDeliveryPersistenceTests {
 
     private func jettonSend(status: BlockchainTransactionStatus = .unconfirmed) throws -> BlockchainTransaction {
         let reference = TonDeliveryReference(outMessageHash: "out", isJettonRequest: true, requestHash: "req")
-        return BlockchainTransaction(
+        return try BlockchainTransaction(
             identifier: "req",
             timestamp: .now.addingTimeInterval(-60),
             status: status,
-            rawPayload: try reference.encoded()
+            rawPayload: reference.encoded()
         )
     }
 
@@ -277,25 +290,30 @@ struct TonDeliveryPersistenceTests {
         let account = try await makeAccount(databaseService)
         let accountId = try #require(account.id)
         let pending = TonPendingSend(
-            normalizedHash: "req", sender: "s", seqno: 1, signedMessage: Data([1]), validUntil: 2, jetton: transfer
+            normalizedHash: "req",
+            sender: "s",
+            seqno: 1,
+            signedMessage: Data([1]),
+            validUntil: 2,
+            jetton: transfer
         )
 
-        let placeholder = BlockchainTransaction(
+        let placeholder = try BlockchainTransaction(
             identifier: "req",
             status: .broadcast,
-            rawPayload: try JSONEncoder().encode(pending),
+            rawPayload: JSONEncoder().encode(pending),
             effects: [transfer.placeholderEffect(sender: "s")]
         )
 
         try await databaseService.saveTransactions([placeholder], for: account)
-        try await databaseService.saveTransactions([try jettonSend()], for: account)
+        try await databaseService.saveTransactions([jettonSend()], for: account)
 
         let open = try #require(try await databaseService.fetchUndecidedDeliveries(accountId: accountId).first)
         #expect(open.reference.jetton == transfer)
         #expect(open.reference.requestHash == "req")
 
         // Replaying the sender's history keeps it, and the row stays pending while the delivery is open.
-        try await databaseService.saveTransactions([try jettonSend()], for: account)
+        try await databaseService.saveTransactions([jettonSend()], for: account)
         let again = try #require(try await databaseService.fetchUndecidedDeliveries(accountId: accountId).first)
         #expect(again.reference.jetton == transfer)
         let row = try #require(try await databaseService.fetchTransactions(accountId: accountId).first)
@@ -306,11 +324,11 @@ struct TonDeliveryPersistenceTests {
         let databaseService = try makeDatabaseService()
         let account = try await makeAccount(databaseService)
         let accountId = try #require(account.id)
-        try await databaseService.saveTransactions([try jettonSend()], for: account)
+        try await databaseService.saveTransactions([jettonSend()], for: account)
 
         let open = try #require(try await databaseService.fetchUndecidedDeliveries(accountId: accountId).first)
         try await databaseService.recordDelivery(stableId: open.stableId, outcome: .delivered)
-        try await databaseService.saveTransactions([try jettonSend()], for: account)
+        try await databaseService.saveTransactions([jettonSend()], for: account)
 
         let row = try #require(try await databaseService.fetchTransactions(accountId: accountId).first)
         #expect(row.status == .confirmed)
@@ -341,7 +359,7 @@ struct TonDeliveryPersistenceTests {
         let databaseService = try makeDatabaseService()
         let account = try await makeAccount(databaseService)
         let accountId = try #require(account.id)
-        try await databaseService.saveTransactions([try jettonSend()], for: account)
+        try await databaseService.saveTransactions([jettonSend()], for: account)
 
         // No token effect to rebuild the intent from, yet the row is open and carries the first-hop hash.
         let open = try #require(try await databaseService.fetchUndecidedDeliveries(accountId: accountId).first)

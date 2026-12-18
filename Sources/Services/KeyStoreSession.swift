@@ -44,7 +44,7 @@ actor KeyStoreSession {
     deinit {
         for case let .open(secret) in entries.values {
             var secret = secret
-            secret.resetBytes(in: 0..<secret.count)
+            secret.resetBytes(in: 0 ..< secret.count)
         }
     }
 
@@ -61,7 +61,7 @@ actor KeyStoreSession {
         let session = KeyStoreSession()
         let result: Result<T, E> = await $current.withValue(session) {
             do throws(E) {
-                return .success(try await body())
+                return try await .success(body())
             } catch {
                 return .failure(error)
             }
@@ -164,7 +164,7 @@ actor KeyStoreSession {
     private func wipe(_ id: PersistentIdentifier) {
         switch entries.removeValue(forKey: id) {
         case var .open(secret):
-            secret.resetBytes(in: 0..<secret.count)
+            secret.resetBytes(in: 0 ..< secret.count)
         case let .opening(task, context):
             task.cancel()
             context.invalidate()

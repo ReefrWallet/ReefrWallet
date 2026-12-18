@@ -12,28 +12,28 @@ import WalletKit
 extension Color {
     /// Surface Grouped: the iOS sheet behind the cards.
     static var discoveryBackground: Color {
-#if os(iOS)
+        #if os(iOS)
         Color(uiColor: .systemGroupedBackground)
-#else
+        #else
         Color(nsColor: .windowBackgroundColor)
-#endif
+        #endif
     }
 
     static var discoverySeparator: Color {
-#if os(iOS)
+        #if os(iOS)
         Color(uiColor: .separator)
-#else
+        #else
         Color(nsColor: .separatorColor)
-#endif
+        #endif
     }
 
     /// Surface: cards, and the iOS footer before OS 26.
     static var discoverySurface: Color {
-#if os(iOS)
+        #if os(iOS)
         Color(uiColor: .secondarySystemGroupedBackground)
-#else
+        #else
         Color(nsColor: .controlBackgroundColor)
-#endif
+        #endif
     }
 }
 
@@ -70,9 +70,9 @@ struct TrailingToggleStyle: ToggleStyle {
                 .accessibilityHidden(true)
 
             Toggle(configuration)
-#if os(macOS)
+                #if os(macOS)
                 .toggleStyle(.checkbox)
-#endif
+                #endif
                 .labelsHidden()
         }
     }

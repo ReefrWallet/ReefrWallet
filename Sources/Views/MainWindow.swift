@@ -14,7 +14,7 @@ import SwiftUI
 enum MainWindow {
     static let id = "main"
 
-#if os(macOS)
+    #if os(macOS)
     private static var isOpen = false
     private static var openWindow: OpenWindowAction?
 
@@ -35,7 +35,7 @@ enum MainWindow {
     fileprivate static func disappeared() {
         isOpen = false
     }
-#endif
+    #endif
 }
 
 extension View {
@@ -46,17 +46,17 @@ extension View {
 }
 
 private struct MainWindowContent: ViewModifier {
-#if os(macOS)
+    #if os(macOS)
     @Environment(\.openWindow) private var openWindow
-#endif
+    #endif
 
     func body(content: Content) -> some View {
-#if os(macOS)
+        #if os(macOS)
         content
             .onAppear { MainWindow.appeared(openWindow) }
             .onDisappear { MainWindow.disappeared() }
-#else
+        #else
         content
-#endif
+        #endif
     }
 }

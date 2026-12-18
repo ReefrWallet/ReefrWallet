@@ -18,7 +18,7 @@ struct CardanoMessageParametersView: View {
     let site: String
 
     var body: some View {
-#if os(macOS)
+        #if os(macOS)
         ParameterSection {
             ParameterRow(String(localized: .commonSite), value: site)
         }
@@ -27,13 +27,13 @@ struct CardanoMessageParametersView: View {
             FromRow(account: account, title: String(localized: .commonAccount))
             signsWithRow
         }
-#else
+        #else
         ParameterSection {
             ParameterRow(String(localized: .commonSite), value: site)
             FromRow(account: account, title: String(localized: .commonAccount))
             signsWithRow
         }
-#endif
+        #endif
 
         ParameterBlock(
             String(localized: .commonMessage),

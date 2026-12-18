@@ -42,7 +42,7 @@ extension FeeEstimationService {
         }
 
         guard tokenId != nil else {
-            return Fees(nativeFeeReserve: String(try await client.estimateFee(try await build([])).total))
+            return try await Fees(nativeFeeReserve: String(client.estimateFee(build([])).total))
         }
 
         let fees = try await Self.jettonFees(
@@ -103,8 +103,10 @@ extension FeeEstimationService {
                 printError("TON emulation unavailable, using the fixed budget: \(error)")
                 return Fees(
                     estimateWarning: String(localized: .transferEstimateFailed(error.localizedDescription)),
-                    nativeFeeReserve: String(TonTransactionBuilder.defaultJettonAttachment
-                        + TonTransactionBuilder.jettonFeeReserve)
+                    nativeFeeReserve: String(
+                        TonTransactionBuilder.defaultJettonAttachment
+                            + TonTransactionBuilder.jettonFeeReserve
+                    )
                 )
             }
         }

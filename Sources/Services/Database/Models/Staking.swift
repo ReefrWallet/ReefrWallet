@@ -15,7 +15,7 @@ import WalletKit
 
 /// An account's staking position as last observed: the part every chain shows
 /// (staked, rewards, rate) and the chain-specific ``details`` the Staking tab renders.
-struct Staking: Equatable, Sendable {
+struct Staking: Equatable {
     let accountId: PersistentIdentifier
     var apr: Decimal?
     var details: StakingDetails
@@ -31,7 +31,7 @@ struct Staking: Equatable, Sendable {
 }
 
 /// One case per staking chain.
-enum StakingDetails: Codable, Equatable, Sendable {
+enum StakingDetails: Codable, Equatable {
     case cardano(CardanoStakingDetails)
     case solana(SolanaStakingDetails)
     case sui(SuiStakingDetails)
@@ -108,12 +108,10 @@ extension StakingModel {
     var stakedUSDValue: Decimal {
         // Cardano's delegated stake stays spendable and can include other keys' UTxOs: only rewards count.
         let details: StakingDetails? = try? serializedDetails.decoded()
-        let counted: BigUInt
-
-        if case .cardano? = details {
-            counted = BigUInt(serializedRewards)
+        let counted: BigUInt = if case .cardano? = details {
+            BigUInt(serializedRewards)
         } else {
-            counted = BigUInt(serializedStaked)
+            BigUInt(serializedStaked)
         }
 
         let amount = Decimal(sign: .plus, exponent: -Int(token.decimalsCount), significand: Decimal(counted))

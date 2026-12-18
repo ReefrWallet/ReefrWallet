@@ -263,7 +263,7 @@ final class SolanaStakingModel {
     /// nothing to report.
     nonisolated static func rewardsLine(details: SolanaStakingDetails, solPrice: Decimal?) -> String? {
         let apy = details.apy.map {
-            String(localized: .solanaStakingApy(($0 / 100).formatted(.percent.precision(.fractionLength(0...2)))))
+            String(localized: .solanaStakingApy(($0 / 100).formatted(.percent.precision(.fractionLength(0 ... 2)))))
         }
 
         func withDetails(_ line: String, lamports: UInt64?) -> String {
@@ -271,7 +271,7 @@ final class SolanaStakingModel {
                 solPrice.map { "\((SolanaStakingFormat.decimalSol(lamports) * $0).formattedAbbreviated()) US$" }
             }
 
-            let parts = [usd, apy].compactMap { $0 }.joined(separator: " \(String.dot) ")
+            let parts = [usd, apy].compactMap(\.self).joined(separator: " \(String.dot) ")
             return parts.isEmpty ? line : "\(line) (\(parts))"
         }
 
@@ -296,17 +296,15 @@ final class SolanaStakingModel {
         }
 
         let amount = SolanaStakingFormat.sol(rewards.lamports)
-        let line: String
-
-        switch (isCurrent, isQualified) {
+        let line: String = switch (isCurrent, isQualified) {
         case (true, false):
-            line = String(localized: .solanaStakingRewardsLastEpoch(amount))
+            String(localized: .solanaStakingRewardsLastEpoch(amount))
         case (true, true):
-            line = String(localized: .solanaStakingRewardsLastEpochAtLeast(amount))
+            String(localized: .solanaStakingRewardsLastEpochAtLeast(amount))
         case (false, false):
-            line = String(localized: .solanaStakingRewardsEpoch(Int(rewards.epoch), amount))
+            String(localized: .solanaStakingRewardsEpoch(Int(rewards.epoch), amount))
         case (false, true):
-            line = String(localized: .solanaStakingRewardsEpochAtLeast(Int(rewards.epoch), amount))
+            String(localized: .solanaStakingRewardsEpochAtLeast(Int(rewards.epoch), amount))
         }
 
         return withDetails(line, lamports: rewards.lamports)

@@ -42,38 +42,38 @@ struct TransactionSheet<Parameters: View, Fees: View>: View {
     @ViewBuilder let parameters: Parameters
     @ViewBuilder let fees: Fees
 
-#if os(macOS)
+    #if os(macOS)
     @State private var buttonsHeight: CGFloat = 0
     @State private var contentHeight: CGFloat = 0
     @State private var headerHeight: CGFloat = 0
-#endif
+    #endif
 
     var body: some View {
-#if os(macOS)
+        #if os(macOS)
         content
-        .sheetBar(edge: .top) {
-            header
-                .padding(.horizontal, 20)
-                .padding(.top, 20)
-                .padding(.bottom, 16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
-        }
-        .sheetBar(edge: .bottom) {
-            buttons
-                .padding(.horizontal, 20)
-                .padding(.top, 16)
-                .padding(.bottom, 20)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { buttonsHeight = $0 }
-        }
-        .textFieldStyle(.roundedBorder)
-        .frame(
-            width: 530,
-            height: scrollsContent
-                ? min(headerHeight + contentHeight + buttonsHeight, Self.maxHeight)
-                : Self.maxHeight
-        )
-#else
+            .sheetBar(edge: .top) {
+                header
+                    .padding(.horizontal, 20)
+                    .padding(.top, 20)
+                    .padding(.bottom, 16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
+            }
+            .sheetBar(edge: .bottom) {
+                buttons
+                    .padding(.horizontal, 20)
+                    .padding(.top, 16)
+                    .padding(.bottom, 20)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { buttonsHeight = $0 }
+            }
+            .textFieldStyle(.roundedBorder)
+            .frame(
+                width: 530,
+                height: scrollsContent
+                    ? min(headerHeight + contentHeight + buttonsHeight, Self.maxHeight)
+                    : Self.maxHeight
+            )
+        #else
         NavigationStack {
             Form {
                 parameters
@@ -122,7 +122,7 @@ struct TransactionSheet<Parameters: View, Fees: View>: View {
                 }
             }
         }
-#endif
+        #endif
     }
 }
 

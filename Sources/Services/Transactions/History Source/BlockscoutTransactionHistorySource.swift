@@ -8,9 +8,9 @@ struct BlockscoutTransactionHistorySource: TransactionHistorySource {
         UInt64(1): URL(string: "https://eth.blockscout.com/api/v2")!,
         UInt64(10): URL(string: "https://explorer.optimism.io/api/v2")!,
         UInt64(130): URL(string: "https://unichain.blockscout.com/api/v2")!,
-        UInt64(42161): URL(string: "https://arbitrum.blockscout.com/api/v2")!,
-        UInt64(421614): URL(string: "https://arbitrum-sepolia.blockscout.com/api/v2")!,
-        UInt64(11155111): URL(string: "https://eth-sepolia.blockscout.com/api/v2")!
+        UInt64(42_161): URL(string: "https://arbitrum.blockscout.com/api/v2")!,
+        UInt64(421_614): URL(string: "https://arbitrum-sepolia.blockscout.com/api/v2")!,
+        UInt64(11_155_111): URL(string: "https://eth-sepolia.blockscout.com/api/v2")!
     ]
 
     private static let maxForwardPages = 20
@@ -79,9 +79,9 @@ struct BlockscoutTransactionHistorySource: TransactionHistorySource {
         let merged = mergedRecords(transactions: transactions?.items ?? [], transfers: transfers?.items ?? [])
         let reachedBoundary = next.transactionsFinished && next.tokenTransfersFinished
 
-        return BlockchainTransactionPage(
+        return try BlockchainTransactionPage(
             transactions: merged,
-            nextCursor: reachedBoundary ? nil : try JSONEncoder().encode(next),
+            nextCursor: reachedBoundary ? nil : JSONEncoder().encode(next),
             reachedBoundary: reachedBoundary,
             head: merged.compactMap(\.blockHeight).max()
         )
@@ -99,9 +99,9 @@ extension BlockscoutTransactionHistorySource {
             .tokenTransfers(address: account.address, baseURL: apiBaseURL, pagination: pagination)
         )
 
-        return BlockchainTransactionPage(
+        return try BlockchainTransactionPage(
             transactions: mergedRecords(transactions: [], transfers: response.items),
-            nextCursor: try response.nextPageParams.map(JSONEncoder().encode),
+            nextCursor: response.nextPageParams.map(JSONEncoder().encode),
             reachedBoundary: response.nextPageParams == nil,
             head: nil
         )
@@ -129,8 +129,8 @@ private extension BlockscoutTransactionHistorySource {
             .tokenTransfers(address: account.address, baseURL: apiBaseURL, pagination: pagination)
         }
 
-        let transactions = try await nativeItems.filter { (lowerBound...upperBound).contains($0.blockNumber) }
-        let transfers = try await tokenItems.filter { (lowerBound...upperBound).contains($0.blockNumber) }
+        let transactions = try await nativeItems.filter { (lowerBound ... upperBound).contains($0.blockNumber) }
+        let transfers = try await tokenItems.filter { (lowerBound ... upperBound).contains($0.blockNumber) }
         let merged = mergedRecords(transactions: transactions, transfers: transfers)
 
         return BlockchainTransactionPage(

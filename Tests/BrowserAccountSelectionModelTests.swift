@@ -20,7 +20,8 @@ private func fetchKeyStoreModels(databaseService: DatabaseService) throws -> [Ke
 }
 
 private func makeTrezorKeyStore(
-    databaseService: DatabaseService, name: String = "Trezor Test Key Store"
+    databaseService: DatabaseService,
+    name: String = "Trezor Test Key Store"
 ) async throws -> KeyStore {
     let keyStoreId = try await databaseService.insertKeyStore(
         KeyStore(deviceId: "test-device", kind: .trezor, name: name, transport: .usb, vendor: .trezor)
@@ -37,16 +38,20 @@ private func makeTrezorKeyStore(
 }
 
 private func insertAccount(
-    databaseService: DatabaseService, keyStore: KeyStore, blockchain: Blockchain, address: String, name: String
+    databaseService: DatabaseService,
+    keyStore: KeyStore,
+    blockchain: Blockchain,
+    address: String,
+    name: String
 ) async throws {
     guard let keyStoreId = keyStore.id else {
         throw ReefrError.invalidData
     }
 
-    let account = Account(
+    let account = try Account(
         address: address,
         blockchain: blockchain,
-        derivationPath: try DerivationPath(string: "m/44'/60'/0'/0/0"),
+        derivationPath: DerivationPath(string: "m/44'/60'/0'/0/0"),
         keyStoreId: keyStoreId,
         name: name
     )
@@ -75,17 +80,17 @@ private struct SelectionModelFixture {
 
     static func make() async throws -> SelectionModelFixture {
         let databaseService = try makeDatabaseService()
-        return SelectionModelFixture(
+        return try await SelectionModelFixture(
             databaseService: databaseService,
             session: DappSession(origin: "https://dapp.example"),
-            trezorKeyStore: try await makeTrezorKeyStore(databaseService: databaseService),
-            localKeyStore: try await makeLocalKeyStore(databaseService: databaseService),
-            watchOnlyKeyStore: try await makeWatchOnlyKeyStore(databaseService: databaseService)
+            trezorKeyStore: makeTrezorKeyStore(databaseService: databaseService),
+            localKeyStore: makeLocalKeyStore(databaseService: databaseService),
+            watchOnlyKeyStore: makeWatchOnlyKeyStore(databaseService: databaseService)
         )
     }
 
     func groups() throws -> [BrowserAccountSelectionGroup] {
-        BrowserAccountOrdering.groups(from: try fetchKeyStoreModels(databaseService: databaseService))
+        try BrowserAccountOrdering.groups(from: fetchKeyStoreModels(databaseService: databaseService))
     }
 }
 
@@ -97,18 +102,27 @@ struct BrowserAccountOrderingTests {
     func groupOrderMatchesSidebarHierarchyTrezorThenLocalThenWatchOnly() async throws {
         let fixture = try await SelectionModelFixture.make()
         try await insertAccount(
-            databaseService: fixture.databaseService, keyStore: fixture.trezorKeyStore,
-            blockchain: .evm(.ethereum(.sepolia)), address: "0x01", name: "Trezor ETH"
+            databaseService: fixture.databaseService,
+            keyStore: fixture.trezorKeyStore,
+            blockchain: .evm(.ethereum(.sepolia)),
+            address: "0x01",
+            name: "Trezor ETH"
         )
 
         try await insertAccount(
-            databaseService: fixture.databaseService, keyStore: fixture.localKeyStore,
-            blockchain: .evm(.ethereum(.sepolia)), address: "0x02", name: "Local ETH"
+            databaseService: fixture.databaseService,
+            keyStore: fixture.localKeyStore,
+            blockchain: .evm(.ethereum(.sepolia)),
+            address: "0x02",
+            name: "Local ETH"
         )
 
         try await insertAccount(
-            databaseService: fixture.databaseService, keyStore: fixture.watchOnlyKeyStore,
-            blockchain: .sui(.testnet), address: "sui-watch-address", name: "Watch Sui"
+            databaseService: fixture.databaseService,
+            keyStore: fixture.watchOnlyKeyStore,
+            blockchain: .sui(.testnet),
+            address: "sui-watch-address",
+            name: "Watch Sui"
         )
 
         let groups = try fixture.groups()
@@ -122,13 +136,19 @@ struct BrowserAccountOrderingTests {
 
         // Inserted in an order that sorting-by-display-name would reverse.
         try await insertAccount(
-            databaseService: fixture.databaseService, keyStore: fixture.watchOnlyKeyStore,
-            blockchain: .sui(.testnet), address: "sui-watch-address", name: "Watch Sui"
+            databaseService: fixture.databaseService,
+            keyStore: fixture.watchOnlyKeyStore,
+            blockchain: .sui(.testnet),
+            address: "sui-watch-address",
+            name: "Watch Sui"
         )
 
         try await insertAccount(
-            databaseService: fixture.databaseService, keyStore: fixture.watchOnlyKeyStore,
-            blockchain: .evm(.ethereum(.sepolia)), address: "0x03", name: "Watch ETH"
+            databaseService: fixture.databaseService,
+            keyStore: fixture.watchOnlyKeyStore,
+            blockchain: .evm(.ethereum(.sepolia)),
+            address: "0x03",
+            name: "Watch ETH"
         )
 
         let groups = try fixture.groups()
@@ -144,8 +164,11 @@ struct BrowserAccountOrderingTests {
         // Bitcoin has no DappNamespace yet, so this key store has no
         // browser-supported accounts even though it has a real account.
         try await insertAccount(
-            databaseService: fixture.databaseService, keyStore: fixture.trezorKeyStore,
-            blockchain: .bitcoin(.regtest), address: "bitcoin-test-address", name: "Trezor BTC"
+            databaseService: fixture.databaseService,
+            keyStore: fixture.trezorKeyStore,
+            blockchain: .bitcoin(.regtest),
+            address: "bitcoin-test-address",
+            name: "Trezor BTC"
         )
 
         let groups = try fixture.groups()
@@ -169,14 +192,17 @@ struct BrowserAccountSelectionModelTests {
     func defaultSelectionOnFirstReconcileIsSilent() async throws {
         let fixture = try await SelectionModelFixture.make()
         try await insertAccount(
-            databaseService: fixture.databaseService, keyStore: fixture.trezorKeyStore,
-            blockchain: .evm(.ethereum(.sepolia)), address: "0x01", name: "Trezor ETH"
+            databaseService: fixture.databaseService,
+            keyStore: fixture.trezorKeyStore,
+            blockchain: .evm(.ethereum(.sepolia)),
+            address: "0x01",
+            name: "Trezor ETH"
         )
 
         let counter = BridgeNotificationCounter()
         let model = BrowserAccountSelectionModel(session: fixture.session) { counter.increment() }
 
-        await wait(model.reconcile(groups: try fixture.groups()))
+        try await wait(model.reconcile(groups: fixture.groups()))
 
         #expect(model.selectedKeyStoreId == fixture.trezorKeyStore.id)
         #expect(await fixture.session.activeAccount?.name == "Trezor ETH")
@@ -187,8 +213,11 @@ struct BrowserAccountSelectionModelTests {
     func reconcileIsANoOpWhenTheQueryRepublishesIdenticalData() async throws {
         let fixture = try await SelectionModelFixture.make()
         try await insertAccount(
-            databaseService: fixture.databaseService, keyStore: fixture.localKeyStore,
-            blockchain: .evm(.ethereum(.sepolia)), address: "0x01", name: "Local ETH"
+            databaseService: fixture.databaseService,
+            keyStore: fixture.localKeyStore,
+            blockchain: .evm(.ethereum(.sepolia)),
+            address: "0x01",
+            name: "Local ETH"
         )
 
         let counter = BridgeNotificationCounter()
@@ -212,25 +241,31 @@ struct BrowserAccountSelectionModelTests {
     func reconcileFallsBackWhenTheSelectedAccountWasDeletedAndNotifiesTheBridge() async throws {
         let fixture = try await SelectionModelFixture.make()
         try await insertAccount(
-            databaseService: fixture.databaseService, keyStore: fixture.trezorKeyStore,
-            blockchain: .evm(.ethereum(.sepolia)), address: "0x01", name: "Trezor ETH"
+            databaseService: fixture.databaseService,
+            keyStore: fixture.trezorKeyStore,
+            blockchain: .evm(.ethereum(.sepolia)),
+            address: "0x01",
+            name: "Trezor ETH"
         )
 
         try await insertAccount(
-            databaseService: fixture.databaseService, keyStore: fixture.localKeyStore,
-            blockchain: .evm(.ethereum(.sepolia)), address: "0x02", name: "Local ETH"
+            databaseService: fixture.databaseService,
+            keyStore: fixture.localKeyStore,
+            blockchain: .evm(.ethereum(.sepolia)),
+            address: "0x02",
+            name: "Local ETH"
         )
 
         let counter = BridgeNotificationCounter()
         let model = BrowserAccountSelectionModel(session: fixture.session) { counter.increment() }
 
         // Trezor sorts first, so the default pick lands there.
-        await wait(model.reconcile(groups: try fixture.groups()))
+        try await wait(model.reconcile(groups: fixture.groups()))
         let initialAccountId = try #require(model.selectedAccountId)
         #expect(counter.callCount == 0)
 
         try await fixture.databaseService.deleteAccount(id: initialAccountId)
-        await wait(model.reconcile(groups: try fixture.groups()))
+        try await wait(model.reconcile(groups: fixture.groups()))
 
         #expect(model.selectedAccountId != initialAccountId)
         #expect(model.selectedKeyStoreId == fixture.localKeyStore.id) // the only account left
@@ -243,26 +278,34 @@ struct BrowserAccountSelectionModelTests {
     func reconcileFallbackDoesNotInheritTheConnectedOriginsPermission() async throws {
         let fixture = try await SelectionModelFixture.make()
         try await insertAccount(
-            databaseService: fixture.databaseService, keyStore: fixture.trezorKeyStore,
-            blockchain: .evm(.ethereum(.sepolia)), address: "0x01", name: "Trezor ETH"
+            databaseService: fixture.databaseService,
+            keyStore: fixture.trezorKeyStore,
+            blockchain: .evm(.ethereum(.sepolia)),
+            address: "0x01",
+            name: "Trezor ETH"
         )
 
         try await insertAccount(
-            databaseService: fixture.databaseService, keyStore: fixture.localKeyStore,
-            blockchain: .evm(.ethereum(.sepolia)), address: "0x02", name: "Local ETH"
+            databaseService: fixture.databaseService,
+            keyStore: fixture.localKeyStore,
+            blockchain: .evm(.ethereum(.sepolia)),
+            address: "0x02",
+            name: "Local ETH"
         )
 
         let model = BrowserAccountSelectionModel(session: fixture.session) {}
-        await wait(model.reconcile(groups: try fixture.groups()))
+        try await wait(model.reconcile(groups: fixture.groups()))
 
         let connectedAccountId = try #require(model.selectedAccountId)
         let connectedAccount = try #require(await fixture.session.activeAccount)
         #expect(await fixture.session.grantPermission(
-            .ethereum, origin: fixture.session.origin, account: connectedAccount
+            .ethereum,
+            origin: fixture.session.origin,
+            account: connectedAccount
         ))
 
         try await fixture.databaseService.deleteAccount(id: connectedAccountId)
-        await wait(model.reconcile(groups: try fixture.groups()))
+        try await wait(model.reconcile(groups: fixture.groups()))
 
         #expect(model.selectedAccountId != connectedAccountId)
         #expect(await fixture.session.isPermitted(.ethereum) == false)
@@ -273,18 +316,27 @@ struct BrowserAccountSelectionModelTests {
         let fixture = try await SelectionModelFixture.make()
 
         try await insertAccount(
-            databaseService: fixture.databaseService, keyStore: fixture.trezorKeyStore,
-            blockchain: .evm(.ethereum(.sepolia)), address: "0x01", name: "Trezor ETH"
+            databaseService: fixture.databaseService,
+            keyStore: fixture.trezorKeyStore,
+            blockchain: .evm(.ethereum(.sepolia)),
+            address: "0x01",
+            name: "Trezor ETH"
         )
 
         try await insertAccount(
-            databaseService: fixture.databaseService, keyStore: fixture.localKeyStore,
-            blockchain: .evm(.ethereum(.sepolia)), address: "0x02", name: "Local ETH"
+            databaseService: fixture.databaseService,
+            keyStore: fixture.localKeyStore,
+            blockchain: .evm(.ethereum(.sepolia)),
+            address: "0x02",
+            name: "Local ETH"
         )
 
         try await insertAccount(
-            databaseService: fixture.databaseService, keyStore: fixture.localKeyStore,
-            blockchain: .sui(.testnet), address: "sui-local-address", name: "Local Sui"
+            databaseService: fixture.databaseService,
+            keyStore: fixture.localKeyStore,
+            blockchain: .sui(.testnet),
+            address: "sui-local-address",
+            name: "Local Sui"
         )
 
         let counter = BridgeNotificationCounter()
@@ -308,8 +360,11 @@ struct BrowserAccountSelectionModelTests {
     func selectingTheAlreadySelectedKeyStoreIsANoOp() async throws {
         let fixture = try await SelectionModelFixture.make()
         try await insertAccount(
-            databaseService: fixture.databaseService, keyStore: fixture.localKeyStore,
-            blockchain: .evm(.ethereum(.sepolia)), address: "0x01", name: "Local ETH"
+            databaseService: fixture.databaseService,
+            keyStore: fixture.localKeyStore,
+            blockchain: .evm(.ethereum(.sepolia)),
+            address: "0x01",
+            name: "Local ETH"
         )
 
         let counter = BridgeNotificationCounter()
@@ -331,13 +386,19 @@ struct BrowserAccountSelectionModelTests {
         let fixture = try await SelectionModelFixture.make()
 
         try await insertAccount(
-            databaseService: fixture.databaseService, keyStore: fixture.localKeyStore,
-            blockchain: .evm(.ethereum(.sepolia)), address: "0x01", name: "Local ETH 1"
+            databaseService: fixture.databaseService,
+            keyStore: fixture.localKeyStore,
+            blockchain: .evm(.ethereum(.sepolia)),
+            address: "0x01",
+            name: "Local ETH 1"
         )
 
         try await insertAccount(
-            databaseService: fixture.databaseService, keyStore: fixture.localKeyStore,
-            blockchain: .sui(.testnet), address: "sui-local-address", name: "Local Sui"
+            databaseService: fixture.databaseService,
+            keyStore: fixture.localKeyStore,
+            blockchain: .sui(.testnet),
+            address: "sui-local-address",
+            name: "Local Sui"
         )
 
         let counter = BridgeNotificationCounter()
@@ -360,8 +421,11 @@ struct BrowserAccountSelectionModelTests {
     func selectingTheAlreadySelectedAccountIsANoOp() async throws {
         let fixture = try await SelectionModelFixture.make()
         try await insertAccount(
-            databaseService: fixture.databaseService, keyStore: fixture.localKeyStore,
-            blockchain: .evm(.ethereum(.sepolia)), address: "0x01", name: "Local ETH"
+            databaseService: fixture.databaseService,
+            keyStore: fixture.localKeyStore,
+            blockchain: .evm(.ethereum(.sepolia)),
+            address: "0x01",
+            name: "Local ETH"
         )
 
         let counter = BridgeNotificationCounter()
@@ -380,13 +444,19 @@ struct BrowserAccountSelectionModelTests {
     func syncFromProviderDrivenChangeUpdatesDisplayedIdsWithoutTouchingTheSession() async throws {
         let fixture = try await SelectionModelFixture.make()
         try await insertAccount(
-            databaseService: fixture.databaseService, keyStore: fixture.localKeyStore,
-            blockchain: .evm(.ethereum(.sepolia)), address: "0x01", name: "Local ETH 1"
+            databaseService: fixture.databaseService,
+            keyStore: fixture.localKeyStore,
+            blockchain: .evm(.ethereum(.sepolia)),
+            address: "0x01",
+            name: "Local ETH 1"
         )
 
         try await insertAccount(
-            databaseService: fixture.databaseService, keyStore: fixture.localKeyStore,
-            blockchain: .evm(.custom(999)), address: "0x02", name: "Local ETH 2"
+            databaseService: fixture.databaseService,
+            keyStore: fixture.localKeyStore,
+            blockchain: .evm(.custom(999)),
+            address: "0x02",
+            name: "Local ETH 2"
         )
 
         let counter = BridgeNotificationCounter()

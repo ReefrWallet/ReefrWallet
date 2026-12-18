@@ -371,7 +371,7 @@ struct SolanaStakingSubmitTests {
 
     @Test func anUnresolvedSubmissionBlocksNewActions() async throws {
         let setup = try await setup()
-        try await setup.loader.addPending(solanaPending(), accountId: try idOf(setup.account))
+        try await setup.loader.addPending(solanaPending(), accountId: idOf(setup.account))
 
         await #expect(throws: SolanaStakingError.submissionUnresolved) {
             try await setup.service.prepare(.unstake(accounts: ["a"]), account: setup.account)
@@ -430,13 +430,13 @@ struct SolanaStakingSubmitTests {
     ])
     func recoveryAfterReopeningLiftsTheBlockOnceResolved(update: SolanaSubmissionUpdate) async throws {
         let setup = try await setup()
-        try await setup.loader.addPending(solanaPending(), accountId: try idOf(setup.account))
+        try await setup.loader.addPending(solanaPending(), accountId: idOf(setup.account))
 
         let source = FakeSolanaStakingSource()
         source.update { $0.reconcile = { _ in update } }
         let (loader, resolved) = reopened(setup, source: source)
 
-        await loader.reconcilePending(setup.account, accountId: try idOf(setup.account))
+        try await loader.reconcilePending(setup.account, accountId: idOf(setup.account))
 
         #expect(try await pending(setup).isEmpty)
         #expect(resolved.calls == 1)
@@ -444,7 +444,7 @@ struct SolanaStakingSubmitTests {
 
     @Test func recoveryAfterReopeningKeepsTheBlockWhileUnknown() async throws {
         let setup = try await setup()
-        try await setup.loader.addPending(solanaPending(), accountId: try idOf(setup.account))
+        try await setup.loader.addPending(solanaPending(), accountId: idOf(setup.account))
 
         let source = FakeSolanaStakingSource()
         source.update {
@@ -457,7 +457,7 @@ struct SolanaStakingSubmitTests {
 
         let (loader, resolved) = reopened(setup, source: source)
 
-        await loader.reconcilePending(setup.account, accountId: try idOf(setup.account))
+        try await loader.reconcilePending(setup.account, accountId: idOf(setup.account))
 
         #expect(try await pending(setup).first?.isPastValidity == true)
         #expect(resolved.calls == 0)
@@ -465,7 +465,7 @@ struct SolanaStakingSubmitTests {
 
     @Test func aReadRunsReconciliationEvenWhenItFails() async throws {
         let setup = try await setup()
-        try await setup.loader.addPending(solanaPending(), accountId: try idOf(setup.account))
+        try await setup.loader.addPending(solanaPending(), accountId: idOf(setup.account))
 
         let source = FakeSolanaStakingSource()
         source.update {

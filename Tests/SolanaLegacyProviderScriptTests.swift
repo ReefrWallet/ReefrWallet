@@ -16,6 +16,28 @@ import WalletKit
 @testable import ReefrWallet
 
 struct SolanaLegacyProviderScriptTests {
+    // swiftlint:disable all
+    /// A legacy `Transaction`-shaped object: a co-signer's filled slot, then ours.
+    private static let legacyTransactionScript = """
+    window.__legacyTx = {
+        addSignatureCalls: [],
+        signatures: [
+            { publicKey: { toBase58: function () { return 'CoSigner'; } }, signature: window.__coSignerSig.bytes },
+            { publicKey: { toBase58: function () { return 'AddressA'; } }, signature: null },
+        ],
+        serializeMessage: function () { return window.__messageBytes.bytes; },
+        addSignature: function (publicKey, signature) {
+            this.addSignatureCalls.push(publicKey.toBase58());
+            for (var i = 0; i < this.signatures.length; i++) {
+                if (this.signatures[i].publicKey.toBase58() === publicKey.toBase58()) {
+                    this.signatures[i].signature = signature;
+                }
+            }
+        },
+    };
+    """
+    // swiftlint:enable all
+
     private func makeHarness() throws -> DappWalletStandardJSHarness {
         try DappWalletStandardJSHarness(providerResourceNames: ["providers/solana-legacy.js"])
     }
@@ -47,7 +69,9 @@ struct SolanaLegacyProviderScriptTests {
     /// asked to sign (our slot still zeroed), `signed` is what it hands
     /// back (our slot filled in).
     private func twoSignatureWire(
-        messageBytes: Data, coSignerSignature: Data, ourSignature: Data
+        messageBytes: Data,
+        coSignerSignature: Data,
+        ourSignature: Data
     ) -> (expected: Data, signed: Data) {
         var expected = Data([2])
         expected.append(coSignerSignature)
@@ -63,11 +87,14 @@ struct SolanaLegacyProviderScriptTests {
     }
 
     private func stageByteInputs(
-        _ harness: DappWalletStandardJSHarness, _ inputs: [(name: String, bytes: Data)]
+        _ harness: DappWalletStandardJSHarness,
+        _ inputs: [(name: String, bytes: Data)]
     ) throws {
         for input in inputs {
             try harness.stageInput(
-                name: input.name, jsonObject: ["bytes": Array(input.bytes)], byteArrayFields: ["bytes"]
+                name: input.name,
+                jsonObject: ["bytes": Array(input.bytes)],
+                byteArrayFields: ["bytes"]
             )
         }
     }
@@ -226,7 +253,9 @@ struct SolanaLegacyProviderScriptTests {
         let coSignerSignature = Data(repeating: 0x07, count: 64)
         let ourSignature = Data(repeating: 0x09, count: 64)
         let (expectedWire, signedWire) = twoSignatureWire(
-            messageBytes: messageBytes, coSignerSignature: coSignerSignature, ourSignature: ourSignature
+            messageBytes: messageBytes,
+            coSignerSignature: coSignerSignature,
+            ourSignature: ourSignature
         )
 
         harness.handleRequest = { _, method, params in
@@ -241,26 +270,9 @@ struct SolanaLegacyProviderScriptTests {
             (name: "__coSignerSig", bytes: coSignerSignature)
         ])
 
-        // swiftlint:disable all
-        try harness.run("""
-        window.__legacyTx = {
-            addSignatureCalls: [],
-            signatures: [
-                { publicKey: { toBase58: function () { return 'CoSigner'; } }, signature: window.__coSignerSig.bytes },
-                { publicKey: { toBase58: function () { return 'AddressA'; } }, signature: null },
-            ],
-            serializeMessage: function () { return window.__messageBytes.bytes; },
-            addSignature: function (publicKey, signature) {
-                this.addSignatureCalls.push(publicKey.toBase58());
-                for (var i = 0; i < this.signatures.length; i++) {
-                    if (this.signatures[i].publicKey.toBase58() === publicKey.toBase58()) {
-                        this.signatures[i].signature = signature;
-                    }
-                }
-            },
-        };
-        """)
+        try harness.run(Self.legacyTransactionScript)
 
+        // swiftlint:disable all
         let result = try harness.invoke(
             "window.solana.signTransaction(window.__legacyTx)",
             resultTransform: """
@@ -287,7 +299,9 @@ struct SolanaLegacyProviderScriptTests {
         let coSignerSignature = Data(repeating: 0x03, count: 64)
         let ourSignature = Data(repeating: 0x04, count: 64)
         let (expectedWire, signedWire) = twoSignatureWire(
-            messageBytes: messageBytes, coSignerSignature: coSignerSignature, ourSignature: ourSignature
+            messageBytes: messageBytes,
+            coSignerSignature: coSignerSignature,
+            ourSignature: ourSignature
         )
 
         harness.handleRequest = { _, method, params in
@@ -352,8 +366,8 @@ struct SolanaLegacyProviderScriptTests {
         let harness = try makeHarness()
         try connect(harness, address: "AddressA", publicKey: Data(repeating: 0x01, count: 32))
 
-        let messageA = Data([0xA1])
-        let messageB = Data([0xB1])
+        let messageA = Data([0xa1])
+        let messageB = Data([0xb1])
         var expectedWireA = Data([1])
         expectedWireA.append(Data(repeating: 0, count: 64))
         expectedWireA.append(messageA)
@@ -371,7 +385,7 @@ struct SolanaLegacyProviderScriptTests {
             }
 
             var signed = inputBytes
-            signed.replaceSubrange(1..<65, with: Data(repeating: 0x05, count: 64))
+            signed.replaceSubrange(1 ..< 65, with: Data(repeating: 0x05, count: 64))
             return .success(.object(["signedTransaction": .string(signed.base64EncodedString())]))
         }
 
@@ -407,7 +421,7 @@ struct SolanaLegacyProviderScriptTests {
         let harness = try makeHarness()
         try connect(harness, address: "AddressA", publicKey: Data(repeating: 0x01, count: 32))
 
-        let signatureBytes = Data(repeating: 0xAB, count: 64)
+        let signatureBytes = Data(repeating: 0xab, count: 64)
         harness.handleRequest = { _, method, params in
             #expect(method == "signAndSendTransaction")
             #expect(params["options"]?["commitment"]?.stringValue == "confirmed")

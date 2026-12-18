@@ -86,7 +86,7 @@ struct RevertLendPluginTests {
         let lending = try await fixture.positions(.revertLend)
         #expect(lending.map(\.key) == ["loan:1:7"])
 
-        guard case let .loan(loan) = try decoded(try #require(lending.first)) else {
+        guard case let .loan(loan) = try decoded(#require(lending.first)) else {
             Issue.record("not a loan")
             return
         }
@@ -116,7 +116,7 @@ struct RevertLendPluginTests {
 
         try await fixture.plugin.refresh()
 
-        guard case let .loan(loan) = try decoded(try #require(try await fixture.positions(.revertLend).first)) else {
+        guard case let .loan(loan) = try decoded(#require(try await fixture.positions(.revertLend).first)) else {
             Issue.record("not a loan")
             return
         }
@@ -184,11 +184,19 @@ struct RevertLendPluginTests {
         // The account's NFT list no longer has #7, or still has it from a stale scan.
         let stored = try await fixture.positions(.uniswapV3)
         let gone = try await fixture.uniswap.outcomes(
-            nfts: [], mints: [:], previous: stored, budget: DefiRequestBudget(20), rotation: 0
+            nfts: [],
+            mints: [:],
+            previous: stored,
+            budget: DefiRequestBudget(20),
+            rotation: 0
         )
 
         let stale = try await fixture.uniswap.outcomes(
-            nfts: [nft(7)], mints: [:], previous: stored, budget: DefiRequestBudget(20), rotation: 0
+            nfts: [nft(7)],
+            mints: [:],
+            previous: stored,
+            budget: DefiRequestBudget(20),
+            rotation: 0
         )
 
         #expect(gone.isEmpty)
@@ -204,7 +212,7 @@ struct RevertLendPluginTests {
         let outcomes = try await fixture.uniswap.outcomes(
             nfts: [nft(7)],
             mints: [:],
-            previous: try await fixture.positions(.uniswapV3),
+            previous: fixture.positions(.uniswapV3),
             budget: DefiRequestBudget(20),
             rotation: 0
         )

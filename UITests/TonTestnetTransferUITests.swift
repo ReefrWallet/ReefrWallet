@@ -1,6 +1,6 @@
 import Foundation
-import XCTest
 import WalletKitTesting
+import XCTest
 
 /// Sends Gram on the TON testnet from "Testnet #1" to "Testnet #2" through the Send UI and checks that both
 /// balances update and the transfer shows up in both transaction lists.
@@ -41,8 +41,10 @@ final class TonTestnetTransferUITests: XCTestCase {
         app = XCUIApplication(bundleIdentifier: "xyz.reefr.wallet")
         app.launchArguments = [
             "--test",
-            "--store-path", storeDirectory.appending(path: "keystore.sqlite").path,
-            "--mnemonic", mnemonic,
+            "--store-path",
+            storeDirectory.appending(path: "keystore.sqlite").path,
+            "--mnemonic",
+            mnemonic,
             "--create-ton-accounts"
         ]
     }

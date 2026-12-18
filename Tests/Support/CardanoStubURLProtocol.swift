@@ -19,11 +19,11 @@ final class CardanoStubURLProtocol: URLProtocol, @unchecked Sendable {
     }
 
     private static let lock = NSLock()
-    nonisolated(unsafe) private static var routes: [String: [String: (Int, Data)]] = [:]
-    nonisolated(unsafe) private static var captured: [String: [URLRequest]] = [:]
-    nonisolated(unsafe) private static var delays: [String: TimeInterval] = [:]
-    nonisolated(unsafe) private static var inFlight: [String: Int] = [:]
-    nonisolated(unsafe) private static var peaks: [String: Int] = [:]
+    private nonisolated(unsafe) static var routes: [String: [String: (Int, Data)]] = [:]
+    private nonisolated(unsafe) static var captured: [String: [URLRequest]] = [:]
+    private nonisolated(unsafe) static var delays: [String: TimeInterval] = [:]
+    private nonisolated(unsafe) static var inFlight: [String: Int] = [:]
+    private nonisolated(unsafe) static var peaks: [String: Int] = [:]
 
     /// `routes` maps a path (`/api/v0/...`) to its JSON body; others return 404.
     /// `delay` holds each response back, so overlapping requests are observable.

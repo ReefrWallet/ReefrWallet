@@ -13,7 +13,7 @@ import WalletKit
 // MARK: - NFT
 
 /// A non-fungible asset an account holds, as shown in the NFTs tab.
-struct NFT: Equatable, Hashable, Identifiable, Sendable {
+struct NFT: Equatable, Hashable, Identifiable {
     let collectionName: String?
     let id: String
     let imageURL: URL?
@@ -48,7 +48,7 @@ struct NFT: Equatable, Hashable, Identifiable, Sendable {
 }
 
 /// An outgoing send's effect on an NFT card.
-enum NFTSendState: Equatable, Hashable, Sendable {
+enum NFTSendState: Equatable, Hashable {
     /// Broadcast, outcome unknown; Send stays disabled.
     case unconfirmed
     /// Confirmed, but the ownership source hasn't reflected it for over an hour.
@@ -230,7 +230,7 @@ final class NFTTransferEventModel {
 }
 
 /// An EVM NFT transfer, as a ledger source reports it.
-struct NFTTransferEvent: Equatable, Sendable {
+struct NFTTransferEvent: Equatable {
     let amount: BigUInt
     let batchPosition: Int
     let blockHash: String?
@@ -319,8 +319,8 @@ final class NFTPendingSendModel {
     }
 }
 
-struct NFTPendingSend: Equatable, Sendable {
-    enum State: String, Sendable {
+struct NFTPendingSend: Equatable {
+    enum State: String {
         case broadcast
         case confirmed
     }

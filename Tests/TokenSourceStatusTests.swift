@@ -231,9 +231,9 @@ struct TokenSourceStatusTests {
         #expect(!due.contains { $0.token.address == spam.address })
         #expect(due.contains { $0.token.address == TokenSourceFixture.address("2") })
 
-        let balances = try await fixture.databaseService.fetchBalances(accountId: try #require(fixture.account.id))
+        let balances = try await fixture.databaseService.fetchBalances(accountId: #require(fixture.account.id))
         #expect(balances.first { $0.token.address == spam.address }?.token.isHidden == true)
-        #expect(try await fixture.databaseService.usdValue(accountId: try #require(fixture.account.id)) == 50)
+        #expect(try await fixture.databaseService.usdValue(accountId: #require(fixture.account.id)) == 50)
     }
 }
 

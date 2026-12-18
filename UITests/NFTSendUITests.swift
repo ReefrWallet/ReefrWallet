@@ -1,7 +1,7 @@
 import BigInt
 import Foundation
-import XCTest
 import WalletKitTesting
+import XCTest
 
 /// NFTs tab on a local anvil node: mock ERC-721 and ERC-1155 tokens are listed
 /// from the node's logs and sent through the Send NFT sheet.

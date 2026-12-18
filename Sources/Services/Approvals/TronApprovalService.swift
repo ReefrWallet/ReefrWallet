@@ -62,7 +62,9 @@ final class TronApprovalService: @unchecked Sendable {
             }
 
             candidates["\(token)-\(approval.spender)"] = ApprovalCandidate(
-                approvedAt: approval.approvedAt, spender: approval.spender, token: token
+                approvedAt: approval.approvedAt,
+                spender: approval.spender,
+                token: token
             )
         }
 
@@ -70,36 +72,15 @@ final class TronApprovalService: @unchecked Sendable {
 
         for call in calls {
             candidates["\(call.token)-\(call.spender)"] = ApprovalCandidate(
-                approvedAt: call.timestamp, spender: call.spender, token: call.token
+                approvedAt: call.timestamp,
+                spender: call.spender,
+                token: call.token
             )
         }
 
         printVerbose("Approvals \(account.name): since \(scanned.map(String.init) ?? "start"), \(calls.count) new approve calls, \(candidates.count) candidates")
 
-        var updates: [ApprovalUpdate] = []
-        var tokens: [String: Token] = [:]
-
-        for candidate in candidates.values {
-            guard let token = try? TronAddress(string: candidate.token),
-                  let spender = try? TronAddress(string: candidate.spender),
-                  let allowance = try? await allowance(client: client, owner: owner, spender: spender, token: token),
-                  allowance > 0 else {
-                continue
-            }
-
-            if tokens[candidate.token] == nil {
-                tokens[candidate.token] = try? await resolveToken(candidate.token, account: account, client: client)
-            }
-
-            guard let token = tokens[candidate.token] else {
-                continue
-            }
-
-            updates.append(ApprovalUpdate(
-                allowance: allowance, approvedAt: candidate.approvedAt, spender: candidate.spender, token: token
-            ))
-        }
-
+        let updates = await activeApprovals(Array(candidates.values), account: account, client: client, owner: owner)
         printVerbose("Approvals \(account.name): \(updates.count) active, cursor \(newest ?? scanned ?? 0)")
 
         try await databaseService.replaceApprovals(
@@ -156,6 +137,43 @@ private extension TronApprovalService {
         let spender: String
         let timestamp: Date?
         let token: String
+    }
+
+    /// The candidates whose live `allowance` is still above zero.
+    func activeApprovals(
+        _ candidates: [ApprovalCandidate],
+        account: Account,
+        client: TronClient,
+        owner: TronAddress
+    ) async -> [ApprovalUpdate] {
+        var updates: [ApprovalUpdate] = []
+        var tokens: [String: Token] = [:]
+
+        for candidate in candidates {
+            guard let token = try? TronAddress(string: candidate.token),
+                  let spender = try? TronAddress(string: candidate.spender),
+                  let allowance = try? await allowance(client: client, owner: owner, spender: spender, token: token),
+                  allowance > 0 else {
+                continue
+            }
+
+            if tokens[candidate.token] == nil {
+                tokens[candidate.token] = try? await resolveToken(candidate.token, account: account, client: client)
+            }
+
+            guard let token = tokens[candidate.token] else {
+                continue
+            }
+
+            updates.append(ApprovalUpdate(
+                allowance: allowance,
+                approvedAt: candidate.approvedAt,
+                spender: candidate.spender,
+                token: token
+            ))
+        }
+
+        return updates
     }
 
     func allowance(client: TronClient, owner: TronAddress, spender: TronAddress, token: TronAddress) async throws
@@ -223,7 +241,7 @@ private extension TronApprovalService {
     }
 
     func checkExpiration(_ transaction: TronRawTransaction) throws {
-        guard Double(transaction.expiration) / 1000 > Date.now.timeIntervalSince1970 else {
+        guard Double(transaction.expiration) / 1_000 > Date.now.timeIntervalSince1970 else {
             throw RevokeExpiredError()
         }
     }
@@ -252,8 +270,8 @@ private extension TronApprovalService {
                 query.append(URLQueryItem(name: "fingerprint", value: fingerprint))
             }
 
-            let page = try JSONValue(
-                data: await client.relay(path: "v1/accounts/\(owner.string)/transactions", query: query, body: nil)
+            let page = try await JSONValue(
+                data: client.relay(path: "v1/accounts/\(owner.string)/transactions", query: query, body: nil)
             )
 
             for item in page["data"]?.arrayValue ?? [] {
@@ -285,7 +303,7 @@ private extension TronApprovalService {
 
         return ApproveCall(
             spender: spender,
-            timestamp: item["block_timestamp"]?.numberValue.map { Date(timeIntervalSince1970: $0 / 1000) },
+            timestamp: item["block_timestamp"]?.numberValue.map { Date(timeIntervalSince1970: $0 / 1_000) },
             token: token
         )
     }
@@ -301,7 +319,7 @@ private extension TronApprovalService {
     }
 
     func waitForSuccess(_ hash: String, client: TronClient) async throws {
-        for _ in 0..<Self.receiptPollLimit {
+        for _ in 0 ..< Self.receiptPollLimit {
             let info = try? await post(client, "wallet/gettransactioninfobyid", ["value": hash])
 
             if let result = info?["receipt"]?["result"]?.stringValue {
@@ -319,7 +337,7 @@ private extension TronApprovalService {
     }
 
     func post(_ client: TronClient, _ path: String, _ body: [String: Any]) async throws -> JSONValue {
-        try JSONValue(data: await client.relay(path: path, body: JSONSerialization.data(withJSONObject: body)))
+        try await JSONValue(data: client.relay(path: path, body: JSONSerialization.data(withJSONObject: body)))
     }
 }
 
@@ -343,7 +361,7 @@ private extension TronApprovalService {
         while index < hex.endIndex {
             let next = hex.index(index, offsetBy: 2)
 
-            guard let byte = UInt8(hex[index..<next], radix: 16) else {
+            guard let byte = UInt8(hex[index ..< next], radix: 16) else {
                 return nil
             }
 

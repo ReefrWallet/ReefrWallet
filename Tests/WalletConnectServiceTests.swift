@@ -35,7 +35,11 @@ struct WalletConnectServiceTests {
     }
 
     private static let request = WalletConnectRequest(
-        chainId: "eip155:1", id: "1", method: "personal_sign", params: Data("[]".utf8), topic: "topic",
+        chainId: "eip155:1",
+        id: "1",
+        method: "personal_sign",
+        params: Data("[]".utf8),
+        topic: "topic",
         verification: .scam
     )
 
@@ -53,7 +57,7 @@ struct WalletConnectServiceTests {
     }
 
     private static func waitForAttempts(_ count: Int, _ client: FakeWalletConnectClient) async throws {
-        for _ in 0..<500 where client.respondAttempts.count < count {
+        for _ in 0 ..< 500 where client.respondAttempts.count < count {
             try await Task.sleep(for: .milliseconds(10))
         }
 

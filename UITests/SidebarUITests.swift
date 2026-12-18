@@ -40,7 +40,11 @@ final class SidebarUITests: XCTestCase {
         app.terminate()
         let storePath = directory.appending(path: "wallet.sqlite").path
         let storeArguments = [
-            "--test", "--store-path", storePath, "--disable-transaction-sync", "--disable-price-updates"
+            "--test",
+            "--store-path",
+            storePath,
+            "--disable-transaction-sync",
+            "--disable-price-updates"
         ]
 
         app.launchArguments = storeArguments + ["--mnemonic", testMnemonic, "--create-evm-accounts"]

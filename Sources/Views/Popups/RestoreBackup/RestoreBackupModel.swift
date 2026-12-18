@@ -269,7 +269,7 @@ private extension RestoreBackupModel {
         }
 
         let passphrase = usesPassphrase ? passphrase : ""
-        await run { .slip39(try await encryptedSecret.decrypt(passphrase: passphrase)) }
+        await run { try await .slip39(encryptedSecret.decrypt(passphrase: passphrase)) }
     }
 
     /// Produces and saves a secret as one tracked attempt: `cancel()` stops
@@ -288,19 +288,19 @@ private extension RestoreBackupModel {
                 let secret = try await produce()
                 try Task.checkCancellation()
 
-                guard let self, self.attempt == id else {
+                guard let self, attempt == id else {
                     return
                 }
 
-                self.isPersisting = true
-                try await self.save(secret)
+                isPersisting = true
+                try await save(secret)
 
-                guard self.attempt == id else {
+                guard attempt == id else {
                     return
                 }
 
-                self.end(id)
-                self.didSave()
+                end(id)
+                didSave()
             } catch is CancellationError {
                 self?.end(id)
             } catch Slip39Error.cancelled {

@@ -59,7 +59,7 @@ struct SuiStakingServiceTests {
 
     @Test func anUnresolvedSubmissionIsRecordedBeforeSendingAndKept() async throws {
         let harness = try await Harness()
-        let prepared = try await harness.prepare(try suiPrepared())
+        let prepared = try await harness.prepare(suiPrepared())
 
         let outcome = try await harness.service.submit(prepared, signature: Data([1]), account: harness.account)
 
@@ -72,14 +72,14 @@ struct SuiStakingServiceTests {
 
     @Test func aSecondTransactionIsRefusedWhileOneIsUnresolved() async throws {
         let harness = try await Harness()
-        let first = try await harness.prepare(try suiPrepared())
+        let first = try await harness.prepare(suiPrepared())
         _ = try await harness.service.submit(first, signature: Data([1]), account: harness.account)
 
         await #expect(throws: SuiStakingServiceError.submissionUnresolved) {
             try await harness.service.prepare(first.action, account: harness.account)
         }
 
-        let second = try suiPrepared(digestByte: 0xD2)
+        let second = try suiPrepared(digestByte: 0xd2)
         await #expect(throws: SuiStakingServiceError.submissionUnresolved) {
             try await harness.service.submit(second, signature: Data([2]), account: harness.account)
         }
@@ -90,8 +90,8 @@ struct SuiStakingServiceTests {
 
     @Test func twoSendsAtOnceCannotBothClaim() async throws {
         let harness = try await Harness()
-        let first = try await harness.prepare(try suiPrepared())
-        let second = try suiPrepared(digestByte: 0xD2)
+        let first = try await harness.prepare(suiPrepared())
+        let second = try suiPrepared(digestByte: 0xd2)
 
         let service = harness.service
         let account = harness.account
@@ -99,7 +99,13 @@ struct SuiStakingServiceTests {
         async let two = Self.attempt { try await service.submit(second, signature: Data([2]), account: account) }
         let results = await [one, two]
 
-        #expect(results.filter { if case .success = $0 { true } else { false } }.count == 1)
+        #expect(results.filter {
+            if case .success = $0 {
+                true
+            } else {
+                false
+            }
+        }.count == 1)
         #expect(harness.source.broadcasts.count == 1)
         #expect(try await harness.pending().count == 1)
     }
@@ -108,7 +114,7 @@ struct SuiStakingServiceTests {
         _ body: @Sendable () async throws -> SuiStakingOutcome
     ) async -> Result<SuiStakingOutcome, Error> {
         do {
-            return .success(try await body())
+            return try await .success(body())
         } catch {
             return .failure(error)
         }
@@ -119,7 +125,7 @@ struct SuiStakingServiceTests {
     @Test func aFinalizedSuccessClearsTheRecordAndRefreshesThePosition() async throws {
         let harness = try await Harness()
         harness.source.answerResolve(with: [.unresolved(.stillValid), .succeeded])
-        let prepared = try await harness.prepare(try suiPrepared())
+        let prepared = try await harness.prepare(suiPrepared())
 
         let outcome = try await harness.service.submit(prepared, signature: Data([1]), account: harness.account)
 
@@ -131,7 +137,7 @@ struct SuiStakingServiceTests {
     @Test func aFinalizedFailureClearsTheRecordToo() async throws {
         let harness = try await Harness()
         harness.source.answerResolve(with: [.failed("MoveAbort")])
-        let prepared = try await harness.prepare(try suiPrepared())
+        let prepared = try await harness.prepare(suiPrepared())
 
         let outcome = try await harness.service.submit(prepared, signature: Data([1]), account: harness.account)
 
@@ -142,7 +148,7 @@ struct SuiStakingServiceTests {
     @Test func aProvenNonExecutionClearsTheRecord() async throws {
         let harness = try await Harness()
         harness.source.answerResolve(with: [.notExecuted(.inputsUntouched)])
-        let prepared = try await harness.prepare(try suiPrepared())
+        let prepared = try await harness.prepare(suiPrepared())
 
         let outcome = try await harness.service.submit(prepared, signature: Data([1]), account: harness.account)
 
@@ -154,7 +160,7 @@ struct SuiStakingServiceTests {
     @Test func aRejectionOfTheTransactionItselfReleasesItAndSendsNothingElse() async throws {
         let harness = try await Harness()
         harness.source.answerBroadcast(with: .released)
-        let prepared = try await harness.prepare(try suiPrepared())
+        let prepared = try await harness.prepare(suiPrepared())
 
         await #expect(throws: SuiStakingServiceError.rejected) {
             try await harness.service.submit(prepared, signature: Data([1]), account: harness.account)
@@ -167,7 +173,7 @@ struct SuiStakingServiceTests {
     @Test func aWrongNetworkReleasesItAndNothingWasSent() async throws {
         let harness = try await Harness()
         harness.source.answerBroadcast(with: .chainMismatch)
-        let prepared = try await harness.prepare(try suiPrepared())
+        let prepared = try await harness.prepare(suiPrepared())
 
         await #expect(throws: SuiStakingServiceError.wrongNetwork) {
             try await harness.service.submit(prepared, signature: Data([1]), account: harness.account)
@@ -180,7 +186,7 @@ struct SuiStakingServiceTests {
     @Test func anAmbiguousBroadcastIsFollowedLikeASuccess() async throws {
         let harness = try await Harness()
         harness.source.answerBroadcast(with: .keepPending)
-        let prepared = try await harness.prepare(try suiPrepared())
+        let prepared = try await harness.prepare(suiPrepared())
 
         let outcome = try await harness.service.submit(prepared, signature: Data([1]), account: harness.account)
 
@@ -193,7 +199,7 @@ struct SuiStakingServiceTests {
 
     @Test func anUnresolvedSubmissionIsResolvedAfterTheAppReopens() async throws {
         let harness = try await Harness()
-        let prepared = try await harness.prepare(try suiPrepared())
+        let prepared = try await harness.prepare(suiPrepared())
         _ = try await harness.service.submit(prepared, signature: Data([1]), account: harness.account)
         #expect(try await harness.pending().count == 1)
 
@@ -215,7 +221,7 @@ struct SuiStakingServiceTests {
 
     @Test func aProvenNonExecutionAfterReopeningDiscardsThePlaceholderToo() async throws {
         let harness = try await Harness()
-        let prepared = try await harness.prepare(try suiPrepared())
+        let prepared = try await harness.prepare(suiPrepared())
         _ = try await harness.service.submit(prepared, signature: Data([1]), account: harness.account)
 
         let source = FakeSuiStakingSource()
@@ -232,7 +238,7 @@ struct SuiStakingServiceTests {
     @Test func aSucceededOrFailedSubmissionKeepsItsHistoryRow() async throws {
         let harness = try await Harness()
         harness.source.answerResolve(with: [.succeeded])
-        let prepared = try await harness.prepare(try suiPrepared())
+        let prepared = try await harness.prepare(suiPrepared())
 
         _ = try await harness.service.submit(prepared, signature: Data([1]), account: harness.account)
 
@@ -241,7 +247,7 @@ struct SuiStakingServiceTests {
 
     @Test func aFailedCleanupKeepsTheClaimSoTheNextCheckRetriesBoth() async throws {
         let harness = try await Harness()
-        let prepared = try await harness.prepare(try suiPrepared())
+        let prepared = try await harness.prepare(suiPrepared())
         _ = try await harness.service.submit(prepared, signature: Data([1]), account: harness.account)
         let digest = Base58.encode(prepared.digest)
 
@@ -251,7 +257,9 @@ struct SuiStakingServiceTests {
         source.failNextClears(1)
         let resolved = ChangeCounter()
         let reopened = SuiStakingPositionLoader(
-            databaseService: harness.database, source: source, onResolved: { await resolved.record($0) }
+            databaseService: harness.database,
+            source: source,
+            onResolved: { await resolved.record($0) }
         )
 
         await reopened.reconcilePending(harness.account, accountId: harness.accountId)
@@ -271,7 +279,7 @@ struct SuiStakingServiceTests {
         let harness = try await Harness()
         harness.source.answerResolve(with: [.notExecuted(.inputsUntouched)])
         harness.source.failNextClears(1)
-        let prepared = try await harness.prepare(try suiPrepared())
+        let prepared = try await harness.prepare(suiPrepared())
 
         let outcome = try await harness.service.submit(prepared, signature: Data([1]), account: harness.account)
 
@@ -282,7 +290,7 @@ struct SuiStakingServiceTests {
 
     @Test func aStillUnresolvedSubmissionStaysAfterReopening() async throws {
         let harness = try await Harness()
-        let prepared = try await harness.prepare(try suiPrepared())
+        let prepared = try await harness.prepare(suiPrepared())
         _ = try await harness.service.submit(prepared, signature: Data([1]), account: harness.account)
 
         let source = FakeSuiStakingSource()
@@ -298,7 +306,7 @@ struct SuiStakingServiceTests {
 
     @Test func checkAgainSendsAStillValidSubmissionAgainByteForByte() async throws {
         let harness = try await Harness()
-        let prepared = try await harness.prepare(try suiPrepared())
+        let prepared = try await harness.prepare(suiPrepared())
         _ = try await harness.service.submit(prepared, signature: Data([1]), account: harness.account)
 
         try await harness.service.checkAgain(harness.account)

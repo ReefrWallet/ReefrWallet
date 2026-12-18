@@ -40,7 +40,9 @@ extension DappWebView.Coordinator: WKNavigationDelegate {
     }
 
     func webView(
-        _ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Swift.Error
+        _ webView: WKWebView,
+        didFailProvisionalNavigation navigation: WKNavigation!,
+        withError error: Swift.Error
     ) {
         Logger.verbose("Dapp web view: provisional navigation failed: \(error)")
         controller.updateNavigationState()

@@ -95,26 +95,26 @@ private extension CardanoDappProvider {
         case "enable":
             return try await enable(context: context)
         case "isEnabled":
-            return .bool(await isEnabled(context: context))
+            return await .bool(isEnabled(context: context))
         case "getExtensions":
             return .array([])
         case "getNetworkId":
-            return .number(Double(try await authorized(context).descriptor.network.addressNetworkId))
+            return try await .number(Double(authorized(context).descriptor.network.addressNetworkId))
         case "getUtxos":
             return try await getUtxos(arguments, context: context)
         case "getBalance":
             let session = try await authorized(context)
-            return .string(try await call { try await session.client.dappBalanceHex(session.descriptor) })
+            return try await .string(call { try await session.client.dappBalanceHex(session.descriptor) })
         case "getUsedAddresses":
             return try await getUsedAddresses(arguments, context: context)
         case "getUnusedAddresses":
             return try await getUnusedAddresses(context: context)
         case "getChangeAddress":
             let descriptor = try await authorized(context).descriptor
-            return .string(try call { try cardanoAddressBytes(descriptor.receiveAddress.string).cardanoHex })
+            return try .string(call { try cardanoAddressBytes(descriptor.receiveAddress.string).cardanoHex })
         case "getRewardAddresses":
             let descriptor = try await authorized(context).descriptor
-            return .array([.string(try call { try cardanoAddressBytes(descriptor.stakeAddress).cardanoHex })])
+            return try .array([.string(call { try cardanoAddressBytes(descriptor.stakeAddress).cardanoHex })])
         case "signTx":
             return try await signTx(arguments, context: context)
         case "signData":
@@ -135,7 +135,7 @@ private extension CardanoDappProvider {
             throw .refused
         }
 
-        if !(await context.session.isPermitted(.cardano)) {
+        if await !(context.session.isPermitted(.cardano)) {
             let result = await context.session.withExclusiveApproval {
                 await context.approving.approve(.connect(origin: context.origin, namespace: .cardano, account: account))
             }
@@ -202,7 +202,7 @@ private extension CardanoDappProvider {
             return .null
         }
 
-        return .array(try page(utxos, paginate).map(JSONValue.string))
+        return try .array(page(utxos, paginate).map(JSONValue.string))
     }
 
     func getUsedAddresses(
@@ -214,7 +214,7 @@ private extension CardanoDappProvider {
         let usage = try await call { try await session.client.addressUsage(session.descriptor) }
         let addresses = try call { try usage.used.map { try cardanoAddressBytes($0.address.string).cardanoHex } }
 
-        return .array(try page(addresses, paginate).map(JSONValue.string))
+        return try .array(page(addresses, paginate).map(JSONValue.string))
     }
 
     func getUnusedAddresses(context: DappRequestContext) async throws(CardanoDappError) -> JSONValue {
@@ -226,7 +226,7 @@ private extension CardanoDappProvider {
 
         let address = try call { try session.descriptor.address(role: 0, index: index) }
 
-        return .array([.string(try call { try cardanoAddressBytes(address.string).cardanoHex })])
+        return try .array([.string(call { try cardanoAddressBytes(address.string).cardanoHex })])
     }
 
     /// `[start, start + limit)` of `items`, or a `PaginateError` carrying the
@@ -241,7 +241,7 @@ private extension CardanoDappProvider {
             throw .paginate(maxSize: items.count)
         }
 
-        return Array(items[min(start, items.count)..<min(start + paginate.limit, items.count)])
+        return Array(items[min(start, items.count) ..< min(start + paginate.limit, items.count)])
     }
 }
 
@@ -325,7 +325,7 @@ private extension CardanoDappProvider {
         try validateNetwork(of: transaction, for: session.descriptor, send: true)
 
         do {
-            return .string(try await session.client.submit(rawTransaction: bytes))
+            return try await .string(session.client.submit(rawTransaction: bytes))
         } catch {
             let message = "\(error)"
             throw .txSend(message.localizedCaseInsensitiveContains("rejected") ? .refused : .failure, message)
@@ -425,10 +425,10 @@ private extension CardanoDappProvider {
         session: Session
     ) async throws(CardanoDappError) -> CardanoSigningPath? {
         let issued = try await call(.dataSign) {
-            try cardanoIssuedSigningPath(
+            try await cardanoIssuedSigningPath(
                 for: address,
                 owner: session.descriptor,
-                indices: await issuedIndices(session.account)
+                indices: issuedIndices(session.account)
             )
         }
 

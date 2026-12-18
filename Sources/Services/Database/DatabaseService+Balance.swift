@@ -8,15 +8,15 @@
 import SwiftData
 import WalletKit
 
-struct BalanceListIndex: Equatable, Sendable {
+struct BalanceListIndex: Equatable {
     let hidden: [PersistentIdentifier]
     let native: Balance?
     let totalUSDValue: Decimal
     let visible: [PersistentIdentifier]
 }
 
-struct BalanceListSort: Hashable, Sendable {
-    enum Field: Hashable, Sendable {
+struct BalanceListSort: Hashable {
+    enum Field: Hashable {
         case amount
         case name
         case price

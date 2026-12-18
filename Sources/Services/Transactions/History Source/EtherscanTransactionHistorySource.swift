@@ -14,7 +14,7 @@ struct EtherscanTransactionHistorySource: TransactionHistorySource {
 
     private let baseURL = URL(string: "https://api.etherscan.io/v2/api")!
     private let provider: MoyaProvider<EtherscanAPI>
-    static let supportedChainIds: Set<UInt64> = [1, 56, 97, 42161, 421614, 11155111]
+    static let supportedChainIds: Set<UInt64> = [1, 56, 97, 42_161, 421_614, 11_155_111]
     private let supportedChainIds = Self.supportedChainIds
     private let userDefaults: UserDefaults
 
@@ -121,9 +121,9 @@ struct EtherscanTransactionHistorySource: TransactionHistorySource {
         let mergedTransactions = merge(transactions: transactions, tokenTransfers: tokenTransfers)
         let reachedBoundary = nextCursor.tokens == nil && nextCursor.transactions == nil
 
-        return BlockchainTransactionPage(
+        return try BlockchainTransactionPage(
             transactions: mergedTransactions,
-            nextCursor: reachedBoundary ? nil : try JSONEncoder().encode(nextCursor),
+            nextCursor: reachedBoundary ? nil : JSONEncoder().encode(nextCursor),
             reachedBoundary: reachedBoundary,
             head: mergedTransactions.compactMap(\.blockHeight).max()
         )
@@ -135,7 +135,7 @@ private extension EtherscanTransactionHistorySource {
         userDefaults
             .string(forKey: Self.apiKeyDefaultsKey)?
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        ?? ""
+            ?? ""
     }
 
     func history<T>(
@@ -167,7 +167,7 @@ private extension EtherscanTransactionHistorySource {
             startBlock: startBlock
         )
 
-        for attempt in 0..<3 {
+        for attempt in 0 ..< 3 {
             do {
                 return try await decodedAndCounted(target)
             } catch EtherscanAPIError.rateLimited where attempt < 2 {

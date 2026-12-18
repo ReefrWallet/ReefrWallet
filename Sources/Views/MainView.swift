@@ -101,14 +101,14 @@ struct MainView: View {
                     BackupKeyStoreView(keyStore: keyStore, phrase: phrase)
 
                 case let .browser(url):
-#if os(iOS)
+                    #if os(iOS)
                     NavigationStack {
                         BrowserView(initialURL: url)
                             .navigationBarTitleDisplayMode(.inline)
                     }
-#else
+                    #else
                     BrowserView(initialURL: url)
-#endif
+                    #endif
 
                 case .settings:
                     SettingsView()
@@ -165,7 +165,11 @@ private extension MainView {
     var isRequestSheetPresented: Binding<Bool> {
         Binding(
             get: { walletConnect.approver.currentRequest != nil },
-            set: { if !$0 { walletConnect.approver.rejectPending() } }
+            set: {
+                if !$0 {
+                    walletConnect.approver.rejectPending()
+                }
+            }
         )
     }
 

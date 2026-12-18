@@ -148,7 +148,9 @@ actor BalancesService {
         }
 
         let client = try? clientProvider.makeClient(
-            blockchain: blockchain, rpcURL: account.rpcURLOverride, backend: account.bitcoinBackend
+            blockchain: blockchain,
+            rpcURL: account.rpcURLOverride,
+            backend: account.bitcoinBackend
         )
 
         if client?.isSupported(.allBalances) == true {
@@ -292,7 +294,7 @@ private extension BalancesService {
             try await databaseService.updateBalances(account: account, updates: [nativeBalance])
         }
 
-        let addresses = uniqueTokenAddresses(tokenAddresses.compactMap { $0 }, blockchain: account.blockchain)
+        let addresses = uniqueTokenAddresses(tokenAddresses.compactMap(\.self), blockchain: account.blockchain)
 
         guard !addresses.isEmpty else {
             return
@@ -316,31 +318,28 @@ private extension BalancesService {
 
         var balances: [Balance] = []
 
-        let allAmounts: [String: BigUInt]
-        if let amounts {
-            allAmounts = amounts
+        let allAmounts: [String: BigUInt] = if let amounts {
+            amounts
         } else {
-            allAmounts = try await client.getAllBalances(account.address)
+            try await client.getAllBalances(account.address)
         }
 
         for (tokenAddress, amount) in allAmounts {
             let tokenInfo = try? await client.getTokenInfo(tokenAddress)
             let effectiveAddress = tokenInfo?.isNative == true ? nil : tokenAddress
-            let storedToken: Token?
-
-            if let effectiveAddress {
-                storedToken = try await databaseService.fetchToken(
+            let storedToken: Token? = if let effectiveAddress {
+                try await databaseService.fetchToken(
                     tokenAddress: effectiveAddress,
                     blockchain: account.blockchain
                 )
             } else {
-                storedToken = try await databaseService
+                try await databaseService
                     .fetchTokens(blockchain: account.blockchain)
                     .first(where: \.isNativeToken)
             }
 
             if let token = storedToken {
-                balances.append(try await makeBalance(account: account, amount: amount, token: token))
+                try await balances.append(makeBalance(account: account, amount: amount, token: token))
             } else {
                 // A node can report a coin that this endpoint cannot describe
                 // (for example, a package coin from another localnet). Skip
@@ -351,7 +350,7 @@ private extension BalancesService {
                 }
 
                 let token = Token(address: effectiveAddress, blockchain: account.blockchain, tokenInfo: tokenInfo)
-                balances.append(try await makeBalance(account: account, amount: amount, token: token))
+                try await balances.append(makeBalance(account: account, amount: amount, token: token))
             }
         }
 
@@ -395,7 +394,7 @@ private extension BalancesService {
 
         for balance in stored {
             if let address = balance.token.address, let amount = read[address] {
-                result.append(try await makeBalance(account: account, amount: amount, token: balance.token))
+                try await result.append(makeBalance(account: account, amount: amount, token: balance.token))
             }
         }
 
@@ -638,8 +637,8 @@ extension BalancesService {
 
         // The snapshot is complete: stored units it no longer holds are now zero.
         for stored in try await databaseService.fetchBalances(accountId: accountId)
-        where snapshot.balances[stored.token.address ?? "lovelace"] == nil && stored.amount != 0 {
-            balances.append(try await makeBalance(account: account, amount: 0, token: stored.token))
+            where snapshot.balances[stored.token.address ?? "lovelace"] == nil && stored.amount != 0 {
+            try await balances.append(makeBalance(account: account, amount: 0, token: stored.token))
         }
 
         try await databaseService.updateBalances(account: account, updates: balances)

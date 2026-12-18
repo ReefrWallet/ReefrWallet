@@ -114,9 +114,9 @@ private extension CardanoPoolPicker {
                     name: pool.name,
                     poolId: pool.poolId
                 ))
-                    .style(isIOS ? .large : .medium, foreground: .primary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
+                .style(isIOS ? .large : .medium, foreground: .primary)
+                .lineLimit(1)
+                .truncationMode(.middle)
 
                 Text(.cardanoStakingPoolTerms(
                     CardanoStakingFormat.percent(pool.marginCost),

@@ -16,10 +16,12 @@ final class NFTsTabIOSUITests: XCTestCase {
         app = XCUIApplication(bundleIdentifier: "xyz.reefr.wallet")
         app.launchArguments = [
             "--test",
-            "--store-path", storeDirectory.appending(path: "wallet.sqlite").path,
+            "--store-path",
+            storeDirectory.appending(path: "wallet.sqlite").path,
             "--disable-transaction-sync",
             "--disable-price-updates",
-            "--mnemonic", "test test test test test test test test test test test junk",
+            "--mnemonic",
+            "test test test test test test test test test test test junk",
             "--create-evm-accounts"
         ]
     }

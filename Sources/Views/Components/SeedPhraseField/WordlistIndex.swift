@@ -22,7 +22,7 @@ struct WordlistIndex {
 
     init(words: [String]) {
         self.words = Set(words)
-        self.allowedCharacters = Set(words.joined())
+        allowedCharacters = Set(words.joined())
     }
 }
 

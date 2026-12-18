@@ -18,7 +18,13 @@ extension TransactionRowModel {
     /// Every kind in every status, mirroring the Figma "Transaction Row" component sheet.
     static var previews: [TransactionRowModel] {
         let kinds: [TransactionRowKind] = [
-            .received, .sent, .selfTransfer, .approval, .contractCall, .multiAsset, .unknown
+            .received,
+            .sent,
+            .selfTransfer,
+            .approval,
+            .contractCall,
+            .multiAsset,
+            .unknown
         ]
 
         let statuses: [BlockchainTransactionStatus] = [.confirmed, .unconfirmed, .failed]

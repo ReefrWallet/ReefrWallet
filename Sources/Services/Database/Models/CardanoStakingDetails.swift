@@ -13,9 +13,9 @@ import WalletKit
 
 /// Cardano: the stake key's registration, delegation and rewards as read, the pool and DRep names
 /// last known, and this device's own record of transactions and multi-step workflows. See ADR-059.
-struct CardanoStakingDetails: Codable, Equatable, Sendable {
+struct CardanoStakingDetails: Codable, Equatable {
     /// What a delegated pool is called and charges; any of it may be unknown.
-    struct PoolSummary: Codable, Equatable, Sendable {
+    struct PoolSummary: Codable, Equatable {
         var fixedCost: UInt64?
         var marginCost: Double?
         var name: String?
@@ -50,19 +50,19 @@ struct CardanoStakingDetails: Codable, Equatable, Sendable {
 
 /// Withdrawing rewards needs a DRep. With none delegated, the action runs as two transactions:
 /// a vote delegation, then the action itself. This device's own record, never overwritten by reads.
-struct CardanoStakingWorkflow: Codable, Equatable, Sendable {
-    enum Intent: String, Codable, Sendable {
+struct CardanoStakingWorkflow: Codable, Equatable {
+    enum Intent: String, Codable {
         case stopStaking
         case withdraw
     }
 
     /// Why a step has to be done again.
-    enum Notice: String, Codable, Sendable {
+    enum Notice: String, Codable {
         case expired
         case failed
     }
 
-    enum Phase: Codable, Equatable, Sendable {
+    enum Phase: Codable, Equatable {
         /// Step 1 is waiting to be signed, or didn't land (`notice`).
         case needsVoteDelegation(notice: Notice?)
         case voteDelegationPending(hash: String)
@@ -78,7 +78,7 @@ struct CardanoStakingWorkflow: Codable, Equatable, Sendable {
 }
 
 /// What one Cardano position read found. Names are best effort: absent ones never erase known ones.
-struct CardanoStakingObservation: Sendable {
+struct CardanoStakingObservation {
     let read: CardanoStakingRead
     var drepName: String?
     var pool: CardanoPool?

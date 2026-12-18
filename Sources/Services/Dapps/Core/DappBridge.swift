@@ -97,7 +97,10 @@ final class DappBridge: NSObject {
         let beforeSnapshot = originChanged ? nil : await session.snapshot()
 
         let context = DappRequestContext(
-            origin: origin, session: session, approving: approving, signingService: signingService
+            origin: origin,
+            session: session,
+            approving: approving,
+            signingService: signingService
         )
 
         let connectError = provider.isConnectRequest(method: method, params: params)
@@ -169,7 +172,7 @@ final class DappBridge: NSObject {
     private func prepareConnection(_ namespace: DappNamespace, origin: String) async -> DappError? {
         await session.noteConnectRequest(namespace)
 
-        guard let accounts, !(await session.isPermitted(namespace)) else {
+        guard let accounts, await !(session.isPermitted(namespace)) else {
             return nil
         }
 
@@ -254,13 +257,15 @@ final class DappBridge: NSObject {
             }
 
             let offered = Set(choices.map(\.account.address))
-            let preferred = [activeAccount?.address, await session.grantedAddress(namespace)]
-                .compactMap { $0 }
+            let preferred = await [activeAccount?.address, session.grantedAddress(namespace)]
+                .compactMap(\.self)
                 .first(where: offered.contains)
 
             selections.append(
                 DappAccountSelection(
-                    choices: choices, defaultAddress: preferred ?? choices[0].account.address, namespace: namespace
+                    choices: choices,
+                    defaultAddress: preferred ?? choices[0].account.address,
+                    namespace: namespace
                 )
             )
         }
@@ -358,7 +363,10 @@ extension DappBridge: WKScriptMessageHandlerWithReply {
 
         Task {
             let outcome = await dispatch(
-                namespaceRaw: namespaceRaw, method: method, params: params, origin: originString
+                namespaceRaw: namespaceRaw,
+                method: method,
+                params: params,
+                origin: originString
             )
 
             switch outcome {

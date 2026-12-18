@@ -8,7 +8,7 @@
 
 /// The origin, session, and services a ``DappProvider`` needs to answer
 /// one request.
-struct DappRequestContext: Sendable {
+struct DappRequestContext {
     let origin: String
     let session: DappSession
     let approving: any DappApproving
@@ -29,7 +29,7 @@ extension DappRequestContext {
 
 /// One `window.__reefr._emit(namespace, event, payload)` push to the page
 /// — `accountsChanged`, `chainChanged`, `disconnect`, ....
-struct DappEvent: Sendable {
+struct DappEvent {
     let name: String
     let payload: JSONValue
 }

@@ -82,79 +82,79 @@ struct AddAccountView {
 extension AddAccountView: View {
     var body: some View {
         layout
-        .alert(.commonError, isPresented: $isAlertPresented) {
-            Button(.commonOk) {
-                isAlertPresented = false
+            .alert(.commonError, isPresented: $isAlertPresented) {
+                Button(.commonOk) {
+                    isAlertPresented = false
+                }
+            } message: {
+                Text(verbatim: alertMessage(error))
             }
-        } message: {
-            Text(verbatim: alertMessage(error))
-        }
-        .task(
-            id: PathKey(
-                blockchain: pathBlockchain,
-                keyScheme: selectedKeyScheme,
-                keyStoreId: keyStore.id,
-                scriptType: selectedBitcoinScriptType
-            )
-        ) {
-            let path = await accountService.nextDerivationPath(
-                pathBlockchain,
-                keyStore: keyStore,
-                signatureScheme: selectedKeyScheme,
-                bitcoinScriptType: selectedBitcoinScriptType
-            )
+            .task(
+                id: PathKey(
+                    blockchain: pathBlockchain,
+                    keyScheme: selectedKeyScheme,
+                    keyStoreId: keyStore.id,
+                    scriptType: selectedBitcoinScriptType
+                )
+            ) {
+                let path = await accountService.nextDerivationPath(
+                    pathBlockchain,
+                    keyStore: keyStore,
+                    signatureScheme: selectedKeyScheme,
+                    bitcoinScriptType: selectedBitcoinScriptType
+                )
 
-            // A superseded lookup mustn't overwrite the newer selection's path.
-            guard !Task.isCancelled else {
-                return
+                // A superseded lookup mustn't overwrite the newer selection's path.
+                guard !Task.isCancelled else {
+                    return
+                }
+
+                nextDerivationPath = path
+            }
+            .onAppear(perform: selectDefaultKeyStore)
+            .task {
+                // The watch-only key store is created on first use; list it as a choice.
+                _ = try? await DI.injectOrFail(DatabaseService.self).watchOnlyKeyStore()
+            }
+            .onChange(of: selectedBlockchain, initial: true) { _, newValue in
+                didSelectBlockchain(newValue)
+            }
+            .onChange(of: useCustomDerivationPath) { _, isOn in
+                if isOn, customDerivationPath.isEmpty {
+                    customDerivationPath = nextDerivationPath?.string ?? ""
+                }
+            }
+            .onChange(of: useCustomEndpoint) { _, isOn in
+                if isOn, customEndpointURL.isEmpty {
+                    customEndpointURL = defaultRpcUrl
+                }
+            }
+            .onChange(of: focusedField) { oldValue, newValue in
+                // Validate the field being left before snapshotting the one being entered.
+                if let oldValue {
+                    validate(oldValue)
+                }
+
+                if let newValue {
+                    fieldSnapshot = value(of: newValue)
+                }
             }
 
-            nextDerivationPath = path
-        }
-        .onAppear(perform: selectDefaultKeyStore)
-        .task {
-            // The watch-only key store is created on first use; list it as a choice.
-            _ = try? await DI.injectOrFail(DatabaseService.self).watchOnlyKeyStore()
-        }
-        .onChange(of: selectedBlockchain, initial: true) { _, newValue in
-            didSelectBlockchain(newValue)
-        }
-        .onChange(of: useCustomDerivationPath) { _, isOn in
-            if isOn, customDerivationPath.isEmpty {
-                customDerivationPath = nextDerivationPath?.string ?? ""
+            // Interacting with any other control ends editing.
+            .onChange(of: useCustomDerivationPath) { focusedField = nil }
+            .onChange(of: useCustomEndpoint) { focusedField = nil }
+            .onChange(of: selectedBlockchain) { focusedField = nil }
+            .onChange(of: selectedNetwork) { focusedField = nil }
+            .onChange(of: selectedKeyScheme) { focusedField = nil }
+            .onChange(of: selectedBitcoinScriptType) { focusedField = nil }
+            .onChange(of: selectedBitcoinBackend) { focusedField = nil }
+            .onChange(of: selectedNetwork) {
+                customChainId = Self.chainIdText(network: selectedNetwork, preferred: preferredNetwork)
             }
-        }
-        .onChange(of: useCustomEndpoint) { _, isOn in
-            if isOn, customEndpointURL.isEmpty {
-                customEndpointURL = defaultRpcUrl
+            .onChange(of: keyStore) {
+                focusedField = nil
+                didSelectKeyStore()
             }
-        }
-        .onChange(of: focusedField) { oldValue, newValue in
-            // Validate the field being left before snapshotting the one being entered.
-            if let oldValue {
-                validate(oldValue)
-            }
-
-            if let newValue {
-                fieldSnapshot = value(of: newValue)
-            }
-        }
-
-        // Interacting with any other control ends editing.
-        .onChange(of: useCustomDerivationPath) { focusedField = nil }
-        .onChange(of: useCustomEndpoint) { focusedField = nil }
-        .onChange(of: selectedBlockchain) { focusedField = nil }
-        .onChange(of: selectedNetwork) { focusedField = nil }
-        .onChange(of: selectedKeyScheme) { focusedField = nil }
-        .onChange(of: selectedBitcoinScriptType) { focusedField = nil }
-        .onChange(of: selectedBitcoinBackend) { focusedField = nil }
-        .onChange(of: selectedNetwork) {
-            customChainId = Self.chainIdText(network: selectedNetwork, preferred: preferredNetwork)
-        }
-        .onChange(of: keyStore) {
-            focusedField = nil
-            didSelectKeyStore()
-        }
     }
 }
 
@@ -690,7 +690,11 @@ private extension AddAccountView {
             ensName = name.lowercased()
         }
 
-        let isBitcoin = if case .bitcoin = blockchain { true } else { false }
+        let isBitcoin = if case .bitcoin = blockchain {
+            true
+        } else {
+            false
+        }
 
         let rpcURLOverride = try customEndpointURLOverride()
         let derivationPath = derivationPathOverride == nil ? nextDerivationPath : try parsedCustomDerivationPath()

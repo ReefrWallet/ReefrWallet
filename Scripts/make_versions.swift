@@ -35,7 +35,7 @@ func git(_ arguments: String...) -> String? {
         return nil
     }
 
-    return String(decoding: data, as: UTF8.self)
+    return String(bytes: data, encoding: .utf8)?
         .trimmingCharacters(in: .whitespacesAndNewlines)
 }
 

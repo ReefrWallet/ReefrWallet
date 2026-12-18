@@ -254,7 +254,7 @@ struct CardanoStakingSubmitTests {
 
         let outcome = try await setup.service.submit(cardanoPrepared(), signed: signed, account: setup.account)
 
-        #expect(outcome == .expired(hash: try cardanoPrepared().hash()))
+        #expect(try outcome == .expired(hash: cardanoPrepared().hash()))
         #expect(try await setup.pending.isEmpty)
     }
 
@@ -272,7 +272,7 @@ struct CardanoStakingSubmitTests {
         )
 
         setup.source.update { $0.defaultState = .confirmed }
-        await relaunched.reconcilePending(setup.account, accountId: try idOf(setup.account))
+        try await relaunched.reconcilePending(setup.account, accountId: idOf(setup.account))
 
         #expect(try await setup.pending.isEmpty)
         #expect(setup.changed.calls == 1)

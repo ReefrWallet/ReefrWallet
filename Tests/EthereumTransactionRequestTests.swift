@@ -81,7 +81,12 @@ struct EthereumTransactionRequestTests {
     @Test(arguments: ["value", "gas", "gasPrice", "maxFeePerGas", "maxPriorityFeePerGas"])
     func malformedQuantitiesAreRejected(key: String) {
         let malformed: [JSONValue] = [
-            .string("not-hex"), .string("0x"), .string("12"), .string("0x+1"), .string("0xg"), .number(1)
+            .string("not-hex"),
+            .string("0x"),
+            .string("12"),
+            .string("0x+1"),
+            .string("0xg"),
+            .number(1)
         ]
 
         for bad in malformed {

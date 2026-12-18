@@ -159,7 +159,7 @@ private extension TransactionSyncService {
         var restartsHeadlessBackfill = true
 
         while !Task.isCancelled {
-            var state = try await databaseService.transactionSyncState(accountId: try accountId(account))
+            var state = try await databaseService.transactionSyncState(accountId: accountId(account))
 
             // A backfill that finished without a head (older Tron client) stalls forward
             // sync forever. Rerun it once per session to establish one.
@@ -230,7 +230,7 @@ private extension TransactionSyncService {
     func completeBackfill(account: Account) async throws {
         // The merged backfill covers ERC-20 transfers; no separate pass is owed.
         try await databaseService.saveTokenBackfillProgress(
-            accountId: try accountId(account),
+            accountId: accountId(account),
             cursor: nil,
             complete: true
         )
@@ -365,7 +365,7 @@ private extension TransactionSyncService {
         var rewindHead = rewindsToLatestTransaction ? try await indexedRewindHead(account: account) : nil
 
         while !Task.isCancelled {
-            let state = try await databaseService.transactionSyncState(accountId: try accountId(account))
+            let state = try await databaseService.transactionSyncState(accountId: accountId(account))
 
             guard let storedHead = state.currentHead else {
                 return false
@@ -471,7 +471,7 @@ private extension TransactionSyncService {
             return nil
         }
 
-        return try await databaseService.latestTransactionBlockHeight(accountId: try accountId(account))
+        return try await databaseService.latestTransactionBlockHeight(accountId: accountId(account))
     }
 
     func nodeForwardHistory(
@@ -517,11 +517,11 @@ private extension TransactionSyncService {
                 return page
             }
 
-            return BlockchainTransactionPage(
+            return try await BlockchainTransactionPage(
                 transactions: page.transactions,
                 nextCursor: page.nextCursor,
                 reachedBoundary: true,
-                head: try await nodeHead(account: account, client: client)
+                head: nodeHead(account: account, client: client)
             )
         }
 
@@ -598,7 +598,7 @@ private extension TransactionSyncService {
         }
 
         do {
-            var state = try await databaseService.transactionSyncState(accountId: try accountId(account))
+            var state = try await databaseService.transactionSyncState(accountId: accountId(account))
             state.lastError = error.localizedDescription
             try await databaseService.saveTransactionSyncState(state)
         } catch {
@@ -629,8 +629,8 @@ private extension TransactionSyncService {
             }
 
             let step = try await scanner.step(
-                backfill: try progress.backfill.map { try $0.decoded() },
-                forward: try progress.forward.map { try $0.decoded() }
+                backfill: progress.backfill.map { try $0.decoded() },
+                forward: progress.forward.map { try $0.decoded() }
             )
 
             let entries = step.actions.map { $0.transaction(owner: owner) }
@@ -638,8 +638,8 @@ private extension TransactionSyncService {
             try await databaseService.saveJettonSync(
                 entries,
                 for: account,
-                backfill: try step.backfill?.encoded(),
-                forward: try step.forward?.encoded()
+                backfill: step.backfill?.encoded(),
+                forward: step.forward?.encoded()
             )
 
             await refreshBalances(account: account, transactions: entries)

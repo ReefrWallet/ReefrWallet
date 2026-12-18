@@ -11,7 +11,7 @@ import Foundation
 /// A CIP-30 failure with its numeric code, one per error class the page
 /// sees. The provider converts every error it throws to this at its call
 /// site, because ``DappProvider/wireError(_:)`` doesn't know the method.
-enum CardanoDappError: LocalizedError, Equatable, Sendable {
+enum CardanoDappError: LocalizedError, Equatable {
     /// `APIError.AccountChange`: the enabling account is no longer selected.
     case accountChanged
     /// `DataSignError`.
@@ -29,18 +29,18 @@ enum CardanoDappError: LocalizedError, Equatable, Sendable {
     /// `TxSignError`.
     case txSign(TxSignCode, String)
 
-    enum DataSignCode: Int, Sendable {
+    enum DataSignCode: Int {
         case proofGeneration = 1
         case addressNotPK = 2
         case userDeclined = 3
     }
 
-    enum TxSendCode: Int, Sendable {
+    enum TxSendCode: Int {
         case refused = 1
         case failure = 2
     }
 
-    enum TxSignCode: Int, Sendable {
+    enum TxSignCode: Int {
         case proofGeneration = 1
         case userDeclined = 2
     }

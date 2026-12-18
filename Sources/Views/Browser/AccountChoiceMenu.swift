@@ -18,11 +18,11 @@ struct AccountChoiceMenu: View {
     @Binding var selection: DappAccountChoice?
 
     var body: some View {
-#if os(macOS)
+        #if os(macOS)
         picker
             .labelsHidden()
             .accessibilityIdentifier(accessibilityId)
-#else
+        #else
         Menu {
             picker
                 .pickerStyle(.inline)
@@ -45,7 +45,7 @@ struct AccountChoiceMenu: View {
             }
         }
         .accessibilityIdentifier(accessibilityId)
-#endif
+        #endif
     }
 
     private var accessibilityId: String {

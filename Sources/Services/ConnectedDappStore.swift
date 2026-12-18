@@ -125,7 +125,10 @@ final class ConnectedDappStore: DappPermissionPersisting {
         }
 
         let hub = ConnectedDappModel(
-            kind: .walletConnect, name: "WalletConnect", urlString: "https://walletconnect.network", origin: "walletconnect"
+            kind: .walletConnect,
+            name: "WalletConnect",
+            urlString: "https://walletconnect.network",
+            origin: "walletconnect"
         )
 
         context.insert(hub)

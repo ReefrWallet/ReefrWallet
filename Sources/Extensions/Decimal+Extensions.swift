@@ -11,7 +11,7 @@ import Foundation
 extension Decimal {
     /// Up to six fraction digits followed by `symbol`, e.g. "1.5 ADA".
     func formatted(symbol: String) -> String {
-        let amount = formatted(.number.precision(.fractionLength(0...6)))
+        let amount = formatted(.number.precision(.fractionLength(0 ... 6)))
         return String(localized: .commonAmountWithSymbol(amount, symbol))
     }
 
@@ -30,6 +30,6 @@ extension Decimal {
             return formatted(.number.precision(.fractionLength(fractionLength)))
         }
 
-        return "\((self / tier.divisor).formatted(.number.precision(.fractionLength(0...2)))) \(tier.suffix)"
+        return "\((self / tier.divisor).formatted(.number.precision(.fractionLength(0 ... 2)))) \(tier.suffix)"
     }
 }

@@ -22,8 +22,8 @@ final class EthereumStubURLProtocol: URLProtocol, @unchecked Sendable {
     typealias Handler = @Sendable (Call) -> String?
 
     private static let lock = NSLock()
-    nonisolated(unsafe) private static var handlers: [String: Handler] = [:]
-    nonisolated(unsafe) private static var captured: [String: [Call]] = [:]
+    private nonisolated(unsafe) static var handlers: [String: Handler] = [:]
+    private nonisolated(unsafe) static var captured: [String: [Call]] = [:]
 
     static func make(handler: @escaping Handler) -> Stub {
         let host = "ethereum-\(UUID().uuidString.lowercased()).test"
@@ -62,12 +62,10 @@ final class EthereumStubURLProtocol: URLProtocol, @unchecked Sendable {
 
         Self.lock.unlock()
 
-        let body: String
-
-        if let call, let result = handler?(call) {
-            body = "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"\(result)\"}"
+        let body: String = if let call, let result = handler?(call) {
+            "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"\(result)\"}"
         } else {
-            body = "{\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32000,\"message\":\"stub: no result\"}}"
+            "{\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32000,\"message\":\"stub: no result\"}}"
         }
 
         let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!

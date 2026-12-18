@@ -13,23 +13,26 @@ import WalletKit
 @main struct WalletApp: App {
     var databaseService: DatabaseService!
     var transactionSyncService: TransactionSyncService!
-#if DEBUG
+    #if os(macOS)
+    let updater = AppUpdater()
+    #endif
+    #if DEBUG
     var accountService: AccountService!
     var keyStoreService: KeyStoreService!
-#endif
+    #endif
 
     init() {
-#if DEBUG
+        #if DEBUG
         processPreStartupOptions()
-#endif
+        #endif
         databaseService = DI.injectOrFail(DatabaseService.self)
         transactionSyncService = DI.injectOrFail(TransactionSyncService.self)
-#if DEBUG
+        #if DEBUG
         accountService = DI.injectOrFail(AccountService.self)
         keyStoreService = DI.injectOrFail(KeyStoreService.self)
         let accountService = accountService!
         let keyStoreService = keyStoreService!
-#endif
+        #endif
         let persistedDatabaseService = databaseService!
         let syncService = transactionSyncService!
         let tokenIdentityScheduler = DI.injectOrFail(TokenIdentityScheduler.self)
@@ -38,13 +41,13 @@ import WalletKit
 
         // Not tied to a window: dApps must reach the app while none is open.
         let walletConnect = DI.injectOrFail(WalletConnectService.self)
-#if os(macOS)
+        #if os(macOS)
         walletConnect.onPrompt = { MainWindow.showIfClosed() }
-#endif
+        #endif
         walletConnect.start()
 
         Task {
-#if DEBUG
+            #if DEBUG
             await Self.processPostStartupOptions(
                 accountService: accountService,
                 databaseService: persistedDatabaseService,
@@ -59,10 +62,10 @@ import WalletKit
             guard !Self.commandLineFlag("--disable-transaction-sync") else {
                 return
             }
-#else
+            #else
             await tokenIdentityScheduler.start()
             await tokenPriceScheduler.start()
-#endif
+            #endif
 
             await defiScheduler.start()
             await syncService.startAll()
@@ -75,17 +78,17 @@ import WalletKit
     /// A local dapp URL to auto-open the browser to, for UI tests —
     /// `--dapp-url`, DEBUG-only like every other launch-argument override.
     static var dappURL: URL? {
-#if DEBUG
+        #if DEBUG
         commandLineURL(after: "--dapp-url")
-#else
+        #else
         nil
-#endif
+        #endif
     }
 
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
-#if os(macOS)
+        #if os(macOS)
         // A single main window: each would show its own copy of every WalletConnect prompt.
         Window(Text(.appName), id: MainWindow.id) {
             MainView()
@@ -97,7 +100,7 @@ import WalletKit
         }
         .commandsRemoved()
         .defaultLaunchBehavior(.presented)
-        .defaultSize(width: 1280, height: 800)
+        .defaultSize(width: 1_280, height: 800)
         // Restored state could leave it closed at launch (e.g. state saved by older builds).
         .restorationBehavior(.disabled)
         .modelContainer(databaseService.modelContainer)
@@ -107,7 +110,7 @@ import WalletKit
             BrowserView(initialURL: initialURL, namespace: target?.namespace.flatMap(DappNamespace.init(rawValue:)))
                 .accessibilityIdentifier("browser-window")
         }
-        .defaultSize(width: 1100, height: 700)
+        .defaultSize(width: 1_100, height: 700)
         .handlesExternalEvents(matching: [])
         .restorationBehavior(.disabled)
         .commands {
@@ -117,16 +120,22 @@ import WalletKit
 
         Settings {
             SettingsView()
+                .environment(updater)
+        }
+        .commands {
+            CommandGroup(after: .appInfo) {
+                CheckForUpdatesButton(updater: updater)
+            }
         }
         .windowResizability(.contentMinSize)
         .modelContainer(databaseService.modelContainer)
-#else
+        #else
         WindowGroup {
             MainView()
         }
         .commandsRemoved()
         .modelContainer(databaseService.modelContainer)
-#endif
+        #endif
     }
 }
 
@@ -245,10 +254,10 @@ private extension WalletApp {
     }
 
     func processPreStartupOptions() {
-#if os(macOS)
+        #if os(macOS)
         // Otherwise AppKit treats unpaired `--flags` as files to open, and SwiftUI skips the initial window.
         UserDefaults.standard.register(defaults: ["NSTreatUnknownArgumentsAsOpen": "NO"])
-#endif
+        #endif
 
         if let storePath = Self.commandLineValue(after: "--store-path") {
             Inject.storeURLOverride = URL(fileURLWithPath: storePath)

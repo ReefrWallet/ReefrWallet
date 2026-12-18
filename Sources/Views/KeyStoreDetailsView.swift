@@ -93,7 +93,7 @@ private extension KeyStoreDetailsView {
                 continue
             }
 
-            let usdValue = (try? await balancesService.usdValue(accountId: accountId)) ?? 0
+            let usdValue = await (try? balancesService.usdValue(accountId: accountId)) ?? 0
             rows.append(AccountRow(account: account, usdValue: usdValue))
         }
 

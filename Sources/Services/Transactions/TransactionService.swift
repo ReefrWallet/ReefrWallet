@@ -126,10 +126,10 @@ final class TransactionService: @unchecked Sendable {
 
 // MARK: - Private helpers
 
-// `makeSigner` is reused by `DappSigningService` for message signing, so it
-// lives in its own `internal` extension rather than the `private extension`
-// below (whose members default to `fileprivate`, and a `private extension`
-// can't widen an individual member's access back to `internal`).
+/// `makeSigner` is reused by `DappSigningService` for message signing, so it
+/// lives in its own `internal` extension rather than the `private extension`
+/// below (whose members default to `fileprivate`, and a `private extension`
+/// can't widen an individual member's access back to `internal`).
 extension TransactionService {
     /// Constructs the appropriate ``Signer`` for `account` by looking up its
     /// keystore and deriving (or fetching from hardware) the private key.
@@ -481,7 +481,9 @@ extension TransactionService {
         switch account.blockchain {
         case let .evm(chain):
             return try await EthereumTrezorSigner(
-                chainId: chain.chainId, device: device, derivationPath: derivationPath
+                chainId: chain.chainId,
+                device: device,
+                derivationPath: derivationPath
             )
 
         case let .bitcoin(network):

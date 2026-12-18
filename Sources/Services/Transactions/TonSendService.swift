@@ -256,12 +256,12 @@ final class TonSendService: @unchecked Sendable {
         for envelope: TonUnsignedTransaction,
         pending: TonPendingSend
     ) throws -> BlockchainTransaction {
-        BlockchainTransaction(
+        try BlockchainTransaction(
             identifier: pending.normalizedHash,
             sender: envelope.sender,
             recipient: envelope.jetton?.recipient ?? envelope.recipient,
             status: .broadcast,
-            rawPayload: try JSONEncoder().encode(pending),
+            rawPayload: JSONEncoder().encode(pending),
             effects: [
                 // A Jetton send's payment is the token; the Gram only carries it.
                 envelope.jetton?.placeholderEffect(sender: envelope.sender) ?? BlockchainTransactionEffect(

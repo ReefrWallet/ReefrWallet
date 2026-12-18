@@ -100,13 +100,19 @@ final class FakeUniswapV3Chain: DefiEVMReader, @unchecked Sendable {
     }
 
     func addCollect(_ tokenId: BigUInt, _ amount0: BigUInt, _ amount1: BigUInt, block: UInt64) {
-        addLog(block: block, topics: [UniswapV3HistoryScanner.collectTopic, UniswapV3HistoryScanner.word(tokenId)],
-               data: Self.words([0, amount0, amount1]))
+        addLog(
+            block: block,
+            topics: [UniswapV3HistoryScanner.collectTopic, UniswapV3HistoryScanner.word(tokenId)],
+            data: Self.words([0, amount0, amount1])
+        )
     }
 
     func addDecrease(_ tokenId: BigUInt, _ amount0: BigUInt, _ amount1: BigUInt, block: UInt64) {
-        addLog(block: block, topics: [UniswapV3HistoryScanner.decreaseTopic, UniswapV3HistoryScanner.word(tokenId)],
-               data: Self.words([1, amount0, amount1]))
+        addLog(
+            block: block,
+            topics: [UniswapV3HistoryScanner.decreaseTopic, UniswapV3HistoryScanner.word(tokenId)],
+            data: Self.words([1, amount0, amount1])
+        )
     }
 
     func hash(_ number: UInt64) -> String {
@@ -202,10 +208,18 @@ final class FakeUniswapV3Chain: DefiEVMReader, @unchecked Sendable {
                 }
 
                 return ok([
-                    0, 0, Self.int(Self.token0), Self.int(Self.token1), 500,
-                    Self.signed(position.tickLower), Self.signed(position.tickUpper), position.liquidity,
-                    position.feeGrowthInsideLast.token0, position.feeGrowthInsideLast.token1,
-                    position.tokensOwed.token0, position.tokensOwed.token1
+                    0,
+                    0,
+                    Self.int(Self.token0),
+                    Self.int(Self.token1),
+                    500,
+                    Self.signed(position.tickLower),
+                    Self.signed(position.tickUpper),
+                    position.liquidity,
+                    position.feeGrowthInsideLast.token0,
+                    position.feeGrowthInsideLast.token1,
+                    position.tokensOwed.token0,
+                    position.tokensOwed.token1
                 ])
             case EthereumABI.selector("getPool(address,address,uint24)"):
                 return ok([Self.int(Self.pool)])
@@ -267,12 +281,20 @@ struct FakeUniswapV3TokenSource: UniswapV3TokenSource {
     ) async -> [String: UniswapV3Position.Token] {
         [
             FakeUniswapV3Chain.token0.string.lowercased(): .init(
-                address: FakeUniswapV3Chain.token0.string.lowercased(), decimals: 18, imageURL: nil,
-                priceAt: price0 == nil ? nil : now, symbol: "WETH", usdPrice: price0
+                address: FakeUniswapV3Chain.token0.string.lowercased(),
+                decimals: 18,
+                imageURL: nil,
+                priceAt: price0 == nil ? nil : now,
+                symbol: "WETH",
+                usdPrice: price0
             ),
             FakeUniswapV3Chain.token1.string.lowercased(): .init(
-                address: FakeUniswapV3Chain.token1.string.lowercased(), decimals: 6, imageURL: nil,
-                priceAt: price1 == nil ? nil : now, symbol: "USDC", usdPrice: price1
+                address: FakeUniswapV3Chain.token1.string.lowercased(),
+                decimals: 6,
+                imageURL: nil,
+                priceAt: price1 == nil ? nil : now,
+                symbol: "USDC",
+                usdPrice: price1
             )
         ]
     }

@@ -1,6 +1,6 @@
 import Foundation
-import XCTest
 import WalletKitTesting
+import XCTest
 
 /// Sends a Jetton (RTJ, 6 decimals) on the TON testnet from "Testnet #1" to "Testnet #2" through the Send UI and
 /// checks both RTJ balances and both transaction lists.
@@ -12,7 +12,7 @@ final class TonTestnetJettonUITests: XCTestCase {
     private static let locale = Locale(identifier: "en_US")
     private static let master = "kQDDqfCUyXigJ0xBa5m482BBZd56ebMnSIO2OLZVsqtpjF31"
     /// Random per run (1.000 to 1.500), so this run's transfers stand out from any earlier one.
-    private let sent = Decimal(Int.random(in: 1000 ... 1500)) / 1000
+    private let sent = Decimal(Int.random(in: 1_000 ... 1_500)) / 1_000
 
     private var app: XCUIApplication!
     private var recipientAddress = ""
@@ -44,13 +44,18 @@ final class TonTestnetJettonUITests: XCTestCase {
         app = XCUIApplication(bundleIdentifier: "xyz.reefr.wallet")
         app.launchArguments = [
             "--test",
-            "--store-path", storeDirectory.appending(path: "keystore.sqlite").path,
-            "--mnemonic", mnemonic,
+            "--store-path",
+            storeDirectory.appending(path: "keystore.sqlite").path,
+            "--mnemonic",
+            mnemonic,
             "--create-ton-accounts",
-            "--log-path", logPath.path,
+            "--log-path",
+            logPath.path,
             // Pin the formats, so the numbers on screen read the same here as in the app.
-            "-AppleLocale", Self.locale.identifier,
-            "-AppleLanguages", "(en)"
+            "-AppleLocale",
+            Self.locale.identifier,
+            "-AppleLanguages",
+            "(en)"
         ]
     }
 
@@ -70,7 +75,7 @@ final class TonTestnetJettonUITests: XCTestCase {
 
         // The starting balances come from the chain, for this master, never from a row that may not have loaded.
         let (recipientRTJ, senderRTJ) = try await phase("chain balances") {
-            (try await chainRTJ(of: recipientAddress), try await chainRTJ(of: senderAddress))
+            try await (chainRTJ(of: recipientAddress), chainRTJ(of: senderAddress))
         }
 
         XCTAssertGreaterThanOrEqual(senderRTJ, sent, "Account 0 needs at least \(sent) RTJ, it holds \(senderRTJ).")
@@ -90,7 +95,9 @@ final class TonTestnetJettonUITests: XCTestCase {
         phase("send") { send(symbol: "RTJ", amount: "\(sent)", to: recipientAddress) }
 
         verify(
-            side: "sender", balance: senderRTJ - sent, excluding: senderRows,
+            side: "sender",
+            balance: senderRTJ - sent,
+            excluding: senderRows,
             row: (amount: -sent, counterparty: (prefix: "transaction-to-", address: recipientAddress))
         )
 
@@ -98,7 +105,9 @@ final class TonTestnetJettonUITests: XCTestCase {
         selectTab("Token Balances")
 
         verify(
-            side: "recipient", balance: recipientRTJ + sent, excluding: recipientRows,
+            side: "recipient",
+            balance: recipientRTJ + sent,
+            excluding: recipientRows,
             row: (amount: sent, counterparty: (prefix: "transaction-from-", address: senderAddress))
         )
     }
@@ -311,7 +320,10 @@ private extension TonTestnetJettonUITests {
         return Set(
             app.descendants(matching: .any)
                 .matching(NSPredicate(
-                    format: "identifier BEGINSWITH %@ AND (label == %@ OR value == %@)", prefix, text, text
+                    format: "identifier BEGINSWITH %@ AND (label == %@ OR value == %@)",
+                    prefix,
+                    text,
+                    text
                 ))
                 .allElementsBoundByIndex
                 .map { String($0.identifier.dropFirst(prefix.count)) }

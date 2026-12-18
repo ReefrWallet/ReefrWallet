@@ -11,7 +11,7 @@ import WalletKit
 
 // MARK: - KeyStore
 
-struct KeyStore: Equatable, Hashable, Sendable {
+struct KeyStore: Equatable, Hashable {
     enum Kind: String, Codable {
         case local
         case trezor
@@ -55,7 +55,7 @@ struct KeyStore: Equatable, Hashable, Sendable {
         transport: HardwareTransportKind?,
         vendor: HardwareVendor?
     ) {
-        self.accounts = []
+        accounts = []
         self.deviceId = deviceId
         self.id = id
         self.kind = kind
@@ -126,16 +126,16 @@ final class KeyStoreModel {
         transport: HardwareTransportKind? = nil,
         vendor: HardwareVendor? = nil
     ) {
-        self.accounts = []
+        accounts = []
         self.deviceId = deviceId
         self.name = name
-        self.rawSecretKind = secretKind == .bip39 ? nil : secretKind.rawValue
+        rawSecretKind = secretKind == .bip39 ? nil : secretKind.rawValue
         self.mnemonicEntropy = mnemonicEntropy
-        self.rawMnemonicWordlist = mnemonicWordlist?.storageIdentifier
+        rawMnemonicWordlist = mnemonicWordlist?.storageIdentifier
         self.model = model
-        self.rawKind = kind.rawValue
-        self.rawTransport = transport?.rawValue
-        self.rawVendor = vendor?.rawValue
+        rawKind = kind.rawValue
+        rawTransport = transport?.rawValue
+        rawVendor = vendor?.rawValue
     }
 }
 
@@ -235,9 +235,9 @@ extension KeyStore {
     func localSeed(reason: String = "Authenticate to access your key") async throws -> Seed {
         switch secretKind {
         case .bip39:
-            return try await localMnemonic(reason: reason).toSeed()
+            try await localMnemonic(reason: reason).toSeed()
         case .slip39:
-            return try await Seed(masterSecret: localEntropy(reason: reason))
+            try await Seed(masterSecret: localEntropy(reason: reason))
         }
     }
 
@@ -254,9 +254,9 @@ extension KeyStore {
     var description: String {
         switch kind {
         case .local:
-            return "Local Key Store (on this computer)"
+            String(localized: .keyStoreLocalDescription)
         case .trezor:
-            return name
+            name
         case .watchOnly:
             preconditionFailure()
         }
@@ -291,18 +291,18 @@ extension KeyStoreModel {
 
 /* #if DEBUG
 
-extension KeyStore {
-    static func mockLocal() throws -> KeyStore {
-        let keyStore = KeyStoreModel(.local, name: "Local Key Store")
-        keyStore.accounts = try [.mockEth(keyStore: keyStore), .mockSui(keyStore: keyStore)]
-        return keyStore
-    }
+ extension KeyStore {
+     static func mockLocal() throws -> KeyStore {
+         let keyStore = KeyStoreModel(.local, name: "Local Key Store")
+         keyStore.accounts = try [.mockEth(keyStore: keyStore), .mockSui(keyStore: keyStore)]
+         return keyStore
+     }
 
-    static func mockWatchOnly() throws -> KeyStoreModel {
-        let keyStore = KeyStoreModel(.watchOnly, name: "Watch-Only Key Store")
-        keyStore.accounts = try [.mockEth(keyStore: keyStore), .mockSui(keyStore: keyStore)]
-        return keyStore
-    }
-}
+     static func mockWatchOnly() throws -> KeyStoreModel {
+         let keyStore = KeyStoreModel(.watchOnly, name: "Watch-Only Key Store")
+         keyStore.accounts = try [.mockEth(keyStore: keyStore), .mockSui(keyStore: keyStore)]
+         return keyStore
+     }
+ }
 
-#endif */
+ #endif */

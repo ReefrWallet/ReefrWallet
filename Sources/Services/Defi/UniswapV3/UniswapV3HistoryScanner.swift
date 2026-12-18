@@ -12,14 +12,14 @@ import WalletKit
 /// Scans a position's mint, Collect and DecreaseLiquidity logs. Progress is
 /// persisted only through the safe block and rechecked by hash every run;
 /// the tail above it is rescanned each time. See ADR-075.
-struct UniswapV3HistoryScanner: Sendable {
+struct UniswapV3HistoryScanner {
     static let collectTopic = topic("Collect(uint256,address,uint256,uint256)")
     static let decreaseTopic = topic("DecreaseLiquidity(uint256,uint128,uint256,uint256)")
     static let initialChunk: UInt64 = 100_000
     static let minimumChunk: UInt64 = 1_000
     static let transferTopic = topic("Transfer(address,address,uint256)")
 
-    struct Result: Equatable, Sendable {
+    struct Result: Equatable {
         /// The mint seen this run, persisted or not.
         let mint: BlockRef?
         /// What may be stored: progress through the safe block only.
@@ -115,7 +115,7 @@ struct UniswapV3HistoryScanner: Sendable {
                 return .incomplete
             }
 
-            let to = min(from + (await chunks.size) - 1, pinned.number)
+            let to = await min(from + (chunks.size) - 1, pinned.number)
 
             guard let logs = try await logs(topics: topics, from: from, to: to) else {
                 continue
@@ -160,7 +160,7 @@ struct UniswapV3HistoryScanner: Sendable {
 
             // Ranges never straddle the safe block, so a chunk is either persisted or tail.
             let limit = isPersistable && from <= safe.number ? safe.number : pinned.number
-            let to = min(from + (await chunks.size) - 1, limit)
+            let to = await min(from + (chunks.size) - 1, limit)
 
             guard let logs = try await logs(topics: topics, from: from, to: to) else {
                 continue

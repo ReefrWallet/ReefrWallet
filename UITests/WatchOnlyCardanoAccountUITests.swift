@@ -136,7 +136,8 @@ private extension WatchOnlyCardanoAccountUITests {
 
         let count = transactionCount.text.split(separator: " ").compactMap { Int($0) }.first ?? 0
         XCTAssertGreaterThan(
-            count, 0,
+            count,
+            0,
             "Expected at least one synced transaction, got: \(transactionCount.text)"
         )
     }

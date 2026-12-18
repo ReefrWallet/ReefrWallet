@@ -48,11 +48,11 @@ struct AccountActivityChecker: AccountActivityChecking {
         _ work: @escaping @Sendable ([Item]) async throws -> [Output]
     ) async throws -> [Output] {
         let size = max(1, (items.count + count - 1) / max(1, count))
-        let chunks = stride(from: 0, to: items.count, by: size).map { Array(items[$0..<min($0 + size, items.count)]) }
+        let chunks = stride(from: 0, to: items.count, by: size).map { Array(items[$0 ..< min($0 + size, items.count)]) }
 
         return try await withThrowingTaskGroup(of: (Int, [Output]).self) { group in
             for (offset, chunk) in chunks.enumerated() {
-                group.addTask { (offset, try await work(chunk)) }
+                group.addTask { try await (offset, work(chunk)) }
             }
 
             var results = [[Output]](repeating: [], count: chunks.count)
@@ -145,7 +145,7 @@ struct AccountActivityChecker: AccountActivityChecking {
         let account = probe(address, on: blockchain)
         var cursor: Data?
 
-        for _ in 0..<Self.maxEmptyPages {
+        for _ in 0 ..< Self.maxEmptyPages {
             let page = try await source.transactionHistory(
                 account: account,
                 request: BlockchainTransactionHistoryRequest(cursor: cursor, direction: .descending, limit: 1)
@@ -194,7 +194,7 @@ private extension AccountActivityChecker {
 
         for address in addresses {
             try Task.checkCancellation()
-            result.append(try await logged("\(blockchain.displayName) \(address)") { try await check(address) })
+            try await result.append(logged("\(blockchain.displayName) \(address)") { try await check(address) })
         }
 
         return result
@@ -219,7 +219,7 @@ private extension AccountActivityChecker {
                 continue
             }
 
-            result.append(try await logged("\(blockchain.displayName) \(address) indexer") {
+            try await result.append(logged("\(blockchain.displayName) \(address) indexer") {
                 try await indexerEvidence(address, on: blockchain, source: source)
             })
         }

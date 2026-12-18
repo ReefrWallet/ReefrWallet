@@ -278,7 +278,7 @@ private extension CardanoStakingPositionLoader {
 
         try await databaseService.saveStakingState(
             accountId: accountId,
-            observation: CardanoStakingObservation(read: read, drepName: await drepName, pool: await pool),
+            observation: CardanoStakingObservation(read: read, drepName: drepName, pool: pool),
             startedAt: startedAt
         )
 
@@ -290,7 +290,7 @@ private extension CardanoStakingPositionLoader {
             return nil
         }
 
-        return (try? await source.pool(id, account: account)) ?? nil
+        return await (try? source.pool(id, account: account)) ?? nil
     }
 
     func drepName(_ drep: CardanoDRep?, account: Account) async -> String? {
@@ -298,7 +298,7 @@ private extension CardanoStakingPositionLoader {
             return nil
         }
 
-        return (try? await source.drep(id, account: account))?.name
+        return await (try? source.drep(id, account: account))?.name
     }
 
     func promoteWorkflow(read: CardanoStakingRead, accountId: PersistentIdentifier) async throws {

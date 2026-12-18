@@ -9,8 +9,8 @@ final class HyperliquidStubURLProtocol: URLProtocol, @unchecked Sendable {
     }
 
     private static let lock = NSLock()
-    nonisolated(unsafe) private static var attempts: [Attempt] = []
-    nonisolated(unsafe) private static var statuses: [Int] = []
+    private nonisolated(unsafe) static var attempts: [Attempt] = []
+    private nonisolated(unsafe) static var statuses: [Int] = []
 
     static var recorded: [Attempt] {
         lock.withLock { attempts }

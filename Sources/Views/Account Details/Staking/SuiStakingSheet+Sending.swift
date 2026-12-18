@@ -26,7 +26,7 @@ extension SuiStakingSheet {
             do {
                 try await Task.sleep(for: .seconds(0.5))
             } catch {
-                return  // cancelled during the delay
+                return // cancelled during the delay
             }
 
             await prepare()

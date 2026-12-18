@@ -10,48 +10,32 @@ import SwiftData
 import SwiftUI
 import WalletKit
 
-// MARK: - SettingsAccountEntry
-
-/// An account row on a blockchain's settings page.
-struct SettingsAccountEntry: Identifiable {
-    let account: Account
-    let id: PersistentIdentifier
-    let isWatchOnly: Bool
-    let keyStoreName: String
-
-    /// "Key store · Account", as in transfer sheets.
-    var title: String {
-        "\(keyStoreName) · \(account.name)"
-    }
-}
-
-// MARK: - BlockchainSettingsView
-
-/// One blockchain's explorer and API key, and its accounts with their RPC endpoints.
+/// One blockchain's networks as tabs, each with its explorer, API key, and accounts with their RPC endpoints.
 struct BlockchainSettingsView {
+    /// The blockchain's mainnet, or "Other EVM".
     let blockchain: Blockchain
+    let networks: [Blockchain]
 
-    @Query private var accounts: [AccountModel]
-    @AppStorage private var explorerRawValue: String
+    @Query private var allAccounts: [AccountModel]
 
     @State private var editedKey: APIKeySetting?
     @State private var errorMessage: String?
     @State private var isAddAccountPresented = false
-    @State private var isExplorerSheetPresented = false
     @State private var removingAccount: SettingsAccountEntry?
     @State private var rpcAccount: SettingsAccountEntry?
+    @State private var selectedNetwork: Blockchain
     @State private var selection: PersistentIdentifier?
+
+    @Environment(\.dismiss) private var dismiss
 
     #if os(iOS)
     @State private var editMode = EditMode.inactive
     #endif
 
-    init(blockchain: Blockchain) {
+    init(blockchain: Blockchain, networks: [Blockchain]) {
         self.blockchain = blockchain
-
-        let serializedBlockchain = (try? blockchain.asJSONString()) ?? ""
-        _accounts = Query(filter: #Predicate<AccountModel> { $0.blockchain.serialized == serializedBlockchain })
-        _explorerRawValue = AppStorage(wrappedValue: "", BlockExplorer.defaultsKey(for: blockchain))
+        self.networks = networks
+        _selectedNetwork = State(initialValue: networks.first ?? blockchain)
     }
 }
 
@@ -70,10 +54,19 @@ extension BlockchainSettingsView: View {
             APIKeySheet(setting: setting)
         }
         .sheet(item: $rpcAccount) { entry in
-            AccountRPCSheet(entry: entry)
+            AccountSettingsSheet(entry: entry)
+        }
+        .onChange(of: network) {
+            selection = nil
+        }
+        .onChange(of: networks.isEmpty) { _, isEmpty in
+            // "Other EVM" lost its last account.
+            if isEmpty, isIOS {
+                dismiss()
+            }
         }
         .sheet(isPresented: $isAddAccountPresented) {
-            AddAccountView(blockchain: blockchain)
+            AddAccountView(blockchain: network)
                 .hardwareKeyPromptHost()
         }
         .alert(.sidebarDeleteAccountTitle, isPresented: isRemoveAlertPresented, presenting: removingAccount) { entry in
@@ -100,43 +93,65 @@ extension BlockchainSettingsView: View {
 // MARK: - Common
 
 private extension BlockchainSettingsView {
-    var header: some View {
+    /// The selected network tab.
+    var network: Blockchain {
+        networks.contains(selectedNetwork) ? selectedNetwork : networks.first ?? blockchain
+    }
+
+    /// Mac page header.
+    var title: some View {
         HStack(spacing: 12) {
             blockchain.logoImage
                 .resizable()
                 .scaledToFit()
                 .frame(width: 32, height: 32)
 
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: blockchain.name)
-                    .style(.title, foreground: .phoneLabel)
-
-                Text(verbatim: blockchain.settingsNetworkName)
-                    .style(.caption, foreground: .phoneSecondaryLabel)
-            }
+            Text(verbatim: blockchain.name)
+                .style(.title, foreground: .phoneLabel)
         }
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 
-    /// iPhone navigation bar title: logo and "Sui Mainnet", as in the sidebar.
-    var navigationHeader: some View {
+    /// iPhone navigation bar title: logo and name, between Back and Edit.
+    var navigationTitle: some View {
         HStack(spacing: 8) {
             blockchain.logoImage
                 .resizable()
                 .scaledToFit()
                 .frame(width: 24, height: 24)
 
-            Text(verbatim: blockchain.displayName)
-                .style(.large, foreground: .phoneLabel)
+            Text(verbatim: blockchain.name)
+                .style(.headline, foreground: .phoneLabel)
                 .lineLimit(1)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
     }
 
+    var networkPicker: some View {
+        let selection = Binding(get: { network }, set: { selectedNetwork = $0 })
+
+        #if os(iOS)
+        return NetworkTabs(networks: networks, selection: selection)
+            .accessibilityIdentifier("settings-network-picker")
+        #else
+        return Picker(selection: selection) {
+            ForEach(networks, id: \.self) { network in
+                Text(verbatim: network.settingsNetworkName)
+                    .tag(network)
+            }
+        } label: {
+            Text(.settingsNetwork)
+        }
+        .pickerStyle(.segmented)
+        .accessibilityIdentifier("settings-network-picker")
+        #endif
+    }
+
     /// Endpoint and API key rows; the key's note goes below them.
     var apiSettings: [APIKeySetting] {
-        APIKeySetting.all(for: blockchain)
+        APIKeySetting.all(for: network)
     }
 
     @ViewBuilder
@@ -161,32 +176,19 @@ private extension BlockchainSettingsView {
     }
 
     var explorers: [BlockExplorer] {
-        BlockExplorer.options(for: blockchain)
+        BlockExplorer.options(for: network)
     }
 
-    var explorer: Binding<BlockExplorer> {
-        Binding(
-            get: {
-                let stored = BlockExplorer(rawValue: explorerRawValue)
-                return stored.flatMap { explorers.contains($0) ? $0 : nil } ?? explorers[0]
-            },
-            set: { explorerRawValue = $0.rawValue }
-        )
+    var explorerRow: some View {
+        PreferredExplorerRow(blockchain: network, explorers: explorers)
+            .id(network)
     }
 
     var entries: [SettingsAccountEntry] {
-        accounts.sorted().compactMap { model in
-            guard let account = try? Account(model: model) else {
-                return nil
-            }
-
-            return SettingsAccountEntry(
-                account: account,
-                id: model.persistentModelID,
-                isWatchOnly: model.keyStore.isWatchOnly,
-                keyStoreName: model.keyStore.name
-            )
-        }
+        allAccounts
+            .filter { $0.blockchain.blockchain == network }
+            .sorted()
+            .compactMap(SettingsAccountEntry.init(model:))
     }
 
     var isErrorPresented: Binding<Bool> {
@@ -236,26 +238,7 @@ private extension BlockchainSettingsView {
         List {
             if !explorers.isEmpty {
                 Section {
-                    Button {
-                        isExplorerSheetPresented = true
-                    } label: {
-                        HStack(spacing: 6) {
-                            Text(.settingsPreferredExplorer)
-                                .foregroundStyle(Color.phoneLabel)
-
-                            Spacer(minLength: 8)
-
-                            Text(verbatim: explorer.wrappedValue.name)
-                                .foregroundStyle(Color.phoneSecondaryLabel)
-                                .lineLimit(1)
-
-                            Image(systemName: "chevron.right")
-                                .style(.smallIcon, foreground: .phoneSecondaryLabel)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("settings-explorer-row")
+                    explorerRow
                 } header: {
                     Text(.settingsNetworkSettings)
                 } footer: {
@@ -288,17 +271,22 @@ private extension BlockchainSettingsView {
                     .deleteDisabled(true)
                     .accessibilityIdentifier("settings-add-account-button")
                 } else if entries.isEmpty {
-                    Text(.settingsNoAccountsOnNetwork)
+                    Text(.settingsNoAccountsOnNetwork(blockchain.name, network.settingsNetworkName))
                         .style(.body, foreground: .phoneSecondaryLabel)
                 }
             }
+        }
+        .sheetBar(edge: .top) {
+            networkPicker
+                .padding(.horizontal, 20)
+                .padding(.vertical, 8)
         }
         .environment(\.editMode, $editMode)
         .animation(.default, value: editMode)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) {
-                navigationHeader
+                navigationTitle
             }
 
             ToolbarItem(placement: .primaryAction) {
@@ -312,9 +300,6 @@ private extension BlockchainSettingsView {
                 }
             }
         }
-        .sheet(isPresented: $isExplorerSheetPresented) {
-            ExplorerSheet(explorers: explorers, selection: explorer)
-        }
         #endif
     }
 
@@ -324,16 +309,23 @@ private extension BlockchainSettingsView {
         } label: {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: entry.title)
+                    Text(verbatim: entry.account.name)
                         .style(.largeSemibold, foreground: .phoneLabel)
+                        .lineLimit(1)
 
-                    Text(verbatim: entry.account.displayAddress)
+                    Text(verbatim: entry.keyStoreName)
                         .style(.caption, foreground: .phoneSecondaryLabel)
                         .lineLimit(1)
-                        .truncationMode(.middle)
                 }
+                .layoutPriority(1)
 
                 Spacer(minLength: 0)
+
+                Text(verbatim: entry.account.displayAddress)
+                    .style(.phoneMono, foreground: .phoneSecondaryLabel)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .frame(maxWidth: 110, alignment: .trailing)
 
                 if !isEditing {
                     Image(systemName: "chevron.right")
@@ -356,19 +348,16 @@ private extension BlockchainSettingsView {
     var macBody: some View {
         #if os(macOS)
         SettingsPageLayout {
-            header
+            VStack(alignment: .leading, spacing: 12) {
+                title
+                networkPicker
+                    .fixedSize()
+            }
         } content: {
             Form {
                 if !explorers.isEmpty {
                     Section {
-                        Picker(selection: explorer) {
-                            ForEach(explorers) { explorer in
-                                Text(verbatim: explorer.name).tag(explorer)
-                            }
-                        } label: {
-                            Text(.settingsPreferredExplorer)
-                        }
-                        .accessibilityIdentifier("settings-explorer-picker")
+                        explorerRow
                     } header: {
                         Text(.settingsNetworkSettings)
                     } footer: {
@@ -402,7 +391,7 @@ private extension BlockchainSettingsView {
 
         VStack(spacing: 0) {
             if entries.isEmpty {
-                Text(.settingsNoAccountsOnNetwork)
+                Text(.settingsNoAccountsOnNetwork(blockchain.name, network.settingsNetworkName))
                     .style(.medium, foreground: .secondary)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .padding(.horizontal, 10)

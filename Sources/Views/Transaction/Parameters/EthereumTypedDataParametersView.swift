@@ -70,7 +70,8 @@ extension EthereumTypedDataParametersView {
             let data = json.data(using: .utf8),
             let object = try? JSONSerialization.jsonObject(with: data),
             let prettyData = try? JSONSerialization.data(
-                withJSONObject: object, options: [.prettyPrinted, .sortedKeys]
+                withJSONObject: object,
+                options: [.prettyPrinted, .sortedKeys]
             ),
             let prettyString = String(data: prettyData, encoding: .utf8)
         else {

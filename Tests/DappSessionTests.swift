@@ -34,11 +34,13 @@ struct DappSessionTests {
         let session = DappSession(origin: "https://dapp.example")
 
         let accountA = try await makeTestAccount(
-            databaseService: databaseService, address: "0x00000000000000000000000000000000000001"
+            databaseService: databaseService,
+            address: "0x00000000000000000000000000000000000001"
         )
 
         let accountB = try await makeTestAccount(
-            databaseService: databaseService, address: "0x00000000000000000000000000000000000002"
+            databaseService: databaseService,
+            address: "0x00000000000000000000000000000000000002"
         )
 
         await session.setActiveAccount(accountA)
@@ -56,11 +58,13 @@ struct DappSessionTests {
         let session = DappSession(origin: "https://dapp.example")
 
         let accountA = try await makeTestAccount(
-            databaseService: databaseService, address: "0x00000000000000000000000000000000000001"
+            databaseService: databaseService,
+            address: "0x00000000000000000000000000000000000001"
         )
 
         let accountB = try await makeTestAccount(
-            databaseService: databaseService, address: "0x00000000000000000000000000000000000002"
+            databaseService: databaseService,
+            address: "0x00000000000000000000000000000000000002"
         )
 
         await session.setActiveAccount(accountA)
@@ -83,16 +87,20 @@ struct DappSessionTests {
         let session = DappSession(origin: "https://dapp.example")
 
         let ethereumAccount = try await makeTestAccount(
-            databaseService: databaseService, blockchain: .evm(.ethereum(.sepolia)),
+            databaseService: databaseService,
+            blockchain: .evm(.ethereum(.sepolia)),
             address: "0x00000000000000000000000000000000000001"
         )
 
         let solanaAccount = try await makeTestAccount(
-            databaseService: databaseService, blockchain: .solana(.devnet), address: "SolanaTestAddress1"
+            databaseService: databaseService,
+            blockchain: .solana(.devnet),
+            address: "SolanaTestAddress1"
         )
 
         let ethereumAccount2 = try await makeTestAccount(
-            databaseService: databaseService, blockchain: .evm(.ethereum(.sepolia)),
+            databaseService: databaseService,
+            blockchain: .evm(.ethereum(.sepolia)),
             address: "0x00000000000000000000000000000000000002"
         )
 
@@ -117,11 +125,13 @@ struct DappSessionTests {
         let session = DappSession(origin: "https://dapp.example")
 
         let accountA = try await makeTestAccount(
-            databaseService: databaseService, address: "0x00000000000000000000000000000000000001"
+            databaseService: databaseService,
+            address: "0x00000000000000000000000000000000000001"
         )
 
         let accountB = try await makeTestAccount(
-            databaseService: databaseService, address: "0x00000000000000000000000000000000000002"
+            databaseService: databaseService,
+            address: "0x00000000000000000000000000000000000002"
         )
 
         await session.setActiveAccount(accountA)
@@ -191,11 +201,13 @@ struct DappSessionTests {
         let session = DappSession(origin: "https://dapp.example")
 
         let accountA = try await makeTestAccount(
-            databaseService: databaseService, address: "0x00000000000000000000000000000000000001"
+            databaseService: databaseService,
+            address: "0x00000000000000000000000000000000000001"
         )
 
         let accountB = try await makeTestAccount(
-            databaseService: databaseService, address: "0x00000000000000000000000000000000000002"
+            databaseService: databaseService,
+            address: "0x00000000000000000000000000000000000002"
         )
 
         await session.setActiveAccount(accountA)
@@ -214,11 +226,13 @@ struct DappSessionTests {
         let session = DappSession(origin: "https://dapp.example")
 
         let accountA = try await makeTestAccount(
-            databaseService: databaseService, address: "0x00000000000000000000000000000000000001"
+            databaseService: databaseService,
+            address: "0x00000000000000000000000000000000000001"
         )
 
         let accountB = try await makeTestAccount(
-            databaseService: databaseService, address: "0x00000000000000000000000000000000000002"
+            databaseService: databaseService,
+            address: "0x00000000000000000000000000000000000002"
         )
 
         await session.setActiveAccount(accountA)

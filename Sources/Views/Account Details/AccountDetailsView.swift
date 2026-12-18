@@ -84,62 +84,62 @@ extension AccountDetailsView: View {
         let selected = selectedBalance
 
         mainContent
-        .navigationTitle(account.name)
-        .toolbar {
-            toolbarContent(selected)
-        }
-
-        .task(id: tab == .balances ? balanceSort : nil) {
-            await observeBalances()
-        }
-
-        // Runs off-tab too: it decides whether the DeFi tab is shown.
-        .task {
-            await defi.observe()
-        }
-
-        // Resource patches change the row in place too; `revision` tells every applied write.
-        .task(id: stakingRows.first?.revision) {
-            staking?.apply(stakingRows.first.flatMap(Staking.init(model:)))
-        }
-        .task(id: tab == .staking) {
-            if tab == .staking {
-                await staking?.refresh()
+            .navigationTitle(account.name)
+            .toolbar {
+                toolbarContent(selected)
             }
-        }
-        .sheet(isPresented: $isTransactionSheetPresented) {
-            if let selected {
-                TransferView(balance: selected)
-                    .sheetZoom(from: Self.sendSourceId, namespace: sheetNamespace)
+
+            .task(id: tab == .balances ? balanceSort : nil) {
+                await observeBalances()
             }
-        }
-        .sheet(item: $nftTransfer) { nft in
-            NFTTransferView(account: account, nft: nft)
-                .sheetZoom(from: Self.sendNFTSourceId, namespace: sheetNamespace)
-        }
-        .sheet(item: $revokeReview) { review in
-            ApprovalRevokeSheet(account: account, isHardware: keyStore.isHardware, model: approvals, review: review)
-        }
-        .sheet(isPresented: $isAddAddressPresented) {
-            AddReceiveAddressSheet(account)
-                .sheetZoom(from: Self.addAddressSourceId, namespace: sheetNamespace)
-        }
-        .sheet(isPresented: $isAddTokenPresented) {
-            AddTokenSheet(account)
-                .sheetZoom(from: Self.addTokenSourceId, namespace: sheetNamespace)
-        }
-        .modifier(AccountStakingSheets(model: staking))
-        #if os(iOS)
-        .task(id: searchesBalances && balancePages.isLoaded) {
-            if searchesBalances, balancePages.isLoaded {
-                await loadRemainingBalances()
+
+            // Runs off-tab too: it decides whether the DeFi tab is shown.
+            .task {
+                await defi.observe()
             }
-        }
-        .sheet(isPresented: $isFiltersPresented) {
-            AccountFiltersView(tab: tab, filter: filter)
-                .sheetZoom(from: Self.filtersSourceId, namespace: sheetNamespace)
-        }
-        #endif
+
+            // Resource patches change the row in place too; `revision` tells every applied write.
+            .task(id: stakingRows.first?.revision) {
+                staking?.apply(stakingRows.first.flatMap(Staking.init(model:)))
+            }
+            .task(id: tab == .staking) {
+                if tab == .staking {
+                    await staking?.refresh()
+                }
+            }
+            .sheet(isPresented: $isTransactionSheetPresented) {
+                if let selected {
+                    TransferView(balance: selected)
+                        .sheetZoom(from: Self.sendSourceId, namespace: sheetNamespace)
+                }
+            }
+            .sheet(item: $nftTransfer) { nft in
+                NFTTransferView(account: account, nft: nft)
+                    .sheetZoom(from: Self.sendNFTSourceId, namespace: sheetNamespace)
+            }
+            .sheet(item: $revokeReview) { review in
+                ApprovalRevokeSheet(account: account, isHardware: keyStore.isHardware, model: approvals, review: review)
+            }
+            .sheet(isPresented: $isAddAddressPresented) {
+                AddReceiveAddressSheet(account)
+                    .sheetZoom(from: Self.addAddressSourceId, namespace: sheetNamespace)
+            }
+            .sheet(isPresented: $isAddTokenPresented) {
+                AddTokenSheet(account)
+                    .sheetZoom(from: Self.addTokenSourceId, namespace: sheetNamespace)
+            }
+            .modifier(AccountStakingSheets(model: staking))
+            #if os(iOS)
+            .task(id: searchesBalances && balancePages.isLoaded) {
+                if searchesBalances, balancePages.isLoaded {
+                    await loadRemainingBalances()
+                }
+            }
+            .sheet(isPresented: $isFiltersPresented) {
+                AccountFiltersView(tab: tab, filter: filter)
+                    .sheetZoom(from: Self.filtersSourceId, namespace: sheetNamespace)
+            }
+            #endif
     }
 
     @ViewBuilder
@@ -239,8 +239,8 @@ extension AccountDetailsView: View {
         #endif
     }
 
-    /// iPhone: one list scrolls the header, chips and rows together; pulling down refreshes.
     #if os(iOS)
+    /// iPhone: one list scrolls the header, chips and rows together; pulling down refreshes.
     private var scrollContent: some View {
         List {
             // `navigationSubtitle` makes the large title open collapsed, so the header is a row.

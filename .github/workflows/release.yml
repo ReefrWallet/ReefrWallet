@@ -88,7 +88,7 @@ jobs:
   macos:
     if: inputs.platforms != 'ios'
     needs: prepare
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 90
     steps:
     - uses: actions/checkout@v6
@@ -123,6 +123,15 @@ jobs:
         NOTARY_TIMEOUT: 60m
       run: Scripts/release_macos.swift
 
+    # Sparkle's feed, an asset of the release: the app reads it from the latest release.
+    - name: Make appcast
+      env:
+        RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+        SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+      run: |
+        [[ -n "$SPARKLE_PRIVATE_KEY" ]] || { echo "::error::SPARKLE_PRIVATE_KEY isn't set"; exit 1; }
+        make appcast
+
     - uses: actions/upload-artifact@v4
       with:
         name: macos
@@ -132,7 +141,7 @@ jobs:
   ios:
     if: inputs.platforms != 'macos'
     needs: prepare
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 90
     steps:
     - uses: actions/checkout@v6

@@ -10,7 +10,7 @@ import Foundation
 import WalletKit
 
 /// An NFT ownership source. See ADR-072.
-enum NFTSourceId: String, Sendable {
+enum NFTSourceId: String {
     case blockscout
     case etherscan
     case node
@@ -31,14 +31,14 @@ enum NFTSourceId: String, Sendable {
 }
 
 /// What one complete scan returned.
-enum NFTScanResult: Sendable {
+enum NFTScanResult {
     /// EVM: transfer events from `fromBlock` up, plus metadata the source had.
     case ledger(NFTLedgerScan)
     /// Other chains: the current holdings and the position they were read at.
     case listing(holdings: [OwnedNFT], position: NFTSnapshotPosition?)
 }
 
-struct NFTLedgerScan: Sendable {
+struct NFTLedgerScan {
     let events: [NFTTransferEvent]
     let fromBlock: UInt64
     /// Metadata by ``NFTLedger/assetKey(_:)``.
@@ -48,7 +48,7 @@ struct NFTLedgerScan: Sendable {
 }
 
 /// Where an account's NFT scan starts and what it must cover.
-struct NFTScanRequest: Sendable {
+struct NFTScanRequest {
     /// Solana: reads must be served at or after this slot.
     let minContextSlot: UInt64?
     /// Ledger sources: the newest block of this source's previous complete scan.
