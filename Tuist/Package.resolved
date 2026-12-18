@@ -281,6 +281,15 @@
       }
     },
     {
+      "identity" : "walletkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ReefrWallet/WalletKit",
+      "state" : {
+        "revision" : "c0328d2539c34fd810b2e52797fa0701f933e2ac",
+        "version" : "0.12.0"
+      }
+    },
+    {
       "identity" : "yttrium",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/reown-com/yttrium",
