@@ -31,20 +31,36 @@ func fail(_ message: String) -> Never {
     exit(1)
 }
 
+func log(_ message: String) {
+    FileHandle.standardOutput.write(Data("\(message)\n".utf8))
+}
+
 /// Submits `path` for notarization, waits for the verdict and prints Apple's log unless accepted.
 func notarize(_ path: String) {
-    print("==> Notarizing \(path)")
+    log("==> Notarizing \(path)")
     let credentials = [
-        "--key", environment("APPSTORE_API_PRIVATE_KEY_PATH"),
-        "--key-id", environment("APPSTORE_API_KEY_ID"),
-        "--issuer", environment("APPSTORE_ISSUER_ID")
+        "--key",
+        environment("APPSTORE_API_PRIVATE_KEY_PATH"),
+        "--key-id",
+        environment("APPSTORE_API_KEY_ID"),
+        "--issuer",
+        environment("APPSTORE_ISSUER_ID")
     ]
     let timeout = ProcessInfo.processInfo.environment["NOTARY_TIMEOUT"].map { ["--timeout", $0] } ?? []
     let output = run(
-        "xcrun", "notarytool", "submit", path, "--wait", "--output-format", "json",
-        arguments: credentials + timeout, capture: true, check: false
+        "xcrun",
+        "notarytool",
+        "submit",
+        path,
+        "--wait",
+        "--output-format",
+        "json",
+        arguments: credentials + timeout,
+        capture: true,
+        check: false
     )
-    print(output)
+
+    log(output)
 
     guard let submission = try? JSONDecoder().decode(Submission.self, from: Data(output.utf8)) else {
         fail("can't read notarytool's result")
@@ -98,7 +114,7 @@ func run(
         fail("\(tool) \(leading.first ?? "") exited with \(process.terminationStatus)")
     }
 
-    return String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+    return (String(bytes: data, encoding: .utf8) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
 }
 
 /// The full name of the identity that signed `app`, so the DMG is signed by the same one.
@@ -116,7 +132,7 @@ func signingIdentity(of app: String) -> String {
         fail("can't run codesign: \(error)")
     }
 
-    let text = String(decoding: output.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+    let text = String(bytes: output.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
     process.waitUntilExit()
 
     guard let line = text.split(separator: "\n").first(where: { $0.hasPrefix("Authority=") }) else {
@@ -138,25 +154,43 @@ for directory in [buildDir, distDir] {
     try fileManager.createDirectory(atPath: directory, withIntermediateDirectories: true)
 }
 
-print("==> Archiving")
+log("==> Archiving")
 run(
-    "xcodebuild", "archive",
+    "xcodebuild",
+    "archive",
     arguments: [
-        "-workspace", "ReefrWallet.xcworkspace", "-scheme", "ReefrWallet", "-configuration", "Release",
-        "-destination", "generic/platform=macOS", "-archivePath", archivePath,
-        "-skipMacroValidation", "-skipPackagePluginValidation"
+        "-workspace",
+        "ReefrWallet.xcworkspace",
+        "-scheme",
+        "ReefrWallet",
+        "-configuration",
+        "Release",
+        "-destination",
+        "generic/platform=macOS",
+        "-archivePath",
+        archivePath,
+        "-skipMacroValidation",
+        "-skipPackagePluginValidation"
     ]
 )
 
-print("==> Exporting")
+log("==> Exporting")
 run(
-    "xcodebuild", "-exportArchive",
+    "xcodebuild",
+    "-exportArchive",
     arguments: [
-        "-archivePath", archivePath, "-exportOptionsPlist", "CI/ExportOptions-macOS.plist", "-exportPath", exportPath
+        "-archivePath",
+        archivePath,
+        "-exportOptionsPlist",
+        "CI/ExportOptions-macOS.plist",
+        "-exportPath",
+        exportPath
     ]
 )
 
-guard let appName = try fileManager.contentsOfDirectory(atPath: exportPath).first(where: { $0.hasSuffix(".app") }) else {
+let exported = try fileManager.contentsOfDirectory(atPath: exportPath)
+
+guard let appName = exported.first(where: { $0.hasSuffix(".app") }) else {
     fail("no app in \(exportPath)")
 }
 
@@ -173,14 +207,15 @@ else {
 let name = "ReefrWallet-\(version)-\(build)"
 let identity = signingIdentity(of: app)
 
-// The app first, so it carries its own stapled ticket inside the DMG.
 let appZip = "\(buildDir)/notarize.zip"
+
+// The app first, so it carries its own stapled ticket inside the DMG.
 run("ditto", "-c", "-k", "--keepParent", app, appZip)
 notarize(appZip)
 run("xcrun", "stapler", "staple", app)
 run("ditto", "-c", "-k", "--keepParent", app, "\(distDir)/\(name).zip")
 
-print("==> Packaging \(name).dmg")
+log("==> Packaging \(name).dmg")
 let staging = "\(buildDir)/dmg"
 let dmg = "\(distDir)/\(name).dmg"
 try fileManager.createDirectory(atPath: staging, withIntermediateDirectories: true)
@@ -195,4 +230,4 @@ run("spctl", "--assess", "--type", "execute", "--verbose", app)
 let sums = run("shasum", "-a", "256", "\(name).dmg", "\(name).zip", capture: true, in: distDir)
 try (sums + "\n").write(toFile: "\(distDir)/SHA256SUMS", atomically: true, encoding: .utf8)
 
-print("==> \(name): \(distDir)/")
+log("==> \(name): \(distDir)/")
