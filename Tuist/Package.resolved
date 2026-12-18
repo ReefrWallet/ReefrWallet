@@ -1,5 +1,5 @@
 {
-  "originHash" : "d5852815d61d516f21d5620d1cb1a0feaae03e093e40e856b64504360c20f9ea",
+  "originHash" : "ae27f1969df469c92b11191c668cf2ccf1193dc789d19dc584bfebdfeb059b27",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -287,15 +287,6 @@
       "state" : {
         "revision" : "5596407d1cf61b953b8e658fa8636a471df3c509",
         "version" : "1.1.6"
-      }
-    },
-    {
-      "identity" : "swiftybeaver",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/SwiftyBeaver/SwiftyBeaver",
-      "state" : {
-        "revision" : "8cba041db09596183331d123f337d0eb2e6e8e91",
-        "version" : "2.1.1"
       }
     },
     {

@@ -6,6 +6,7 @@
 //  Copyright © 2025 Reefr Wallet. All rights reserved.
 //
 
+import os
 import SwiftData
 import SwiftUI
 
@@ -315,7 +316,7 @@ extension SidebarView: View {
                 sidebarSelection.wrappedValue = nil
             }
         } catch {
-            printError("\(account.name): \(error)")
+            Logger.accounts.error("\(account.name, privacy: .public): \(String(describing: error), privacy: .public)")
             deleteAccountError = error.localizedDescription
             deleteAccountErrorPresented = true
         }
@@ -328,7 +329,7 @@ extension SidebarView: View {
             do {
                 try await keyStoreService.deleteKeyStore(keyStore)
             } catch {
-                printError("\(keyStore.name): \(error)")
+                Logger.accounts.error("\(keyStore.name, privacy: .public): \(String(describing: error), privacy: .public)")
             }
         }
     }
@@ -445,7 +446,7 @@ private extension SidebarView {
                 deletingAccount = try Account(model: account)
                 deleteAccountAlertPresented = true
             } catch {
-                printError(error)
+                Logger.accounts.error("\(String(describing: error), privacy: .public)")
             }
         } label: {
             Label(.sidebarDeleteItem(account.name), systemImage: "trash")
@@ -495,7 +496,7 @@ private extension SidebarView {
                     do {
                         try await databaseService.renameAccount(id: account.id, name: editingName)
                     } catch {
-                        printError(error)
+                        Logger.accounts.error("\(String(describing: error), privacy: .public)")
                     }
                 }
             }
@@ -631,7 +632,7 @@ private extension SidebarView {
                         do {
                             try await databaseService.renameKeyStore(id: keyStore.id, name: editingName)
                         } catch {
-                            printError(error)
+                            Logger.accounts.error("\(String(describing: error), privacy: .public)")
                         }
                     }
                 }
@@ -674,7 +675,7 @@ private extension SidebarView {
                     do {
                         try await databaseService.setKeyStoreCollapsed(id: id, isCollapsed: !isExpanded)
                     } catch {
-                        printError(error)
+                        Logger.accounts.error("\(String(describing: error), privacy: .public)")
                     }
                 }
             }
@@ -753,7 +754,7 @@ extension SidebarView {
                 let watchOnlyKeyStore = try await databaseService.watchOnlyKeyStore()
                 presentSheet?(.addAccount(watchOnlyKeyStore))
             } catch {
-                printError(error)
+                Logger.accounts.error("\(String(describing: error), privacy: .public)")
             }
         }
     }
@@ -765,7 +766,7 @@ extension SidebarView {
                 let phrase = try await keyStore.backupPhrase()
                 presentSheet?(.backUpKeyStore(keyStore, phrase: phrase))
             } catch {
-                printError(error)
+                Logger.accounts.error("\(String(describing: error), privacy: .public)")
             }
         }
     }
@@ -803,7 +804,7 @@ extension SidebarView {
             do {
                 return try Account(model: accountModel)
             } catch {
-                printError("Cannot create account model: \(error)")
+                Logger.accounts.error("Cannot create account model: \(String(describing: error), privacy: .public)")
                 return nil
             }
         }

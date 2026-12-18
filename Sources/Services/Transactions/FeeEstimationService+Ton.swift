@@ -7,6 +7,7 @@
 
 import BigInt
 import Foundation
+import os
 import WalletKit
 
 extension FeeEstimationService {
@@ -100,7 +101,7 @@ extension FeeEstimationService {
                     throw TonSendError.attachmentUndetermined
                 }
 
-                printError("TON emulation unavailable, using the fixed budget: \(error)")
+                Logger.transactions.error("TON emulation unavailable, using the fixed budget: \(String(describing: error), privacy: .public)")
                 return Fees(
                     estimateWarning: String(localized: .transferEstimateFailed(error.localizedDescription)),
                     nativeFeeReserve: String(

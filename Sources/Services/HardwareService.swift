@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import os
 import WalletKit
 
 // MARK: - HardwareServiceError
@@ -55,11 +56,9 @@ final class HardwareService {
     private static let retryDelay = Duration.seconds(1)
 
     init() {
-        guard Logger.isVerbose else {
-            return
-        }
-
-        HardwareLogging.setHandler { Logger.verbose("Hardware: \($0)") }
+        #if DEBUG
+        HardwareLogging.setEnabled(Logger.isVerbose)
+        #endif
     }
 
     /// Scans for connected hardware keys.

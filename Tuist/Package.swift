@@ -60,7 +60,6 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/Moya/Moya", from: "15.0.0"),
-        .package(url: "https://github.com/SwiftyBeaver/SwiftyBeaver", from: "2.1.0"),
         .package(url: "https://github.com/apple/swift-protobuf", from: "1.38.0"),
         .package(url: "https://github.com/attaswift/BigInt", from: "6.0.0"),
         .package(url: "https://github.com/grpc/grpc-swift-2", from: "2.4.0"),

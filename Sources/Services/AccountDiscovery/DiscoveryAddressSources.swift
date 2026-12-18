@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import os
 import WalletKit
 
 // MARK: - SoftwareDiscoverySource
@@ -216,9 +217,9 @@ private extension TrezorDiscoverySource {
         }
 
         let batch = [Self.identityRequest] + missing
-        Logger.verbose("Discovery: reading \(batch.count) keys from the Trezor")
+        Logger.discovery.trace("Discovery: reading \(batch.count, privacy: .public) keys from the Trezor")
         let answers = try await readBatch(batch)
-        Logger.verbose("Discovery: read \(answers.count) keys from the Trezor")
+        Logger.discovery.trace("Discovery: read \(answers.count, privacy: .public) keys from the Trezor")
 
         guard let master = answers.first?.publicKey?.rawBytes, answers.count == batch.count else {
             throw ReefrError.invalidData

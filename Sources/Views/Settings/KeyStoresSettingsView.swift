@@ -6,6 +6,7 @@
 //  Copyright © 2026 Reefr Wallet. All rights reserved.
 //
 
+import os
 import SwiftData
 import SwiftUI
 
@@ -89,7 +90,7 @@ struct KeyStoreBackup: Identifiable {
         do {
             return try await KeyStoreBackup(keyStore: keyStore, phrase: keyStore.backupPhrase())
         } catch {
-            printError("\(keyStore.name): \(error)")
+            Logger.accounts.error("\(keyStore.name, privacy: .public): \(String(describing: error), privacy: .public)")
             return nil
         }
     }
@@ -167,7 +168,7 @@ private extension KeyStoresSettingsView {
             do {
                 try await DI.injectOrFail(KeyStoreService.self).deleteKeyStore(entry.keyStore)
             } catch {
-                printError("\(entry.keyStore.name): \(error)")
+                Logger.accounts.error("\(entry.keyStore.name, privacy: .public): \(String(describing: error), privacy: .public)")
             }
         }
     }

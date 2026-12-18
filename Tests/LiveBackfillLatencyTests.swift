@@ -6,6 +6,7 @@
 // available (`ETHERSCAN_API_KEY` or the app's stored key).
 
 import Foundation
+import os
 import SwiftData
 import Testing
 import WalletKit
@@ -122,7 +123,7 @@ struct LiveBackfillLatencyTests {
             }
         }
 
-        printDebug(report)
+        Logger.tests.debug("\(report, privacy: .public)")
     }
 
     private func describe(_ duration: Duration?) -> String {
@@ -156,13 +157,13 @@ struct LiveBackfillLatencyTests {
         }
 
         if let failure = await finished.failure {
-            printDebug("LIVE LATENCY FAILED: \(label): \(failure)")
+            Logger.tests.debug("LIVE LATENCY FAILED: \(label, privacy: .public): \(String(describing: failure), privacy: .public)")
             return nil
         }
 
         guard let elapsed = await finished.elapsed else {
             task.cancel()
-            printDebug("LIVE LATENCY TIMEOUT: \(label)")
+            Logger.tests.debug("LIVE LATENCY TIMEOUT: \(label, privacy: .public)")
             return nil
         }
 

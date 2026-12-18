@@ -6,6 +6,7 @@
 //  Copyright © 2026 Reefr Wallet. All rights reserved.
 //
 
+import os
 import SwiftUI
 import WalletKit
 
@@ -274,7 +275,7 @@ private extension DappRequestSheet {
                     maxPriorityFee: estimate.rates.maxPriorityFeePerGas
                 )
             } catch {
-                printError(error)
+                Logger.dapps.error("\(String(describing: error), privacy: .public)")
 
                 if !Task.isCancelled {
                     reestimateError = String(localized: .transferEstimateFailed(error.localizedDescription))

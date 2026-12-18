@@ -6,6 +6,7 @@
 //  Copyright © 2025 Reefr Wallet. All rights reserved.
 //
 
+import os
 import SwiftData
 import SwiftUI
 import WalletKit
@@ -662,7 +663,7 @@ private extension AccountDetailsView {
         } catch is CancellationError {
             return
         } catch {
-            printError(error)
+            Logger.accounts.error("\(String(describing: error), privacy: .public)")
         }
     }
 
@@ -677,7 +678,7 @@ private extension AccountDetailsView {
         } catch is CancellationError {
             return
         } catch {
-            printError(error)
+            Logger.accounts.error("\(String(describing: error), privacy: .public)")
         }
     }
 

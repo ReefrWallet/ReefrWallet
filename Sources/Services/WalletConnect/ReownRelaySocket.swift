@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import os
 
 #if canImport(WalletConnectSign)
 
@@ -61,7 +62,7 @@ private final class ReownRelaySocket: NSObject, WebSocketConnecting, URLSessionW
             object: nil,
             queue: nil
         ) { [weak self] _ in
-            Logger.verbose("WC socket: system woke, checking connection")
+            Logger.walletConnect.trace("WC socket: system woke, checking connection")
             self?.pingCurrentTask()
         }
         #endif
@@ -80,7 +81,7 @@ private final class ReownRelaySocket: NSObject, WebSocketConnecting, URLSessionW
             return previous
         }
 
-        Logger.verbose("WC socket connecting\(previous == nil ? "" : ", replacing the previous connection")")
+        Logger.walletConnect.trace("WC socket connecting\(previous == nil ? "" : ", replacing the previous connection", privacy: .public)")
         previous?.cancel(with: .goingAway, reason: nil)
         task.resume()
         receive(from: task)
@@ -99,21 +100,21 @@ private final class ReownRelaySocket: NSObject, WebSocketConnecting, URLSessionW
             return
         }
 
-        Logger.verbose("WC socket disconnecting")
+        Logger.walletConnect.trace("WC socket disconnecting")
         task.cancel(with: .normalClosure, reason: nil)
         onDisconnect?(nil)
     }
 
     func write(string: String, completion: (() -> Void)?) {
         guard let task = lock.withLock({ self.task }) else {
-            Logger.verbose("WC socket send skipped: not connected")
+            Logger.walletConnect.trace("WC socket send skipped: not connected")
             completion?()
             return
         }
 
         task.send(.string(string)) { error in
             if let error {
-                Logger.verbose("WC socket send failed: \(error.localizedDescription)")
+                Logger.walletConnect.trace("WC socket send failed: \(error.localizedDescription, privacy: .public)")
             }
 
             completion?()
@@ -141,7 +142,7 @@ private final class ReownRelaySocket: NSObject, WebSocketConnecting, URLSessionW
             return
         }
 
-        Logger.verbose("WC socket connected")
+        Logger.walletConnect.trace("WC socket connected")
         onConnect?()
     }
 
@@ -181,7 +182,7 @@ private final class ReownRelaySocket: NSObject, WebSocketConnecting, URLSessionW
             return
         }
 
-        Logger.verbose("WC socket dropped: \(reason)\(error.map { ", \($0.localizedDescription)" } ?? "")")
+        Logger.walletConnect.trace("WC socket dropped: \(reason, privacy: .public)\(error.map { ", \($0.localizedDescription)" } ?? "", privacy: .public)")
         task.cancel()
         onDisconnect?(error)
     }

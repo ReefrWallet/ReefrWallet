@@ -6,6 +6,7 @@
 //  Copyright © 2026 Reefr Wallet. All rights reserved.
 //
 
+import os
 import WalletKit
 
 /// Signs a ``SignableMessage`` on behalf of a dapp request, reusing
@@ -70,7 +71,7 @@ final class DappSigningService: @unchecked Sendable {
         } catch let error as DappError {
             throw error
         } catch {
-            Logger.verbose("Dapp Cardano signing error: \(error)")
+            Logger.dapps.trace("Dapp Cardano signing error: \(String(describing: error), privacy: .public)")
             throw DappError.internalError("\(error)")
         }
     }
@@ -82,7 +83,7 @@ final class DappSigningService: @unchecked Sendable {
     ///   support message signing (no chain but Ethereum does yet) or
     ///   signing otherwise fails.
     func signMessage(_ message: SignableMessage, account: Account) async throws(DappError) -> Data {
-        Logger.verbose("Dapp signMessage start: \(account.address)")
+        Logger.dapps.trace("Dapp signMessage start: \(account.address, privacy: .public)")
 
         do {
             let signature = try await transactionService.withSigner(for: account) { signer in
@@ -93,16 +94,16 @@ final class DappSigningService: @unchecked Sendable {
                 return try await messageSigner.sign(message: message)
             }
 
-            Logger.verbose("Dapp signMessage done: \(signature.count) bytes")
+            Logger.dapps.trace("Dapp signMessage done: \(signature.count, privacy: .public) bytes")
             return signature
         } catch ReefrError.notSupported {
-            Logger.verbose("Dapp signMessage: not supported")
+            Logger.dapps.trace("Dapp signMessage: not supported")
             throw DappError.unauthorized
         } catch let error as DappError {
-            Logger.verbose("Dapp signMessage DappError: \(error)")
+            Logger.dapps.trace("Dapp signMessage DappError: \(String(describing: error), privacy: .public)")
             throw error
         } catch {
-            Logger.verbose("Dapp signMessage error: \(error)")
+            Logger.dapps.trace("Dapp signMessage error: \(String(describing: error), privacy: .public)")
             throw DappError.internalError("\(error)")
         }
     }

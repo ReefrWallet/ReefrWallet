@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import os
 import SwiftData
 import WalletKit
 
@@ -44,7 +45,7 @@ actor DefiScheduler {
             return
         }
 
-        printDebug("Starting periodic DeFi updates")
+        Logger.defi.debug("Starting periodic DeFi updates")
 
         task = Task(priority: .utility) { [weak self] in
             await RequestLane.$current.withValue(.balances) {
@@ -77,7 +78,7 @@ actor DefiScheduler {
         do {
             accounts = try await databaseService.fetchAllAccounts()
         } catch {
-            printError("DeFi: cannot fetch accounts: \(error)")
+            Logger.defi.error("DeFi: cannot fetch accounts: \(String(describing: error), privacy: .public)")
             return
         }
 
@@ -116,7 +117,7 @@ actor DefiScheduler {
             } catch is CancellationError {
                 return
             } catch {
-                printError("DeFi \(plugin.account.name) \(key.kind.rawValue): \(error)")
+                Logger.defi.error("DeFi \(plugin.account.name, privacy: .public) \(key.kind.rawValue, privacy: .public): \(String(describing: error), privacy: .public)")
             }
         } while dirty.contains(key) && !Task.isCancelled
     }

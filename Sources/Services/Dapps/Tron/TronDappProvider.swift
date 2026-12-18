@@ -6,6 +6,7 @@
 //  Copyright © 2026 Reefr Wallet. All rights reserved.
 //
 
+import os
 import WalletKit
 
 /// The TronLink-compatible provider behind `providers/tron.js`
@@ -269,7 +270,7 @@ private extension TronDappProvider {
         default: "\(error)"
         }
 
-        printError("Tron dapp request from \(context.origin) failed: \(message)")
+        Logger.dapps.error("Tron dapp request from \(context.origin, privacy: .public) failed: \(message, privacy: .public)")
         await context.approving.reportFailure(message)
         return error
     }

@@ -6,6 +6,7 @@
 //  Copyright © 2026 Reefr Wallet. All rights reserved.
 //
 
+import os
 import WalletKit
 
 /// The Solana Wallet Standard provider, following ``SuiDappProvider``'s
@@ -385,7 +386,7 @@ private extension SolanaDappProvider {
             let client = try clientProvider.solanaClient(for: result.account)
             signatureBase58 = try await client.sendTransaction(signedBytes, options: options)
         } catch {
-            Logger.error("Solana dapp tx send failed: \(error)")
+            Logger.dapps.error("Solana dapp tx send failed: \(String(describing: error), privacy: .public)")
             throw .internalError("\(error)")
         }
 

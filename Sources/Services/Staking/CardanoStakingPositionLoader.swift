@@ -8,6 +8,7 @@
 
 import BigInt
 import Foundation
+import os
 import SwiftData
 import WalletKit
 
@@ -350,7 +351,7 @@ private extension CardanoStakingPositionLoader {
                     Self.resolved($0, hash: submission.hash, state: state)
                 }
             } catch {
-                printError("\(account.name) staking: \(error)")
+                Logger.staking.error("\(account.name, privacy: .public) staking: \(String(describing: error), privacy: .public)")
             }
         }
 

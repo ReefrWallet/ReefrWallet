@@ -8,6 +8,7 @@
 //
 
 import BigInt
+import os
 import SwiftUI
 import WalletKit
 
@@ -370,7 +371,7 @@ private extension TransactionFeesView {
             nativeTokenPriceUSD = try await DI.injectOrFail(TokenPriceService.self)
                 .usdPrice(token, rpcURL: blockchain.rpcURL)
         } catch {
-            printError("\(blockchain.displayName): \(error)")
+            Logger.transactions.error("\(blockchain.displayName, privacy: .public): \(String(describing: error), privacy: .public)")
             nativeTokenPriceUSD = nil
         }
     }

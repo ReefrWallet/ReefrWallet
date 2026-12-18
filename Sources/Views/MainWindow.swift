@@ -6,6 +6,7 @@
 //  Copyright © 2026 Reefr Wallet. All rights reserved.
 //
 
+import os
 import SwiftUI
 
 /// The macOS main window, which presents dApp prompts as sheets: one arriving while it's closed
@@ -23,7 +24,7 @@ enum MainWindow {
             return
         }
 
-        Logger.verbose("Reopening the main window for a dApp prompt")
+        Logger.app.trace("Reopening the main window for a dApp prompt")
         openWindow(id: id)
     }
 

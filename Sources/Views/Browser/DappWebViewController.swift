@@ -6,6 +6,7 @@
 //  Copyright © 2026 Reefr Wallet. All rights reserved.
 //
 
+import os
 import WebKit
 #if os(macOS)
 import AppKit
@@ -73,7 +74,7 @@ final class DappWebViewController {
 
         let now = ContinuousClock.now
         if let lastCrashReload, now - lastCrashReload < Self.crashReloadInterval {
-            printDebug("Web content process terminated again; not reloading")
+            Logger.dapps.debug("Web content process terminated again; not reloading")
             return
         }
 
@@ -114,7 +115,7 @@ final class DappWebViewController {
     /// Anything else is dropped rather than handed to the OS.
     func openExternally(_ url: URL) {
         guard Self.externallyOpenableSchemes.contains(url.scheme?.lowercased() ?? "") else {
-            printDebug("Refusing to open \(url.scheme ?? "scheme-less") URL externally")
+            Logger.dapps.debug("Refusing to open \(url.scheme ?? "scheme-less", privacy: .public) URL externally")
             return
         }
 

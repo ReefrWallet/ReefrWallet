@@ -4,6 +4,7 @@
 //  Reefr Wallet
 //
 
+import os
 import SwiftData
 import WalletKit
 
@@ -50,7 +51,7 @@ actor TransactionSyncService {
         do {
             try await databaseService.normalizeTransactionStableIds()
         } catch {
-            printError(error)
+            Logger.transactions.error("\(String(describing: error), privacy: .public)")
         }
 
         do {
@@ -59,7 +60,7 @@ actor TransactionSyncService {
                 start(account)
             }
         } catch {
-            printError(error)
+            Logger.transactions.error("\(String(describing: error), privacy: .public)")
         }
     }
 
@@ -68,7 +69,7 @@ actor TransactionSyncService {
             return
         }
 
-        printDebug("Starting transaction history fetching for \(account.name)")
+        Logger.transactions.debug("Starting transaction history fetching for \(account.name, privacy: .public)")
 
         // Lower priority than the default so this doesn't contend equally
         // with main-actor/UI-driven work on the cooperative thread pool
@@ -84,7 +85,7 @@ actor TransactionSyncService {
             return
         }
 
-        printDebug("Stopping transaction history fetching for \(account.name)")
+        Logger.transactions.debug("Stopping transaction history fetching for \(account.name, privacy: .public)")
 
         // Keep the task registered until both tracks finish unwinding.
         tasks[id]?.cancel()
@@ -104,7 +105,7 @@ actor TransactionSyncService {
         do {
             try await databaseService.recordSuiBroadcast(digest: digest, for: account)
         } catch {
-            printError("\(account.name): \(error)")
+            Logger.transactions.error("\(account.name, privacy: .public): \(String(describing: error), privacy: .public)")
         }
     }
 
@@ -114,7 +115,7 @@ actor TransactionSyncService {
         do {
             try await databaseService.saveTransactions([transaction], for: account)
         } catch {
-            printError("\(account.name): \(error)")
+            Logger.transactions.error("\(account.name, privacy: .public): \(String(describing: error), privacy: .public)")
         }
     }
 }
@@ -133,7 +134,7 @@ private extension TransactionSyncService {
             )
 
             guard client.isSupported(.transactionHistory) else {
-                printDebug("Transaction history not supported for \(account.name)")
+                Logger.transactions.debug("Transaction history not supported for \(account.name, privacy: .public)")
                 return
             }
 
@@ -172,7 +173,7 @@ private extension TransactionSyncService {
             }
 
             guard !state.backfillComplete else {
-                printDebug("Backfill complete for \(account.name)")
+                Logger.transactions.debug("Backfill complete for \(account.name, privacy: .public)")
 
                 if state.tokenBackfillVersion < 1 {
                     await runTokenTransferBackfill(account: account, client: client)
@@ -394,7 +395,7 @@ private extension TransactionSyncService {
             } catch let error where state.ascendingCursor != nil && !(error is CancellationError) {
                 // A cursor written by another source (or app version) can't be
                 // resumed. `currentHead` hasn't moved, so restart the range.
-                printError("\(account.name): discarding forward cursor: \(error)")
+                Logger.transactions.error("\(account.name, privacy: .public): discarding forward cursor: \(String(describing: error), privacy: .public)")
                 var resetState = state
                 resetState.ascendingCursor = nil
                 try await databaseService.saveTransactionSyncState(resetState)
@@ -437,7 +438,7 @@ private extension TransactionSyncService {
 
             return page
         } catch let error where request.cursor == nil && !(error is CancellationError) {
-            printError("\(account.name): indexed forward history failed, scanning the node instead: \(error)")
+            Logger.transactions.error("\(account.name, privacy: .public): indexed forward history failed, scanning the node instead: \(String(describing: error), privacy: .public)")
             let page = try await nodeForwardHistory(account: account, client: client, request: request)
             logForward(account: account, source: "node (fallback)", request: request, page: page)
 
@@ -457,8 +458,8 @@ private extension TransactionSyncService {
 
         let range = "\(request.lowerBound.map(String.init) ?? "-")...\(request.upperBound.map(String.init) ?? "tip")"
 
-        printDebug(
-            "\(account.name): forward \(source) \(range): \(page.transactions.count) txs, head \(page.head.map(String.init) ?? "-")"
+        Logger.transactions.debug(
+            "\(account.name, privacy: .public): forward \(source, privacy: .public) \(range, privacy: .public): \(page.transactions.count, privacy: .public) txs, head \(page.head.map(String.init) ?? "-", privacy: .public)"
         )
     }
 
@@ -509,7 +510,7 @@ private extension TransactionSyncService {
             do {
                 page = try await source.transactionHistory(account: account, request: request)
             } catch {
-                printError("\(account.name): \(type(of: source)) history failed: \(error)")
+                Logger.transactions.error("\(account.name, privacy: .public): \(String(describing: type(of: source)), privacy: .public) history failed: \(String(describing: error), privacy: .public)")
                 throw error
             }
 
@@ -602,7 +603,7 @@ private extension TransactionSyncService {
             state.lastError = error.localizedDescription
             try await databaseService.saveTransactionSyncState(state)
         } catch {
-            printError("\(account.name): \(error)")
+            Logger.transactions.error("\(account.name, privacy: .public): \(String(describing: error), privacy: .public)")
         }
     }
 
@@ -644,7 +645,7 @@ private extension TransactionSyncService {
 
             await refreshBalances(account: account, transactions: entries)
         } catch {
-            printError("\(account.name): Jetton history: \(error)")
+            Logger.transactions.error("\(account.name, privacy: .public): Jetton history: \(String(describing: error), privacy: .public)")
         }
     }
 
@@ -659,7 +660,7 @@ private extension TransactionSyncService {
         do {
             try await databaseService.linkTransactionTokens(for: account)
         } catch {
-            printError("\(account.name): \(error)")
+            Logger.transactions.error("\(account.name, privacy: .public): \(String(describing: error), privacy: .public)")
         }
 
         await enqueueBalanceUpdates(for: transactions, account: account)
@@ -687,7 +688,7 @@ private extension TransactionSyncService {
         } catch is CancellationError {
             return
         } catch {
-            printError("\(account.name): \(error)")
+            Logger.transactions.error("\(account.name, privacy: .public): \(String(describing: error), privacy: .public)")
         }
     }
 
@@ -768,7 +769,7 @@ private extension TransactionSyncService {
                 // address) must not stall the page that mentions it. Its transfers are kept and
                 // the token is retried when one is next committed. A transient failure (timeout,
                 // quota) propagates, so the page itself is retried.
-                printError("\(account.name): skipping token \(tokenAddress): \(error)")
+                Logger.transactions.error("\(account.name, privacy: .public): skipping token \(tokenAddress, privacy: .public): \(String(describing: error), privacy: .public)")
                 continue
             }
 
@@ -849,7 +850,7 @@ extension TransactionSyncService {
         } catch is CancellationError {
             return
         } catch {
-            printError("\(account.name): token transfer backfill: \(error)")
+            Logger.transactions.error("\(account.name, privacy: .public): token transfer backfill: \(String(describing: error), privacy: .public)")
         }
     }
 

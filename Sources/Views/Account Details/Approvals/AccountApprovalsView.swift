@@ -6,6 +6,7 @@
 //  Copyright © 2026 Reefr Wallet. All rights reserved.
 //
 
+import os
 import SwiftData
 import SwiftUI
 import WalletKit
@@ -235,7 +236,7 @@ final class AccountApprovalsModel {
         } catch is CancellationError {
             return
         } catch {
-            printError(error)
+            Logger.approvals.error("\(String(describing: error), privacy: .public)")
         }
     }
 

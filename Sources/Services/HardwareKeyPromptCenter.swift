@@ -8,6 +8,7 @@
 
 import Foundation
 import Observation
+import os
 
 // MARK: - HardwareKeyPrompt
 
@@ -87,7 +88,7 @@ final class HardwareKeyPromptCenter {
     /// Registers a host when it appears.
     func addHost(_ id: UUID) {
         hostIds.append(id)
-        Logger.verbose("HUD addHost \(id.short), hosts: \(hostDescription)")
+        Logger.hardware.trace("HUD addHost \(id.short, privacy: .public), hosts: \(self.hostDescription, privacy: .public)")
     }
 
     /// Opens a session; the outermost one resets ``isCancelled``.
@@ -102,19 +103,19 @@ final class HardwareKeyPromptCenter {
             waitSessionCount += 1
         }
 
-        Logger.verbose("HUD beginSession showsWait: \(showsWait), sessions: \(sessionCount)")
+        Logger.hardware.trace("HUD beginSession showsWait: \(showsWait, privacy: .public), sessions: \(self.sessionCount, privacy: .public)")
     }
 
     /// Cancels waiting for the key to be connected and hides the prompt.
     func cancel() {
-        Logger.verbose("HUD cancel")
+        Logger.hardware.trace("HUD cancel")
         isCancelled = true
         prompt = nil
     }
 
     /// Shows "please wait" for `vendorName` if an open session asked for it.
     func didConnect(vendorName: String) {
-        Logger.verbose("HUD didConnect, waitSessions: \(waitSessionCount)")
+        Logger.hardware.trace("HUD didConnect, waitSessions: \(self.waitSessionCount, privacy: .public)")
 
         if waitSessionCount > 0 {
             prompt = HardwareKeyPrompt(vendorName: vendorName, kind: .wait)
@@ -123,7 +124,7 @@ final class HardwareKeyPromptCenter {
 
     /// Hides the prompt.
     func dismiss() {
-        Logger.verbose("HUD dismiss, prompt: \(String(describing: prompt?.kind))")
+        Logger.hardware.trace("HUD dismiss, prompt: \(String(describing: self.prompt?.kind), privacy: .public)")
         prompt = nil
     }
 
@@ -135,7 +136,7 @@ final class HardwareKeyPromptCenter {
             waitSessionCount = max(waitSessionCount - 1, 0)
         }
 
-        Logger.verbose("HUD endSession showsWait: \(showsWait), sessions: \(sessionCount)")
+        Logger.hardware.trace("HUD endSession showsWait: \(showsWait, privacy: .public), sessions: \(self.sessionCount, privacy: .public)")
 
         if sessionCount == 0 {
             prompt = nil
@@ -145,18 +146,18 @@ final class HardwareKeyPromptCenter {
     /// Unregisters a host when it disappears.
     func removeHost(_ id: UUID) {
         hostIds.removeAll { $0 == id }
-        Logger.verbose("HUD removeHost \(id.short), hosts: \(hostDescription)")
+        Logger.hardware.trace("HUD removeHost \(id.short, privacy: .public), hosts: \(self.hostDescription, privacy: .public)")
     }
 
     /// Shows "Continue on" for the device's vendor, e.g. "Trezor".
     func showConfirm(vendorName: String) {
-        Logger.verbose("HUD showConfirm, hosts: \(hostDescription)")
+        Logger.hardware.trace("HUD showConfirm, hosts: \(self.hostDescription, privacy: .public)")
         prompt = HardwareKeyPrompt(vendorName: vendorName, kind: .confirm)
     }
 
     /// Shows "Connect" for `vendorName`.
     func showConnect(vendorName: String) {
-        Logger.verbose("HUD showConnect, hosts: \(hostDescription)")
+        Logger.hardware.trace("HUD showConnect, hosts: \(self.hostDescription, privacy: .public)")
         isCancelled = false
         prompt = HardwareKeyPrompt(vendorName: vendorName, kind: .connect)
     }

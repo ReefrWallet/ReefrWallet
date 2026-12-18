@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import os
 import WalletKit
 
 /// Debug-only trace of a dapp-signed Solana transaction: how long signing
@@ -29,7 +30,7 @@ enum SolanaDappDiagnostics {
 
         let signature = Base58.encode(signatureBytes)
         let elapsed = Date().timeIntervalSince(signingStarted).formatted(.number.precision(.fractionLength(1)))
-        Logger.debug("Solana dapp tx \(signature) from \(origin) signed in \(elapsed)s")
+        Logger.dapps.debug("Solana dapp tx \(signature, privacy: .public) from \(origin, privacy: .public) signed in \(elapsed, privacy: .public)s")
 
         Task.detached(priority: .utility) {
             await follow(signature: signature, recentBlockhash: transaction.recentBlockhash, client: client)
@@ -52,22 +53,22 @@ enum SolanaDappDiagnostics {
             do {
                 switch try await client.transactionOutcome(signature: signature, recentBlockhash: recentBlockhash) {
                 case let .failed(error, logs):
-                    Logger.error("Solana dapp tx \(signature) failed on-chain: \(error)\n\(failingLogs(logs).joined(separator: "\n"))")
+                    Logger.dapps.error("Solana dapp tx \(signature, privacy: .public) failed on-chain: \(String(describing: error), privacy: .public)\n\(failingLogs(logs).joined(separator: "\n"), privacy: .public)")
                     return
                 case .notFound(blockhashValid: false):
-                    Logger.error("Solana dapp tx \(signature) expired: blockhash no longer valid, never landed")
+                    Logger.dapps.error("Solana dapp tx \(signature, privacy: .public) expired: blockhash no longer valid, never landed")
                     return
                 case .notFound(blockhashValid: true):
                     continue
                 case .succeeded:
-                    Logger.debug("Solana dapp tx \(signature) confirmed")
+                    Logger.dapps.debug("Solana dapp tx \(signature, privacy: .public) confirmed")
                     return
                 }
             } catch {
-                Logger.warning("Solana dapp tx \(signature) status check failed: \(error)")
+                Logger.dapps.warning("Solana dapp tx \(signature, privacy: .public) status check failed: \(String(describing: error), privacy: .public)")
             }
         }
 
-        Logger.warning("Solana dapp tx \(signature) still not found after \(Int(timeout))s")
+        Logger.dapps.warning("Solana dapp tx \(signature, privacy: .public) still not found after \(Int(timeout), privacy: .public)s")
     }
 }

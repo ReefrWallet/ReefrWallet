@@ -6,6 +6,7 @@
 
 import BigInt
 import Foundation
+import os
 import Testing
 import WalletKit
 @testable import ReefrWallet
@@ -129,7 +130,7 @@ func randomTransferAmount(available: BigUInt, reserve: BigUInt = 0) throws -> Bi
     let maximum = available > reserve ? available - reserve : 0
     try #require(maximum >= 1, "Not enough to transfer: \(available) available, \(reserve) reserved.")
     let amount = BigUInt.randomInteger(lessThan: maximum) + 1
-    printDebug("Random token transfer amount: \(amount) of \(available) available")
+    Logger.tests.debug("Random token transfer amount: \(amount, privacy: .public) of \(available, privacy: .public) available")
     return amount
 }
 

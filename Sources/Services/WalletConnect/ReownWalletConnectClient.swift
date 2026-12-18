@@ -10,6 +10,7 @@
 // `Account` and `Blockchain` names would clash with Reefr's own WalletKit types. Uses Reown's Sign
 // SDK directly: `ReownWalletKit` needs Yttrium, which has no macOS slice.
 import Foundation
+import os
 
 #if canImport(WalletConnectSign)
 
@@ -105,18 +106,18 @@ final class ReownWalletConnectClient: WalletConnectClient {
 
         switch result {
         case let .success(data):
-            Logger.verbose("WC respond success id: \(requestId) result: \(String(data: data, encoding: .utf8) ?? "")")
+            Logger.walletConnect.trace("WC respond success id: \(requestId, privacy: .public) result: \(String(data: data, encoding: .utf8) ?? "", privacy: .public)")
             response = try .response(JSONDecoder().decode(AnyCodable.self, from: data))
         case let .failure(error):
-            Logger.verbose("WC respond error id: \(requestId) code: \(error.code) message: \(error.message)")
+            Logger.walletConnect.trace("WC respond error id: \(requestId, privacy: .public) code: \(error.code, privacy: .public) message: \(error.message, privacy: .public)")
             response = .error(JSONRPCError(code: error.code, message: error.message))
         }
 
         do {
             try await Sign.instance.respond(topic: topic, requestId: id, response: response)
-            Logger.verbose("WC respond delivered id: \(requestId)")
+            Logger.walletConnect.trace("WC respond delivered id: \(requestId, privacy: .public)")
         } catch {
-            Logger.verbose("WC respond failed id: \(requestId) error: \(error)")
+            Logger.walletConnect.trace("WC respond failed id: \(requestId, privacy: .public) error: \(String(describing: error), privacy: .public)")
             throw error
         }
     }
@@ -158,7 +159,7 @@ private extension ReownWalletConnectClient {
     }
 
     func emit(proposal: Session.Proposal, context: VerifyContext?) {
-        Logger.verbose("WC proposal: \(proposal.proposer.name) id: \(proposal.id)")
+        Logger.walletConnect.trace("WC proposal: \(proposal.proposer.name, privacy: .public) id: \(proposal.id, privacy: .public)")
 
         onProposal?(
             WalletConnectProposal(
@@ -179,7 +180,7 @@ private extension ReownWalletConnectClient {
             let params = try? JSONEncoder().encode(request.params)
         else {
             // Reown holds back later requests until this one is answered.
-            Logger.verbose("WC request refused: id or params not encodable, method: \(request.method)")
+            Logger.walletConnect.trace("WC request refused: id or params not encodable, method: \(request.method, privacy: .public)")
             Task {
                 try? await Sign.instance.respond(
                     topic: request.topic,
@@ -191,9 +192,8 @@ private extension ReownWalletConnectClient {
             return
         }
 
-        Logger.verbose(
-            "WC request received: \(request.method) id: \(id) chain: \(request.chainId.absoluteString) "
-                + "topic: \(request.topic.prefix(8)) params: \(String(data: params, encoding: .utf8) ?? "")"
+        Logger.walletConnect.trace(
+            "WC request received: \(request.method, privacy: .public) id: \(id, privacy: .public) chain: \(request.chainId.absoluteString, privacy: .public) topic: \(request.topic.prefix(8), privacy: .public) params: \(String(data: params, encoding: .utf8) ?? "", privacy: .public)"
         )
 
         onRequest?(
@@ -221,7 +221,7 @@ private extension ReownWalletConnectClient {
     }
 
     func socketStatusChanged(_ status: SocketConnectionStatus) {
-        Logger.verbose("WC relay socket: \(status)")
+        Logger.walletConnect.trace("WC relay socket: \(String(describing: status), privacy: .public)")
 
         #if os(macOS)
         isSocketConnected = status == .connected
@@ -254,7 +254,7 @@ private extension ReownWalletConnectClient {
         Sign.instance.sessionsPublisher
             .receive(on: DispatchQueue.main)
             .sink { [weak self] sessions in
-                Logger.verbose("WC sessions: \(sessions.map { "\($0.peer.name) \($0.topic.prefix(8))" })")
+                Logger.walletConnect.trace("WC sessions: \(sessions.map { "\($0.peer.name) \($0.topic.prefix(8))" }, privacy: .public)")
 
                 MainActor.assumeIsolated {
                     self?.onSessions?(sessions.map(Self.info(for:)))
@@ -305,16 +305,16 @@ private extension ReownWalletConnectClient {
             + Pair.instance.getPairings().filter { $0.expiryDate > now }.map(\.topic)
 
         guard !topics.isEmpty else {
-            Logger.verbose("WC reconnect skipped: no sessions or pairings")
+            Logger.walletConnect.trace("WC reconnect skipped: no sessions or pairings")
             return false
         }
 
-        Logger.verbose("WC reconnecting: subscribing to \(topics.count) topics")
+        Logger.walletConnect.trace("WC reconnecting: subscribing to \(topics.count, privacy: .public) topics")
 
         do {
             try await Networking.interactor.batchSubscribe(topics: topics)
         } catch {
-            Logger.verbose("WC reconnect failed: \(error)")
+            Logger.walletConnect.trace("WC reconnect failed: \(String(describing: error), privacy: .public)")
         }
 
         return true

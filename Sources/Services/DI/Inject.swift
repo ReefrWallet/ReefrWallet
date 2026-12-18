@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import os
 
 protocol ModuleInjecting {
     func inject<Dependency>(_ serviceType: Dependency.Type) -> Dependency?
@@ -40,13 +41,13 @@ struct Inject {
         didSet {
             switch mode {
             case .preview:
-                printDebug("Using preview DI mode")
+                Logger.app.debug("Using preview DI mode")
                 container = Inject.buildInMemoryContainer()
             case .standard:
-                printDebug("Using standard DI mode")
+                Logger.app.debug("Using standard DI mode")
                 container = Inject.buildDefaultContainer()
             case .test:
-                printDebug("Using test DI mode")
+                Logger.app.debug("Using test DI mode")
                 container = Inject.buildInMemoryContainer()
             }
         }

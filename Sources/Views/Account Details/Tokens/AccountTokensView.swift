@@ -6,6 +6,7 @@
 //  Copyright © 2026 Reefr Wallet. All rights reserved.
 //
 
+import os
 import SwiftData
 import SwiftUI
 
@@ -122,7 +123,7 @@ struct AccountTokensView: View {
             do {
                 try await DI.injectOrFail(DatabaseService.self).setTokenHidden(token, isHidden: isHidden)
             } catch {
-                printError(error)
+                Logger.tokens.error("\(String(describing: error), privacy: .public)")
             }
         }
     }
