@@ -6,6 +6,8 @@
 //  Copyright © 2026 Reefr Wallet. All rights reserved.
 //
 
+import os
+
 /// One connected origin's permission/account state, for one browser
 /// window/tab — an actor since ``DappBridge`` (`@MainActor`) and
 /// concurrently-dispatched ``DappProvider``s both touch it. Permissions
@@ -165,8 +167,8 @@ actor DappSession {
     /// that.
     func authorize(_ namespace: DappNamespace, origin approvedOrigin: String, account: Account) throws(DappError) {
         guard approvedOrigin == origin, selectedAccount(namespace) == account else {
-            Logger.verbose(
-                "Dapp authorize: disconnected, approved \(approvedOrigin) \(account.address); \(diagnostics(namespace))"
+            Logger.dapps.trace(
+                "Dapp authorize: disconnected, approved \(approvedOrigin, privacy: .public) \(account.address, privacy: .public); \(self.diagnostics(namespace), privacy: .public)"
             )
 
             throw .disconnected
@@ -174,7 +176,7 @@ actor DappSession {
 
         let permission = Permission(origin: origin, namespace: namespace, accountAddress: account.address)
         guard permissions.contains(permission) else {
-            Logger.verbose("Dapp authorize: no grant for \(account.address); \(diagnostics(namespace))")
+            Logger.dapps.trace("Dapp authorize: no grant for \(account.address, privacy: .public); \(self.diagnostics(namespace), privacy: .public)")
             throw .unauthorized
         }
     }
@@ -300,12 +302,12 @@ actor DappSession {
     /// behind it — the serial approval queue shared across namespaces,
     /// so two dapp requests never present overlapping approval prompts.
     func withExclusiveApproval<T: Sendable>(_ body: @Sendable () async throws -> T) async rethrows -> T {
-        Logger.verbose("Dapp approval slot: waiting, busy: \(isApproving), queued: \(approvalWaiters.count)")
+        Logger.dapps.trace("Dapp approval slot: waiting, busy: \(self.isApproving, privacy: .public), queued: \(self.approvalWaiters.count, privacy: .public)")
         await acquireApprovalSlot()
-        Logger.verbose("Dapp approval slot: acquired")
+        Logger.dapps.trace("Dapp approval slot: acquired")
         defer {
             releaseApprovalSlot()
-            Logger.verbose("Dapp approval slot: released")
+            Logger.dapps.trace("Dapp approval slot: released")
         }
 
         return try await body()

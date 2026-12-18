@@ -7,6 +7,7 @@
 //
 
 import BigInt
+import os
 import SwiftUI
 import WalletKit
 
@@ -509,7 +510,7 @@ private extension TronStakingSheet {
 
         progress = .sending
         let hash = try await service.broadcast(transaction, signature: signature, account: account)
-        printDebug(hash)
+        Logger.staking.debug("\(hash, privacy: .public)")
 
         try await service.waitForConfirmation(hash, account: account)
     }

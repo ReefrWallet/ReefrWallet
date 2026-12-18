@@ -1,3 +1,4 @@
+import os
 import SwiftData
 import SwiftUI
 import WalletKit
@@ -119,7 +120,7 @@ actor BalancesService {
         do {
             try await stakingRefresher.refresh(account)
         } catch {
-            printError("\(account.name) staking: \(error)")
+            Logger.balances.error("\(account.name, privacy: .public) staking: \(String(describing: error), privacy: .public)")
         }
     }
 
@@ -228,7 +229,7 @@ private extension BalancesService {
             do {
                 try await updateBalances(account, includeStaking: false)
             } catch {
-                printError("\(account.name): \(error)")
+                Logger.balances.error("\(account.name, privacy: .public): \(String(describing: error), privacy: .public)")
                 failedRefreshes[accountId] = account
             }
         }
@@ -241,7 +242,7 @@ private extension BalancesService {
             do {
                 try await flushTokenUpdates(account: account, tokenAddresses: keys.map(\.tokenAddress))
             } catch {
-                printError("\(account.name): \(error)")
+                Logger.balances.error("\(account.name, privacy: .public): \(String(describing: error), privacy: .public)")
                 keys.forEach { failedTokenUpdates[$0] = account }
             }
         }
@@ -264,7 +265,7 @@ private extension BalancesService {
         flushRetries += 1
 
         guard flushRetries <= Self.maxFlushRetries else {
-            printError("Giving up on \(failedRefreshes.count + failedTokenUpdates.count) balance update(s)")
+            Logger.balances.error("Giving up on \(failedRefreshes.count + failedTokenUpdates.count, privacy: .public) balance update(s)")
             flushRetries = 0
             return
         }
@@ -345,7 +346,7 @@ private extension BalancesService {
                 // (for example, a package coin from another localnet). Skip
                 // that asset so a valid native balance still reaches the UI.
                 guard let tokenInfo else {
-                    printDebug("Skipping balance for unsupported token \(tokenAddress) on \(account.name)")
+                    Logger.balances.debug("Skipping balance for unsupported token \(tokenAddress, privacy: .public) on \(account.name, privacy: .public)")
                     continue
                 }
 
@@ -514,7 +515,7 @@ private extension BalancesService {
         account: Account,
         tokenAddresses: [String]
     ) async throws {
-        printDebug("Requesting individual balances for \(account.address)")
+        Logger.balances.debug("Requesting individual balances for \(account.address, privacy: .public)")
 
         let errors = await withTaskGroup(of: (any Swift.Error)?.self) { group in
             for tokenAddress in tokenAddresses {
@@ -552,7 +553,7 @@ private extension BalancesService {
             return
         }
 
-        printDebug("Requesting bulk balances for \(account.address)")
+        Logger.balances.debug("Requesting bulk balances for \(account.address, privacy: .public)")
 
         let batches = stride(from: 0, to: tokenAddresses.count, by: Self.balanceBatchSize).map {
             Array(tokenAddresses[$0 ..< min($0 + Self.balanceBatchSize, tokenAddresses.count)])
@@ -578,7 +579,7 @@ private extension BalancesService {
         }
 
         guard errors.isEmpty else {
-            printError("\(account.name): \(errors.count) of \(batches.count) balance batches failed: \(errors)")
+            Logger.balances.error("\(account.name, privacy: .public): \(errors.count, privacy: .public) of \(batches.count, privacy: .public) balance batches failed: \(errors, privacy: .public)")
             throw PartialBalanceUpdateError(errors: errors)
         }
     }
@@ -648,7 +649,7 @@ extension BalancesService {
             let rows = try await client.receiveAddresses(owner, including: Set(indices), snapshot: snapshot)
             try await databaseService.applyReceiveAddresses(accountId: accountId, rows: rows, observedAt: Date())
         } catch {
-            printError("\(account.name) receive addresses: \(error)")
+            Logger.balances.error("\(account.name, privacy: .public) receive addresses: \(String(describing: error), privacy: .public)")
         }
     }
 } // swiftlint:disable:this file_length

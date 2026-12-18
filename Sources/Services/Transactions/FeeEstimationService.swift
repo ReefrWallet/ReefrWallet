@@ -6,6 +6,7 @@
 //  Copyright © 2026 Reefr Wallet. All rights reserved.
 //
 
+import os
 import WalletKit
 
 // MARK: - FeeEstimationService
@@ -166,7 +167,7 @@ private extension FeeEstimationService {
 
             return Fees(nativeFeeReserve: String(fee.burnedSun), tronFee: fee, tronFeeLimit: feeLimit)
         } catch {
-            printError("Tron fee estimate failed: \(error)")
+            Logger.transactions.error("Tron fee estimate failed: \(String(describing: error), privacy: .public)")
 
             return Fees(
                 estimateWarning: String(localized: .transferEstimateFailed(error.localizedDescription)),

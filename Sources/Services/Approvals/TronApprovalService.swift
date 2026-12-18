@@ -8,6 +8,7 @@
 
 import BigInt
 import Foundation
+import os
 import WalletKit
 
 // MARK: - TronApprovalService
@@ -78,10 +79,10 @@ final class TronApprovalService: @unchecked Sendable {
             )
         }
 
-        printVerbose("Approvals \(account.name): since \(scanned.map(String.init) ?? "start"), \(calls.count) new approve calls, \(candidates.count) candidates")
+        Logger.approvals.trace("Approvals \(account.name, privacy: .public): since \(scanned.map(String.init) ?? "start", privacy: .public), \(calls.count, privacy: .public) new approve calls, \(candidates.count, privacy: .public) candidates")
 
         let updates = await activeApprovals(Array(candidates.values), account: account, client: client, owner: owner)
-        printVerbose("Approvals \(account.name): \(updates.count) active, cursor \(newest ?? scanned ?? 0)")
+        Logger.approvals.trace("Approvals \(account.name, privacy: .public): \(updates.count, privacy: .public) active, cursor \(newest ?? scanned ?? 0, privacy: .public)")
 
         try await databaseService.replaceApprovals(
             account: account,

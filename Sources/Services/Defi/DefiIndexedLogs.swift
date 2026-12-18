@@ -8,6 +8,7 @@
 import Alamofire
 import Foundation
 import Moya
+import os
 import WalletKit
 
 /// A ``DefiEVMReader`` whose log queries fall back to block-explorer indexers.
@@ -49,7 +50,7 @@ struct IndexedLogsDefiEVMReader: DefiEVMReader {
             } catch is CancellationError {
                 throw CancellationError()
             } catch {
-                printVerbose("DeFi logs from \(indexer.name): \(error)")
+                Logger.defi.trace("DeFi logs from \(indexer.name, privacy: .public): \(String(describing: error), privacy: .public)")
             }
         }
 

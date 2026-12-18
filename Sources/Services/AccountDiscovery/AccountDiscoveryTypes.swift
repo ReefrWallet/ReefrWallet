@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import os
 import WalletKit
 
 // MARK: - DiscoverySeries
@@ -192,10 +193,12 @@ func logged<T>(
 
     do {
         let result = try await body()
-        Logger.verbose("Discovery: \(label()): \(result) in \(clock.now - start)")
+        let name = label()
+        Logger.discovery.trace("Discovery: \(name, privacy: .public): \(String(describing: result), privacy: .public) in \(clock.now - start, privacy: .public)")
         return result
     } catch {
-        Logger.warning("Discovery: \(label()) failed after \(clock.now - start): \(error)")
+        let name = label()
+        Logger.discovery.warning("Discovery: \(name, privacy: .public) failed after \(clock.now - start, privacy: .public): \(String(describing: error), privacy: .public)")
         throw error
     }
 }

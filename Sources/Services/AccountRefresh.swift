@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import os
 
 /// The manual refresh routine behind the sidebar's refresh button and pull-to-refresh.
 enum AccountRefresh {
@@ -17,7 +18,7 @@ enum AccountRefresh {
                 enqueueApprovals(account)
             }
         } catch {
-            printError("Approvals: \(error)")
+            Logger.accounts.error("Approvals: \(String(describing: error), privacy: .public)")
         }
     }
 
@@ -41,17 +42,17 @@ enum AccountRefresh {
 
         for account in accounts {
             do {
-                printVerbose("Refresh: balances start \(account.name)")
+                Logger.accounts.trace("Refresh: balances start \(account.name, privacy: .public)")
                 try await balancesService.updateBalances(account)
-                printVerbose("Refresh: balances done \(account.name)")
+                Logger.accounts.trace("Refresh: balances done \(account.name, privacy: .public)")
             } catch {
-                printError("\(account.name): \(error)")
+                Logger.accounts.error("\(account.name, privacy: .public): \(String(describing: error), privacy: .public)")
             }
 
             do {
                 try await updateApprovals(account)
             } catch {
-                printError("\(account.name) approvals: \(error)")
+                Logger.accounts.error("\(account.name, privacy: .public) approvals: \(String(describing: error), privacy: .public)")
             }
 
             DI.injectOrFail(NFTService.self).enqueueRefresh(account)

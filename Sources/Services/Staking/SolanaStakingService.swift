@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import os
 import SwiftData
 import WalletKit
 
@@ -382,7 +383,7 @@ private extension SolanaStakingService {
         do {
             try await positionLoader.removePending(signature: signature, accountId: accountId)
         } catch {
-            printError("\(account.name) staking: \(error)")
+            Logger.staking.error("\(account.name, privacy: .public) staking: \(String(describing: error), privacy: .public)")
         }
 
         if let onChanged {

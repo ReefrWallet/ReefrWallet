@@ -6,6 +6,7 @@
 //  Copyright © 2026 Reefr Wallet. All rights reserved.
 //
 
+import os
 import SwiftUI
 import WalletKit
 
@@ -128,7 +129,7 @@ private extension DeleteKeyStoreView {
                 _ = try await keyStore.localEntropy(reason: reason)
                 onDelete()
             } catch {
-                printError(error)
+                Logger.accounts.error("\(String(describing: error), privacy: .public)")
             }
 
             dismiss()

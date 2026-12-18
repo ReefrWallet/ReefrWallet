@@ -1,5 +1,6 @@
 import Alamofire
 import Moya
+import os
 import WalletKit
 
 struct BlockscoutTransactionHistorySource: TransactionHistorySource {
@@ -336,8 +337,10 @@ struct BlockscoutListResponse<Item: Decodable>: Decodable {
         let listed = try container.decode([BlockscoutListItem<Item>].self, forKey: .items)
         items = listed.compactMap(\.value)
 
-        if items.count < listed.count {
-            printDebug("Blockscout: skipped \(listed.count - items.count) pending item(s)")
+        let skipped = listed.count - items.count
+
+        if skipped > 0 {
+            Logger.transactions.debug("Blockscout: skipped \(skipped, privacy: .public) pending item(s)")
         }
 
         nextPageParams = try container.decodeIfPresent(BlockscoutPageParameters.self, forKey: .nextPageParams)

@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import os
 import WalletKit
 
 /// Finds the used accounts of a restored or connected key on every
@@ -98,7 +99,7 @@ struct AccountDiscoveryService {
             report(SeriesUpdate(found: [], progress: .waiting, series: item))
         }
 
-        Logger.verbose("Discovery: \(series.count) series, deadline \(deadline)")
+        Logger.discovery.trace("Discovery: \(series.count, privacy: .public) series, deadline \(deadline, privacy: .public)")
         let clock = ContinuousClock()
         let start = clock.now
 
@@ -107,9 +108,9 @@ struct AccountDiscoveryService {
                 try await source.prepare(series) { Self.window(of: $0) }
             }
 
-            Logger.verbose("Discovery: source prepared in \(clock.now - start)")
+            Logger.discovery.trace("Discovery: source prepared in \(clock.now - start, privacy: .public)")
         } catch {
-            Logger.warning("Discovery: preparing the source failed: \(error)")
+            Logger.discovery.warning("Discovery: preparing the source failed: \(String(describing: error), privacy: .public)")
 
             for item in series {
                 report(SeriesUpdate(found: [], progress: .failed(error.localizedDescription), series: item))
@@ -121,11 +122,11 @@ struct AccountDiscoveryService {
         await runScans(series, deadline: deadline, scan: scanReporting)
 
         for item in series where !finished.contains(item) {
-            Logger.warning("Discovery: \(item.id) not finished")
+            Logger.discovery.warning("Discovery: \(item.id, privacy: .public) not finished")
             report(SeriesUpdate(found: [], progress: .notFinished, series: item))
         }
 
-        Logger.verbose("Discovery: done in \(clock.now - start)")
+        Logger.discovery.trace("Discovery: done in \(clock.now - start, privacy: .public)")
     }
 
     /// Runs `scan` for each series, at most ``maxConcurrentSeries`` at a
@@ -151,7 +152,7 @@ struct AccountDiscoveryService {
 
             while running > 0, let child = await group.next() {
                 guard child == .scanned else {
-                    Logger.warning("Discovery: deadline passed with \(running) series running, \(pending.count) queued")
+                    Logger.discovery.warning("Discovery: deadline passed with \(running, privacy: .public) series running, \(pending.count, privacy: .public) queued")
                     break
                 }
 
@@ -174,7 +175,7 @@ struct AccountDiscoveryService {
         report: (SeriesUpdate) -> Void
     ) async {
         if let reason = checker.unavailability(of: series.blockchain) {
-            Logger.verbose("Discovery: \(series.id) skipped: \(reason)")
+            Logger.discovery.trace("Discovery: \(series.id, privacy: .public) skipped: \(reason, privacy: .public)")
             report(SeriesUpdate(found: [], progress: .skipped(reason), series: series))
             return
         }
@@ -227,12 +228,12 @@ struct AccountDiscoveryService {
                 }
             }
 
-            Logger.verbose("Discovery: \(series.id) completed in \(clock.now - start), \(found.count) found")
+            Logger.discovery.trace("Discovery: \(series.id, privacy: .public) completed in \(clock.now - start, privacy: .public), \(found.count, privacy: .public) found")
             report(SeriesUpdate(found: found, progress: .completed(partial: isPartial), series: series))
         } catch {
             // Cancelled requests surface as transport errors too.
             let isCancelled = error is CancellationError || Task.isCancelled
-            Logger.warning("Discovery: \(series.id) stopped at \(index) after \(clock.now - start): \(error)")
+            Logger.discovery.warning("Discovery: \(series.id, privacy: .public) stopped at \(index, privacy: .public) after \(clock.now - start, privacy: .public): \(String(describing: error), privacy: .public)")
             let progress = isCancelled ? SeriesProgress.notFinished : .failed(error.localizedDescription)
             report(SeriesUpdate(found: found, progress: progress, series: series))
         }

@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import os
 import SwiftData
 import WalletKit
 
@@ -342,7 +343,7 @@ private extension SolanaStakingPositionLoader {
                 do {
                     try await removePending(signature: submission.signature, accountId: accountId)
                 } catch {
-                    printError("\(account.name) staking: \(error)")
+                    Logger.staking.error("\(account.name, privacy: .public) staking: \(String(describing: error), privacy: .public)")
                 }
 
             case let .unresolved(progress):
@@ -371,7 +372,7 @@ private extension SolanaStakingPositionLoader {
                 submissions: pending.map { $0.signature == submission.signature ? submission : $0 }
             )
         } catch {
-            printError("Solana staking: \(error)")
+            Logger.staking.error("Solana staking: \(String(describing: error), privacy: .public)")
         }
     }
 }

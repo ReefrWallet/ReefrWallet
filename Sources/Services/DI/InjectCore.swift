@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import os
 import SwiftData
 import Synchronization
 
@@ -18,13 +19,13 @@ extension ServiceContainer {
             let configuration: ModelConfiguration
 
             if let storeURL = Inject.storeURLOverride {
-                printDebug("Using SQLite store override at \(storeURL.path)")
+                Logger.app.debug("Using SQLite store override at \(storeURL.path, privacy: .public)")
                 configuration = ModelConfiguration(url: storeURL)
             } else if useInMemoryStore {
-                printDebug("Using in-memory SQLite store")
+                Logger.app.debug("Using in-memory SQLite store")
                 configuration = ModelConfiguration(isStoredInMemoryOnly: useInMemoryStore)
             } else {
-                printDebug("Using SQLite store at \(modelURL.path)")
+                Logger.app.debug("Using SQLite store at \(modelURL.path, privacy: .public)")
                 configuration = ModelConfiguration(url: modelURL)
             }
 
@@ -84,12 +85,12 @@ extension ServiceContainer {
 
             if case .preview = Inject.mode {
                 Task {
-                    printDebug("Generating mock preview data...")
+                    Logger.app.debug("Generating mock preview data...")
 
                     do {
                         try await databaseService.mockPreviewData()
                     } catch {
-                        printError(error)
+                        Logger.app.error("\(String(describing: error), privacy: .public)")
                     }
                 }
             }

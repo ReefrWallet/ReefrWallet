@@ -1,4 +1,5 @@
 import Foundation
+import os
 import WalletKit
 
 /// Keeps account-relevant token prices fresh. Prices all due tokens, oldest price first, in batched
@@ -39,7 +40,7 @@ actor TokenPriceScheduler {
             return
         }
 
-        printDebug("Starting periodic token price updates")
+        Logger.prices.debug("Starting periodic token price updates")
 
         task = Task(priority: .utility) { [weak self] in
             await RequestLane.$current.withValue(.balances) {
@@ -66,7 +67,7 @@ actor TokenPriceScheduler {
                 limit: Self.batchSize
             )
         } catch {
-            printError("Cannot fetch tokens due for price update: \(error)")
+            Logger.prices.error("Cannot fetch tokens due for price update: \(String(describing: error), privacy: .public)")
             return Self.idleDelay
         }
 
@@ -74,7 +75,7 @@ actor TokenPriceScheduler {
             return Self.idleDelay
         }
 
-        printVerbose("Price update: \(requests.count) tokens due")
+        Logger.prices.trace("Price update: \(requests.count, privacy: .public) tokens due")
 
         let results = await priceService.resolvedPrices(requests, now: now)
         var isRateLimited = false
@@ -88,7 +89,7 @@ actor TokenPriceScheduler {
                 token.priceSourceId = price.sourceId
                 token.usdPrice = price.usdPrice
                 updatedTokens.append(token)
-                printVerbose("\(request.description): \(price.usdPrice) USD from \(price.sourceId)")
+                Logger.prices.trace("\(request.description, privacy: .public): \(price.usdPrice, privacy: .public) USD from \(price.sourceId, privacy: .public)")
             case let .failure(error):
                 // A provider outage says nothing about the token: leave it due and back off.
                 guard !error.isProviderWide else {
@@ -96,7 +97,7 @@ actor TokenPriceScheduler {
                     continue
                 }
 
-                printVerbose("\(request.description): no price: \(error)")
+                Logger.prices.trace("\(request.description, privacy: .public): no price: \(String(describing: error), privacy: .public)")
                 await markFailed(request)
             }
         }
@@ -104,7 +105,7 @@ actor TokenPriceScheduler {
         do {
             try await databaseService.updateTokenPrices(updatedTokens)
         } catch {
-            printError("Cannot save token prices: \(error)")
+            Logger.prices.error("Cannot save token prices: \(String(describing: error), privacy: .public)")
         }
 
         guard !isRateLimited else {
@@ -122,7 +123,7 @@ private extension TokenPriceScheduler {
     func nextRateLimitBackoff() -> Duration {
         let backoff = rateLimitBackoff.map { min($0 * 2, Self.maxRateLimitBackoff) } ?? Self.minRateLimitBackoff
         rateLimitBackoff = backoff
-        printWarning("Price sources rate-limited or failing, pausing price updates for \(backoff)")
+        Logger.prices.warning("Price sources rate-limited or failing, pausing price updates for \(backoff, privacy: .public)")
         return backoff
     }
 
@@ -149,7 +150,7 @@ private extension TokenPriceScheduler {
         do {
             try await databaseService.markTokenPriceFetchFailed(request.token, at: .now)
         } catch {
-            printError("Cannot mark \(request.description) price fetch failed: \(error)")
+            Logger.prices.error("Cannot mark \(request.description, privacy: .public) price fetch failed: \(String(describing: error), privacy: .public)")
         }
     }
 }

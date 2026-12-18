@@ -6,6 +6,7 @@
 //  Copyright © 2026 Reefr Wallet. All rights reserved.
 //
 
+import os
 import SwiftUI
 
 // MARK: - HostedPrompt
@@ -154,7 +155,7 @@ private struct HardwareKeyPromptHost: ViewModifier {
             }
             .animation(.default, value: prompt == nil)
             .onChange(of: prompt == nil) { _, isHidden in
-                Logger.verbose("HUD host \(hostId.short) presented: \(!isHidden), top: \(promptCenter.topHostId?.short ?? "-"), center prompt: \(String(describing: promptCenter.prompt?.kind))")
+                Logger.hardware.trace("HUD host \(hostId.short, privacy: .public) presented: \(!isHidden, privacy: .public), top: \(promptCenter.topHostId?.short ?? "-", privacy: .public), center prompt: \(String(describing: promptCenter.prompt?.kind), privacy: .public)")
             }
             .onAppear {
                 promptCenter.addHost(hostId)

@@ -6,6 +6,7 @@
 //  Copyright © 2026 Reefr Wallet. All rights reserved.
 //
 
+import os
 import SwiftData
 import SwiftUI
 
@@ -204,7 +205,7 @@ struct RenameKeyStoreSheet: View {
             do {
                 try await DI.injectOrFail(DatabaseService.self).renameKeyStore(id: entry.id, name: name)
             } catch {
-                printError("\(entry.keyStore.name): \(error)")
+                Logger.accounts.error("\(entry.keyStore.name, privacy: .public): \(String(describing: error), privacy: .public)")
             }
         }
 

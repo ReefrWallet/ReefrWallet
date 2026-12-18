@@ -6,6 +6,7 @@
 //  Copyright © 2025 Reefr Wallet. All rights reserved.
 //
 
+import os
 import SwiftData
 import SwiftUI
 import WalletKit
@@ -150,35 +151,35 @@ private extension WalletApp {
     ) async {
         do {
             if commandLineFlag("--drop-accounts") {
-                printInfo("Deleting all accounts.")
+                Logger.app.info("Deleting all accounts.")
                 try await databaseService.deleteAllAccounts()
             }
 
             if commandLineFlag("--drop-transactions") {
-                printInfo("Deleting all transactions and sync state.")
+                Logger.app.info("Deleting all transactions and sync state.")
                 try await databaseService.deleteAllTransactions()
             }
 
             if commandLineFlag("--drop-tokens") {
-                printInfo("Deleting all tokens and balances.")
+                Logger.app.info("Deleting all tokens and balances.")
                 try await databaseService.deleteAllTokens()
             } else if commandLineFlag("--drop-balances") {
-                printInfo("Deleting all balances.")
+                Logger.app.info("Deleting all balances.")
                 try await databaseService.deleteAllBalances()
             }
         } catch {
-            printError(error)
+            Logger.app.error("\(String(describing: error), privacy: .public)")
         }
 
         if let seedPhrase = commandLineValue(after: "--mnemonic") {
-            printInfo("Using seed phrase from command-line arguments.")
+            Logger.app.info("Using seed phrase from command-line arguments.")
 
             do {
                 let mnemonic = try Mnemonic.fromPhrase(seedPhrase)
 
                 let keyStore = try await keyStoreService.addLocalKey(mnemonic)
 
-                printInfo("Initialized testing key store.")
+                Logger.app.info("Initialized testing key store.")
 
                 let accountConfigurations: [TestAccountConfiguration] = [
                     TestAccountConfiguration(
@@ -246,9 +247,9 @@ private extension WalletApp {
                     }
                 }
 
-                printInfo("Initialized local testnet accounts.")
+                Logger.app.info("Initialized local testnet accounts.")
             } catch {
-                printError(error)
+                Logger.app.error("\(String(describing: error), privacy: .public)")
             }
         }
     }
@@ -264,7 +265,7 @@ private extension WalletApp {
         }
 
         if Self.commandLineFlag("--test") || isRunningXCTest {
-            printDebug("Using test service injection mode.")
+            Logger.app.debug("Using test service injection mode.")
             Inject.mode = .test
         }
     }
