@@ -196,7 +196,16 @@ extension SidebarView: View {
         .background(Color.sidebarBackground)
         .statusBar(background: .sidebarBackground) {
             if !keyStores.isEmpty {
-                SidebarTotalValueFooter(value: totalValueExcludingWatchOnlyAccounts())
+                VStack(alignment: .leading, spacing: 0) {
+                    AppStatusButton(onRefresh: refreshAllAccounts)
+                        .buttonStyle(.plain)
+                        .style(.small, foreground: .sidebarLabel)
+                        .padding(.leading, 14)
+                        .padding(.top)
+
+                    SidebarTotalValueFooter(value: totalValueExcludingWatchOnlyAccounts())
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .task {
@@ -254,6 +263,12 @@ extension SidebarView: View {
                     .sheetSource(PresentedSheet.addKeyStore.id)
                 }
             } else if !keyStores.isEmpty {
+                if !allAccounts.isEmpty {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        AppStatusButton(onRefresh: refreshAllAccounts)
+                    }
+                }
+
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(.commonEdit) {
                         isListEditing = true

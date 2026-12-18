@@ -7,9 +7,9 @@ import Testing
 import WalletKit
 @testable import ReefrWallet
 
-private let ledgerRejection = WalletKitError.internalError(
+private let ledgerRejection = BroadcastError.rejected(WalletKitError.internalError(
     message: "Blockfrost rejected tx/submit: {\"status_code\":400,\"message\":\"BadInputsUTxO\"}"
-)
+))
 
 // MARK: - Validation
 
@@ -246,6 +246,19 @@ struct CardanoStakingSubmitTests {
         #expect(outcome == .submitted(hash: hash))
         #expect(try await setup.pending.map(\.hash) == [hash])
         #expect(setup.changed.calls == 0)
+    }
+
+    @Test func aRefusedRepeatKeepsTheRecordOfAnEarlierSend() async throws {
+        let setup = try await CardanoStakingSetup.make()
+        setup.source.update { $0.defaultState = .pending }
+        _ = try await setup.service.submit(cardanoPrepared(), signed: signed, account: setup.account)
+        setup.source.update { $0.broadcastError = ledgerRejection }
+
+        let outcome = try await setup.service.submit(cardanoPrepared(), signed: signed, account: setup.account)
+        let hash = try cardanoPrepared().hash()
+
+        #expect(outcome == .submitted(hash: hash))
+        #expect(try await setup.pending.map(\.hash) == [hash])
     }
 
     @Test func anExpiredTransactionResolvesAsExpired() async throws {

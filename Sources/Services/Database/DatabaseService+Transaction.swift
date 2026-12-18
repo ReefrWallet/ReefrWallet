@@ -34,6 +34,21 @@ extension DatabaseService {
     }
     #endif
 
+    /// Saves `identifier` as a transaction being broadcast, unless the account has it already.
+    ///
+    /// - Returns: whether one was added.
+    func insertBroadcastPlaceholder(identifier: String, for account: Account) throws -> Bool {
+        let placeholder = BlockchainTransaction(identifier: identifier, status: .broadcast)
+        let stableId = try WalletTransaction(account: account, transaction: placeholder).stableId
+
+        guard try fetchTransactionIndex(stableIds: [stableId]).isEmpty else {
+            return false
+        }
+
+        try saveTransactions([placeholder], for: account)
+        return true
+    }
+
     /// Removes the placeholder a broadcast recorded for `identifier`, if it is still one.
     ///
     /// - Returns: whether one was removed; a confirmed or failed row is never touched.
@@ -495,4 +510,4 @@ private extension DatabaseService {
             predicate: #Predicate { $0.account.persistentModelID == accountId }
         ))
     }
-}
+} // swiftlint:disable:this file_length

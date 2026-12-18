@@ -8,8 +8,8 @@ import WalletKit
 /// Electrum connection and address discovery, Sui's gRPC connection) per
 /// endpoint.
 struct BlockchainClientProvider {
-    /// Session used by Ethereum clients; tests replace it to stub the network.
-    var urlSession: URLSession = .shared
+    /// Replaces the shared connections of HTTP clients, for tests.
+    var urlSession: URLSession?
 
     /// Creates a client for `blockchain`.
     ///
@@ -27,14 +27,15 @@ struct BlockchainClientProvider {
             return try aptosClient(blockchain: blockchain, rpcURL: rpcURL)
         case let .evm(chain):
             let endpoint = rpcURL ?? blockchain.rpcURL
-            return EthereumRPCClient(endpoint: endpoint, chainId: chain.chainId)
+            return EthereumRPCClient(endpoint: endpoint, chainId: chain.chainId, session: urlSession)
         case .sui:
             return try makeSuiClient(endpoint: rpcURL ?? blockchain.rpcURL)
         case let .bitcoin(network):
             return try makeBitcoinClient(network: network, rpcURL: rpcURL, backend: backend)
         case .cardano:
             let endpoint = rpcURL ?? blockchain.configuredRPCURL
-            return CardanoClient(endpoint: endpoint, projectId: blockfrostProjectId(for: blockchain))
+            let projectId = blockfrostProjectId(for: blockchain)
+            return CardanoClient(endpoint: endpoint, projectId: projectId, session: urlSession)
         case .tron:
             return try tronClient(blockchain: blockchain, rpcURL: rpcURL)
         case .solana:
@@ -63,7 +64,8 @@ struct BlockchainClientProvider {
             return try AptosTransactionBuilder(client: aptosClient(blockchain: blockchain, rpcURL: rpcURL))
         case let .evm(chain):
             let endpoint = rpcURL ?? blockchain.rpcURL
-            return EthereumTransactionBuilder(client: EthereumRPCClient(endpoint: endpoint, chainId: chain.chainId))
+            let client = EthereumRPCClient(endpoint: endpoint, chainId: chain.chainId, session: urlSession)
+            return EthereumTransactionBuilder(client: client)
         case .sui:
             return try SuiTransactionBuilder(client: makeSuiClient(endpoint: rpcURL ?? blockchain.rpcURL))
         case let .bitcoin(network):
@@ -71,15 +73,16 @@ struct BlockchainClientProvider {
             return BitcoinTransactionBuilder(client: client)
         case .cardano:
             let endpoint = rpcURL ?? blockchain.configuredRPCURL
-            let client = CardanoClient(endpoint: endpoint, projectId: blockfrostProjectId(for: blockchain))
+            let projectId = blockfrostProjectId(for: blockchain)
+            let client = CardanoClient(endpoint: endpoint, projectId: projectId, session: urlSession)
             return CardanoTransactionBuilder(client: client)
         case .tron:
             let endpoint = rpcURL ?? blockchain.rpcURL
-            let client = TronClient(endpoint: endpoint, apiKey: tronGridAPIKey(for: blockchain))
+            let client = TronClient(endpoint: endpoint, apiKey: tronGridAPIKey(for: blockchain), session: urlSession)
             return TronTransactionBuilder(client: client)
         case .solana:
             let endpoint = rpcURL ?? blockchain.rpcURL
-            return SolanaTransactionBuilder(client: SolanaRPCClient(endpoint: endpoint))
+            return SolanaTransactionBuilder(client: SolanaRPCClient(endpoint: endpoint, session: urlSession))
         case let .ton(network):
             // A V5R1 wallet's deployment needs the key; accounts without one (watch-only) can't send.
             guard let publicKey else {
@@ -112,7 +115,12 @@ struct BlockchainClientProvider {
             network.indexerURL
         }
 
-        return AptosClient(endpoint: rpcURL ?? network.rpcURL, indexerURL: indexerURL, apiKey: aptosAPIKey())
+        return AptosClient(
+            endpoint: rpcURL ?? network.rpcURL,
+            indexerURL: indexerURL,
+            apiKey: aptosAPIKey(),
+            session: urlSession
+        )
     }
 
     /// Whether `host` is `domain` itself or one of its subdomains.
@@ -183,7 +191,7 @@ struct BlockchainClientProvider {
 
             return BitcoinClient(electrumHost: host, port: port, useTLS: useTLS, network: network)
         case .esplora:
-            return BitcoinClient(esploraEndpoint: endpoint, network: network)
+            return BitcoinClient(esploraEndpoint: endpoint, session: urlSession, network: network)
         }
     }
 
@@ -200,7 +208,7 @@ struct BlockchainClientProvider {
             return nil
         }
 
-        return CardanoClient(endpoint: blockchain.configuredRPCURL, projectId: projectId)
+        return CardanoClient(endpoint: blockchain.configuredRPCURL, projectId: projectId, session: urlSession)
     }
 
     /// Resolves the concrete ``BitcoinClient`` for `account`'s Bitcoin
@@ -300,7 +308,8 @@ struct BlockchainClientProvider {
             endpoint: rpcURL ?? blockchain.rpcURL,
             apiKey: tronGridAPIKey(for: blockchain),
             tronScanEndpoint: rpcURL == nil ? network.tronScanURL : nil,
-            tronScanAPIKey: apiKey(setting: "TronScanAPIKey", environmentKey: "TRONSCAN_API_KEY")
+            tronScanAPIKey: apiKey(setting: "TronScanAPIKey", environmentKey: "TRONSCAN_API_KEY"),
+            session: urlSession
         )
     }
 

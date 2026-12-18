@@ -193,8 +193,13 @@ private extension NFTTransferView {
         )
 
         progress = .sending
-        let hash = try await transactionService.sendTransaction(transaction, signature, account: account)
-        try await nftService.recordBroadcast(record.withHash(hash), account: account)
+        let hash = try await nftService.send(
+            transaction,
+            signature: signature,
+            record: record,
+            account: account,
+            using: transactionService
+        ).identifier
 
         progress = .confirming
         let isSelfSend = try await NFTSendRecord.isOwnAddress(parameters.recipient, account: account)

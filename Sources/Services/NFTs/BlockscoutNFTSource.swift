@@ -5,26 +5,20 @@
 //  Copyright © 2026 Reefr Wallet. All rights reserved.
 //
 
-import Alamofire
 import BigInt
 import Foundation
-import Moya
+import RequestPool
 import WalletKit
 
 /// Replays an EVM account's ERC-721/1155 transfers from Blockscout's
 /// newest-first token-transfer list, down to the scan's overlap start.
 struct BlockscoutNFTSource: NFTSource {
     private let apiBaseURLs: [UInt64: URL]
-    private let sessionConfiguration: URLSessionConfiguration
 
     let id = NFTSourceId.blockscout
 
-    init(
-        apiBaseURLs: [UInt64: URL] = BlockscoutTransactionHistorySource.defaultAPIBaseURLs,
-        sessionConfiguration: URLSessionConfiguration = .default
-    ) {
+    init(apiBaseURLs: [UInt64: URL] = BlockscoutTransactionHistorySource.defaultAPIBaseURLs) {
         self.apiBaseURLs = apiBaseURLs
-        self.sessionConfiguration = sessionConfiguration
     }
 
     func supports(_ blockchain: Blockchain) -> Bool {
@@ -36,18 +30,14 @@ struct BlockscoutNFTSource: NFTSource {
             throw URLError(.unsupportedURL)
         }
 
-        let provider: MoyaProvider<BlockscoutNFTAPI> = RateGateRegistry.shared.makeProvider(
-            origin: BlockscoutTransactionHistorySource.origin(of: baseURL),
-            provider: .blockscout,
-            configuration: sessionConfiguration
-        )
-
         var items: [BlockscoutNFTTransfer] = []
         var pagination: BlockscoutPageParameters?
 
         repeat {
-            let page: BlockscoutListResponse<BlockscoutNFTTransfer> = try await provider.request(
-                .transfers(address: account.address, baseURL: baseURL, pagination: pagination)
+            let page: BlockscoutListResponse<BlockscoutNFTTransfer> = try await RequestChannel.ambient.get(
+                baseURL.appending(path: "addresses/\(account.address)/token-transfers"),
+                query: (pagination?.parameters ?? [:]).merging(["type": "ERC-721,ERC-1155"]) { $1 },
+                from: ProviderEndpoints.blockscout(baseURL)
             )
 
             items += page.items
@@ -142,46 +132,6 @@ struct BlockscoutNFTSource: NFTSource {
         }
 
         return apiBaseURLs[chain.chainId]
-    }
-}
-
-// MARK: - API
-
-private enum BlockscoutNFTAPI: TargetType {
-    case transfers(address: String, baseURL: URL, pagination: BlockscoutPageParameters?)
-
-    var baseURL: URL {
-        switch self {
-        case let .transfers(_, baseURL, _): baseURL
-        }
-    }
-
-    var headers: [String: String]? {
-        ["Accept": "application/json"]
-    }
-
-    var method: Moya.Method {
-        .get
-    }
-
-    var path: String {
-        switch self {
-        case let .transfers(address, _, _): "addresses/\(address)/token-transfers"
-        }
-    }
-
-    var task: Moya.Task {
-        switch self {
-        case let .transfers(_, _, pagination):
-            .requestParameters(
-                parameters: (pagination?.parameters ?? [:]).merging(["type": "ERC-721,ERC-1155"]) { $1 },
-                encoding: URLEncoding.queryString
-            )
-        }
-    }
-
-    var validationType: ValidationType {
-        .successCodes
     }
 }
 

@@ -1,6 +1,6 @@
-import Alamofire
 import Foundation
-import Moya
+import RequestPool
+import SwiftData
 import Testing
 import WalletKit
 @testable import ReefrWallet
@@ -84,35 +84,127 @@ struct TokenPriceSchedulerTests {
         #expect(try await fixture.dueAddresses(after: TokenPriceScheduler.failureRetryInterval + 1) == expected)
     }
 
-    @Test func rateLimitingBacksOffExponentiallyAndRecovers() async throws {
-        let isRateLimited = Flag(true)
+    @Test func aTokenWhoseSourcesAreBusyIsAskedForAgainAfterGrowingDelays() async throws {
+        let source = BusySource()
+        let fixture = try await Fixture(source: source)
+        let start = Date.now
 
-        let fixture = try await Fixture(source: ScriptedPriceSource { _ in
-            guard !isRateLimited.value else {
-                throw AFError.responseValidationFailed(reason: .unacceptableStatusCode(code: 429))
+        // Asked at 0 s, 30 s and 90 s; a round in between asks nothing.
+        for (offset, requests) in [(0, 1), (29, 1), (30, 2), (89, 2), (90, 3)] {
+            _ = await fixture.scheduler.updateDueTokens(now: start.addingTimeInterval(TimeInterval(offset)))
+            #expect(source.requests == requests, "at \(offset) s")
+        }
+
+        // The tokens are still due, and nothing was held against them.
+        #expect(try await fixture.tokens().allSatisfy { !$0.hasPriceFetchError })
+        #expect(try await fixture.dueAddresses(after: 0).count == 2)
+
+        source.error = nil
+        _ = await fixture.scheduler.updateDueTokens(now: start.addingTimeInterval(210))
+        #expect(try await fixture.tokens().first { $0.isNativeToken }?.usdPrice == 1)
+    }
+
+    @Test func aStatedPauseIsWaitedForButNoLongerThanTenMinutes() async throws {
+        let start = Date.now
+        let source = BusySource()
+        let fixture = try await Fixture(source: source)
+        source.error = TransportError.throttled(end: .at(start.addingTimeInterval(120)))
+
+        _ = await fixture.scheduler.updateDueTokens(now: start)
+        _ = await fixture.scheduler.updateDueTokens(now: start.addingTimeInterval(119))
+        #expect(source.requests == 1)
+
+        source.error = TransportError.throttled(end: .at(start.addingTimeInterval(86_400)))
+        _ = await fixture.scheduler.updateDueTokens(now: start.addingTimeInterval(121))
+        _ = await fixture.scheduler.updateDueTokens(now: start.addingTimeInterval(720))
+        #expect(source.requests == 2)
+        _ = await fixture.scheduler.updateDueTokens(now: start.addingTimeInterval(722))
+        #expect(source.requests == 3)
+    }
+
+    @Test func aProviderOutageKeepsTokensDueAndDefersThem() async throws {
+        let source = BusySource()
+        source.error = TransportError.status(.stub(503))
+        let fixture = try await Fixture(source: source)
+
+        #expect(await fixture.scheduler.updateDueTokens() == TokenPriceScheduler.idleDelay)
+        _ = await fixture.scheduler.updateDueTokens()
+
+        #expect(source.requests == 1)
+        #expect(try await fixture.tokens().allSatisfy { !$0.hasPriceFetchError })
+        #expect(try await fixture.dueAddresses(after: 0).count == 2)
+    }
+
+    @Test func aTokenWithAHealthySourceIsPricedWhileAnothersIsPaused() async throws {
+        let fixture = try await Fixture(source: ScriptedPriceSource { token in
+            guard token.isNativeToken else {
+                throw TransportError.throttled()
             }
 
             return 1
         })
 
-        #expect(await fixture.scheduler.updateDueTokens() == TokenPriceScheduler.minRateLimitBackoff)
-        #expect(await fixture.scheduler.updateDueTokens() == TokenPriceScheduler.minRateLimitBackoff * 2)
-
-        isRateLimited.value = false
-        let later = Date.now.addingTimeInterval(TokenPriceScheduler.failureRetryInterval + 1)
-        #expect(await fixture.scheduler.updateDueTokens(now: later) == TokenPriceScheduler.idleDelay)
-    }
-
-    @Test func aProviderOutageKeepsTokensDueAndBacksOff() async throws {
-        let fixture = try await Fixture(source: ScriptedPriceSource { _ in
-            throw MoyaError.statusCode(Response(statusCode: 503, data: Data()))
-        })
-
-        #expect(await fixture.scheduler.updateDueTokens() == TokenPriceScheduler.minRateLimitBackoff)
+        _ = await fixture.scheduler.updateDueTokens()
 
         let tokens = try await fixture.tokens()
-        #expect(tokens.allSatisfy { !$0.hasPriceFetchError })
-        #expect(try await fixture.dueAddresses(after: 0).count == 2)
+        #expect(tokens.first { $0.isNativeToken }?.priceUpdatedAt != nil)
+        #expect(tokens.first { $0.address == heldTokenAddress }?.priceUpdatedAt == nil)
+    }
+
+    @Test func deferredTokensLeaveTheirPlacesInTheBatch() async throws {
+        let fixture = try await Fixture(source: ScriptedPriceSource { _ in 1 })
+
+        func due(excluding excluded: Set<PersistentIdentifier> = []) async throws -> [TokenPriceRequest] {
+            try await fixture.databaseService.fetchTokensDueForPriceUpdate(
+                now: .now,
+                refreshInterval: TokenPriceScheduler.refreshInterval,
+                failureRetryInterval: TokenPriceScheduler.failureRetryInterval,
+                limit: 1,
+                excluding: excluded
+            )
+        }
+
+        let first = try #require(try await due().first)
+        let firstId = try #require(first.tokenId)
+        let second = try #require(try await due(excluding: [firstId]).first)
+
+        #expect(first.tokenId != second.tokenId)
+    }
+
+    // MARK: Monthly calls
+
+    @Test func theRefreshIntervalMakesTheRemainingCallsLast() {
+        let now = Date.now
+        let renewal = now.addingTimeInterval(10 * 86_400)
+
+        func interval(calls: Int, remaining: Int) -> TimeInterval {
+            CoinGeckoPriceSource.refreshInterval(calls: calls, remaining: remaining, renewal: renewal, now: now)
+        }
+
+        // 864,000 s left.
+        #expect(interval(calls: 1, remaining: 1_000) == 864)
+        #expect(interval(calls: 5, remaining: 1_000) == 4_320)
+        // Plenty left: the usual five minutes are longer.
+        #expect(interval(calls: 1, remaining: 10_000) < TokenPriceScheduler.refreshInterval)
+        #expect(interval(calls: 1, remaining: 0) == 864_000)
+    }
+
+    @Test func aStretchedIntervalAppliesOnlyToTheSourceItIsFor() async throws {
+        let fixture = try await Fixture(source: ScriptedPriceSource { _ in 1 })
+        _ = await fixture.scheduler.updateDueTokens()
+
+        func due(_ intervals: [String: TimeInterval]) async throws -> Int {
+            try await fixture.databaseService.fetchTokensDueForPriceUpdate(
+                now: .now.addingTimeInterval(TokenPriceScheduler.refreshInterval + 1),
+                refreshInterval: TokenPriceScheduler.refreshInterval,
+                failureRetryInterval: TokenPriceScheduler.failureRetryInterval,
+                limit: 10,
+                sourceIntervals: intervals
+            ).count
+        }
+
+        #expect(try await due([ScriptedPriceSource.id: 3_600]) == 0)
+        #expect(try await due(["other": 3_600]) == 2)
     }
 }
 
@@ -188,6 +280,36 @@ private final class Flag: @unchecked Sendable {
 
     init(_ value: Bool) {
         self.value = value
+    }
+}
+
+/// Refuses until `error` is cleared, counting the requests.
+private final class BusySource: PriceSource, @unchecked Sendable {
+    private let lock = NSLock()
+    private var count = 0
+    private var failure: (any Swift.Error)? = TransportError.throttled()
+
+    let id = "busy"
+
+    var error: (any Swift.Error)? {
+        get { lock.withLock { failure } }
+        set { lock.withLock { failure = newValue } }
+    }
+
+    var requests: Int {
+        lock.withLock { count }
+    }
+
+    func usdPrice(_ token: Token, rpcURL _: URL) async throws -> Decimal? {
+        try lock.withLock {
+            count += 1
+
+            if let failure {
+                throw failure
+            }
+
+            return 1
+        }
     }
 }
 

@@ -6,8 +6,7 @@
 //
 
 import Foundation
-@preconcurrency import Moya
-import WalletKit
+import RequestPool
 
 /// The HyperCore network behind a HyperEVM account. See ADR-076.
 enum HyperliquidNetwork: String, Codable {
@@ -61,47 +60,13 @@ enum HyperliquidRequest: Hashable {
         }
     }
 
-    /// The documented REST weight of an info request of `type`.
-    static func weight(type: String?) -> Int {
-        switch type {
-        case "allMids", "clearinghouseState", "exchangeStatus", "l2Book", "orderStatus", "spotClearinghouseState": 2
-        case "userRole": 60
-        default: 20
+    /// The documented REST weight.
+    var weight: Double {
+        switch self {
+        case .clearinghouseState, .spotClearinghouseState: 2
+        case .allPerpMetas, .borrowLendUserState, .delegatorSummary, .perpDexs, .spotMetaAndAssetCtxs,
+             .userAbstraction, .userVaultEquities: 20
         }
-    }
-}
-
-struct HyperliquidTarget: TargetType {
-    let network: HyperliquidNetwork
-    let request: HyperliquidRequest
-
-    var baseURL: URL {
-        URL(string: network.origin)!
-    }
-
-    var headers: [String: String]? {
-        ["Content-Type": "application/json"]
-    }
-
-    var method: Moya.Method {
-        .post
-    }
-
-    var path: String {
-        "info"
-    }
-
-    var sampleData: Data {
-        Data()
-    }
-
-    var task: Moya.Task {
-        .requestJSONEncodable(request.body)
-    }
-
-    /// 429/503 fail validation, so they reach WalletKit's retrier.
-    var validationType: ValidationType {
-        .successCodes
     }
 }
 
@@ -125,34 +90,24 @@ extension HyperliquidInfoClient {
 struct LiveHyperliquidInfoClient: HyperliquidInfoClient {
     static let shared = LiveHyperliquidInfoClient()
 
-    private let mainnet: MoyaProvider<HyperliquidTarget>
-    private let testnet: MoyaProvider<HyperliquidTarget>
-
-    init(configuration: URLSessionConfiguration = .default, bucket: HyperliquidWeightAdapter.Bucket = .standard) {
-        mainnet = Self.makeProvider(network: .mainnet, configuration: configuration, bucket: bucket)
-        testnet = Self.makeProvider(network: .testnet, configuration: configuration, bucket: bucket)
-    }
-
-    /// The one provider factory: WalletKit's gate and retry policy first,
-    /// then the weight budget, on every attempt.
-    static func makeProvider(
-        network: HyperliquidNetwork,
-        configuration: URLSessionConfiguration,
-        bucket: HyperliquidWeightAdapter.Bucket
-    ) -> MoyaProvider<HyperliquidTarget> {
-        let weights = HyperliquidWeightAdapter(bucket: bucket)
-
-        return RateGateRegistry.shared.makeProvider(
-            origin: network.origin,
-            provider: .jsonRPC,
-            configuration: configuration,
-            adapters: [weights],
-            eventMonitors: [weights]
-        )
-    }
+    /// Replaces the network's server, for tests.
+    var baseURL: URL?
 
     func data(_ request: HyperliquidRequest, network: HyperliquidNetwork) async throws -> Data {
-        let provider = network == .mainnet ? mainnet : testnet
-        return try await provider.requestData(HyperliquidTarget(network: network, request: request))
+        guard let url = baseURL ?? URL(string: network.origin) else {
+            throw ReefrError.invalidData
+        }
+
+        var httpRequest = URLRequest(url: url.appending(path: "info"))
+        httpRequest.httpBody = try request.body.encoded()
+        httpRequest.httpMethod = "POST"
+        httpRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
+
+        return try await RequestChannel.ambient.data(
+            httpRequest,
+            from: ProviderEndpoints.hyperliquidInfo(url),
+            cost: request.weight,
+            replay: .reads
+        )
     }
 }

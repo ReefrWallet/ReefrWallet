@@ -107,7 +107,8 @@ struct CardanoDappProviderFixture {
 
                     let rows = try? await databaseService.fetchReceiveAddresses(accountId: accountId)
                     return Set(rows?.map(\.index) ?? [])
-                }
+                },
+                transactionService: transactionService
             ),
             session: session,
             signingService: DappSigningService(transactionService: transactionService),
@@ -520,6 +521,57 @@ struct CardanoDappProviderTests {
             Issue.record("expected txSend, got \(String(describing: error))")
             return
         }
+    }
+
+    @Test func onlyATransactionSignedHereEntersTheHistory() async throws {
+        let fixture = try await CardanoDappProviderFixture.make(routes: ["/api/v0/tx/submit": "\"ignored\""])
+        try await fixture.enable()
+        let transaction = try await fixture.unsignedTransaction()
+        let accountId = try #require(fixture.account.id)
+
+        _ = try await call(fixture, "submitTx", [.string(transaction.cardanoHex)])
+        #expect(try await fixture.databaseService.fetchTransactions(accountId: accountId).isEmpty)
+
+        let approving = CardanoRecordingApproving(result: .approved)
+        _ = try await call(fixture, "signTx", [.string(transaction.cardanoHex)], approving: approving)
+        let hash = try await call(fixture, "submitTx", [.string(transaction.cardanoHex)])
+
+        let stored = try await fixture.databaseService.fetchTransactions(accountId: accountId)
+        #expect(stored.map(\.identifier) == [hash.stringValue])
+        #expect(stored.first?.status == .broadcast)
+    }
+
+    @Test func aTransactionSubmittedFromAnotherAccountEntersTheSignersHistory() async throws {
+        let fixture = try await CardanoDappProviderFixture.make(routes: ["/api/v0/tx/submit": "\"ignored\""])
+        try await fixture.enable()
+        let transaction = try await fixture.unsignedTransaction()
+        let approving = CardanoRecordingApproving(result: .approved)
+        _ = try await call(fixture, "signTx", [.string(transaction.cardanoHex)], approving: approving)
+
+        let other = try await fixture.makeOtherAccount()
+        await fixture.session.setActiveAccount(other)
+        try await fixture.enable()
+        let hash = try await call(fixture, "submitTx", [.string(transaction.cardanoHex)])
+
+        let signerId = try #require(fixture.account.id)
+        let otherId = try #require(other.id)
+        #expect(try await fixture.databaseService.fetchTransactions(accountId: signerId).map(\.identifier)
+            == [hash.stringValue])
+        #expect(try await fixture.databaseService.fetchTransactions(accountId: otherId).isEmpty)
+    }
+
+    @Test func aRefusedTransactionSignedHereLeavesNoHistory() async throws {
+        // /tx/submit is not routed, so the stub answers 404.
+        let fixture = try await CardanoDappProviderFixture.make()
+        try await fixture.enable()
+        let transaction = try await fixture.unsignedTransaction()
+        let approving = CardanoRecordingApproving(result: .approved)
+        _ = try await call(fixture, "signTx", [.string(transaction.cardanoHex)], approving: approving)
+
+        _ = await cardanoError { try await call(fixture, "submitTx", [.string(transaction.cardanoHex)]) }
+
+        let accountId = try #require(fixture.account.id)
+        #expect(try await fixture.databaseService.fetchTransactions(accountId: accountId).isEmpty)
     }
 
     @Test func unknownMethodsAreInvalidRequests() async throws {

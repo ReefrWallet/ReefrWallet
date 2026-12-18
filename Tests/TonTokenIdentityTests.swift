@@ -1,7 +1,7 @@
 // A TON master has several encodings; listings and prices identify it by workchain and hash (ADR-071).
 
 import Foundation
-import Moya
+import RequestPool
 import Testing
 import WalletKit
 @testable import ReefrWallet
@@ -93,8 +93,8 @@ struct TonTokenIdentityTests {
     }
 
     /// A CoinGecko error reply: its status and body, as the transport reports it.
-    private func reply(_ status: Int, body: String) -> MoyaError {
-        .statusCode(Response(statusCode: status, data: Data(body.utf8)))
+    private func reply(_ status: Int, body: String) -> TransportError {
+        status == 429 ? .throttled() : .status(.stub(status, body: body))
     }
 
     private let sizeRejection = #"{"error_code":10012,"status":{"error_message":"exceeds the allowed limit"}}"#

@@ -14,7 +14,7 @@ struct BlockscoutBackfillTests {
     private func makeSource(_ stub: BlockscoutStubURLProtocol.Stub) -> BlockscoutTransactionHistorySource {
         BlockscoutTransactionHistorySource(
             apiBaseURLs: [11_155_111: URL(string: "https://\(stub.host)/api/v2")!],
-            sessionConfiguration: stub.configuration
+            session: stub.session
         )
     }
 

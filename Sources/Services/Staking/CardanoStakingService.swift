@@ -244,21 +244,33 @@ final class CardanoStakingService: @unchecked Sendable {
         }
 
         let pending = prepared.pendingSubmission ?? CardanoPendingSubmission(hash: hash, ttl: ttl)
-        try await positionLoader.addPending(pending, accountId: accountId)
 
-        do {
-            try await markPending(hash, role: role, accountId: accountId)
-        } catch {
-            try? await positionLoader.removePending(hash: hash, accountId: accountId)
-            throw error
-        }
+        try await SubmissionLock.hold(hash) {
+            let isNew = try await positionLoader.addPending(pending, accountId: accountId)
 
-        do {
-            _ = try await source.broadcast(prepared, signed: signed, account: account)
-        } catch {
-            if let reason = Self.ledgerRejection(of: error) {
+            do {
+                try await markPending(hash, role: role, accountId: accountId)
+            } catch {
+                if isNew {
+                    try? await positionLoader.removePending(hash: hash, accountId: accountId)
+                }
+
+                throw error
+            }
+
+            do {
+                _ = try await source.broadcast(prepared, signed: signed, account: account)
+            } catch let error as BroadcastError where !error.isOutcomeUnknown && isNew {
                 try await positionLoader.resolve(hash: hash, accountId: accountId) { Self.failed($0, role: role) }
-                throw CardanoStakingFailure.rejected(reason)
+
+                guard case .rejected = error else {
+                    throw error.underlying
+                }
+
+                throw CardanoStakingFailure.rejected(Self.reason(error.underlying))
+            } catch {
+                // Also if this send was refused, but not the first one of this transaction.
+                printError("\(account.name): outcome of \(hash) unknown: \(error)")
             }
         }
 
@@ -422,18 +434,13 @@ final class CardanoStakingService: @unchecked Sendable {
         }
     }
 
-    /// The reason a Blockfrost rejection of the ledger gives, or `nil` if the error says nothing
-    /// about the transaction itself (a network or server failure, which may still have landed).
-    static func ledgerRejection(of error: Error) -> String? {
-        guard case let WalletKitError.internalError(message) = error else {
-            return nil
+    /// What the ledger said about a transaction it refused.
+    static func reason(_ rejection: any Error) -> String {
+        if case let WalletKitError.internalError(message) = rejection {
+            return message
         }
 
-        guard message.contains("\"status_code\":400") || message.contains("transaction submit error") else {
-            return nil
-        }
-
-        return message
+        return rejection.localizedDescription
     }
 }
 

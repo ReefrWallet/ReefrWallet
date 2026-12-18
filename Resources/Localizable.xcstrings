@@ -7425,6 +7425,258 @@
         }
       }
     },
+    "status.accounts" : {
+      "comment" : "AppStatusDetails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accounts"
+          }
+        }
+      }
+    },
+    "status.busy" : {
+      "comment" : "ActivityRow: why an update failed",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server is limiting requests"
+          }
+        }
+      }
+    },
+    "status.current" : {
+      "comment" : "SyncState",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to date"
+          }
+        }
+      }
+    },
+    "status.failed" : {
+      "comment" : "SyncState",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update failed"
+          }
+        }
+      }
+    },
+    "status.history" : {
+      "comment" : "SyncTopic: loading older transactions",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transaction history"
+          }
+        }
+      }
+    },
+    "status.limited" : {
+      "comment" : "SyncState: servers are limiting or refusing requests",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slowed down"
+          }
+        }
+      }
+    },
+    "status.market" : {
+      "comment" : "AppStatusDetails: prices and token details",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Market data"
+          }
+        }
+      }
+    },
+    "status.newTransactions" : {
+      "comment" : "SyncTopic",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New transactions"
+          }
+        }
+      }
+    },
+    "status.pending" : {
+      "comment" : "SyncState, ActivityRow",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not updated yet"
+          }
+        }
+      }
+    },
+    "status.prices" : {
+      "comment" : "SyncTopic",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prices"
+          }
+        }
+      }
+    },
+    "status.refresh" : {
+      "comment" : "StatusDetailsLayout",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh"
+          }
+        }
+      }
+    },
+    "status.requestsFinished" : {
+      "comment" : "ActivityRow: while updating",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Updating, %lld request done"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Updating, %lld requests done"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "status.serverPaused" : {
+      "comment" : "SyncServer",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused"
+          }
+        }
+      }
+    },
+    "status.serverPausedUntil" : {
+      "comment" : "SyncServer: the argument is a relative date, e.g. \"in 5 minutes\"",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused, resumes %@"
+          }
+        }
+      }
+    },
+    "status.servers" : {
+      "comment" : "ServersSection: servers that hold requests back",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servers"
+          }
+        }
+      }
+    },
+    "status.serverSlowed" : {
+      "comment" : "SyncServer",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slowed down"
+          }
+        }
+      }
+    },
+    "status.serverUnavailable" : {
+      "comment" : "SyncServer",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not responding"
+          }
+        }
+      }
+    },
+    "status.tokenDetails" : {
+      "comment" : "SyncTopic: names and images of tokens",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token details"
+          }
+        }
+      }
+    },
+    "status.updated" : {
+      "comment" : "ActivityRow: the argument is a relative date, e.g. \"5 minutes ago\"",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updated %@"
+          }
+        }
+      }
+    },
+    "status.updating" : {
+      "comment" : "SyncState",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updating"
+          }
+        }
+      }
+    },
     "suiStaking.commission" : {
       "comment" : "Validator commission",
       "extractionState" : "manual",
@@ -8741,6 +8993,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Could not estimate the fees: %@"
+          }
+        }
+      }
+    },
+    "transfer.outcomeUnknownMessage" : {
+      "comment" : "TransferView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The network didn’t say whether it accepted this transaction, and it may still go through. Don’t send it again: it stays in your history until its result is known."
+          }
+        }
+      }
+    },
+    "transfer.outcomeUnknownTitle" : {
+      "comment" : "TransferView",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Result Not Known Yet"
           }
         }
       }

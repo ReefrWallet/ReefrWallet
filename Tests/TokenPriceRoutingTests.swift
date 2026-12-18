@@ -1,5 +1,4 @@
 import Foundation
-import Moya
 import Testing
 import WalletKit
 @testable import ReefrWallet
@@ -231,38 +230,34 @@ struct TokenPriceRoutingTests {
 
     @Test func coinGeckoBatchesMixedChainsPerPlatformAndFallsBackForUnlistedTokens() async {
         let log = CallLog()
-        let paths = PathLog()
-        let provider = coinGeckoProvider(paths: paths) { !$0.contains("0xb2") }
-        let source = CoinGeckoPriceSource(apiKey: "demo-key", baseURL: testAPIURL, provider: provider)
+        let stub = CoinGeckoStubURLProtocol.make { !$0.contains("0xb2") }
 
         let routes = PriceRoutes(
             chains: [arbitrum: [RecordingSource(id: "arbitrum", log: log)]],
-            universal: [source, RecordingSource(id: "after", log: log, price: 5)]
+            universal: [stub.source(), RecordingSource(id: "after", log: log, price: 5)]
         )
 
-        let results = await TokenPriceService(routes: routes).resolvedPrices([
-            request(erc20(on: arbitrum, address: "0xa1")),
-            request(erc20(on: arbitrum, address: "0xb2")),
-            request(erc20(on: .evm(.ethereum(.mainnet)), address: "0xc3"))
-        ])
+        let results = await withOwnRequestPool {
+            await TokenPriceService(routes: routes).resolvedPrices([
+                request(erc20(on: arbitrum, address: "0xa1")),
+                request(erc20(on: arbitrum, address: "0xb2")),
+                request(erc20(on: .evm(.ethereum(.mainnet)), address: "0xc3"))
+            ])
+        }
 
         #expect(results.map { try? $0.get().sourceId } == ["coinGecko", "after", "coinGecko"])
         #expect(results.map { try? $0.get().usdPrice } == [1, 5, 1])
-        #expect(paths.sorted == ["simple/token_price/arbitrum-one", "simple/token_price/ethereum"])
+        #expect(stub.paths == ["simple/token_price/arbitrum-one", "simple/token_price/ethereum"])
     }
 
     @Test func coinGeckoRequestsRobinhoodTokensOnTheRobinhoodPlatform() async throws {
-        let paths = PathLog()
-        let source = CoinGeckoPriceSource(
-            apiKey: "demo-key",
-            baseURL: testAPIURL,
-            provider: coinGeckoProvider(paths: paths) { _ in true }
-        )
-
+        let stub = CoinGeckoStubURLProtocol.make()
         let token = erc20(on: .evm(.robinhood(.mainnet)), address: "0xd4")
 
-        #expect(try await source.usdPrice(token, rpcURL: testRPCURL) == 1)
-        #expect(paths.sorted == ["simple/token_price/robinhood"])
+        let price = try await withOwnRequestPool { try await stub.source().usdPrice(token, rpcURL: testRPCURL) }
+
+        #expect(price == 1)
+        #expect(stub.paths == ["simple/token_price/robinhood"])
     }
 }
 
@@ -270,7 +265,6 @@ struct TokenPriceRoutingTests {
 
 private let arbitrum = Blockchain.evm(.arbitrum(.mainnet))
 private let now: UInt64 = 1_800_000_000
-private let testAPIURL = URL(string: "https://api.example/api/v3")!
 private let testRPCURL = URL(string: "https://rpc.example")!
 private let listedAddress = "0x" + String(repeating: "ab", count: 20)
 
@@ -384,19 +378,6 @@ private final class CallLog: @unchecked Sendable {
     }
 }
 
-private final class PathLog: @unchecked Sendable {
-    private let lock = NSLock()
-    private var paths: Set<String> = []
-
-    var sorted: [String] {
-        lock.withLock { paths.sorted() }
-    }
-
-    func record(_ path: String) {
-        lock.withLock { _ = paths.insert(path) }
-    }
-}
-
 private struct RecordingSource: PriceSource {
     let id: String
     let log: CallLog
@@ -412,35 +393,4 @@ private struct RecordingSource: PriceSource {
         log.record(id)
         return price
     }
-}
-
-/// Answers `$1` for every requested id or address that `isListed` accepts (given lowercased).
-private func coinGeckoProvider(
-    paths: PathLog,
-    isListed: @escaping @Sendable (String) -> Bool
-) -> MoyaProvider<CoinGeckoAPI> {
-    MoyaProvider(
-        endpointClosure: { target in
-            paths.record(target.path)
-
-            let keys: [String] = switch target {
-            case let .nativePrice(_, _, coinGeckoIds):
-                coinGeckoIds
-            case let .tokenPrice(addresses, _, _, _):
-                addresses
-            }
-
-            let body = "{" + keys.filter { isListed($0.lowercased()) }.map { "\"\($0)\":{\"usd\":1}" }
-                .joined(separator: ",") + "}"
-
-            return Endpoint(
-                url: target.baseURL.appending(path: target.path).absoluteString,
-                sampleResponseClosure: { .networkResponse(200, Data(body.utf8)) },
-                method: target.method,
-                task: target.task,
-                httpHeaderFields: target.headers
-            )
-        },
-        stubClosure: MoyaProvider.immediatelyStub
-    )
 }

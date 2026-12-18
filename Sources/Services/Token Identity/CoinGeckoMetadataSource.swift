@@ -1,4 +1,5 @@
 import Foundation
+import RequestPool
 import WalletKit
 
 /// Token images from CoinGecko's `/coins/markets`, up to 250 coins per request. Needs an API key:
@@ -10,13 +11,13 @@ struct CoinGeckoMetadataSource: TokenMetadataSource {
     let baseURL: URL
     /// Resolves CoinGecko ids by contract address for tokens identified without one, e.g. by a feed table.
     let listing: CachedTokenListing?
-    let session: URLSession
+    let session: URLSession?
 
     init(
         apiKey: @escaping @Sendable () -> String? = { CoinGeckoPriceSource.configuredAPIKey() },
         baseURL: URL = CoinGeckoPriceSource.defaultBaseURL,
         listing: CachedTokenListing? = nil,
-        session: URLSession = .shared
+        session: URLSession? = nil
     ) {
         self.apiKey = apiKey
         self.baseURL = baseURL
@@ -100,33 +101,19 @@ struct CoinGeckoMetadataSource: TokenMetadataSource {
     }
 
     private func fetchImages(ids: [String], key: String) async throws -> [String: URL] {
-        var components = URLComponents(
-            url: baseURL.appending(path: "coins/markets"),
-            resolvingAgainstBaseURL: false
-        )
+        var request = URLRequest(url: baseURL.appending(path: "coins/markets").appending(query: [
+            "ids": ids.joined(separator: ","),
+            "per_page": String(Self.batchSize),
+            "vs_currency": "usd"
+        ]))
 
-        components?.queryItems = [
-            URLQueryItem(name: "ids", value: ids.joined(separator: ",")),
-            URLQueryItem(name: "per_page", value: String(Self.batchSize)),
-            URLQueryItem(name: "vs_currency", value: "usd")
-        ]
-
-        guard let url = components?.url else {
-            throw ReefrError.invalidData
-        }
-
-        var request = URLRequest(url: url)
         request.setValue(key, forHTTPHeaderField: "x-cg-demo-api-key")
 
-        let (data, response) = try await session.data(for: request)
-
-        guard let status = (response as? HTTPURLResponse)?.statusCode else {
-            throw BlockchainClientError.invalidResponse(reason: "no HTTP response")
-        }
-
-        guard (200 ..< 300).contains(status) else {
-            throw BlockchainClientError.invalidResponse(reason: "HTTP status \(status)")
-        }
+        let data = try await RequestChannel.ambient.data(
+            request,
+            from: ProviderEndpoints.coinGecko(baseURL, apiKey: key),
+            session: session
+        )
 
         let coins = try JSONDecoder().decode([Coin].self, from: data)
 

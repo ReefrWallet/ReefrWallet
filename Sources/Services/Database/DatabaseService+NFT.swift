@@ -291,10 +291,20 @@ extension DatabaseService {
 
     // MARK: - Pending sends
 
-    func insertNFTPendingSend(account: Account, send: NFTPendingSend) throws {
+    /// Records `send`, unless its transaction already has a record.
+    ///
+    /// - Returns: whether one was added.
+    @discardableResult
+    func insertNFTPendingSend(account: Account, send: NFTPendingSend) throws -> Bool {
         let model = try accountModel(for: account)
+
+        guard try pendingSendModel(txHash: send.txHash) == nil else {
+            return false
+        }
+
         modelContext.insert(NFTPendingSendModel(account: model, send: send))
         try modelContext.save()
+        return true
     }
 
     /// Marks a send confirmed and takes its quantity off the stored row.

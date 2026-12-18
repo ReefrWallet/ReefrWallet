@@ -1,6 +1,5 @@
-import Alamofire
 import Foundation
-@preconcurrency import Moya
+import RequestPool
 import WalletKit
 
 /// CoinGecko's aggregated market-data fallback for mainnet assets.
@@ -10,21 +9,20 @@ struct CoinGeckoPriceSource: PriceSource {
 
     private let baseURL: URL
     private let explicitAPIKey: String?
-    private let provider: CoinGeckoProvider
+    private let session: URLSession?
 
-    /// - Parameter apiKey: Overrides the key from Settings or the environment, which is otherwise
-    ///   read on every request so a key entered later applies without a relaunch.
+    /// - Parameters:
+    ///   - apiKey: Overrides the key from Settings or the environment, which is otherwise read on every request so a
+    ///     key entered later applies without a relaunch.
+    ///   - session: Replaces the shared connections, for tests.
     init(
         apiKey: String? = nil,
         baseURL: URL = CoinGeckoPriceSource.defaultBaseURL,
-        provider: MoyaProvider<CoinGeckoAPI>? = nil
+        session: URLSession? = nil
     ) {
         self.baseURL = baseURL
         explicitAPIKey = apiKey?.trimmingCharacters(in: .whitespacesAndNewlines)
-
-        self.provider = CoinGeckoProvider(provider ?? MoyaProvider(session: Session(
-            interceptor: CoinGeckoRateLimitInterceptor.shared
-        )))
+        self.session = session
     }
 
     var id: String {
@@ -82,14 +80,11 @@ struct CoinGeckoPriceSource: PriceSource {
             printVerbose("CoinGecko request: \(indices.count) \(platform) tokens")
 
             let outcomes = await Self.tokenOutcomes(forBatches: batches, platform: platform, halt: &halt) { asked in
-                await fetch {
-                    try await provider.value.request(.tokenPrice(
-                        addresses: asked,
-                        apiKey: apiKey,
-                        baseURL: baseURL,
-                        platform: platform
-                    ))
-                }
+                await prices(
+                    "simple/token_price/\(platform)",
+                    ["contract_addresses": asked.joined(separator: ",")],
+                    apiKey: apiKey
+                )
             }
 
             for (address, outcome) in outcomes {
@@ -118,10 +113,7 @@ extension CoinGeckoPriceSource {
             if let halted = halt {
                 outcome = halted
             } else {
-                outcome = await fetch {
-                    try await provider.value.request(.nativePrice(apiKey: apiKey, baseURL: baseURL, coinGeckoIds: ids))
-                }
-
+                outcome = await prices("simple/price", ["ids": ids.joined(separator: ",")], apiKey: apiKey)
                 halt = Self.halting(outcome)
             }
 
@@ -130,6 +122,40 @@ extension CoinGeckoPriceSource {
             }
         }
     }
+
+    // MARK: - Quota
+
+    /// How long one round of `calls` must last for the `remaining` calls to reach `renewal`.
+    static func refreshInterval(calls: Int, remaining: Int, renewal: Date, now: Date) -> TimeInterval {
+        Double(calls) * max(renewal.timeIntervalSince(now), 0) / Double(max(remaining, 1))
+    }
+
+    /// Requests that pricing `tokens` together takes.
+    func requestCount(for tokens: [Token]) -> Int {
+        var natives: Set<String> = []
+        var contracts: [String: Set<String>] = [:]
+
+        for token in tokens {
+            switch identifier(for: token) {
+            case let .native(coinGeckoId): natives.insert(coinGeckoId)
+            case let .token(platform, address): contracts[platform, default: []].insert(address)
+            case nil: break
+            }
+        }
+
+        return ([natives] + contracts.values).map { Self.batches(of: Array($0)).count }.reduce(0, +)
+    }
+
+    /// The API key's calls this month; `nil` without a key.
+    func usage() async -> AllowanceUsage? {
+        guard let apiKey, !apiKey.isEmpty else {
+            return nil
+        }
+
+        return await RequestPool.shared.usage(of: ProviderEndpoints.coinGeckoAllowance(baseURL, apiKey: apiKey))
+    }
+
+    // MARK: - Requests
 
     /// Assets per request, keeping query strings well under URL length limits.
     static let maxBatchSize = 50
@@ -157,11 +183,15 @@ extension CoinGeckoPriceSource {
         }
     }
 
-    func fetch(
-        _ request: () async throws -> [String: [String: Decimal]]
-    ) async -> Result<[String: [String: Decimal]], any Swift.Error> {
+    func prices(_ path: String, _ assets: [String: String], apiKey: String) async -> PriceOutcome {
         do {
-            return try await .success(request())
+            return try await .success(RequestChannel.ambient.get(
+                baseURL.appending(path: path),
+                query: assets.merging(["precision": "full", "vs_currencies": "usd"]) { $1 },
+                headers: ["x-cg-demo-api-key": apiKey],
+                from: ProviderEndpoints.coinGecko(baseURL, apiKey: apiKey),
+                session: session
+            ))
         } catch {
             return .failure(error)
         }
@@ -370,71 +400,4 @@ extension CoinGeckoPriceSource {
 struct CoinGeckoPrice {
     let coinGeckoId: String?
     let usdPrice: Decimal
-}
-
-private final class CoinGeckoProvider: @unchecked Sendable {
-    let value: MoyaProvider<CoinGeckoAPI>
-
-    init(_ value: MoyaProvider<CoinGeckoAPI>) {
-        self.value = value
-    }
-}
-
-enum CoinGeckoAPI {
-    case nativePrice(apiKey: String, baseURL: URL, coinGeckoIds: [String])
-    case tokenPrice(addresses: [String], apiKey: String, baseURL: URL, platform: String)
-}
-
-extension CoinGeckoAPI: TargetType {
-    var baseURL: URL {
-        switch self {
-        case let .nativePrice(_, baseURL, _), let .tokenPrice(_, _, baseURL, _): baseURL
-        }
-    }
-
-    var headers: [String: String]? {
-        switch self {
-        case let .nativePrice(apiKey, _, _), let .tokenPrice(_, apiKey, _, _):
-            ["x-cg-demo-api-key": apiKey]
-        }
-    }
-
-    var method: Moya.Method {
-        .get
-    }
-
-    var path: String {
-        switch self {
-        case .nativePrice: "simple/price"
-        case let .tokenPrice(_, _, _, platform): "simple/token_price/\(platform)"
-        }
-    }
-
-    var sampleData: Data {
-        Data()
-    }
-
-    var task: Task {
-        switch self {
-        case let .nativePrice(_, _, coinGeckoIds):
-            .requestParameters(
-                parameters: ["ids": coinGeckoIds.joined(separator: ","), "precision": "full", "vs_currencies": "usd"],
-                encoding: URLEncoding.queryString
-            )
-
-        case let .tokenPrice(addresses, _, _, _):
-            .requestParameters(
-                parameters: [
-                    "contract_addresses": addresses.joined(separator: ","),
-                    "precision": "full",
-                    "vs_currencies": "usd"
-                ],
-                encoding: URLEncoding.queryString
-            )
-        }
-    }
-
-    var validationType: ValidationType {
-        .successCodes
-    }
 }

@@ -1,5 +1,4 @@
-import Alamofire
-import Moya
+import RequestPool
 import WalletKit
 
 struct EtherscanTransactionHistorySource: TransactionHistorySource {
@@ -8,13 +7,10 @@ struct EtherscanTransactionHistorySource: TransactionHistorySource {
     /// Open upper bound; must exceed every chain tip (Arbitrum is past 500M).
     private static let maxBlock = UInt64(Int64.max)
 
-    /// Scheme + host only (no path) — matches `RateGateRegistry`'s
-    /// per-origin keying, not the API's full base URL.
-    private static let origin = "https://api.etherscan.io"
-
-    private let baseURL = URL(string: "https://api.etherscan.io/v2/api")!
-    private let provider: MoyaProvider<EtherscanAPI>
+    static let defaultBaseURL = URL(string: "https://api.etherscan.io/v2/api")!
     static let supportedChainIds: Set<UInt64> = [1, 56, 97, 42_161, 421_614, 11_155_111]
+
+    private let baseURL: URL
     private let supportedChainIds = Self.supportedChainIds
     private let userDefaults: UserDefaults
 
@@ -22,10 +18,9 @@ struct EtherscanTransactionHistorySource: TransactionHistorySource {
         true
     }
 
-    init(userDefaults: UserDefaults = .standard) {
+    init(baseURL: URL = Self.defaultBaseURL, userDefaults: UserDefaults = .standard) {
+        self.baseURL = baseURL
         self.userDefaults = userDefaults
-
-        provider = RateGateRegistry.shared.makeProvider(origin: Self.origin, provider: .etherscan)
     }
 
     func supports(_ account: Account) -> Bool {
@@ -155,41 +150,23 @@ private extension EtherscanTransactionHistorySource {
 
         let endBlock = direction == .descending ? cursor.boundary : upperBound
         let startBlock = direction == .descending ? lowerBound : cursor.boundary
-        let target = EtherscanAPI.history(
-            action: action,
-            address: address,
-            apiKey: apiKey,
-            chainId: chainId,
-            endBlock: endBlock,
-            page: cursor.page,
-            offset: offset,
-            sort: direction == .descending ? "desc" : "asc",
-            startBlock: startBlock
+
+        return try await RequestChannel.ambient.get(
+            baseURL,
+            query: [
+                "action": action,
+                "address": address,
+                "apikey": apiKey,
+                "chainid": String(chainId),
+                "endblock": String(endBlock),
+                "module": "account",
+                "offset": String(offset),
+                "page": String(cursor.page),
+                "sort": direction == .descending ? "desc" : "asc",
+                "startblock": String(startBlock)
+            ],
+            from: ProviderEndpoints.etherscan(baseURL, apiKey: apiKey, chainId: chainId)
         )
-
-        for attempt in 0 ..< 3 {
-            do {
-                return try await decodedAndCounted(target)
-            } catch EtherscanAPIError.rateLimited where attempt < 2 {
-                // In-band (HTTP 200), invisible to the interceptor — push
-                // the shared gate directly (ADR-026). No sleep needed: the
-                // retry below re-enters `adapt`, which waits it out.
-                await RateGateRegistry.shared.penalize(
-                    origin: Self.origin,
-                    provider: .etherscan,
-                    by: .seconds(RateLimitRetryPolicy.backoffSeconds(attempt: attempt))
-                )
-            }
-        }
-
-        return try await decodedAndCounted(target)
-    }
-
-    /// Quota arrives in-band, so a decoded response is the success signal for the gate.
-    private func decodedAndCounted<T: Decodable>(_ target: EtherscanAPI) async throws -> EtherscanResponse<T> {
-        let response: EtherscanResponse<T> = try await provider.request(target)
-        await RateGateRegistry.shared.reportSuccess(origin: Self.origin, provider: .etherscan)
-        return response
     }
 
     func merge(
@@ -264,67 +241,6 @@ private extension EtherscanTransactionHistorySource {
     }
 }
 
-private enum EtherscanAPI {
-    case history(
-        action: String,
-        address: String,
-        apiKey: String,
-        chainId: UInt64,
-        endBlock: UInt64,
-        page: Int,
-        offset: Int,
-        sort: String,
-        startBlock: UInt64
-    )
-}
-
-extension EtherscanAPI: TargetType {
-    var baseURL: URL {
-        URL(string: "https://api.etherscan.io/v2/api")!
-    }
-
-    var headers: [String: String]? {
-        nil
-    }
-
-    var method: Moya.Method {
-        .get
-    }
-
-    var path: String {
-        ""
-    }
-
-    var sampleData: Data {
-        Data()
-    }
-
-    var task: Task {
-        switch self {
-        case let .history(action, address, apiKey, chainId, endBlock, page, offset, sort, startBlock):
-            .requestParameters(
-                parameters: [
-                    "action": action,
-                    "address": address,
-                    "apikey": apiKey,
-                    "chainid": chainId,
-                    "endblock": endBlock,
-                    "module": "account",
-                    "offset": offset,
-                    "page": page,
-                    "sort": sort,
-                    "startblock": startBlock
-                ],
-                encoding: URLEncoding.queryString
-            )
-        }
-    }
-
-    var validationType: ValidationType {
-        .successCodes
-    }
-}
-
 private struct EtherscanCursor: Codable {
     let direction: BlockchainTransactionScanDirection
     let lowerBound: UInt64
@@ -345,11 +261,10 @@ private protocol EtherscanBlockNumbered {
 private enum EtherscanAPIError: LocalizedError {
     case message(String)
     case missingAPIKey
-    case rateLimited(String)
 
     var errorDescription: String? {
         switch self {
-        case let .message(message), let .rateLimited(message):
+        case let .message(message):
             String(localized: .etherscanError(message))
         case .missingAPIKey:
             String(localized: .etherscanKeyRequired)
@@ -377,8 +292,6 @@ private struct EtherscanResponse<Result: Decodable>: Decodable {
 
         if message == "No transactions found" {
             self.result = []
-        } else if result.localizedCaseInsensitiveContains("rate limit") {
-            throw EtherscanAPIError.rateLimited(result)
         } else {
             throw EtherscanAPIError.message(result)
         }
@@ -523,4 +436,4 @@ private struct EtherscanString: Codable {
         var container = encoder.singleValueContainer()
         try container.encode(value)
     }
-} // swiftlint:disable:this file_length
+}
