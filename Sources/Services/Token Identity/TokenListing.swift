@@ -1,4 +1,5 @@
 import Foundation
+import os
 import WalletKit
 
 /// One token a provider lists on one of its platforms.
@@ -148,7 +149,7 @@ actor CachedTokenListing {
             save(fresh)
             return TokenListingAccess(error: nil, isFresh: true, listing: fresh)
         } catch {
-            printWarning("\(provider.id) listing refresh failed: \(error)")
+            Logger.tokens.warning("\(self.provider.id, privacy: .public) listing refresh failed: \(String(describing: error), privacy: .public)")
             lastError = error
 
             if error.isProviderBusy {
@@ -190,7 +191,7 @@ actor CachedTokenListing {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             try encoder.encode(listing).write(to: cacheURL, options: .atomic)
         } catch {
-            printWarning("Cannot cache \(provider.id) listing: \(error)")
+            Logger.tokens.warning("Cannot cache \(self.provider.id, privacy: .public) listing: \(String(describing: error), privacy: .public)")
         }
     }
 

@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import os
 #if os(macOS)
 import AppKit
 #else
@@ -22,7 +23,7 @@ enum PreferredBrowser {
     @MainActor
     static func open(_ url: URL) {
         guard ["http", "https"].contains(url.scheme?.lowercased() ?? "") else {
-            printDebug("Refusing to open \(url.scheme ?? "scheme-less") URL in browser")
+            Logger.app.debug("Refusing to open \(url.scheme ?? "scheme-less", privacy: .public) URL in browser")
             return
         }
 

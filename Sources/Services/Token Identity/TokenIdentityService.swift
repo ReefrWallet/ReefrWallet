@@ -1,4 +1,5 @@
 import Foundation
+import os
 import WalletKit
 
 /// Decides which tokens are real assets and fetches their optional details, through ordered
@@ -47,7 +48,7 @@ final class TokenIdentityService: @unchecked Sendable {
             tokens = try await databaseService.fetchTokensDueForIdentity(now: now, limit: Self.batchSize)
             statuses = try await databaseService.fetchTokenSourceStatuses(kind: .identity, for: tokens)
         } catch {
-            printError("Cannot fetch tokens due for identification: \(error)")
+            Logger.tokens.error("Cannot fetch tokens due for identification: \(String(describing: error), privacy: .public)")
             return 0
         }
 
@@ -55,7 +56,7 @@ final class TokenIdentityService: @unchecked Sendable {
             return 0
         }
 
-        printVerbose("Identity: \(tokens.count) tokens due")
+        Logger.tokens.trace("Identity: \(tokens.count, privacy: .public) tokens due")
 
         var pass = Pass()
 
@@ -89,7 +90,7 @@ final class TokenIdentityService: @unchecked Sendable {
             tokens = try await databaseService.fetchTokensDueForMetadata(now: now, limit: Self.batchSize)
             statuses = try await databaseService.fetchTokenSourceStatuses(kind: .metadata, for: tokens)
         } catch {
-            printError("Cannot fetch tokens due for metadata: \(error)")
+            Logger.tokens.error("Cannot fetch tokens due for metadata: \(String(describing: error), privacy: .public)")
             return false
         }
 
@@ -132,7 +133,7 @@ final class TokenIdentityService: @unchecked Sendable {
             try await databaseService.resetTokenIdentityRetries()
             defaults.set(version, forKey: Self.configurationVersionKey)
         } catch {
-            printError("Cannot reset token identity retries: \(error)")
+            Logger.tokens.error("Cannot reset token identity retries: \(String(describing: error), privacy: .public)")
         }
     }
 }
@@ -192,7 +193,7 @@ private extension TokenIdentityService {
         ) {
             switch result {
             case let .success(.some(identity)):
-                printVerbose("\(token.symbol): identified by \(sourceId)")
+                Logger.tokens.trace("\(token.symbol, privacy: .public): identified by \(sourceId, privacy: .public)")
                 identified[index] = (sourceId == "coinGecko" ? identity.externalId : nil, token)
                 let outcome = TokenSourceOutcome.success(externalId: identity.externalId)
                 recorded.append(TokenSourceResult(outcome: outcome, sourceId: sourceId, token: token))
@@ -200,7 +201,7 @@ private extension TokenIdentityService {
                 // A decline sets no date: the declined delay applies only if every source declines.
                 break
             case let .failure(error):
-                printVerbose("\(token.symbol): \(sourceId) did not identify it: \(error)")
+                Logger.tokens.trace("\(token.symbol, privacy: .public): \(sourceId, privacy: .public) did not identify it: \(String(describing: error), privacy: .public)")
                 let outcome = TokenSourceOutcome(error: error)
                 recorded.append(TokenSourceResult(outcome: outcome, sourceId: sourceId, token: token))
                 scheduleAfterFailure(error, index: index, now: now)
@@ -222,7 +223,7 @@ private extension TokenIdentityService {
                 // Declined, e.g. no API key yet: look again soon.
                 schedule(index, now.addingTimeInterval(TokenIdentityService.transientRetryInterval))
             case let .failure(error):
-                printVerbose("\(token.symbol): \(sourceId) has no metadata: \(error)")
+                Logger.tokens.trace("\(token.symbol, privacy: .public): \(sourceId, privacy: .public) has no metadata: \(String(describing: error), privacy: .public)")
                 let outcome = TokenSourceOutcome(error: error)
                 recorded.append(TokenSourceResult(outcome: outcome, sourceId: sourceId, token: token))
 
@@ -249,7 +250,7 @@ private extension TokenIdentityService {
                 try await databaseService.setTokenIdentityRetry(tokens[index], at: pass.retryAt[index] ?? fallback)
             }
         } catch {
-            printError("Cannot save token identities: \(error)")
+            Logger.tokens.error("Cannot save token identities: \(String(describing: error), privacy: .public)")
         }
     }
 
@@ -266,7 +267,7 @@ private extension TokenIdentityService {
                 )
             }
         } catch {
-            printError("Cannot save token metadata: \(error)")
+            Logger.tokens.error("Cannot save token metadata: \(String(describing: error), privacy: .public)")
         }
     }
 }

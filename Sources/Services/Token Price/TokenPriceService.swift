@@ -1,4 +1,5 @@
 import Foundation
+import os
 import SwiftData
 import WalletKit
 
@@ -221,7 +222,7 @@ private extension TokenPriceService {
 
             do {
                 if let usdPrice = try await source.usdPrice(token, rpcURL: candidates.request.rpcURL) {
-                    printVerbose("\(token.symbol): \(name) -> \(usdPrice)")
+                    Logger.prices.trace("\(token.symbol, privacy: .public): \(name, privacy: .public) -> \(usdPrice, privacy: .public)")
                     pass.record(.success(externalId: nil), source: source, request: candidates.request)
                     pass.prices[candidates.index] = ResolvedTokenPrice(
                         coinGeckoId: nil,
@@ -232,9 +233,9 @@ private extension TokenPriceService {
                     return
                 }
 
-                printVerbose("\(token.symbol): \(name) -> unsupported/no price")
+                Logger.prices.trace("\(token.symbol, privacy: .public): \(name, privacy: .public) -> unsupported/no price")
             } catch {
-                printVerbose("\(token.symbol): \(name) failed: \(error)")
+                Logger.prices.trace("\(token.symbol, privacy: .public): \(name, privacy: .public) failed: \(String(describing: error), privacy: .public)")
                 pass.fail(error, source: source, candidates: candidates)
             }
         }
@@ -254,7 +255,7 @@ private extension TokenPriceService {
 
             switch price {
             case let .success(.some(price)):
-                printVerbose("\(symbol): CoinGeckoPriceSource -> \(price.usdPrice)")
+                Logger.prices.trace("\(symbol, privacy: .public): CoinGeckoPriceSource -> \(price.usdPrice, privacy: .public)")
                 pass.record(.success(externalId: price.coinGeckoId), source: coinGecko, request: token.request)
                 pass.prices[token.index] = ResolvedTokenPrice(
                     coinGeckoId: price.coinGeckoId,
@@ -263,9 +264,9 @@ private extension TokenPriceService {
                 )
 
             case .success(.none):
-                printVerbose("\(symbol): CoinGeckoPriceSource -> unsupported/no price")
+                Logger.prices.trace("\(symbol, privacy: .public): CoinGeckoPriceSource -> unsupported/no price")
             case let .failure(error):
-                printVerbose("\(symbol): CoinGeckoPriceSource failed: \(error)")
+                Logger.prices.trace("\(symbol, privacy: .public): CoinGeckoPriceSource failed: \(String(describing: error), privacy: .public)")
                 pass.fail(error, source: coinGecko, candidates: token)
             }
 
@@ -281,7 +282,7 @@ private extension TokenPriceService {
         do {
             try await databaseService.recordTokenSourceResults(kind: .price, results, at: date)
         } catch {
-            printError("Cannot record price source outcomes: \(error)")
+            Logger.prices.error("Cannot record price source outcomes: \(String(describing: error), privacy: .public)")
         }
     }
 
@@ -296,7 +297,7 @@ private extension TokenPriceService {
         do {
             return try await databaseService.fetchTokenSourceStatuses(kind: .price, for: requests.map(\.token))
         } catch {
-            printError("Cannot read price source statuses: \(error)")
+            Logger.prices.error("Cannot read price source statuses: \(String(describing: error), privacy: .public)")
             return empty
         }
     }

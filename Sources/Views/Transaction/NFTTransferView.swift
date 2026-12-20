@@ -6,6 +6,7 @@
 //
 
 import BigInt
+import os
 import SwiftUI
 import WalletKit
 
@@ -139,7 +140,7 @@ private extension NFTTransferView {
 
             estimatedFees = fees
         } catch {
-            printError(error)
+            Logger.transactions.error("\(String(describing: error), privacy: .public)")
             estimatedFees = nil
         }
     }

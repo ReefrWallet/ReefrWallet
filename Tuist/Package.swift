@@ -58,7 +58,7 @@ let requestPool: PackageDescription.Package.Dependency = if !requestPoolPath.isE
 let walletKit: PackageDescription.Package.Dependency = if !walletKitPath.isEmpty {
     .package(path: walletKitPath)
 } else {
-    .package(url: "https://github.com/ReefrWallet/WalletKit", from: "0.12.0")
+    .package(url: "https://github.com/ReefrWallet/WalletKit", from: "0.13.0")
 }
 
 let package = Package(
@@ -68,7 +68,6 @@ let package = Package(
         .macOS(.v15)
     ],
     dependencies: [
-        .package(url: "https://github.com/SwiftyBeaver/SwiftyBeaver", from: "2.1.0"),
         .package(url: "https://github.com/apple/swift-protobuf", from: "1.38.0"),
         .package(url: "https://github.com/attaswift/BigInt", from: "6.0.0"),
         .package(url: "https://github.com/grpc/grpc-swift-2", from: "2.4.0"),

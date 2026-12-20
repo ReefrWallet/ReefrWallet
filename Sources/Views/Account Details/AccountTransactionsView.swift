@@ -6,6 +6,7 @@
 //  Copyright © 2026 Reefr Wallet. All rights reserved.
 //
 
+import os
 import SwiftData
 import SwiftUI
 
@@ -129,7 +130,7 @@ struct AccountTransactionsView: View {
         } catch is CancellationError {
             return
         } catch {
-            printError(error)
+            Logger.transactions.error("\(String(describing: error), privacy: .public)")
         }
     }
 
@@ -209,7 +210,7 @@ final class AccountPages<Row: Equatable & Identifiable & Sendable> {
         } catch is CancellationError {
             return
         } catch {
-            printError(error)
+            Logger.transactions.error("\(String(describing: error), privacy: .public)")
         }
     }
 

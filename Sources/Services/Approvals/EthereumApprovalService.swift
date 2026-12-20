@@ -6,6 +6,7 @@
 //  Copyright © 2026 Reefr Wallet. All rights reserved.
 //
 
+import os
 import RequestPool
 import WalletKit
 
@@ -95,11 +96,11 @@ final class EthereumApprovalService: @unchecked Sendable {
             )
         }
 
-        printVerbose("Approvals \(account.name): \(candidates.count) candidates, checking allowances")
+        Logger.approvals.trace("Approvals \(account.name, privacy: .public): \(candidates.count, privacy: .public) candidates, checking allowances")
 
         let updates = try await liveApprovals(candidates, account: account, client: client, owner: owner)
 
-        printVerbose("Approvals \(account.name): from block \(from), \(candidates.count) candidates, \(updates.count) active")
+        Logger.approvals.trace("Approvals \(account.name, privacy: .public): from block \(from, privacy: .public), \(candidates.count, privacy: .public) candidates, \(updates.count, privacy: .public) active")
 
         try await databaseService.replaceApprovals(
             account: account,
@@ -346,7 +347,7 @@ private extension EthereumApprovalService {
 
             let logs = try response.result()
 
-            printVerbose("Approvals logs \(owner): page \(page) from block \(start), \(logs.count) logs")
+            Logger.approvals.trace("Approvals logs \(owner, privacy: .public): page \(page, privacy: .public) from block \(start, privacy: .public), \(logs.count, privacy: .public) logs")
 
             for log in logs.compactMap(ApprovalLog.init) {
                 if let existing = latest[log.id], log < existing {

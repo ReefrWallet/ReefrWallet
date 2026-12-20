@@ -7,6 +7,7 @@
 
 import BigInt
 import Foundation
+import os
 import WalletKit
 
 /// Uniswap V3 LP positions from the account's position-manager NFTs. See ADR-075.
@@ -314,7 +315,7 @@ extension UniswapV3Plugin {
         } catch is CancellationError {
             throw CancellationError()
         } catch {
-            printWarning("Uniswap V3 #\(position.candidate.tokenId) history: \(error)")
+            Logger.defi.warning("Uniswap V3 #\(position.candidate.tokenId, privacy: .public) history: \(String(describing: error), privacy: .public)")
             history = .init(mint: nil, persisted: previousHistory, state: .unavailable, totals: nil)
         }
 

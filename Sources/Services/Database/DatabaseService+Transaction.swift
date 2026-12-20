@@ -5,6 +5,7 @@
 //  Created by Andrey Yurkevich on 18/09/2026.
 //
 
+import os
 import SwiftData
 import WalletKit
 
@@ -429,7 +430,7 @@ extension DatabaseService {
         }
 
         try modelContext.save()
-        printDebug("Normalized \(stale.count) transaction ids")
+        Logger.database.debug("Normalized \(stale.count, privacy: .public) transaction ids")
     }
 }
 

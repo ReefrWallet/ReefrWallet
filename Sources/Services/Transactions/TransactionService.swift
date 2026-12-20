@@ -7,6 +7,7 @@
 //  Copyright © 2026 Reefr Wallet. All rights reserved.
 //
 
+import os
 import WalletKit
 
 // MARK: - TransactionService
@@ -175,7 +176,7 @@ final class TransactionService: @unchecked Sendable {
             return SentTransaction(identifier: identifier)
         } catch {
             guard !error.isOutcomeUnknown else {
-                printError("\(account.name): outcome of \(identifier) unknown: \(error.underlying)")
+                Logger.transactions.error("\(account.name, privacy: .public): outcome of \(identifier, privacy: .public) unknown: \(error.underlying, privacy: .public)")
                 return SentTransaction(identifier: identifier, isOutcomeUnknown: true)
             }
 
@@ -200,7 +201,7 @@ final class TransactionService: @unchecked Sendable {
         do {
             try await databaseService.removeBroadcastPlaceholder(identifier: identifier, for: account)
         } catch {
-            printError("\(account.name): cannot remove \(identifier): \(error)")
+            Logger.transactions.error("\(account.name, privacy: .public): cannot remove \(identifier, privacy: .public): \(String(describing: error), privacy: .public)")
         }
     }
 }

@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import os
 import WalletKit
 
 /// Runs one WalletConnect request through the shared ``DappProvider``
@@ -43,14 +44,14 @@ struct WalletConnectRequestRouter {
         origin: String,
         session: DappSession
     ) async -> Result<Data, WalletConnectRPCError> {
-        Logger.verbose("WC route: \(method) chain: \(chainId) account: \(account.address) origin: \(origin)")
+        Logger.walletConnect.trace("WC route: \(method, privacy: .public) chain: \(chainId, privacy: .public) account: \(account.address, privacy: .public) origin: \(origin, privacy: .public)")
 
         guard
             let namespace = WalletConnectChain.dappNamespace(caip2: chainId),
             namespace.matches(account.blockchain),
             let provider = providers[namespace]
         else {
-            Logger.verbose("WC route: chain not found for \(chainId), account blockchain: \(account.blockchain)")
+            Logger.walletConnect.trace("WC route: chain not found for \(chainId, privacy: .public), account blockchain: \(String(describing: account.blockchain), privacy: .public)")
             return .failure(Self.rpcError(.chainNotFound))
         }
 
@@ -63,7 +64,7 @@ struct WalletConnectRequestRouter {
                 account: account
             )
 
-            Logger.verbose("WC route: adapted to \(adapted.method)")
+            Logger.walletConnect.trace("WC route: adapted to \(adapted.method, privacy: .public)")
 
             try await grantPermission(namespace, origin: origin, account: account, session: session)
 
@@ -80,7 +81,7 @@ struct WalletConnectRequestRouter {
                 }
             }
 
-            Logger.verbose("WC route: provider result \(result)")
+            Logger.walletConnect.trace("WC route: provider result \(String(describing: result), privacy: .public)")
 
             let response = try WalletConnectMethodAdapter.adaptResult(
                 method: method,
@@ -91,10 +92,10 @@ struct WalletConnectRequestRouter {
 
             return try .success(JSONEncoder().encode(response))
         } catch let error as DappError {
-            Logger.verbose("WC route: DappError \(error) for \(method) on \(chainId), account \(account.address)")
+            Logger.walletConnect.trace("WC route: DappError \(String(describing: error), privacy: .public) for \(method, privacy: .public) on \(chainId, privacy: .public), account \(account.address, privacy: .public)")
             return .failure(Self.rpcError(error))
         } catch {
-            Logger.verbose("WC route: error \(error)")
+            Logger.walletConnect.trace("WC route: error \(String(describing: error), privacy: .public)")
             return .failure(WalletConnectRPCError(code: -32_603, message: "\(error)"))
         }
     }
@@ -109,13 +110,13 @@ struct WalletConnectRequestRouter {
         await session.replaceActiveAccount(account)
         guard await session.grantPermission(namespace, origin: origin, account: account) else {
             let details = await session.diagnostics(namespace)
-            Logger.verbose("WC route: grant refused for \(account.address) at \(origin); \(details)")
+            Logger.walletConnect.trace("WC route: grant refused for \(account.address, privacy: .public) at \(origin, privacy: .public); \(details, privacy: .public)")
 
             throw .unauthorized
         }
 
         let granted = await session.diagnostics(namespace)
-        Logger.verbose("WC route: granted; \(granted)")
+        Logger.walletConnect.trace("WC route: granted; \(granted, privacy: .public)")
     }
 
     static func rpcError(_ error: DappError) -> WalletConnectRPCError {

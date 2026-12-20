@@ -1,4 +1,5 @@
 import Foundation
+import os
 import RequestPool
 import WalletKit
 
@@ -29,7 +30,7 @@ actor TokenIdentityScheduler {
             return
         }
 
-        printDebug("Starting periodic token identification")
+        Logger.tokens.debug("Starting periodic token identification")
 
         task = Task(priority: .utility) { [weak self] in
             await self?.service.resetRetriesIfConfigurationChanged()
@@ -55,7 +56,7 @@ actor TokenIdentityScheduler {
 
         if await service.enrichDueTokens(now: now) {
             metadataBackoff.recordRateLimit(at: now)
-            printWarning("Token metadata rate-limited, pausing image lookups for \(metadataBackoff.delay ?? 0) s")
+            Logger.tokens.warning("Token metadata rate-limited, pausing image lookups for \(self.metadataBackoff.delay ?? 0, privacy: .public) s")
         } else {
             metadataBackoff.recordSuccess()
         }

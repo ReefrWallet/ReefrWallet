@@ -1,4 +1,5 @@
 // swiftlint:disable file_length
+import os
 import RequestPool
 import SwiftData
 import WalletKit
@@ -355,7 +356,7 @@ final class AccountService {
             do {
                 try await self.balancesService.updateBalances(account)
             } catch {
-                printError("Cannot update balances: \(error)")
+                Logger.accounts.error("Cannot update balances: \(String(describing: error), privacy: .public)")
             }
 
             await DI.injectOrFail(NFTService.self).enqueueRefreshAndWait(account)

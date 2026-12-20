@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import os
 import RequestPool
 import SwiftData
 import WalletKit
@@ -279,7 +280,7 @@ private extension SuiStakingPositionLoader {
 
                 resolved = true
             } catch {
-                printError("\(account.name) staking: \(error)")
+                Logger.staking.error("\(account.name, privacy: .public) staking: \(String(describing: error), privacy: .public)")
             }
         }
 

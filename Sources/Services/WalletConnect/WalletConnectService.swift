@@ -8,6 +8,7 @@
 
 import Foundation
 import Observation
+import os
 import SwiftData
 import WalletKit
 
@@ -105,7 +106,7 @@ final class WalletConnectService {
                 let self,
                 inFlightRequests.insert(Self.key(for: request)).inserted
             else {
-                Logger.verbose("WC request skipped: already being handled, id: \(request.id)")
+                Logger.walletConnect.trace("WC request skipped: already being handled, id: \(request.id, privacy: .public)")
                 return
             }
 
@@ -232,7 +233,7 @@ final class WalletConnectService {
             pendingProposal?.id != proposal.id,
             !queuedProposals.contains(where: { $0.id == proposal.id })
         else {
-            Logger.verbose("WC proposal skipped: already queued, id: \(proposal.id)")
+            Logger.walletConnect.trace("WC proposal skipped: already queued, id: \(proposal.id, privacy: .public)")
             return
         }
 
@@ -369,31 +370,30 @@ final class WalletConnectService {
 
         let result: Result<Data, WalletConnectRPCError>
         if let undelivered = undeliveredResults.removeValue(forKey: key) {
-            Logger.verbose("WC resending answer: \(request.method) id: \(request.id)")
+            Logger.walletConnect.trace("WC resending answer: \(request.method, privacy: .public) id: \(request.id, privacy: .public)")
             result = undelivered
         } else {
-            Logger.verbose("WC handle start: \(request.method) id: \(request.id)")
+            Logger.walletConnect.trace("WC handle start: \(request.method, privacy: .public) id: \(request.id, privacy: .public)")
             result = await self.result(for: request)
-            Logger.verbose("WC handle done: \(request.method) id: \(request.id) ok: \((try? result.get()) != nil)")
+            Logger.walletConnect.trace("WC handle done: \(request.method, privacy: .public) id: \(request.id, privacy: .public) ok: \((try? result.get()) != nil, privacy: .public)")
         }
 
         do {
             try await client.respond(topic: request.topic, requestId: request.id, result: result)
         } catch {
-            Logger.verbose("WC handle respond threw: \(error)")
+            Logger.walletConnect.trace("WC handle respond threw: \(String(describing: error), privacy: .public)")
             undeliveredResults[key] = result
             failureMessage = String(localized: .walletConnectReplyFailed(error.localizedDescription))
         }
     }
 
     private func result(for request: WalletConnectRequest) async -> Result<Data, WalletConnectRPCError> {
-        Logger.verbose(
-            "WC request: \(request.method) topic \(request.topic.prefix(8)) chain \(request.chainId) "
-                + "verification: \(request.verification)"
+        Logger.walletConnect.trace(
+            "WC request: \(request.method, privacy: .public) topic \(request.topic.prefix(8), privacy: .public) chain \(request.chainId, privacy: .public) verification: \(String(describing: request.verification), privacy: .public)"
         )
 
         guard request.verification != .scam else {
-            Logger.verbose("WC request refused: verification is scam")
+            Logger.walletConnect.trace("WC request refused: verification is scam")
             return .failure(WalletConnectRequestRouter.rpcError(.unauthorized))
         }
 
@@ -410,10 +410,8 @@ final class WalletConnectService {
         else {
             let session = sessions.first(where: { $0.topic == request.topic })
             let approvedChains = session?.accounts.map { "\($0.chain)=\($0.address)" } ?? []
-            Logger.verbose(
-                "WC request unauthorized: \(request.method) topic \(request.topic.prefix(8)) "
-                    + "chain \(request.chainId); session found: \(session != nil), "
-                    + "approved: \(approvedChains), sessions: \(sessions.count)"
+            Logger.walletConnect.trace(
+                "WC request unauthorized: \(request.method, privacy: .public) topic \(request.topic.prefix(8), privacy: .public) chain \(request.chainId, privacy: .public); session found: \(session != nil, privacy: .public), approved: \(approvedChains, privacy: .public), sessions: \(self.sessions.count, privacy: .public)"
             )
 
             return .failure(WalletConnectRequestRouter.rpcError(.unauthorized))

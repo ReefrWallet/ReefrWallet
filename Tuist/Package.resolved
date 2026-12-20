@@ -1,5 +1,5 @@
 {
-  "originHash" : "619dd7f3cad0807f30198da1ae10635041274f06994bba11c471dcf45bd79229",
+  "originHash" : "0f89c496fee5ca1702adc6727626057c1eef2123078ee72781a8ded846fe36f2",
   "pins" : [
     {
       "identity" : "bigint",
@@ -263,15 +263,6 @@
       }
     },
     {
-      "identity" : "swiftybeaver",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/SwiftyBeaver/SwiftyBeaver",
-      "state" : {
-        "revision" : "8cba041db09596183331d123f337d0eb2e6e8e91",
-        "version" : "2.1.1"
-      }
-    },
-    {
       "identity" : "wallet-mobile-sdk",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/MobileWalletProtocol/wallet-mobile-sdk",
@@ -285,8 +276,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ReefrWallet/WalletKit",
       "state" : {
-        "revision" : "c0328d2539c34fd810b2e52797fa0701f933e2ac",
-        "version" : "0.12.0"
+        "revision" : "a10fd81390bc057618051f63f6ffa257cd77bb37",
+        "version" : "0.13.0"
       }
     },
     {

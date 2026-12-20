@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import os
 import SwiftData
 import WalletKit
 
@@ -257,7 +258,7 @@ private extension SuiStakingService {
                     try await source.clearNonExecuted(digest: submission.digest, account: account)
                 } catch {
                     // The claim stays, so a later check retries the cleanup.
-                    printError("\(account.name) staking: \(error)")
+                    Logger.staking.error("\(account.name, privacy: .public) staking: \(String(describing: error), privacy: .public)")
                     continue
                 }
 
@@ -275,7 +276,7 @@ private extension SuiStakingService {
         do {
             try await positionLoader.removePending(digest: submission.digest, accountId: accountId)
         } catch {
-            printError("\(account.name) staking: \(error)")
+            Logger.staking.error("\(account.name, privacy: .public) staking: \(String(describing: error), privacy: .public)")
         }
 
         if let onChanged {

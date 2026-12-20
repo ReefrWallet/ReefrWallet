@@ -87,7 +87,6 @@ private let wallet: Target = .target(
         .external(name: "RequestPool"),
         .external(name: "WalletConnect"),
         .external(name: "Sparkle", condition: .when([.macos])),
-        .external(name: "SwiftyBeaver"),
         .external(name: "WalletKit")
     ],
     settings: .settings(

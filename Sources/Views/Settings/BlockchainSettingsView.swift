@@ -6,6 +6,7 @@
 //  Copyright © 2026 Reefr Wallet. All rights reserved.
 //
 
+import os
 import SwiftData
 import SwiftUI
 import WalletKit
@@ -220,7 +221,7 @@ private extension BlockchainSettingsView {
             do {
                 try await DI.injectOrFail(AccountService.self).deleteAccount(entry.account)
             } catch {
-                printError("\(entry.account.name): \(error)")
+                Logger.accounts.error("\(entry.account.name, privacy: .public): \(String(describing: error), privacy: .public)")
                 errorMessage = error.localizedDescription
             }
         }

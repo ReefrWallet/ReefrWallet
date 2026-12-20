@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import os
 import SwiftUI
 
 @MainActor
@@ -70,7 +71,7 @@ final class AccountNFTsModel {
                 try await nftService.forget(txHash: send.txHash)
             }
         } catch {
-            printError(error)
+            Logger.nfts.error("\(String(describing: error), privacy: .public)")
         }
     }
 }

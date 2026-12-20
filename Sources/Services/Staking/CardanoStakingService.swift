@@ -8,6 +8,7 @@
 
 import BigInt
 import Foundation
+import os
 import SwiftData
 import WalletKit
 
@@ -270,7 +271,7 @@ final class CardanoStakingService: @unchecked Sendable {
                 throw CardanoStakingFailure.rejected(Self.reason(error.underlying))
             } catch {
                 // Also if this send was refused, but not the first one of this transaction.
-                printError("\(account.name): outcome of \(hash) unknown: \(error)")
+                Logger.staking.error("\(account.name, privacy: .public): outcome of \(hash, privacy: .public) unknown: \(String(describing: error), privacy: .public)")
             }
         }
 
@@ -507,7 +508,7 @@ private extension CardanoStakingService {
                 CardanoStakingPositionLoader.resolved($0, hash: hash, state: state)
             }
         } catch {
-            printError("\(account.name) staking: \(error)")
+            Logger.staking.error("\(account.name, privacy: .public) staking: \(String(describing: error), privacy: .public)")
         }
 
         if let onChanged {

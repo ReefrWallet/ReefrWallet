@@ -7,6 +7,7 @@
 
 import BigInt
 import Foundation
+import os
 import RequestPool
 import WalletKit
 
@@ -118,7 +119,7 @@ actor NFTService {
                     await resolveMetadata(account)
                     return
                 } catch {
-                    printError("\(account.name) NFTs from \(source.id.rawValue): \(error)")
+                    Logger.nfts.error("\(account.name, privacy: .public) NFTs from \(source.id.rawValue, privacy: .public): \(String(describing: error), privacy: .public)")
                     lastError = error
                 }
             }
@@ -241,14 +242,14 @@ actor NFTService {
                     try await databaseService.deleteNFTPendingSend(txHash: send.txHash)
                 case .notFound, .pending:
                     if try await isReplaced(send, account: account) {
-                        printDebug("NFT send \(send.txHash) can't land; dropping")
+                        Logger.nfts.debug("NFT send \(send.txHash, privacy: .public) can't land; dropping")
                         try await databaseService.deleteNFTPendingSend(txHash: send.txHash)
                     } else {
                         try await observeSolanaExpiry(send, account: account)
                     }
                 }
             } catch {
-                printError("NFT send \(send.txHash) status: \(error)")
+                Logger.nfts.error("NFT send \(send.txHash, privacy: .public) status: \(String(describing: error), privacy: .public)")
             }
         }
     }
@@ -368,7 +369,7 @@ actor NFTService {
                 continue
             }
 
-            printDebug("NFT send \(send.txHash) expired unlanded; dropping")
+            Logger.nfts.debug("NFT send \(send.txHash, privacy: .public) expired unlanded; dropping")
             try await databaseService.deleteNFTPendingSend(txHash: send.txHash)
         }
     }

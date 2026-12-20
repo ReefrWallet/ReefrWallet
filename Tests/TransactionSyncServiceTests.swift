@@ -1,5 +1,6 @@
 import BigInt
 import Foundation
+import os
 import SwiftData
 import Testing
 import WalletKitTesting
@@ -572,10 +573,10 @@ private extension TransactionSyncServiceTests {
             effect.kind == .tokenTransfer ? effect.assetIdentifier : nil
         })
 
-        printDebug("Stored tokens (\(tokens.count)): \(tokenList(tokens))")
-        printDebug("Balances (\(balances.count)): \(tokenList(balances.map(\.token)))")
-        printDebug("Token-transfer effects (\(transferredTokens.count)): \(transferredTokens.sorted().joined(separator: ", "))")
-        printDebug("Transaction-linked tokens (\(linkedTokens.count)): \(linkedTokens.sorted().joined(separator: ", "))")
+        Logger.tests.debug("Stored tokens (\(tokens.count, privacy: .public)): \(tokenList(tokens), privacy: .public)")
+        Logger.tests.debug("Balances (\(balances.count, privacy: .public)): \(tokenList(balances.map(\.token)), privacy: .public)")
+        Logger.tests.debug("Token-transfer effects (\(transferredTokens.count, privacy: .public)): \(transferredTokens.sorted().joined(separator: ", "), privacy: .public)")
+        Logger.tests.debug("Transaction-linked tokens (\(linkedTokens.count, privacy: .public)): \(linkedTokens.sorted().joined(separator: ", "), privacy: .public)")
     }
 
     func tokenList(_ tokens: [Token]) -> String {

@@ -1,3 +1,4 @@
+import os
 import RequestPool
 import SwiftData
 import SwiftUI
@@ -126,7 +127,7 @@ actor BalancesService {
         do {
             try await stakingRefresher.refresh(account)
         } catch {
-            printError("\(account.name) staking: \(error)")
+            Logger.balances.error("\(account.name, privacy: .public) staking: \(String(describing: error), privacy: .public)")
         }
     }
 
@@ -232,7 +233,7 @@ private extension BalancesService {
             do {
                 try await updateBalances(account, includeStaking: false)
             } catch {
-                printError("\(account.name): \(error)")
+                Logger.balances.error("\(account.name, privacy: .public): \(String(describing: error), privacy: .public)")
                 failedRefreshes[accountId] = account
             }
         }
@@ -247,7 +248,7 @@ private extension BalancesService {
                     try await flushTokenUpdates(account: account, tokenAddresses: keys.map(\.tokenAddress))
                 }
             } catch {
-                printError("\(account.name): \(error)")
+                Logger.balances.error("\(account.name, privacy: .public): \(String(describing: error), privacy: .public)")
                 keys.forEach { failedTokenUpdates[$0] = account }
             }
         }
@@ -270,7 +271,7 @@ private extension BalancesService {
         flushRetries += 1
 
         guard flushRetries <= Self.maxFlushRetries else {
-            printError("Giving up on \(failedRefreshes.count + failedTokenUpdates.count) balance update(s)")
+            Logger.balances.error("Giving up on \(failedRefreshes.count + failedTokenUpdates.count, privacy: .public) balance update(s)")
             flushRetries = 0
             return
         }
@@ -364,7 +365,7 @@ private extension BalancesService {
                         snapshot.failures.append(failure)
                     }
 
-                    printDebug("Skipping balance for unsupported token \(tokenAddress) on \(account.name)")
+                    Logger.balances.debug("Skipping balance for unsupported token \(tokenAddress, privacy: .public) on \(account.name, privacy: .public)")
                     continue
                 }
 
@@ -497,7 +498,7 @@ private extension BalancesService {
             do {
                 balances[tokenAddress] = try await client.getBalance(account.address, token: tokenAddress)
             } catch let error where error.isSourceUnavailable {
-                printVerbose("\(account.name): no balance in \(tokenAddress): \(error)")
+                Logger.balances.trace("\(account.name, privacy: .public): no balance in \(tokenAddress, privacy: .public): \(String(describing: error), privacy: .public)")
             } catch {
                 errors.append(error)
                 break
@@ -551,7 +552,7 @@ private extension BalancesService {
         account: Account,
         tokenAddresses: [String]
     ) async throws {
-        printDebug("Requesting individual balances for \(account.address)")
+        Logger.balances.debug("Requesting individual balances for \(account.address, privacy: .public)")
 
         let errors = await withTaskGroup(of: (any Swift.Error)?.self) { group in
             for tokenAddress in tokenAddresses {
@@ -589,7 +590,7 @@ private extension BalancesService {
             return
         }
 
-        printDebug("Requesting bulk balances for \(account.address)")
+        Logger.balances.debug("Requesting bulk balances for \(account.address, privacy: .public)")
 
         let batches = stride(from: 0, to: tokenAddresses.count, by: Self.balanceBatchSize).map {
             Array(tokenAddresses[$0 ..< min($0 + Self.balanceBatchSize, tokenAddresses.count)])
@@ -615,7 +616,7 @@ private extension BalancesService {
         }
 
         guard errors.isEmpty else {
-            printError("\(account.name): \(errors.count) of \(batches.count) balance batches failed: \(errors)")
+            Logger.balances.error("\(account.name, privacy: .public): \(errors.count, privacy: .public) of \(batches.count, privacy: .public) balance batches failed: \(errors, privacy: .public)")
             throw PartialBalanceUpdateError(errors: errors)
         }
     }
@@ -685,7 +686,7 @@ extension BalancesService {
             let rows = try await client.receiveAddresses(owner, including: Set(indices), snapshot: utxos)
             try await databaseService.applyReceiveAddresses(accountId: accountId, rows: rows, observedAt: Date())
         } catch {
-            printError("\(account.name) receive addresses: \(error)")
+            Logger.balances.error("\(account.name, privacy: .public) receive addresses: \(String(describing: error), privacy: .public)")
         }
 
         try snapshot.requireComplete()

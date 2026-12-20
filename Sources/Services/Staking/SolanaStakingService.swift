@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import os
 import SwiftData
 import WalletKit
 
@@ -241,7 +242,7 @@ final class SolanaStakingService: @unchecked Sendable {
                 throw error.underlying
             } catch {
                 // Also if this send was refused, but not the first one of this transaction.
-                printError("\(account.name): outcome of \(identifier) unknown: \(error)")
+                Logger.staking.error("\(account.name, privacy: .public): outcome of \(identifier, privacy: .public) unknown: \(String(describing: error), privacy: .public)")
             }
         }
 
@@ -380,7 +381,7 @@ private extension SolanaStakingService {
         do {
             try await positionLoader.removePending(signature: signature, accountId: accountId)
         } catch {
-            printError("\(account.name) staking: \(error)")
+            Logger.staking.error("\(account.name, privacy: .public) staking: \(String(describing: error), privacy: .public)")
         }
 
         if let onChanged {

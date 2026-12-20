@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import os
 import SwiftData
 
 /// Reads and writes ``ConnectedDappModel``s on the main context, and is
@@ -255,7 +256,7 @@ final class ConnectedDappStore: DappPermissionPersisting {
         do {
             try context.save()
         } catch {
-            printError(error)
+            Logger.dapps.error("\(String(describing: error), privacy: .public)")
         }
     }
 }

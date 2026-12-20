@@ -6,6 +6,7 @@
 //  Copyright © 2026 Reefr Wallet. All rights reserved.
 //
 
+import os
 import WalletKit
 
 /// The EIP-1193 (`window.ethereum`)/EIP-6963 provider — the first
@@ -64,7 +65,7 @@ struct EthereumDappProvider: DappProvider {
     }
 
     func handle(method: String, params: JSONValue, context: DappRequestContext) async throws(DappError) -> JSONValue {
-        Logger.verbose("Eth handle: \(method)")
+        Logger.dapps.trace("Eth handle: \(method, privacy: .public)")
 
         switch method {
         case "eth_requestAccounts":
@@ -251,14 +252,14 @@ private extension EthereumDappProvider {
             let account = await context.session.selectedAccount(.ethereum)
         else {
             let details = await context.session.diagnostics(.ethereum)
-            Logger.verbose("Eth unauthorized: not permitted, requested \(addressString); \(details)")
+            Logger.dapps.trace("Eth unauthorized: not permitted, requested \(addressString, privacy: .public); \(details, privacy: .public)")
 
             throw .unauthorized
         }
 
         guard account.address.caseInsensitiveCompare(addressString) == .orderedSame else {
             let details = await context.session.diagnostics(.ethereum)
-            Logger.verbose("Eth unauthorized: requested \(addressString) != selected \(account.address); \(details)")
+            Logger.dapps.trace("Eth unauthorized: requested \(addressString, privacy: .public) != selected \(account.address, privacy: .public); \(details, privacy: .public)")
 
             throw .unauthorized
         }
@@ -311,7 +312,7 @@ private extension EthereumDappProvider {
         // the active chain/account without ever requesting access.
         guard await context.session.isPermitted(.ethereum) else {
             let details = await context.session.diagnostics(.ethereum)
-            Logger.verbose("Eth switch unauthorized: \(details)")
+            Logger.dapps.trace("Eth switch unauthorized: \(details, privacy: .public)")
             throw .unauthorized
         }
 
@@ -370,7 +371,7 @@ private extension EthereumDappProvider {
             )
         }
 
-        Logger.verbose("Eth personal_sign approval: \(result)")
+        Logger.dapps.trace("Eth personal_sign approval: \(String(describing: result), privacy: .public)")
 
         guard case .approved = result else {
             throw .userRejected
@@ -378,7 +379,7 @@ private extension EthereumDappProvider {
 
         try await context.authorize(.ethereum, account: account)
         let signature = try await context.signingService.signMessage(.ethereumPersonal(messageData), account: account)
-        Logger.verbose("Eth personal_sign signature: \(signature.hexEncoded)")
+        Logger.dapps.trace("Eth personal_sign signature: \(signature.hexEncoded, privacy: .public)")
         return .string(signature.hexEncoded)
     }
 
@@ -426,7 +427,7 @@ private extension EthereumDappProvider {
             )
         }
 
-        Logger.verbose("Eth signTypedData approval: \(result)")
+        Logger.dapps.trace("Eth signTypedData approval: \(String(describing: result), privacy: .public)")
 
         guard case .approved = result else {
             throw .userRejected
@@ -438,7 +439,7 @@ private extension EthereumDappProvider {
             account: account
         )
 
-        Logger.verbose("Eth signTypedData signature: \(signature.hexEncoded)")
+        Logger.dapps.trace("Eth signTypedData signature: \(signature.hexEncoded, privacy: .public)")
         return .string(signature.hexEncoded)
     }
 }
@@ -471,7 +472,7 @@ private extension EthereumDappProvider {
         let request = try EthereumTransactionRequest(txJSON)
         let account = try await authorizedAccount(matching: request.from, context: context)
 
-        Logger.verbose("Eth sendTransaction: to \(request.toString ?? "nil") value \(request.value) from \(account.address)")
+        Logger.dapps.trace("Eth sendTransaction: to \(request.toString ?? "nil", privacy: .public) value \(request.value, privacy: .public) from \(account.address, privacy: .public)")
 
         let estimate = try await estimateCall(request, account: account)
 
@@ -504,7 +505,7 @@ private extension EthereumDappProvider {
             )
         }
 
-        Logger.verbose("Eth sendTransaction approval: \(approval)")
+        Logger.dapps.trace("Eth sendTransaction approval: \(String(describing: approval), privacy: .public)")
 
         let options = try [Self.feeOverride(approval: approval, previewFees: fees, gasLimit: estimate.gasLimit)]
 
@@ -518,10 +519,10 @@ private extension EthereumDappProvider {
                 authorize: { try await context.authorize(.ethereum, account: account) }
             )
 
-            Logger.verbose("Eth sendTransaction broadcast: \(hash)")
+            Logger.dapps.trace("Eth sendTransaction broadcast: \(String(describing: hash), privacy: .public)")
             return hash
         } catch {
-            Logger.verbose("Eth sendTransaction failed: \(error)")
+            Logger.dapps.trace("Eth sendTransaction failed: \(String(describing: error), privacy: .public)")
             throw .internalError("\(error)")
         }
     }
@@ -538,10 +539,10 @@ private extension EthereumDappProvider {
         let builder = EthereumTransactionBuilder(client: client)
         let sender = try EthereumAddress(string: account.address)
         let txBytes = try await builder.buildCall(sender: sender, to: to, value: value, data: data, options: options)
-        Logger.verbose("Eth broadcast: built \(txBytes.count) bytes, signing")
+        Logger.dapps.trace("Eth broadcast: built \(txBytes.count, privacy: .public) bytes, signing")
         try await authorize?()
         let signature = try await transactionService.signTransaction(txBytes, account: account)
-        Logger.verbose("Eth broadcast: signed, sending")
+        Logger.dapps.trace("Eth broadcast: signed, sending")
         // With an unknown outcome too: the dapp looks the hash up, as it does for any pending transaction.
         let sent = try await transactionService.sendTransaction(txBytes, signature, account: account)
         return .string(sent.identifier)

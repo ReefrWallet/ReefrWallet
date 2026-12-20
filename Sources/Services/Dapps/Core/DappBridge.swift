@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import os
 import WebKit
 
 /// The single `reefr` `WKScriptMessageHandlerWithReply`, one per browser
@@ -85,7 +86,7 @@ final class DappBridge: NSObject {
     /// (e.g. `wallet_switchEthereumChain` or granting a `.connect`).
     func dispatch(namespaceRaw: String, method: String, params: JSONValue, origin: String) async -> DispatchOutcome {
         guard let namespace = DappNamespace(rawValue: namespaceRaw), let provider = providers[namespace] else {
-            Logger.verbose("Dapp bridge: no provider for namespace \(namespaceRaw)")
+            Logger.dapps.trace("Dapp bridge: no provider for namespace \(namespaceRaw, privacy: .public)")
             return .transportError("reefr: unknown namespace \(namespaceRaw)")
         }
 
@@ -120,7 +121,7 @@ final class DappBridge: NSObject {
 
                 outcome = .success(result)
             } catch {
-                printDebug("\(namespace.rawValue).\(method) from \(origin) failed: \(error)")
+                Logger.dapps.debug("\(namespace.rawValue, privacy: .public).\(method, privacy: .public) from \(origin, privacy: .public) failed: \(String(describing: error), privacy: .public)")
                 outcome = .providerError(provider.wireError(error))
             }
         }
@@ -336,8 +337,8 @@ extension DappBridge: WKScriptMessageHandlerWithReply {
     ) {
         guard message.frameInfo.isMainFrame else {
             let origin = message.frameInfo.securityOrigin
-            Logger.verbose(
-                "Dapp bridge: dropped subframe message from \(origin.protocol)://\(origin.host): \(message.body)"
+            Logger.dapps.trace(
+                "Dapp bridge: dropped subframe message from \(origin.protocol, privacy: .public)://\(origin.host, privacy: .public): \(String(describing: message.body), privacy: .public)"
             )
 
             replyHandler(nil, "reefr: messages are only accepted from the main frame")
@@ -349,7 +350,7 @@ extension DappBridge: WKScriptMessageHandlerWithReply {
             let namespaceRaw = body["namespace"] as? String,
             let method = body["method"] as? String
         else {
-            Logger.verbose("Dapp bridge: malformed request: \(message.body)")
+            Logger.dapps.trace("Dapp bridge: malformed request: \(String(describing: message.body), privacy: .public)")
             replyHandler(nil, "reefr: malformed request")
             return
         }
@@ -359,7 +360,7 @@ extension DappBridge: WKScriptMessageHandlerWithReply {
         let originString = "\(origin.protocol)://\(origin.host):\(origin.port)"
 
         let requestId = UUID().uuidString.prefix(4)
-        Logger.verbose("Dapp bridge [\(requestId)] ← \(namespaceRaw).\(method) \(originString) \(Self.summary(params))")
+        Logger.dapps.trace("Dapp bridge [\(requestId, privacy: .public)] ← \(namespaceRaw, privacy: .public).\(method, privacy: .public) \(originString, privacy: .public) \(Self.summary(params), privacy: .public)")
 
         Task {
             let outcome = await dispatch(
@@ -371,13 +372,13 @@ extension DappBridge: WKScriptMessageHandlerWithReply {
 
             switch outcome {
             case let .success(value):
-                Logger.verbose("Dapp bridge [\(requestId)] → \(method) ok \(Self.summary(value))")
+                Logger.dapps.trace("Dapp bridge [\(requestId, privacy: .public)] → \(method, privacy: .public) ok \(Self.summary(value), privacy: .public)")
                 replyHandler(["ok": true, "value": value.anyValue], nil)
             case let .transportError(message):
-                Logger.verbose("Dapp bridge [\(requestId)] → \(method) transport error: \(message)")
+                Logger.dapps.trace("Dapp bridge [\(requestId, privacy: .public)] → \(method, privacy: .public) transport error: \(message, privacy: .public)")
                 replyHandler(nil, message)
             case let .providerError(wireError):
-                Logger.verbose("Dapp bridge [\(requestId)] → \(method) provider error \(Self.summary(wireError))")
+                Logger.dapps.trace("Dapp bridge [\(requestId, privacy: .public)] → \(method, privacy: .public) provider error \(Self.summary(wireError), privacy: .public)")
                 replyHandler(["ok": false, "error": wireError.anyValue], nil)
             }
         }

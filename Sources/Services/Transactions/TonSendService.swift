@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import os
 import SwiftData
 import WalletKit
 
@@ -85,7 +86,7 @@ final class TonSendService: @unchecked Sendable {
             return SentTransaction(identifier: pending.normalizedHash)
         } catch {
             guard !error.isOutcomeUnknown else {
-                printError("TON submit outcome unknown, will reconcile: \(error)")
+                Logger.transactions.error("TON submit outcome unknown, will reconcile: \(String(describing: error), privacy: .public)")
                 return SentTransaction(identifier: pending.normalizedHash, isOutcomeUnknown: true)
             }
 
@@ -127,7 +128,7 @@ final class TonSendService: @unchecked Sendable {
         do {
             try await resolve(account, throwing: false)
         } catch {
-            printError("\(account.name): \(error)")
+            Logger.transactions.error("\(account.name, privacy: .public): \(String(describing: error), privacy: .public)")
         }
 
         await lock.release()
@@ -154,20 +155,20 @@ final class TonSendService: @unchecked Sendable {
             }
 
             let batch = Self.deliveryBatch(all, offset: offset)
-            printInfo("\(account.name): delivery check of \(batch.count) of \(all.count) open sends")
+            Logger.transactions.info("\(account.name, privacy: .public): delivery check of \(batch.count, privacy: .public) of \(all.count, privacy: .public) open sends")
 
             await Self.settle(
                 batch,
                 lookup: {
                     let status = try await Self.deliveryStatus(of: $0, client: client)
-                    printInfo("\(account.name): delivery of \($0.outMessageHash) is \(status)")
+                    Logger.transactions.info("\(account.name, privacy: .public): delivery of \($0.outMessageHash, privacy: .public) is \(String(describing: status), privacy: .public)")
                     return status
                 },
                 record: { try await databaseService.recordDelivery(stableId: $0, outcome: $1) },
-                onFailure: { printError("\(account.name): delivery check: \($0)") }
+                onFailure: { Logger.transactions.error("\(account.name, privacy: .public): delivery check: \(String(describing: $0), privacy: .public)") }
             )
         } catch {
-            printError("\(account.name): delivery check: \(error)")
+            Logger.transactions.error("\(account.name, privacy: .public): delivery check: \(String(describing: error), privacy: .public)")
         }
     }
 

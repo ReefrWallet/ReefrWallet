@@ -6,6 +6,7 @@
 //
 
 import BigInt
+import os
 import WalletKit
 
 extension BalancesService {
@@ -32,7 +33,7 @@ extension BalancesService {
             do {
                 amounts[address] = try await read(address)
             } catch {
-                printError("on-chain balance of \(address) unavailable, keeping the stored one: \(error)")
+                Logger.balances.error("on-chain balance of \(address, privacy: .public) unavailable, keeping the stored one: \(String(describing: error), privacy: .public)")
                 errors.append(error)
             }
         }

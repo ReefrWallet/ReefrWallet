@@ -6,6 +6,7 @@
 //  Copyright © 2026 Reefr Wallet. All rights reserved.
 //
 
+import os
 import SwiftUI
 import WalletKit
 
@@ -250,7 +251,7 @@ private extension TransferView {
 
             estimatedFees = fees
         } catch {
-            printError(error)
+            Logger.transactions.error("\(String(describing: error), privacy: .public)")
             estimatedFees = nil
 
             if !Task.isCancelled, self.parameters == parameters {
@@ -315,7 +316,7 @@ private extension TransferView {
 
         progress = .sending
         let sent = try await transactionService.sendTransaction(txData, txSignature, account: account)
-        printDebug(sent.identifier)
+        Logger.transactions.debug("\(sent.identifier, privacy: .public)")
 
         guard !sent.isOutcomeUnknown else {
             throw TransactionOutcomeUnknownError()

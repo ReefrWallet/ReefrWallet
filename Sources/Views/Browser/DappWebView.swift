@@ -6,6 +6,7 @@
 //  Copyright © 2026 Reefr Wallet. All rights reserved.
 //
 
+import os
 import SwiftUI
 import WebKit
 
@@ -35,7 +36,7 @@ extension DappWebView.Coordinator: WKNavigationDelegate {
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Swift.Error) {
-        Logger.verbose("Dapp web view: navigation failed: \(error)")
+        Logger.dapps.trace("Dapp web view: navigation failed: \(String(describing: error), privacy: .public)")
         controller.updateNavigationState()
     }
 
@@ -44,7 +45,7 @@ extension DappWebView.Coordinator: WKNavigationDelegate {
         didFailProvisionalNavigation navigation: WKNavigation!,
         withError error: Swift.Error
     ) {
-        Logger.verbose("Dapp web view: provisional navigation failed: \(error)")
+        Logger.dapps.trace("Dapp web view: provisional navigation failed: \(String(describing: error), privacy: .public)")
         controller.updateNavigationState()
     }
 
@@ -57,7 +58,7 @@ extension DappWebView.Coordinator: WKNavigationDelegate {
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-        Logger.verbose("Dapp web view: web content process terminated")
+        Logger.dapps.trace("Dapp web view: web content process terminated")
         controller.webContentProcessDidTerminate()
     }
 
@@ -70,7 +71,7 @@ extension DappWebView.Coordinator: WKNavigationDelegate {
         decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
     ) {
         let target = navigationAction.request.url
-        Logger.verbose("Dapp web view: navigation \(navigationAction.navigationType.rawValue) → \(target?.absoluteString ?? "nil")")
+        Logger.dapps.trace("Dapp web view: navigation \(navigationAction.navigationType.rawValue, privacy: .public) → \(target?.absoluteString ?? "nil", privacy: .public)")
 
         guard
             navigationAction.navigationType == .linkActivated,
@@ -81,7 +82,7 @@ extension DappWebView.Coordinator: WKNavigationDelegate {
             return
         }
 
-        Logger.verbose("Dapp web view: opening cross-domain link externally: \(url)")
+        Logger.dapps.trace("Dapp web view: opening cross-domain link externally: \(url, privacy: .public)")
         controller.openExternally(url)
         decisionHandler(.cancel)
     }
@@ -120,7 +121,7 @@ extension DappWebView.Coordinator: WKScriptMessageHandler {
         }
 
         let text = "\(body["detail"] ?? "")"
-        Logger.verbose("Dapp page \(body["kind"] ?? "log"): \(text.prefix(800))")
+        Logger.dapps.trace("Dapp page \(String(describing: body["kind"] ?? "log"), privacy: .public): \(text.prefix(800), privacy: .public)")
     }
 }
 #endif
@@ -137,15 +138,15 @@ extension DappWebView.Coordinator: WKUIDelegate {
         windowFeatures: WKWindowFeatures
     ) -> WKWebView? {
         guard let url = navigationAction.request.url else {
-            Logger.verbose("Dapp web view: window.open without a URL ignored")
+            Logger.dapps.trace("Dapp web view: window.open without a URL ignored")
             return nil
         }
 
         if controller.isWithinDappDomain(url) {
-            Logger.verbose("Dapp web view: window.open loaded in place: \(url)")
+            Logger.dapps.trace("Dapp web view: window.open loaded in place: \(url, privacy: .public)")
             webView.load(navigationAction.request)
         } else {
-            Logger.verbose("Dapp web view: window.open opened externally: \(url)")
+            Logger.dapps.trace("Dapp web view: window.open opened externally: \(url, privacy: .public)")
             controller.openExternally(url)
         }
 

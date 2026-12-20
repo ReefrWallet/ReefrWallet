@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import os
 import SwiftData
 import WalletKit
 
@@ -138,7 +139,7 @@ actor TronStakingPositionLoader: StakingPositionLoading {
                 startedAt: startedAt
             )
         } catch {
-            printError("\(account.name) staking: \(error)")
+            Logger.staking.error("\(account.name, privacy: .public) staking: \(String(describing: error), privacy: .public)")
         }
     }
 
@@ -156,7 +157,7 @@ actor TronStakingPositionLoader: StakingPositionLoading {
                 startedAt: startedAt
             )
         } catch {
-            printError("\(account.name) staking: \(error)")
+            Logger.staking.error("\(account.name, privacy: .public) staking: \(String(describing: error), privacy: .public)")
         }
     }
 }

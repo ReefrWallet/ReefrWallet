@@ -6,6 +6,7 @@
 //  Copyright © 2026 Reefr Wallet. All rights reserved.
 //
 
+import os
 import SwiftUI
 
 /// The `@MainActor`/`@Observable` UI-facing implementation of
@@ -48,7 +49,7 @@ final class DappApprover: DappApproving {
         }
 
         if let error {
-            printError("Approved dapp request failed: \(error)")
+            Logger.dapps.error("Approved dapp request failed: \(String(describing: error), privacy: .public)")
             failureMessage = failureMessage ?? error.localizedDescription
             finishProcessing()
             return

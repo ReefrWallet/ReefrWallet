@@ -8,6 +8,7 @@
 
 import BigInt
 import Foundation
+import os
 import WalletKit
 
 // MARK: - TronStakingAction
@@ -275,7 +276,7 @@ final class TronStakingService: @unchecked Sendable {
         do {
             try await stakingStateService.refreshAfterChange(account)
         } catch {
-            printError("\(account.name) staking: \(error)")
+            Logger.staking.error("\(account.name, privacy: .public) staking: \(String(describing: error), privacy: .public)")
         }
     }
 

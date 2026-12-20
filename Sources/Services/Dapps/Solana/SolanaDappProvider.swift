@@ -6,6 +6,7 @@
 //  Copyright © 2026 Reefr Wallet. All rights reserved.
 //
 
+import os
 import WalletKit
 
 /// The Solana Wallet Standard provider, following ``SuiDappProvider``'s
@@ -398,7 +399,7 @@ private extension SolanaDappProvider {
                 throw TransactionOutcomeUnknownError()
             }
         } catch {
-            Logger.error("Solana dapp tx send failed: \(error)")
+            Logger.dapps.error("Solana dapp tx send failed: \(String(describing: error), privacy: .public)")
             throw .internalError("\(error)")
         }
 

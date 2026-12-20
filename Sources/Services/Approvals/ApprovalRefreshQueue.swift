@@ -1,4 +1,5 @@
 import Foundation
+import os
 import SwiftData
 
 /// Coalesces requests for each account while its background refresh is running.
@@ -63,7 +64,7 @@ final class ApprovalRefreshQueue: @unchecked Sendable {
                 do {
                     try await update(account)
                 } catch {
-                    printError("\(account.name) \(label): \(error)")
+                    Logger.approvals.error("\(account.name, privacy: .public) \(self.label, privacy: .public): \(String(describing: error), privacy: .public)")
                 }
             } while lock.withLock({
                 if pending.remove(id) != nil {

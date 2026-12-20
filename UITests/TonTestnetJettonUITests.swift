@@ -18,10 +18,11 @@ final class TonTestnetJettonUITests: XCTestCase {
     private var recipientAddress = ""
     private var senderAddress = ""
     private var storeDirectory: URL!
-    private var logPath: URL { storeDirectory.appending(path: "app.log") }
+    private var setUpDate = Date.now
 
     override func setUp() async throws {
         continueAfterFailure = false
+        setUpDate = .now
         executionTimeAllowance = 300
 
         let mnemonic = ProcessInfo.processInfo.environment["REEFR_TESTNET_MNEMONIC"] ?? ""
@@ -49,8 +50,6 @@ final class TonTestnetJettonUITests: XCTestCase {
             "--mnemonic",
             mnemonic,
             "--create-ton-accounts",
-            "--log-path",
-            logPath.path,
             // Pin the formats, so the numbers on screen read the same here as in the app.
             "-AppleLocale",
             Self.locale.identifier,
@@ -293,14 +292,41 @@ private extension TonTestnetJettonUITests {
         return "alert: \(alert.exists ? alert.label : "none"); footer: \(footer.exists ? footer.text : "none")"
     }
 
-    /// What the app logged about TON; the runner can't write elsewhere, so a failure carries it.
+    /// What the app logged about TON since setUp, read from the unified log, so a failure carries it.
     func appLog() -> String {
-        guard let log = try? String(contentsOf: logPath, encoding: .utf8) else {
-            return "no app log at \(logPath.path)"
+        let process = Process()
+        let pipe = Pipe()
+        process.executableURL = URL(filePath: "/usr/bin/log")
+        process.arguments = [
+            "show",
+            "--style",
+            "compact",
+            "--info",
+            "--last",
+            "\(Int(Date.now.timeIntervalSince(setUpDate)) + 1)s",
+            "--predicate",
+            "subsystem == \"xyz.reefr.wallet\""
+        ]
+        process.standardOutput = pipe
+
+        guard (try? process.run()) != nil else {
+            return "cannot run log show"
+        }
+
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+
+        guard let log = String(bytes: data, encoding: .utf8) else {
+            return "log show printed no text"
         }
 
         return log.split(separator: "\n")
-            .filter { $0.contains("TON") || $0.contains("Jetton") || $0.contains("elivery") || $0.contains("ERROR") }
+            .filter { line in
+                // Compact style: date, time, type (E: error, F: fault), then the message.
+                let type = line.split(separator: " ", maxSplits: 3).dropFirst(2).first ?? ""
+                let isError = type == "E" || type == "F"
+                return isError || line.contains("TON") || line.contains("Jetton") || line.contains("elivery")
+            }
             .suffix(30).map { String($0.prefix(350)) }.joined(separator: "\n")
     }
 

@@ -1,3 +1,4 @@
+import os
 import SwiftData
 import WalletKit
 
@@ -90,7 +91,7 @@ extension ModelContainer {
             } catch is CancellationError {
                 return
             } catch {
-                printError(error)
+                Logger.database.error("\(String(describing: error), privacy: .public)")
             }
         }
     }

@@ -1,4 +1,5 @@
 import Foundation
+import os
 import RequestPool
 import WalletKit
 
@@ -49,7 +50,7 @@ struct CoinGeckoPriceSource: PriceSource {
         var results = [Result<CoinGeckoPrice?, any Swift.Error>](repeating: .success(nil), count: tokens.count)
 
         guard let apiKey, !apiKey.isEmpty else {
-            printVerbose("CoinGecko skipped: no API key (defaults '\(Self.apiKeyDefaultsKey)' / env COINGECKO_API_KEY)")
+            Logger.prices.trace("CoinGecko skipped: no API key (defaults '\(Self.apiKeyDefaultsKey, privacy: .public)' / env COINGECKO_API_KEY)")
             return results
         }
 
@@ -65,7 +66,7 @@ struct CoinGeckoPriceSource: PriceSource {
                 contracts[platform, default: [:]][Self.requestAddress(address, platform: platform), default: []]
                     .append(index)
             case nil:
-                printVerbose("CoinGecko skipped: no identifier for \(token.symbol) (non-mainnet or unmapped chain)")
+                Logger.prices.trace("CoinGecko skipped: no identifier for \(token.symbol, privacy: .public) (non-mainnet or unmapped chain)")
             }
         }
 
@@ -77,7 +78,7 @@ struct CoinGeckoPriceSource: PriceSource {
 
         for (platform, indices) in contracts.sorted(by: { $0.key < $1.key }) {
             let batches = Self.batches(of: indices.keys.sorted())
-            printVerbose("CoinGecko request: \(indices.count) \(platform) tokens")
+            Logger.prices.trace("CoinGecko request: \(indices.count, privacy: .public) \(platform, privacy: .public) tokens")
 
             let outcomes = await Self.tokenOutcomes(forBatches: batches, platform: platform, halt: &halt) { asked in
                 await prices(
@@ -106,7 +107,7 @@ extension CoinGeckoPriceSource {
         in results: inout [Result<CoinGeckoPrice?, any Swift.Error>]
     ) async {
         for ids in Self.batches(of: natives.keys.sorted()) {
-            printVerbose("CoinGecko request: \(ids.count) native assets")
+            Logger.prices.trace("CoinGecko request: \(ids.count, privacy: .public) native assets")
 
             let outcome: PriceOutcome
 

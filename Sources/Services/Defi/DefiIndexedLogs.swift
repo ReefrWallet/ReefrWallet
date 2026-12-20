@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import os
 import RequestPool
 import WalletKit
 
@@ -48,7 +49,7 @@ struct IndexedLogsDefiEVMReader: DefiEVMReader {
             } catch is CancellationError {
                 throw CancellationError()
             } catch {
-                printVerbose("DeFi logs from \(indexer.name): \(error)")
+                Logger.defi.trace("DeFi logs from \(indexer.name, privacy: .public): \(String(describing: error), privacy: .public)")
             }
         }
 
