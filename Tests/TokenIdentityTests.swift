@@ -1,5 +1,5 @@
-import Alamofire
 import Foundation
+import RequestPool
 import Testing
 import WalletKit
 @testable import ReefrWallet
@@ -104,7 +104,7 @@ struct TokenIdentityTests {
 
     @Test func aRateLimitedListingBacksOffOnItsOwn() async {
         let provider = StubListingProvider(entries: [listed("A", "a")])
-        provider.failure.value = AFError.responseValidationFailed(reason: .unacceptableStatusCode(code: 429))
+        provider.failure.value = TransportError.throttled()
         let clock = Box(Date.now)
         let source = identitySource(provider, clock: clock)
 
@@ -327,7 +327,7 @@ struct TokenIdentityTests {
             [StubIdentitySource(id: "yes") { _ in .success(TokenIdentity(externalId: nil)) }],
             metadata: [StubMetadataSource(id: "img") { _ in
                 images.increment()
-                return .failure(AFError.responseValidationFailed(reason: .unacceptableStatusCode(code: 429)))
+                return .failure(TransportError.throttled())
             }]
         )
 

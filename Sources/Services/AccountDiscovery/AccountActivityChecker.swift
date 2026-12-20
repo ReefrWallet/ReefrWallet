@@ -21,7 +21,7 @@ struct AccountActivityChecker: AccountActivityChecking {
     static let solanaParallelism = 4
 
     let clientProvider: BlockchainClientProvider
-    /// Immutable and only used to issue requests; Moya providers are thread-safe.
+    /// Immutable and only used to issue requests.
     nonisolated(unsafe) let historySources: [any TransactionHistorySource]
     /// Owns the throwaway accounts indexers are asked about.
     let keyStoreId: PersistentIdentifier

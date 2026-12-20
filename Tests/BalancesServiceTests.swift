@@ -1,5 +1,6 @@
 import BigInt
 import Foundation
+import RequestPoolTestServer
 import SwiftData
 import Testing
 import WalletKit
@@ -235,6 +236,72 @@ private extension BalancesServiceTests {
         ]
     }
 
+    /// The date only moves once every balance of a refresh is saved.
+    @Test func balancesAreDatedOnlyAfterACompleteRefresh() async throws {
+        let refusesTokens = Switch()
+        let server = TestServer { request in
+            switch request.rpcMethod {
+            case "eth_getBalance":
+                .rpcResult(#""0x5""#, to: request)
+            case "eth_call" where await refusesTokens.isOn:
+                .rpcError(code: -32_000, message: "header not found", to: request)
+            default:
+                .rpcResult(#""0x\#(String(repeating: "0", count: 63))7""#, to: request)
+            }
+        }
+
+        let databaseService = try makeDatabaseService()
+        let balancesService = BalancesService(databaseService: databaseService)
+        let keyStoreId = try await databaseService.insertKeyStore(makeKeyStore())
+        let blockchain = Blockchain.evm(.custom(31_337))
+
+        var account = try await makeAccount(keyStoreId: keyStoreId, blockchain: blockchain, endpointURL: server.start())
+        let accountId = try await databaseService.insertAccount(account, keyStore: makeKeyStore(id: keyStoreId))
+        account.id = accountId
+
+        let token = Token(
+            address: "0x1111111111111111111111111111111111111111",
+            blockchain: blockchain,
+            decimalsCount: 18,
+            imageURL: nil,
+            isHidden: false,
+            isIncludedInBalance: true,
+            isNativeToken: false,
+            name: "Test",
+            symbol: "TST",
+            usdPrice: nil
+        )
+
+        _ = try await databaseService.insertToken(token, blockchain: blockchain)
+        try await databaseService.saveBalance(Balance(account: account, amount: 1, token: token, usdValue: nil))
+
+        await refusesTokens.set(true)
+
+        await #expect(throws: (any Error).self) {
+            try await balancesService.updateBalances(account)
+        }
+
+        // The native balance did arrive.
+        #expect(try await databaseService.fetchBalances(accountId: accountId).contains { $0.amount == 5 })
+        #expect(try await databaseService.balancesUpdatedAt(accountId: accountId) == nil)
+
+        await refusesTokens.set(false)
+        let start = Date.now
+        try await balancesService.updateBalances(account)
+        let updatedAt = try #require(try await databaseService.balancesUpdatedAt(accountId: accountId))
+        #expect(updatedAt >= start)
+        #expect(try await databaseService.fetchBalances(accountId: accountId).contains { $0.amount == 7 })
+
+        await refusesTokens.set(true)
+
+        await #expect(throws: (any Error).self) {
+            try await balancesService.updateBalances(account)
+        }
+
+        #expect(try await databaseService.balancesUpdatedAt(accountId: accountId) == updatedAt)
+        await server.stop()
+    }
+
     @Test func aFailedOnChainReadLeavesThatTokenOutSoItsStoredBalanceStays() async {
         struct Offline: Error {}
 
@@ -246,7 +313,8 @@ private extension BalancesServiceTests {
             }
         }
 
-        #expect(read == ["a": 0, "c": 7])
+        #expect(read.amounts == ["a": 0, "c": 7])
+        #expect(read.errors.count == 1)
     }
 
     @Test func tonAddressesAreComparedByWorkchainAndHashNotByTheirText() throws {
@@ -293,5 +361,13 @@ private extension BalancesServiceTests {
         #expect(DatabaseService.isSameToken(bounceable, plain, .ton(.testnet)))
         #expect(!DatabaseService.isSameToken("0xAb", "0xab", .evm(.ethereum(.mainnet))))
         #expect(DatabaseService.isSameToken("0xab", "0xab", .evm(.ethereum(.mainnet))))
+    }
+}
+
+private actor Switch {
+    private(set) var isOn = false
+
+    func set(_ isOn: Bool) {
+        self.isOn = isOn
     }
 }

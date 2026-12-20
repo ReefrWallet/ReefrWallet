@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import RequestPool
 import SwiftData
 import WalletKit
 
@@ -25,7 +26,6 @@ protocol SolanaStakingSource: Sendable {
         account: Account,
         checkpoint: @escaping @Sendable (SolanaPendingSubmission) async -> Void
     ) async -> SolanaSubmissionUpdate
-    func recordBroadcast(signature: String, account: Account) async
     func rent(for account: Account) async throws -> UInt64
     func rewards(
         for account: Account,
@@ -53,6 +53,7 @@ struct SolanaNodeStakingSource: SolanaStakingSource {
     func broadcast(_ prepared: SolanaPreparedStaking, signature: Data, account: Account) async throws -> String {
         try await DI.injectOrFail(TransactionService.self)
             .sendTransaction(prepared.unsigned, signature, account: account)
+            .identifier
     }
 
     func minimumDelegation(for account: Account) async throws -> UInt64 {
@@ -77,10 +78,6 @@ struct SolanaNodeStakingSource: SolanaStakingSource {
         }
 
         return await client.reconcile(pending, checkpoint: checkpoint)
-    }
-
-    func recordBroadcast(signature: String, account: Account) async {
-        await DI.injectOrFail(TransactionSyncService.self).recordBroadcast(identifier: signature, account: account)
     }
 
     func rent(for account: Account) async throws -> UInt64 {
@@ -229,13 +226,21 @@ actor SolanaStakingPositionLoader: StakingPositionLoading {
     }
 
     /// Adds `submission` to the record. Throwing means it must not be broadcast.
-    func addPending(_ submission: SolanaPendingSubmission, accountId: PersistentIdentifier) async throws {
+    /// - Returns: whether it was added; `false` if it is there from an earlier send of the same transaction.
+    @discardableResult
+    func addPending(_ submission: SolanaPendingSubmission, accountId: PersistentIdentifier) async throws -> Bool {
         let pending = try await pendingSubmissions(accountId: accountId)
+
+        guard !pending.contains(where: { $0.signature == submission.signature }) else {
+            return false
+        }
 
         try await databaseService.saveSolanaPendingSubmissions(
             accountId: accountId,
             submissions: pending + [submission]
         )
+
+        return true
     }
 
     func removePending(signature: String, accountId: PersistentIdentifier) async throws {
@@ -309,7 +314,7 @@ private extension SolanaStakingPositionLoader {
         }
 
         reconciling[accountId] = Task {
-            await RequestLane.$current.withValue(.balances) {
+            await RequestChannel.account(account).run(.stakingSubmissions) {
                 await reconcileAll(account, accountId: accountId)
             }
 

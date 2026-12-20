@@ -73,7 +73,7 @@ struct TonTestnetServiceTests {
             )
 
             let signature = try await transactionService.signTransaction(request, account: source)
-            return try await transactionService.sendTransaction(request, signature, account: source)
+            return try await transactionService.sendTransaction(request, signature, account: source).identifier
         }
 
         func waitUntil(_ what: String, _ condition: () async throws -> Bool) async throws {

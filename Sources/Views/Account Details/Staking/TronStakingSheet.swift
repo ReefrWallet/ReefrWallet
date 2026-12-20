@@ -508,9 +508,13 @@ private extension TronStakingSheet {
         let signature = try await service.sign(transaction, account: account)
 
         progress = .sending
-        let hash = try await service.broadcast(transaction, signature: signature, account: account)
-        printDebug(hash)
+        let sent = try await service.broadcast(transaction, signature: signature, account: account)
+        printDebug(sent.identifier)
 
-        try await service.waitForConfirmation(hash, account: account)
+        let isConfirmed = try await service.waitForConfirmation(sent.identifier, account: account)
+
+        guard isConfirmed || !sent.isOutcomeUnknown else {
+            throw TransactionOutcomeUnknownError()
+        }
     }
 } // swiftlint:disable:this file_length

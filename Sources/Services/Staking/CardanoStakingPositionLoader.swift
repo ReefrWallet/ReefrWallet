@@ -8,6 +8,7 @@
 
 import BigInt
 import Foundation
+import RequestPool
 import SwiftData
 import WalletKit
 
@@ -55,6 +56,7 @@ struct CardanoNodeStakingSource: CardanoStakingSource {
     func broadcast(_ prepared: CardanoPreparedStaking, signed: Data, account: Account) async throws -> String {
         try await DI.injectOrFail(TransactionService.self)
             .sendTransaction(prepared.envelope(), signed, account: account)
+            .identifier
     }
 
     func drep(_ id: String, account: Account) async throws -> CardanoDRepInfo? {
@@ -168,13 +170,21 @@ actor CardanoStakingPositionLoader: StakingPositionLoading {
     }
 
     /// Adds `submission` to the record. Throwing means it must not be broadcast.
-    func addPending(_ submission: CardanoPendingSubmission, accountId: PersistentIdentifier) async throws {
+    /// - Returns: whether it was added; `false` if it is there from an earlier send of the same transaction.
+    @discardableResult
+    func addPending(_ submission: CardanoPendingSubmission, accountId: PersistentIdentifier) async throws -> Bool {
         let pending = try await pendingSubmissions(accountId: accountId)
+
+        guard !pending.contains(where: { $0.hash == submission.hash }) else {
+            return false
+        }
 
         try await databaseService.saveCardanoPendingSubmissions(
             accountId: accountId,
             submissions: pending + [submission]
         )
+
+        return true
     }
 
     func removePending(hash: String, accountId: PersistentIdentifier) async throws {
@@ -319,7 +329,7 @@ private extension CardanoStakingPositionLoader {
         }
 
         reconciling[accountId] = Task {
-            await RequestLane.$current.withValue(.balances) {
+            await RequestChannel.account(account).run(.stakingSubmissions) {
                 await reconcileAll(account, accountId: accountId)
             }
 

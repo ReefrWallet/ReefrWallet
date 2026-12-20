@@ -5,10 +5,9 @@
 //  Copyright © 2026 Reefr Wallet. All rights reserved.
 //
 
-import Alamofire
 import BigInt
 import Foundation
-import Moya
+import RequestPool
 import WalletKit
 
 /// Replays an EVM account's ERC-721/1155 transfers from Etherscan's
@@ -17,28 +16,28 @@ import WalletKit
 /// Etherscan omits `logIndex`. A transaction with one matching event is
 /// keyed `logIndex 0`; one with more is resolved from its receipt, which
 /// gives each log's index and batch position. See ADR-072.
-/// `@unchecked Sendable`: `MoyaProvider` and `UserDefaults` are thread-safe.
+/// `@unchecked Sendable`: `UserDefaults` is thread-safe.
 struct EtherscanNFTSource: NFTSource, @unchecked Sendable {
     private static let maxBlock = UInt64(Int64.max)
-    private static let origin = "https://api.etherscan.io"
     private static let pageSize = 1_000
     private static let transferTopic = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
     private static let transferBatchTopic = "0x4a39dc06d4c0dbc64b70af90fd698a233a518aa5d07e595d983b8c0526c8f7fb"
     private static let transferSingleTopic = "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62"
 
+    private let baseURL: URL
     private let clientProvider: BlockchainClientProvider
-    private let provider: MoyaProvider<EtherscanNFTAPI>
     private let userDefaults: UserDefaults
 
     let id = NFTSourceId.etherscan
 
     init(
+        baseURL: URL = EtherscanTransactionHistorySource.defaultBaseURL,
         clientProvider: BlockchainClientProvider = BlockchainClientProvider(),
         userDefaults: UserDefaults = .standard
     ) {
+        self.baseURL = baseURL
         self.clientProvider = clientProvider
         self.userDefaults = userDefaults
-        provider = RateGateRegistry.shared.makeProvider(origin: Self.origin, provider: .etherscan)
     }
 
     private var apiKey: String {
@@ -98,16 +97,25 @@ struct EtherscanNFTSource: NFTSource, @unchecked Sendable {
         var page = 1
 
         while true {
-            let items = try await request(.transfers(
-                action: action,
-                address: address,
-                apiKey: apiKey,
-                chainId: chainId,
-                endBlock: Self.maxBlock,
-                offset: Self.pageSize,
-                page: page,
-                startBlock: startBlock
-            ))
+            let apiKey = apiKey
+            let response: EtherscanNFTResponse = try await RequestChannel.ambient.get(
+                baseURL,
+                query: [
+                    "action": action,
+                    "address": address,
+                    "apikey": apiKey,
+                    "chainid": String(chainId),
+                    "endblock": String(Self.maxBlock),
+                    "module": "account",
+                    "offset": String(Self.pageSize),
+                    "page": String(page),
+                    "sort": "asc",
+                    "startblock": String(startBlock)
+                ],
+                from: ProviderEndpoints.etherscan(baseURL, apiKey: apiKey, chainId: chainId)
+            )
+
+            let items = response.result
 
             for item in items {
                 result[item.identity] = item
@@ -129,25 +137,6 @@ struct EtherscanNFTSource: NFTSource, @unchecked Sendable {
                 page += 1
             }
         }
-    }
-
-    private func request(_ target: EtherscanNFTAPI) async throws -> [EtherscanNFTTransfer] {
-        for attempt in 0 ..< 3 {
-            do {
-                let response: EtherscanNFTResponse = try await provider.request(target)
-                await RateGateRegistry.shared.reportSuccess(origin: Self.origin, provider: .etherscan)
-                return response.result
-            } catch EtherscanNFTError.rateLimited where attempt < 2 {
-                await RateGateRegistry.shared.penalize(
-                    origin: Self.origin,
-                    provider: .etherscan,
-                    by: .seconds(RateLimitRetryPolicy.backoffSeconds(attempt: attempt))
-                )
-            }
-        }
-
-        let response: EtherscanNFTResponse = try await provider.request(target)
-        return response.result
     }
 
     private func events(
@@ -320,71 +309,14 @@ struct EtherscanNFTSource: NFTSource, @unchecked Sendable {
     }
 }
 
-// MARK: - API
-
-private enum EtherscanNFTAPI: TargetType {
-    case transfers(
-        action: String,
-        address: String,
-        apiKey: String,
-        chainId: UInt64,
-        endBlock: UInt64,
-        offset: Int,
-        page: Int,
-        startBlock: UInt64
-    )
-
-    var baseURL: URL {
-        URL(string: "https://api.etherscan.io/v2/api")!
-    }
-
-    var headers: [String: String]? {
-        nil
-    }
-
-    var method: Moya.Method {
-        .get
-    }
-
-    var path: String {
-        ""
-    }
-
-    var task: Moya.Task {
-        switch self {
-        case let .transfers(action, address, apiKey, chainId, endBlock, offset, page, startBlock):
-            .requestParameters(
-                parameters: [
-                    "action": action,
-                    "address": address,
-                    "apikey": apiKey,
-                    "chainid": chainId,
-                    "endblock": endBlock,
-                    "module": "account",
-                    "offset": offset,
-                    "page": page,
-                    "sort": "asc",
-                    "startblock": startBlock
-                ],
-                encoding: URLEncoding.queryString
-            )
-        }
-    }
-
-    var validationType: ValidationType {
-        .successCodes
-    }
-}
-
 enum EtherscanNFTError: LocalizedError {
     case message(String)
-    case rateLimited(String)
     case receiptUnavailable(String)
     case tooManyTransfersInBlock
 
     var errorDescription: String? {
         switch self {
-        case let .message(message), let .rateLimited(message):
+        case let .message(message):
             String(localized: .etherscanError(message))
         case let .receiptUnavailable(hash):
             "No receipt for \(hash)"
@@ -416,8 +348,6 @@ private struct EtherscanNFTResponse: Decodable {
 
         if message == "No transactions found" {
             result = []
-        } else if text.localizedCaseInsensitiveContains("rate limit") {
-            throw EtherscanNFTError.rateLimited(text)
         } else {
             throw EtherscanNFTError.message(text)
         }

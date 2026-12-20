@@ -7,6 +7,7 @@
 
 import BigInt
 import Foundation
+import RequestPool
 import WalletKit
 
 /// Scans accounts' NFTs into the store and tracks NFT sends. See ADR-072.
@@ -88,7 +89,7 @@ actor NFTService {
     /// Resolves unconfirmed sends, scans with the first source that completes,
     /// commits the snapshot and resolves missing metadata.
     func refresh(_ account: Account) async throws {
-        try await RequestLane.$current.withValue(.nfts) {
+        try await RequestChannel.account(account).run(.nfts) {
             try await resolveBroadcasts(account)
 
             let pending = try await databaseService.fetchNFTPendingSends(account: account)
@@ -170,9 +171,33 @@ actor NFTService {
 
     // MARK: - Sending
 
-    /// Records a broadcast send before its outcome is known.
-    func recordBroadcast(_ send: NFTPendingSend, account: Account) async throws {
-        try await databaseService.insertNFTPendingSend(account: account, send: send)
+    /// Saves `record` under the transaction's identifier, then sends the transaction. The record is dropped only if
+    /// the transaction definitely wasn't accepted and this send added it.
+    func send(
+        _ transaction: Data,
+        signature: Data,
+        record: NFTPendingSend,
+        account: Account,
+        using transactionService: TransactionService
+    ) async throws -> SentTransaction {
+        let identifier = try transactionService.identifier(of: transaction, signature, account: account)
+
+        return try await SubmissionLock.hold(identifier) {
+            let isNew = try await databaseService.insertNFTPendingSend(
+                account: account,
+                send: record.withHash(identifier)
+            )
+
+            do {
+                return try await transactionService.sendTransaction(transaction, signature, account: account)
+            } catch {
+                if isNew {
+                    try? await databaseService.deleteNFTPendingSend(txHash: identifier)
+                }
+
+                throw error
+            }
+        }
     }
 
     /// Waits for a broadcast send. On success, takes it off the holding (a

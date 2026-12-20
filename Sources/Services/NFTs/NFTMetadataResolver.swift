@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import RequestPool
 
 /// Resolves NFT metadata JSON (name, image) from `https`, `ipfs` and `data`
 /// URIs. Best effort: a failure is recorded on the row and retried a day later.
@@ -19,7 +20,8 @@ struct NFTMetadataResolver {
     static let retryInterval: TimeInterval = 24 * 3_600
     private static let maxBytes = 1_000_000
 
-    var session: URLSession = .shared
+    /// Replaces the shared connections, for tests.
+    var session: URLSession?
 
     /// An `http(s)` URL for `uri`, rewriting `ipfs://` and `ar://`; `data:` is kept.
     static func displayURL(_ uri: String) -> URL? {
@@ -52,11 +54,11 @@ struct NFTMetadataResolver {
         } else {
             var request = URLRequest(url: url, timeoutInterval: 15)
             request.setValue("application/json", forHTTPHeaderField: "Accept")
-            let (body, response) = try await session.data(for: request)
-
-            guard (response as? HTTPURLResponse).map({ (200 ..< 300).contains($0.statusCode) }) ?? false else {
-                throw URLError(.badServerResponse)
-            }
+            let body = try await RequestChannel.ambient.data(
+                request,
+                from: ProviderEndpoints.anyHost(url),
+                session: session
+            )
 
             data = body.prefix(Self.maxBytes)
         }

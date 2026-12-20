@@ -151,8 +151,8 @@ actor CachedTokenListing {
             printWarning("\(provider.id) listing refresh failed: \(error)")
             lastError = error
 
-            if error.isRateLimited {
-                backoff.recordRateLimit(at: current)
+            if error.isProviderBusy {
+                backoff.recordRateLimit(at: current, until: error.quotaResumesAt)
             }
 
             return TokenListingAccess(error: error, isFresh: false, listing: listing)

@@ -20,3 +20,16 @@ struct PartialBalanceUpdateError: LocalizedError, CustomStringConvertible {
             + errors.map(\.localizedDescription).joined(separator: "; ")
     }
 }
+
+/// What one read of all balances found.
+struct BalanceSnapshot {
+    var balances: [Balance] = []
+    /// Why balances are missing, where asking again may help.
+    var failures: [any Swift.Error] = []
+
+    func requireComplete() throws {
+        guard failures.isEmpty else {
+            throw PartialBalanceUpdateError(errors: failures)
+        }
+    }
+}
