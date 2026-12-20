@@ -32,7 +32,6 @@ import WalletKit
 struct SuiDappProvider: DappProvider {
     static let namespace = DappNamespace.sui
 
-    private let clientProvider: BlockchainClientProvider
     private let transactionService: TransactionService
     private let chainClient: @Sendable (Account) throws -> any SuiDappChainQuerying
 
@@ -40,14 +39,13 @@ struct SuiDappProvider: DappProvider {
     /// their own isolated instances, mirroring ``EthereumDappProvider``'s
     /// own init convention. `chainClient` defaults to
     /// `clientProvider.suiClient(for:)`; tests substitute a fake
-    /// ``SuiDappChainQuerying`` to exercise the lookup methods offline.
+    /// ``SuiDappChainQuerying`` to exercise the lookups and the execution offline.
     init(
         clientProvider: BlockchainClientProvider? = nil,
         transactionService: TransactionService? = nil,
         chainClient: (@Sendable (Account) throws -> any SuiDappChainQuerying)? = nil
     ) {
         let resolvedClientProvider = clientProvider ?? DI.injectOrFail(BlockchainClientProvider.self)
-        self.clientProvider = resolvedClientProvider
         self.transactionService = transactionService ?? DI.injectOrFail(TransactionService.self)
         self.chainClient = chainClient ?? { try resolvedClientProvider.suiClient(for: $0) }
     }
@@ -470,11 +468,22 @@ private extension SuiDappProvider {
         let result = try await validateAndSign(params: params, context: context)
 
         do {
-            let client = try clientProvider.suiClient(for: result.account)
-            let (digest, effects) = try await client.executeTransactionWithEffects(
-                transactionData: result.bytes,
-                signature: result.signature
-            )
+            let client = try chainClient(result.account)
+            let digest = try client.identifier(transaction: result.bytes, signature: result.signature)
+            var effects: Data?
+
+            _ = try await transactionService.submit(identifier: digest, account: result.account) {
+                () throws(BroadcastError) in
+                // Throws unless the node reports this digest, with effects.
+                effects = try await client.executeTransactionWithEffects(
+                    transactionData: result.bytes,
+                    signature: result.signature
+                ).effects
+            }
+
+            guard let effects else {
+                throw TransactionOutcomeUnknownError()
+            }
 
             return .object([
                 "bytes": .string(result.bytesBase64),

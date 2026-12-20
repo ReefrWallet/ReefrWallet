@@ -1,4 +1,5 @@
 import Foundation
+import RequestPool
 import WalletKit
 
 /// CoinGecko's `/coins/list?include_platform=true`: every coin with its contract address per platform.
@@ -28,12 +29,12 @@ struct CoinGeckoListingProvider: TokenListingProvider {
 
     let apiKey: @Sendable () -> String?
     let baseURL: URL
-    let session: URLSession
+    let session: URLSession?
 
     init(
         apiKey: @escaping @Sendable () -> String? = { CoinGeckoPriceSource.configuredAPIKey() },
         baseURL: URL = CoinGeckoPriceSource.defaultBaseURL,
-        session: URLSession = .shared
+        session: URLSession? = nil
     ) {
         self.apiKey = apiKey
         self.baseURL = baseURL
@@ -50,32 +51,20 @@ struct CoinGeckoListingProvider: TokenListingProvider {
     }
 
     func fetchEntries() async throws -> [TokenListingEntry] {
-        var components = URLComponents(
-            url: baseURL.appending(path: "coins/list"),
-            resolvingAgainstBaseURL: false
+        let key = apiKey()?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        var request = URLRequest(
+            url: baseURL.appending(path: "coins/list").appending(query: ["include_platform": "true"])
         )
 
-        components?.queryItems = [URLQueryItem(name: "include_platform", value: "true")]
-
-        guard let url = components?.url else {
-            throw ReefrError.invalidData
-        }
-
-        var request = URLRequest(url: url)
-
-        if let key = apiKey()?.trimmingCharacters(in: .whitespacesAndNewlines), !key.isEmpty {
+        if !key.isEmpty {
             request.setValue(key, forHTTPHeaderField: "x-cg-demo-api-key")
         }
 
-        let (data, response) = try await session.data(for: request)
-
-        guard let status = (response as? HTTPURLResponse)?.statusCode else {
-            throw BlockchainClientError.invalidResponse(reason: "no HTTP response")
-        }
-
-        guard (200 ..< 300).contains(status) else {
-            throw BlockchainClientError.invalidResponse(reason: "HTTP status \(status)")
-        }
+        let data = try await RequestChannel.ambient.data(
+            request,
+            from: ProviderEndpoints.coinGecko(baseURL, apiKey: key.isEmpty ? nil : key),
+            session: session
+        )
 
         return try Self.entries(from: data)
     }

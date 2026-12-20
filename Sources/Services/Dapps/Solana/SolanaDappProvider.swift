@@ -371,8 +371,8 @@ private extension SolanaDappProvider {
         }
     }
 
-    /// Submits the signed transaction and returns the RPC's own broadcast
-    /// signature — **not** `result.signature` (this account's signer-slot
+    /// Submits the signed transaction and returns its first signature —
+    /// **not** `result.signature` (this account's signer-slot
     /// signature): in a sponsored transaction this account may occupy a
     /// non-zero signer slot, while Solana's transaction
     /// signature/identifier is always the slot-0 (fee payer) signature.
@@ -381,21 +381,29 @@ private extension SolanaDappProvider {
         let result = try await validateAndSign(params: params, context: context)
         let signedBytes = try assembleSignedTransaction(result)
 
-        let signatureBase58: String
+        guard let signatureBytes = try? SolanaWireTransaction(parsing: signedBytes).signatures.first else {
+            throw .internalError("The signed transaction has no signature")
+        }
+
         do {
             let client = try clientProvider.solanaClient(for: result.account)
-            signatureBase58 = try await client.sendTransaction(signedBytes, options: options)
+            let identifier = SolanaRPCClient.signatureString(signatureBytes)
+
+            let sent = try await transactionService.submit(identifier: identifier, account: result.account) {
+                () throws(BroadcastError) in
+                _ = try await client.sendTransaction(signedBytes, options: options)
+            }
+
+            // The dapp asked to wait for a commitment, which wasn't seen. Otherwise it looks the signature up itself.
+            guard !sent.isOutcomeUnknown || options.commitment == nil else {
+                throw TransactionOutcomeUnknownError()
+            }
         } catch {
             Logger.dapps.error("Solana dapp tx send failed: \(String(describing: error), privacy: .public)")
             throw .internalError("\(error)")
         }
 
         trace(signedBytes, result: result, context: context)
-
-        guard let signatureBytes = try? Base58.decode(signatureBase58), signatureBytes.count == 64 else {
-            throw .internalError("Solana RPC returned a signature that could not be decoded to 64 bytes")
-        }
-
         return .object(["signature": .string(signatureBytes.base64EncodedString())])
     }
 

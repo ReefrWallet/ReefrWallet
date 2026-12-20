@@ -1,4 +1,3 @@
-// swiftlint:disable file_length
 //
 //  EthereumApprovalService.swift
 //  Reefr Wallet
@@ -7,9 +6,8 @@
 //  Copyright © 2026 Reefr Wallet. All rights reserved.
 //
 
-import Alamofire
-import Moya
 import os
+import RequestPool
 import WalletKit
 
 /// Discovers and revokes EVM token approvals (ADR-048).
@@ -21,24 +19,25 @@ final class EthereumApprovalService: @unchecked Sendable {
 
     private static let logsPageSize = 1_000
     private static let maxLogPages = 10
-    private static let rateLimitRetries = 5
     private static let receiptPollInterval = Duration.seconds(2)
     private static let receiptPollLimit = 90
     /// Blocks re-read below the last scanned one, so a reorg can't hide a log.
     private static let reorgOverlap: UInt64 = 32
-    private static let origin = "https://api.etherscan.io"
 
+    private let baseURL: URL
     private lazy var clientProvider = DI.injectOrFail(BlockchainClientProvider.self)
     private let databaseService: DatabaseService
-    private let provider: MoyaProvider<ApprovalLogsAPI>
     private let refreshQueue = ApprovalRefreshQueue()
     private let userDefaults: UserDefaults
 
-    init(databaseService: DatabaseService? = nil, userDefaults: UserDefaults = .standard) {
+    init(
+        baseURL: URL = EtherscanTransactionHistorySource.defaultBaseURL,
+        databaseService: DatabaseService? = nil,
+        userDefaults: UserDefaults = .standard
+    ) {
+        self.baseURL = baseURL
         self.databaseService = databaseService ?? DI.injectOrFail(DatabaseService.self)
         self.userDefaults = userDefaults
-
-        provider = RateGateRegistry.shared.makeProvider(origin: Self.origin, provider: .etherscan)
     }
 
     func enqueueRefresh(_ account: Account) {
@@ -57,7 +56,7 @@ final class EthereumApprovalService: @unchecked Sendable {
 
     /// Rescans from the reorg window and checks every candidate's live allowance.
     func updateApprovals(_ account: Account) async throws {
-        try await RequestLane.$current.withValue(.approvals) {
+        try await RequestChannel.account(account).run(.approvals) {
             try await scanApprovals(account)
         }
     }
@@ -188,7 +187,7 @@ final class EthereumApprovalService: @unchecked Sendable {
 
         let signature = try await transactionService.signTransaction(request, account: account)
         await onSending()
-        let hash = try await transactionService.sendTransaction(request, signature, account: account)
+        let hash = try await transactionService.sendTransaction(request, signature, account: account).identifier
         try await waitForSuccess(hash, client: client)
         try await databaseService.deleteApproval(id: prepared.approval.id)
     }
@@ -211,7 +210,7 @@ private extension EthereumApprovalService {
                 return
             }
 
-            try await _Concurrency.Task.sleep(for: Self.receiptPollInterval)
+            try await Task.sleep(for: Self.receiptPollInterval)
         }
 
         throw RevokeReceiptError("Revoke transaction \(hash) not confirmed yet")
@@ -327,17 +326,26 @@ private extension EthereumApprovalService {
         var page = 1
 
         while start <= to {
-            let logs = try await logs(
-                .logs(
-                    apiKey: apiKey,
-                    chainId: chainId,
-                    from: start,
-                    ownerTopic: ownerTopic,
-                    page: page,
-                    to: to,
-                    topic0: Self.approvalTopic
-                )
+            let apiKey = apiKey
+            let response: ApprovalLogsResponse = try await RequestChannel.ambient.get(
+                baseURL,
+                query: [
+                    "action": "getLogs",
+                    "apikey": apiKey,
+                    "chainid": String(chainId),
+                    "fromBlock": String(start),
+                    "module": "logs",
+                    "offset": String(Self.logsPageSize),
+                    "page": String(page),
+                    "toBlock": String(to),
+                    "topic0": Self.approvalTopic,
+                    "topic0_1_opr": "and",
+                    "topic1": ownerTopic
+                ],
+                from: ProviderEndpoints.etherscan(baseURL, apiKey: apiKey, chainId: chainId)
             )
+
+            let logs = try response.result()
 
             Logger.approvals.trace("Approvals logs \(owner, privacy: .public): page \(page, privacy: .public) from block \(start, privacy: .public), \(logs.count, privacy: .public) logs")
 
@@ -366,35 +374,6 @@ private extension EthereumApprovalService {
         }
 
         return Array(latest.values)
-    }
-
-    /// Etherscan reports rate limits in-band (HTTP 200), invisible to the interceptor; a
-    /// concurrent history backfill hits them often. Push the shared gate and retry (ADR-026).
-    func logs(_ target: ApprovalLogsAPI) async throws -> [ApprovalLogsResponse.Log] {
-        for attempt in 0 ..< Self.rateLimitRetries {
-            let response: ApprovalLogsResponse = try await provider.request(target)
-
-            guard response.isRateLimited else {
-                await RateGateRegistry.shared.reportSuccess(origin: Self.origin, provider: .etherscan)
-                return try response.result()
-            }
-
-            Logger.approvals.trace("Approvals logs: rate limited, attempt \(attempt, privacy: .public)")
-
-            await RateGateRegistry.shared.penalize(
-                origin: Self.origin,
-                provider: .etherscan,
-                by: .seconds(RateLimitRetryPolicy.backoffSeconds(attempt: attempt))
-            )
-        }
-
-        let response: ApprovalLogsResponse = try await provider.request(target)
-
-        if !response.isRateLimited {
-            await RateGateRegistry.shared.reportSuccess(origin: Self.origin, provider: .etherscan)
-        }
-
-        return try response.result()
     }
 }
 
@@ -441,58 +420,6 @@ extension ApprovalLog: Comparable {
     }
 }
 
-private enum ApprovalLogsAPI {
-    case logs(apiKey: String, chainId: UInt64, from: UInt64, ownerTopic: String, page: Int, to: UInt64, topic0: String)
-}
-
-extension ApprovalLogsAPI: TargetType {
-    var baseURL: URL {
-        URL(string: "https://api.etherscan.io/v2/api")!
-    }
-
-    var headers: [String: String]? {
-        nil
-    }
-
-    var method: Moya.Method {
-        .get
-    }
-
-    var path: String {
-        ""
-    }
-
-    var sampleData: Data {
-        Data()
-    }
-
-    var task: Task {
-        switch self {
-        case let .logs(apiKey, chainId, from, ownerTopic, page, to, topic0):
-            .requestParameters(
-                parameters: [
-                    "action": "getLogs",
-                    "apikey": apiKey,
-                    "chainid": chainId,
-                    "fromBlock": from,
-                    "module": "logs",
-                    "offset": 1_000,
-                    "page": page,
-                    "toBlock": to,
-                    "topic0": topic0,
-                    "topic0_1_opr": "and",
-                    "topic1": ownerTopic
-                ],
-                encoding: URLEncoding.queryString
-            )
-        }
-    }
-
-    var validationType: ValidationType {
-        .successCodes
-    }
-}
-
 private struct ApprovalLogsResponse: Decodable {
     struct Log: Decodable {
         let address: String
@@ -509,10 +436,6 @@ private struct ApprovalLogsResponse: Decodable {
     private enum CodingKeys: String, CodingKey {
         case message
         case result
-    }
-
-    var isRateLimited: Bool {
-        logs == nil && text?.localizedCaseInsensitiveContains("rate limit") == true
     }
 
     init(from decoder: Decoder) throws {

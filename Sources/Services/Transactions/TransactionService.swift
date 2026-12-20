@@ -7,6 +7,7 @@
 //  Copyright © 2026 Reefr Wallet. All rights reserved.
 //
 
+import os
 import WalletKit
 
 // MARK: - TransactionService
@@ -18,7 +19,6 @@ final class TransactionService: @unchecked Sendable {
     lazy var clientProvider = DI.injectOrFail(BlockchainClientProvider.self)
     private lazy var hardwareService = DI.injectOrFail(HardwareService.self)
     private lazy var tonSendService = TonSendService(databaseService: databaseService)
-    private lazy var transactionSyncService = DI.injectOrFail(TransactionSyncService.self)
     private let databaseService: DatabaseService
 
     init(databaseService: DatabaseService? = nil) {
@@ -99,28 +99,110 @@ final class TransactionService: @unchecked Sendable {
         }
     }
 
-    /// Broadcasts a signed transaction and returns its hash / digest.
+    /// The hash, digest or signature a signed transaction will have, computed offline.
+    func identifier(of txRequest: Data, _ txSignature: Data, account: Account) throws -> String {
+        try client(for: account).identifier(transaction: txRequest, signature: txSignature)
+    }
+
+    /// Broadcasts a signed transaction, having first saved it to the account's history.
     ///
     /// - Parameters:
     ///   - txRequest: The unsigned transaction bytes produced by
     ///     ``makeTransaction(token:decimalAmount:recipient:account:fees:)``.
     ///   - txSignature: The bytes returned by ``signTransaction(_:account:)``.
     ///   - account: The sending account.
-    /// - Returns: The transaction hash (Ethereum) or digest (Sui).
-    func sendTransaction(_ txRequest: Data, _ txSignature: Data, account: Account) async throws -> String {
+    /// - Throws: ``BroadcastError/notSent(_:)`` or ``BroadcastError/rejected(_:)``. An unknown outcome is returned.
+    func sendTransaction(
+        _ txRequest: Data,
+        _ txSignature: Data,
+        account: Account
+    ) async throws(BroadcastError) -> SentTransaction {
         if case .ton = account.blockchain {
             return try await tonSendService.send(txRequest, signature: txSignature, account: account)
         }
 
-        let client = try clientProvider.makeClient(
+        let client: any BlockchainClientProtocol
+        let identifier: String
+
+        do {
+            client = try self.client(for: account)
+            identifier = try client.identifier(transaction: txRequest, signature: txSignature)
+        } catch {
+            throw .notSent(error)
+        }
+
+        return try await submit(identifier: identifier, account: account) { () throws(BroadcastError) in
+            _ = try await client.broadcast(transaction: txRequest, signature: txSignature)
+        }
+    }
+
+    /// Saves `identifier` to the account's history, then runs `broadcast`. The entry is removed only if the
+    /// transaction definitely wasn't accepted, so one with an unknown outcome survives a failure or a restart and
+    /// history sync settles it. Sends of the same transaction run one after another. See ADR-085.
+    ///
+    /// - Throws: ``BroadcastError/notSent(_:)``, also if the entry can't be saved, or ``BroadcastError/rejected(_:)``.
+    func submit(
+        identifier: String,
+        account: Account,
+        broadcast: () async throws(BroadcastError) -> Void
+    ) async throws(BroadcastError) -> SentTransaction {
+        do {
+            return try await SubmissionLock.hold(identifier) {
+                try await submitLocked(identifier: identifier, account: account, broadcast: broadcast)
+            }
+        } catch let error as BroadcastError {
+            throw error
+        } catch {
+            // Cancelled while waiting for another send.
+            throw .notSent(error)
+        }
+    }
+
+    private func submitLocked(
+        identifier: String,
+        account: Account,
+        broadcast: () async throws(BroadcastError) -> Void
+    ) async throws(BroadcastError) -> SentTransaction {
+        let isNew: Bool
+
+        do {
+            isNew = try await databaseService.insertBroadcastPlaceholder(identifier: identifier, for: account)
+        } catch {
+            throw .notSent(error)
+        }
+
+        do {
+            try await broadcast()
+            return SentTransaction(identifier: identifier)
+        } catch {
+            guard !error.isOutcomeUnknown else {
+                Logger.transactions.error("\(account.name, privacy: .public): outcome of \(identifier, privacy: .public) unknown: \(error.underlying, privacy: .public)")
+                return SentTransaction(identifier: identifier, isOutcomeUnknown: true)
+            }
+
+            // An older entry is about an earlier send of the same transaction, which may have been accepted.
+            if isNew {
+                await removePlaceholder(identifier, account: account)
+            }
+
+            throw error
+        }
+    }
+
+    private func client(for account: Account) throws -> any BlockchainClientProtocol {
+        try clientProvider.makeClient(
             blockchain: account.blockchain,
             rpcURL: account.rpcURLOverride,
             backend: account.bitcoinBackend
         )
+    }
 
-        let identifier = try await client.broadcast(transaction: txRequest, signature: txSignature)
-        await transactionSyncService.recordBroadcast(identifier: identifier, account: account)
-        return identifier
+    private func removePlaceholder(_ identifier: String, account: Account) async {
+        do {
+            try await databaseService.removeBroadcastPlaceholder(identifier: identifier, for: account)
+        } catch {
+            Logger.transactions.error("\(account.name, privacy: .public): cannot remove \(identifier, privacy: .public): \(String(describing: error), privacy: .public)")
+        }
     }
 }
 

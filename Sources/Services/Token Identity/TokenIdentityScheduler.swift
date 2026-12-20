@@ -1,5 +1,6 @@
 import Foundation
 import os
+import RequestPool
 import WalletKit
 
 /// Keeps token identities and images current, parallel to ``TokenPriceScheduler``. Identification
@@ -32,10 +33,8 @@ actor TokenIdentityScheduler {
         Logger.tokens.debug("Starting periodic token identification")
 
         task = Task(priority: .utility) { [weak self] in
-            await RequestLane.$current.withValue(.balances) {
-                await self?.service.resetRetriesIfConfigurationChanged()
-                await self?.run()
-            }
+            await self?.service.resetRetriesIfConfigurationChanged()
+            await self?.run()
         }
     }
 
@@ -65,7 +64,9 @@ actor TokenIdentityScheduler {
 
     private func run() async {
         while !Task.isCancelled {
-            await runOnce()
+            await RequestChannel.market.run(.tokenDetails, pauseLimit: TokenPriceScheduler.pauseLimit) {
+                await runOnce()
+            }
 
             let sleeper = Task {
                 _ = try? await Task.sleep(for: Self.idleDelay)

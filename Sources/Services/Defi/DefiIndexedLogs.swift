@@ -5,10 +5,9 @@
 //  Copyright © 2026 Reefr Wallet. All rights reserved.
 //
 
-import Alamofire
 import Foundation
-import Moya
 import os
+import RequestPool
 import WalletKit
 
 /// A ``DefiEVMReader`` whose log queries fall back to block-explorer indexers.
@@ -124,10 +123,9 @@ struct EtherscanCompatibleLogs {
     static let pageSize = 1_000
 
     let baseURL: URL
+    let endpoint: RequestEndpoint
     let fixedParameters: [String: String]
     let name: String
-    let origin: String
-    let providerKind: ProviderKind
 
     static func blockscout(apiV2: URL) -> Self {
         // `https://host/api/v2` → `https://host/api`.
@@ -135,35 +133,29 @@ struct EtherscanCompatibleLogs {
 
         return Self(
             baseURL: api,
+            endpoint: ProviderEndpoints.blockscout(api),
             fixedParameters: [:],
-            name: "Blockscout",
-            origin: BlockscoutTransactionHistorySource.origin(of: apiV2),
-            providerKind: .blockscout
+            name: "Blockscout"
         )
     }
 
     static func etherscan(apiKey: String, chainId: UInt64) -> Self {
-        Self(
-            // swiftlint:disable:next force_unwrapping
-            baseURL: URL(string: "https://api.etherscan.io/v2/api")!,
+        let baseURL = EtherscanTransactionHistorySource.defaultBaseURL
+
+        return Self(
+            baseURL: baseURL,
+            endpoint: ProviderEndpoints.etherscan(baseURL, apiKey: apiKey, chainId: chainId),
             fixedParameters: ["apikey": apiKey, "chainid": String(chainId)],
-            name: "Etherscan",
-            origin: "https://api.etherscan.io",
-            providerKind: .etherscan
+            name: "Etherscan"
         )
     }
 
     /// All logs matching `topics`; an OR list in a position becomes one query per option.
     func logs(address: EthereumAddress, topics: [[String]?], from: UInt64, to: UInt64) async throws -> [EVMLog] {
-        let provider: MoyaProvider<DefiLogsAPI> = RateGateRegistry.shared.makeProvider(
-            origin: origin,
-            provider: providerKind
-        )
-
         var logs: [EVMLog] = []
 
         for combination in Self.combinations(topics) {
-            logs += try await allPages(provider: provider, address: address, topics: combination, from: from, to: to)
+            logs += try await allPages(address: address, topics: combination, from: from, to: to)
         }
 
         return logs.sorted { ($0.blockNumber, $0.logIndex) < ($1.blockNumber, $1.logIndex) }
@@ -171,7 +163,6 @@ struct EtherscanCompatibleLogs {
 
     /// A full page restarts from its last block; the overlap is deduplicated.
     private func allPages(
-        provider: MoyaProvider<DefiLogsAPI>,
         address: EthereumAddress,
         topics: [String?],
         from: UInt64,
@@ -181,7 +172,13 @@ struct EtherscanCompatibleLogs {
         var start = from
 
         while true {
-            let page = try await request(provider: provider, parameters: parameters(address, topics, start, to))
+            let response: CompatibleLogsResponse = try await RequestChannel.ambient.get(
+                baseURL,
+                query: parameters(address, topics, start, to),
+                from: endpoint
+            )
+
+            let page = try response.logs()
 
             for log in page {
                 logs["\(log.transactionHash)|\(log.logIndex)|\(log.topics)|\(log.data.hexEncoded)"] = log
@@ -224,27 +221,6 @@ struct EtherscanCompatibleLogs {
         return parameters
     }
 
-    private func request(provider: MoyaProvider<DefiLogsAPI>, parameters: [String: String]) async throws -> [EVMLog] {
-        for attempt in 0 ..< 3 {
-            do {
-                let response: CompatibleLogsResponse = try await provider.request(
-                    DefiLogsAPI(baseURL: baseURL, parameters: parameters)
-                )
-
-                await RateGateRegistry.shared.reportSuccess(origin: origin, provider: providerKind)
-                return try response.logs()
-            } catch CompatibleLogsError.rateLimited where attempt < 2 {
-                await RateGateRegistry.shared.penalize(
-                    origin: origin,
-                    provider: providerKind,
-                    by: .seconds(RateLimitRetryPolicy.backoffSeconds(attempt: attempt))
-                )
-            }
-        }
-
-        throw CompatibleLogsError.rateLimited
-    }
-
     static func combinations(_ topics: [[String]?]) -> [[String?]] {
         topics.reduce([[]]) { partial, options in
             guard let options else {
@@ -256,34 +232,8 @@ struct EtherscanCompatibleLogs {
     }
 }
 
-private struct DefiLogsAPI: TargetType {
-    let baseURL: URL
-    let parameters: [String: String]
-
-    var headers: [String: String]? {
-        ["Accept": "application/json"]
-    }
-
-    var method: Moya.Method {
-        .get
-    }
-
-    var path: String {
-        ""
-    }
-
-    var task: Moya.Task {
-        .requestParameters(parameters: parameters, encoding: URLEncoding.queryString)
-    }
-
-    var validationType: ValidationType {
-        .successCodes
-    }
-}
-
 enum CompatibleLogsError: Error {
     case message(String)
-    case rateLimited
 }
 
 struct CompatibleLogsResponse: Decodable {
@@ -319,10 +269,6 @@ struct CompatibleLogsResponse: Decodable {
 
             if isEmpty {
                 return []
-            }
-
-            if ["rate limit", "too many requests"].contains(where: { text.localizedCaseInsensitiveContains($0) }) {
-                throw CompatibleLogsError.rateLimited
             }
 
             throw CompatibleLogsError.message(text)

@@ -33,7 +33,24 @@ final class FakeSuiDappChainQuerying: SuiDappChainQuerying, @unchecked Sendable 
     var functionSignature: SuiMoveFunctionSignature?
     var referenceGasPriceValue: UInt64 = 1_000
     var gasCostSummaryValue = SuiGasCostSummary(computationCost: 1_000, storageCost: 100, storageRebate: 0)
+    /// The effects the node reports for an execution.
+    var execution: Result<Data, BroadcastError> = .success(Data([1]))
     private(set) var ownedCoinsRequests: [(address: SuiAddress, coinType: String)] = []
+
+    func executeTransactionWithEffects(
+        transactionData: Data,
+        signature: Data
+    ) async throws(BroadcastError) -> (digest: String, effects: Data) {
+        try (Self.digest(of: transactionData), execution.get())
+    }
+
+    func identifier(transaction: Data, signature: Data) throws -> String {
+        Self.digest(of: transaction)
+    }
+
+    static func digest(of transaction: Data) -> String {
+        (try? SuiGRPCClient(host: "example.com").identifier(transaction: transaction, signature: Data())) ?? ""
+    }
 
     func ownedCoins(of address: SuiAddress, coinType: String) async throws -> [SuiCoinObject] {
         ownedCoinsRequests.append((address, coinType))

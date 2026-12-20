@@ -46,10 +46,19 @@ let packageSettings = PackageSettings(
 // `export TUIST_WALLETKIT_PATH=/path/to/WalletKit`, then `make walletkit workspace`.
 private let walletKitPath = Context.environment["TUIST_WALLETKIT_PATH"] ?? ""
 
+/// `TUIST_REQUESTPOOL_PATH` does the same for RequestPool. WalletKit reads it too, so both resolve one copy.
+private let requestPoolPath = Context.environment["TUIST_REQUESTPOOL_PATH"] ?? ""
+
+let requestPool: PackageDescription.Package.Dependency = if !requestPoolPath.isEmpty {
+    .package(path: requestPoolPath)
+} else {
+    .package(url: "https://github.com/ReefrWallet/RequestPool", from: "0.1.0")
+}
+
 let walletKit: PackageDescription.Package.Dependency = if !walletKitPath.isEmpty {
     .package(path: walletKitPath)
 } else {
-    .package(url: "https://github.com/ReefrWallet/WalletKit", from: "0.11.1")
+    .package(url: "https://github.com/ReefrWallet/WalletKit", from: "0.13.0")
 }
 
 let package = Package(
@@ -59,7 +68,6 @@ let package = Package(
         .macOS(.v15)
     ],
     dependencies: [
-        .package(url: "https://github.com/Moya/Moya", from: "15.0.0"),
         .package(url: "https://github.com/apple/swift-protobuf", from: "1.38.0"),
         .package(url: "https://github.com/attaswift/BigInt", from: "6.0.0"),
         .package(url: "https://github.com/grpc/grpc-swift-2", from: "2.4.0"),
@@ -67,6 +75,7 @@ let package = Package(
         .package(url: "https://github.com/grpc/grpc-swift-protobuf", from: "2.4.0"),
         .package(url: "https://github.com/kervich/reown-swift", branch: "reefr/macos-walletkit"),
         .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.10.1"),
+        requestPool,
         walletKit
     ]
 )

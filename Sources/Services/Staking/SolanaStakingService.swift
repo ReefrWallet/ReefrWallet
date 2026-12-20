@@ -207,7 +207,7 @@ final class SolanaStakingService: @unchecked Sendable {
     /// Sends exactly what was signed, having first recorded it so its outcome survives a crash.
     ///
     /// - Throws: ``SolanaStakingError/expiredBeforeSending`` if it took too long to sign: nothing
-    ///   was sent and it needs a new signature. A node's rejection means it wasn't submitted.
+    ///   was sent and it needs a new signature. A definite rejection means it wasn't submitted.
     ///   Any other send failure may still have landed, so it's followed like a success.
     func submit(
         _ prepared: SolanaPreparedStaking,
@@ -224,28 +224,26 @@ final class SolanaStakingService: @unchecked Sendable {
 
         let identifier = SolanaRPCClient.signatureString(signature)
 
-        try await positionLoader.addPending(
-            SolanaPendingSubmission(
-                action: prepared.action,
-                lastValidBlockHeight: prepared.lastValidBlockHeight,
-                recentBlockhash: prepared.recentBlockhash,
-                signature: identifier,
-                slotAtBuild: prepared.slotAtBuild
-            ),
-            accountId: accountId
+        let submission = SolanaPendingSubmission(
+            action: prepared.action,
+            lastValidBlockHeight: prepared.lastValidBlockHeight,
+            recentBlockhash: prepared.recentBlockhash,
+            signature: identifier,
+            slotAtBuild: prepared.slotAtBuild
         )
 
-        do {
-            _ = try await source.broadcast(prepared, signature: signature, account: account)
-        } catch let error as BlockchainClientError {
-            if case .rpcError = error {
-                try await positionLoader.removePending(signature: identifier, accountId: accountId)
-                throw error
-            }
+        try await SubmissionLock.hold(identifier) {
+            let isNew = try await positionLoader.addPending(submission, accountId: accountId)
 
-            await source.recordBroadcast(signature: identifier, account: account)
-        } catch {
-            await source.recordBroadcast(signature: identifier, account: account)
+            do {
+                _ = try await source.broadcast(prepared, signature: signature, account: account)
+            } catch let error as BroadcastError where !error.isOutcomeUnknown && isNew {
+                try await positionLoader.removePending(signature: identifier, accountId: accountId)
+                throw error.underlying
+            } catch {
+                // Also if this send was refused, but not the first one of this transaction.
+                Logger.staking.error("\(account.name, privacy: .public): outcome of \(identifier, privacy: .public) unknown: \(String(describing: error), privacy: .public)")
+            }
         }
 
         return await follow(identifier, account: account, accountId: accountId)

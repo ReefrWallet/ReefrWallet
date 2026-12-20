@@ -246,7 +246,7 @@ private struct NileFixture {
         #expect(try transaction.raw.contract == action.contract(owner: TronAddress(string: account.address)))
 
         let signature = try await service.sign(transaction, account: account)
-        let hash = try await service.broadcast(transaction, signature: signature, account: account)
+        let hash = try await service.broadcast(transaction, signature: signature, account: account).identifier
         try await service.waitForConfirmation(hash, account: account)
 
         return transaction

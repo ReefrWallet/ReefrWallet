@@ -230,8 +230,11 @@ final class TronStakingService: @unchecked Sendable {
         try await transactionService.signTransaction(transaction.unsigned, account: account)
     }
 
-    /// Broadcasts a signed transaction and returns its id.
-    func broadcast(_ transaction: TronStakingTransaction, signature: Data, account: Account) async throws -> String {
+    func broadcast(
+        _ transaction: TronStakingTransaction,
+        signature: Data,
+        account: Account
+    ) async throws -> SentTransaction {
         try await transactionService.sendTransaction(transaction.unsigned, signature, account: account)
     }
 
@@ -239,10 +242,13 @@ final class TronStakingService: @unchecked Sendable {
     /// claiming and withdrawing all change the spendable TRX) and stored position, independently.
     /// Returns quietly if it isn't confirmed after about 30 s.
     ///
+    /// - Returns: whether it was confirmed.
     /// - Throws: ``TronStakingError/transactionFailed(_:)`` if the transaction was included and failed.
-    func waitForConfirmation(_ hash: String, account: Account) async throws {
+    @discardableResult
+    func waitForConfirmation(_ hash: String, account: Account) async throws -> Bool {
         let client = try clientProvider.tronClient(for: account)
         let body = try JSONSerialization.data(withJSONObject: ["value": hash])
+        var isConfirmed = false
 
         for _ in 0 ..< Self.confirmationPollLimit {
             let data = try? await client.relay(path: "wallet/gettransactioninfobyid", body: body)
@@ -253,15 +259,17 @@ final class TronStakingService: @unchecked Sendable {
             }
 
             if info?["blockNumber"] != nil {
+                isConfirmed = true
                 break
             }
 
-            try await _Concurrency.Task.sleep(for: Self.confirmationPollInterval)
+            try await Task.sleep(for: Self.confirmationPollInterval)
         }
 
         async let position: Void = refreshPosition(account)
         try? await balancesService.updateBalances(account, includeStaking: false)
         await position
+        return isConfirmed
     }
 
     private func refreshPosition(_ account: Account) async {

@@ -8,6 +8,7 @@
 
 import Foundation
 import os
+import RequestPool
 import SwiftData
 import WalletKit
 
@@ -241,7 +242,7 @@ private extension SuiStakingPositionLoader {
         }
 
         reconciling[accountId] = Task {
-            await RequestLane.$current.withValue(.balances) {
+            await RequestChannel.account(account).run(.stakingSubmissions) {
                 await reconcileAll(account, accountId: accountId)
             }
 

@@ -310,6 +310,10 @@ extension AccountDetailsView: View {
     @MainActor
     @ToolbarContentBuilder
     private func toolbarContent(_ selected: Balance?) -> some ToolbarContent {
+        ToolbarItem(placement: .primaryAction) {
+            AccountStatusButton(account: account)
+        }
+
         ToolbarItemGroup(placement: .primaryAction) {
             // Watch-only accounts can't sign, so they get no transaction buttons at all.
             switch tab {

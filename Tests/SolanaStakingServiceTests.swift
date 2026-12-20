@@ -323,6 +323,18 @@ struct SolanaStakingSubmitTests {
         #expect(stored.first?.slotAtBuild == 1)
     }
 
+    @Test func aRefusedRepeatKeepsTheRecordOfAnEarlierSend() async throws {
+        let setup = try await setup()
+        setup.source.update { $0.statuses = [.notFound] }
+        _ = try await setup.service.submit(solanaPrepared(), signature: signature, account: setup.account)
+        setup.source.update { $0.broadcastError = BroadcastError.rejected(URLError(.badServerResponse)) }
+
+        let outcome = try await setup.service.submit(solanaPrepared(), signature: signature, account: setup.account)
+
+        #expect(outcome == .submitted(signature: SolanaRPCClient.signatureString(signature)))
+        #expect(try await pending(setup).count == 1)
+    }
+
     @Test func aTakenTooLongSignatureIsNeverSent() async throws {
         let setup = try await setup()
         setup.source.update { $0.blockHeight = 1_001 }
@@ -335,10 +347,23 @@ struct SolanaStakingSubmitTests {
         #expect(try await pending(setup).isEmpty)
     }
 
+    @Test func aSendThatNeverLeftMeansNothingWasSubmitted() async throws {
+        let setup = try await setup()
+        setup.source.update { $0.broadcastError = BroadcastError.notSent(URLError(.notConnectedToInternet)) }
+
+        await #expect(throws: URLError.self) {
+            try await setup.service.submit(solanaPrepared(), signature: signature, account: setup.account)
+        }
+
+        #expect(try await pending(setup).isEmpty)
+    }
+
     @Test func aNodeRejectionMeansNothingWasSubmitted() async throws {
         let setup = try await setup()
         setup.source.update {
-            $0.broadcastError = BlockchainClientError.rpcError(code: -32_002, message: "Blockhash not found")
+            $0.broadcastError = BroadcastError.rejected(
+                BlockchainClientError.rpcError(code: -32_002, message: "Blockhash not found")
+            )
         }
 
         await #expect(throws: BlockchainClientError.self) {
@@ -346,7 +371,6 @@ struct SolanaStakingSubmitTests {
         }
 
         #expect(try await pending(setup).isEmpty)
-        #expect(setup.source.recorded.isEmpty)
     }
 
     @Test(arguments: [
@@ -354,7 +378,7 @@ struct SolanaStakingSubmitTests {
         BlockchainClientError.invalidResponse(reason: "502"),
         BlockchainClientError.serverError(status: 503)
     ])
-    func anAmbiguousSendIsFollowedAndRecordedForHistory(error: BlockchainClientError) async throws {
+    func anAmbiguousSendIsFollowed(error: BlockchainClientError) async throws {
         let setup = try await setup()
         setup.source.update {
             $0.broadcastError = error
@@ -365,7 +389,6 @@ struct SolanaStakingSubmitTests {
         let identifier = SolanaRPCClient.signatureString(signature)
 
         #expect(outcome == .submitted(signature: identifier))
-        #expect(setup.source.recorded == [identifier])
         #expect(try await pending(setup).first?.signature == identifier)
     }
 
@@ -494,4 +517,4 @@ extension SolanaSubmissionUpdate: @retroactive CustomTestStringConvertible {
         case .unresolved: "unresolved"
         }
     }
-}
+} // swiftlint:disable:this file_length

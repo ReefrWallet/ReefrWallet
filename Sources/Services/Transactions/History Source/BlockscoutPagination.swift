@@ -44,7 +44,7 @@ struct BlockscoutPageParameters: Codable {
     }
 
     /// Keys are snake-cased back: the shared decoder converts dictionary keys too.
-    var parameters: [String: Any] {
+    var parameters: [String: String] {
         values.reduce(into: [:]) { result, item in
             guard let value = item.value.queryValue else {
                 return
@@ -90,15 +90,13 @@ enum BlockscoutScalar: Codable {
         }
     }
 
-    var queryValue: Any? {
+    var queryValue: String? {
         switch self {
-        case let .bool(value): value
-        case .null:
-            nil
-        case let .number(value):
-            value.rounded() == value ? Int64(value) as Any : value
-        case let .string(value):
-            value
+        case let .bool(value): value ? "1" : "0"
+        case .null: nil
+        case let .number(value) where value.rounded() == value: String(Int64(value))
+        case let .number(value): String(value)
+        case let .string(value): value
         }
     }
 }

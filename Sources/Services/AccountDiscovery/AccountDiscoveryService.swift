@@ -8,6 +8,7 @@
 
 import Foundation
 import os
+import RequestPool
 import WalletKit
 
 /// Finds the used accounts of a restored or connected key on every
@@ -70,7 +71,7 @@ struct AccountDiscoveryService {
         // Each scan runs in its own task so `stops` can cancel it alone.
         @Sendable func scanReporting(_ item: DiscoverySeries) async -> ScanChild {
             let task = Task {
-                await RequestLane.$current.withValue(.interactive) {
+                await RequestChannel.ambient.run(.discovery) {
                     await scan(item, source: source) { update in
                         if update.progress.isFinal {
                             finished.insert(update.series)
@@ -104,7 +105,7 @@ struct AccountDiscoveryService {
         let start = clock.now
 
         do {
-            try await RequestLane.$current.withValue(.interactive) {
+            try await RequestChannel.ambient.run(.discovery) {
                 try await source.prepare(series) { Self.window(of: $0) }
             }
 

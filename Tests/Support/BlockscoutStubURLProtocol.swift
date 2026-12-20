@@ -4,7 +4,7 @@ import Foundation
 final class BlockscoutStubURLProtocol: URLProtocol, @unchecked Sendable {
     struct Stub {
         let host: String
-        let configuration: URLSessionConfiguration
+        let session: URLSession
 
         func requests(path: String) -> [URLRequest] {
             BlockscoutStubURLProtocol.requests(host: host).filter { $0.url?.path == "/api/v2/addresses/\(path)" }
@@ -22,7 +22,7 @@ final class BlockscoutStubURLProtocol: URLProtocol, @unchecked Sendable {
 
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [BlockscoutStubURLProtocol.self]
-        return Stub(host: host, configuration: configuration)
+        return Stub(host: host, session: URLSession(configuration: configuration))
     }
 
     static func requests(host: String) -> [URLRequest] {

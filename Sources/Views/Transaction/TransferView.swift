@@ -23,6 +23,8 @@ struct TransferView {
     @State private var feeEstimationTask: Task<Void, Never>?
     @State private var fees: Fees?
     @State private var isErrorAlertPresented = false
+    /// The error is that the send's result isn't known, so the form must not be sent again.
+    @State private var isOutcomeUnknown = false
     /// Why the transfer form can't proceed, from ``TransferParametersView``.
     @State private var issue: String?
     /// One per recipient.
@@ -79,9 +81,16 @@ extension TransferView: View {
             )
         }
         .hardwareKeyPromptHost(progress: progress?.prompt)
-        .alert(.transferTransactionFailed, isPresented: $isErrorAlertPresented) {
+        .alert(
+            isOutcomeUnknown ? .transferOutcomeUnknownTitle : .transferTransactionFailed,
+            isPresented: $isErrorAlertPresented
+        ) {
             Button(.commonOk) {
                 isErrorAlertPresented = false
+
+                if isOutcomeUnknown {
+                    dismiss()
+                }
             }
         } message: {
             if let error {
@@ -149,6 +158,7 @@ private extension TransferView {
                 dismiss()
             } catch {
                 self.error = error.localizedDescription
+                isOutcomeUnknown = error is TransactionOutcomeUnknownError
                 isErrorAlertPresented = true
             }
         }
@@ -305,7 +315,11 @@ private extension TransferView {
         let txSignature = try await transactionService.signTransaction(txData, account: account)
 
         progress = .sending
-        let receipt = try await transactionService.sendTransaction(txData, txSignature, account: account)
-        Logger.transactions.debug("\(receipt, privacy: .public)")
+        let sent = try await transactionService.sendTransaction(txData, txSignature, account: account)
+        Logger.transactions.debug("\(sent.identifier, privacy: .public)")
+
+        guard !sent.isOutcomeUnknown else {
+            throw TransactionOutcomeUnknownError()
+        }
     }
 }

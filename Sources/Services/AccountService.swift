@@ -1,5 +1,6 @@
 // swiftlint:disable file_length
 import os
+import RequestPool
 import SwiftData
 import WalletKit
 
@@ -27,6 +28,7 @@ final class AccountService {
 
         await transactionSyncService.stop(account)
         try await databaseService.deleteAccount(id: accountId)
+        RequestChannel.removeAccounts([account])
         await disconnectDapps(from: [account])
     }
 

@@ -21,22 +21,24 @@ extension BalancesService {
         }
     }
 
-    /// The amounts `read` returns per address; an address whose read fails is left out.
+    /// The amounts `read` returns per address, without those whose read fails, and why they did.
     static func readOnChain(
         _ addresses: [String],
         read: (String) async throws -> BigUInt
-    ) async -> [String: BigUInt] {
+    ) async -> (amounts: [String: BigUInt], errors: [any Swift.Error]) {
         var amounts: [String: BigUInt] = [:]
+        var errors: [any Swift.Error] = []
 
         for address in addresses {
             do {
                 amounts[address] = try await read(address)
             } catch {
                 Logger.balances.error("on-chain balance of \(address, privacy: .public) unavailable, keeping the stored one: \(String(describing: error), privacy: .public)")
+                errors.append(error)
             }
         }
 
-        return amounts
+        return (amounts, errors)
     }
 
     /// A TON address is case-sensitive and carries flags, so it is compared by workchain and hash.

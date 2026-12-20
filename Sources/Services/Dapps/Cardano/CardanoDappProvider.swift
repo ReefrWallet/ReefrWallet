@@ -23,13 +23,18 @@ struct CardanoDappProvider: DappProvider {
     private let enabledAccounts = CardanoEnabledAccounts()
     private let makeClient: @Sendable (Account) throws -> CardanoClient
     private let issuedIndices: @Sendable (Account) async -> Set<UInt32>
+    private let signedTransactions = CardanoSignedTransactions()
+    private let transactionService: @Sendable () -> TransactionService
 
-    /// Defaults to the global DI container's client provider and database; tests pass a
+    /// Defaults to the global DI container's client provider, database and transaction service; tests pass a
     /// factory returning a client over a stubbed session.
     init(
         makeClient: (@Sendable (Account) throws -> CardanoClient)? = nil,
-        issuedIndices: (@Sendable (Account) async -> Set<UInt32>)? = nil
+        issuedIndices: (@Sendable (Account) async -> Set<UInt32>)? = nil,
+        transactionService: TransactionService? = nil
     ) {
+        self.transactionService = { transactionService ?? DI.injectOrFail(TransactionService.self) }
+
         self.issuedIndices = issuedIndices ?? { account in
             guard let accountId = account.id else {
                 return []
@@ -248,18 +253,20 @@ private extension CardanoDappProvider {
 // MARK: - Transactions
 
 private extension CardanoDappProvider {
+    func decodeTransaction(_ bytes: Data) throws(CardanoDappError) -> CardanoDappTransaction {
+        do {
+            return try CardanoDappTransaction(decoding: bytes)
+        } catch {
+            throw .txSign(.proofGeneration, "The transaction could not be decoded: \(error)")
+        }
+    }
+
     func signTx(_ arguments: [JSONValue], context: DappRequestContext) async throws(CardanoDappError) -> JSONValue {
         let session = try await authorized(context)
         let bytes = try transactionBytes(arguments, at: 0)
         let partialSign = arguments.count > 1 ? (arguments[1].boolValue ?? false) : false
 
-        let transaction: CardanoDappTransaction
-        do {
-            transaction = try CardanoDappTransaction(decoding: bytes)
-        } catch {
-            throw .txSign(.proofGeneration, "The transaction could not be decoded: \(error)")
-        }
-
+        let transaction = try decodeTransaction(bytes)
         try validateNetwork(of: transaction, for: session.descriptor)
 
         let signers = try await call(.txSign) {
@@ -308,6 +315,8 @@ private extension CardanoDappProvider {
             )
         }
 
+        await signedTransactions.insert(transaction.bodyHash, signer: session.account)
+
         return .string(witnesses.cardanoHex)
     }
 
@@ -325,11 +334,38 @@ private extension CardanoDappProvider {
         try validateNetwork(of: transaction, for: session.descriptor, send: true)
 
         do {
-            return try await .string(session.client.submit(rawTransaction: bytes))
+            return try await .string(submit(bytes, hash: transaction.bodyHash, session: session))
         } catch {
-            let message = "\(error)"
-            throw .txSend(message.localizedCaseInsensitiveContains("rejected") ? .refused : .failure, message)
+            if case .rejected = error {
+                throw .txSend(.refused, "\(error)")
+            }
+
+            throw .txSend(.failure, "\(error)")
         }
+    }
+
+    /// Returns the hash, also if it isn't known whether the transaction was accepted. Only one signed here is added
+    /// to the history, of the account that signed it: a dapp may switch accounts in between, or submit anyone's
+    /// transaction, which history sync would never settle.
+    func submit(_ bytes: Data, hash: Data, session: Session) async throws(BroadcastError) -> String {
+        guard let signer = await signedTransactions.signer(of: hash, submittedBy: session.account) else {
+            do {
+                return try await session.client.submit(rawTransaction: bytes)
+            } catch {
+                guard case let .outcomeUnknown(identifier, _) = error else {
+                    throw error
+                }
+
+                return identifier
+            }
+        }
+
+        let identifier = hash.map { String(format: "%02x", $0) }.joined()
+
+        return try await transactionService().submit(identifier: identifier, account: signer) {
+            () throws(BroadcastError) in
+            _ = try await session.client.submit(rawTransaction: bytes)
+        }.identifier
     }
 
     /// A transaction that names a network must name this account's.

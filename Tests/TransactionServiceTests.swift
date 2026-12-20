@@ -263,7 +263,7 @@ private struct TransactionFixture {
         )
 
         let signature = try await transactionService.signTransaction(unsignedTx, account: sender)
-        let hash = try await transactionService.sendTransaction(unsignedTx, signature, account: sender)
+        let hash = try await transactionService.sendTransaction(unsignedTx, signature, account: sender).identifier
 
         return try await node.waitForReceipt(hash)
     }

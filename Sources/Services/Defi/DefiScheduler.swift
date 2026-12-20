@@ -7,6 +7,7 @@
 
 import Foundation
 import os
+import RequestPool
 import SwiftData
 import WalletKit
 
@@ -48,9 +49,7 @@ actor DefiScheduler {
         Logger.defi.debug("Starting periodic DeFi updates")
 
         task = Task(priority: .utility) { [weak self] in
-            await RequestLane.$current.withValue(.balances) {
-                await self?.loop()
-            }
+            await self?.loop()
         }
     }
 
@@ -64,10 +63,8 @@ actor DefiScheduler {
 
     /// Refreshes `account`'s plugins once, e.g. right after it's added.
     func refresh(_ account: Account) async {
-        await RequestLane.$current.withValue(.balances) {
-            for plugin in plugins(for: account) {
-                await run(plugin)
-            }
+        for plugin in plugins(for: account) {
+            await run(plugin)
         }
     }
 
@@ -113,7 +110,9 @@ actor DefiScheduler {
             dirty.remove(key)
 
             do {
-                try await plugin.refresh()
+                try await RequestChannel.account(plugin.account).run(.defi(key.kind)) {
+                    try await plugin.refresh()
+                }
             } catch is CancellationError {
                 return
             } catch {

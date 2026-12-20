@@ -1,6 +1,5 @@
-import Alamofire
-import Moya
 import os
+import RequestPool
 import WalletKit
 
 struct BlockscoutTransactionHistorySource: TransactionHistorySource {
@@ -17,17 +16,19 @@ struct BlockscoutTransactionHistorySource: TransactionHistorySource {
     private static let maxForwardPages = 20
 
     private let apiBaseURLs: [UInt64: URL]
-    private let sessionConfiguration: URLSessionConfiguration
+    private let session: URLSession?
 
     var providesForwardHistory: Bool {
         true
     }
 
-    init(apiBaseURLs: [UInt64: URL] = [:], sessionConfiguration: URLSessionConfiguration = .default) {
-        self.sessionConfiguration = sessionConfiguration
+    /// - Parameter session: Replaces the shared connections, for tests.
+    init(apiBaseURLs: [UInt64: URL] = [:], session: URLSession? = nil) {
         self.apiBaseURLs = Self.defaultAPIBaseURLs.merging(apiBaseURLs) { _, customURL in
             customURL
         }
+
+        self.session = session
     }
 
     func supports(_ account: Account) -> Bool {
@@ -55,18 +56,14 @@ struct BlockscoutTransactionHistorySource: TransactionHistorySource {
 
         async let transactionPage: BlockscoutTransactionsResponse? = position.transactionsFinished
             ? nil
-            : provider(for: apiBaseURL).request(
-                .transactions(address: account.address, baseURL: apiBaseURL, pagination: position.transactions)
-            )
+            : list(.transactions, of: account.address, at: apiBaseURL, pagination: position.transactions)
 
         // The transactions list omits ERC-20 transfers the account didn't initiate, so its
         // token transfers are paged alongside it; otherwise a token received before the first
         // sync would never be discovered.
         async let transferPage: BlockscoutListResponse<BlockscoutTokenTransfer>? = position.tokenTransfersFinished
             ? nil
-            : provider(for: apiBaseURL).request(
-                .tokenTransfers(address: account.address, baseURL: apiBaseURL, pagination: position.tokenTransfers)
-            )
+            : list(.tokenTransfers, of: account.address, at: apiBaseURL, pagination: position.tokenTransfers)
 
         let transactions = try await transactionPage
         let transfers = try await transferPage
@@ -96,8 +93,11 @@ extension BlockscoutTransactionHistorySource {
         }
 
         let pagination = try cursor.map { try JSONDecoder().decode(BlockscoutPageParameters.self, from: $0) }
-        let response: BlockscoutListResponse<BlockscoutTokenTransfer> = try await provider(for: apiBaseURL).request(
-            .tokenTransfers(address: account.address, baseURL: apiBaseURL, pagination: pagination)
+        let response: BlockscoutListResponse<BlockscoutTokenTransfer> = try await list(
+            .tokenTransfers,
+            of: account.address,
+            at: apiBaseURL,
+            pagination: pagination
         )
 
         return try BlockchainTransactionPage(
@@ -123,11 +123,11 @@ private extension BlockscoutTransactionHistorySource {
         let upperBound = request.upperBound ?? .max
 
         async let nativeItems: [BlockscoutTransaction] = collectNewest(lowerBound: lowerBound) { pagination in
-            .transactions(address: account.address, baseURL: apiBaseURL, pagination: pagination)
+            try await list(.transactions, of: account.address, at: apiBaseURL, pagination: pagination)
         }
 
         async let tokenItems: [BlockscoutTokenTransfer] = collectNewest(lowerBound: lowerBound) { pagination in
-            .tokenTransfers(address: account.address, baseURL: apiBaseURL, pagination: pagination)
+            try await list(.tokenTransfers, of: account.address, at: apiBaseURL, pagination: pagination)
         }
 
         let transactions = try await nativeItems.filter { (lowerBound ... upperBound).contains($0.blockNumber) }
@@ -187,15 +187,13 @@ private extension BlockscoutTransactionHistorySource {
     /// Pages a newest-first Blockscout list until it reaches items older than `lowerBound`.
     func collectNewest<Item: Decodable & BlockscoutBlockNumbered>(
         lowerBound: UInt64,
-        target: (BlockscoutPageParameters?) -> BlockscoutAPI
+        page: (BlockscoutPageParameters?) async throws -> BlockscoutListResponse<Item>
     ) async throws -> [Item] {
         var items: [Item] = []
         var pagination: BlockscoutPageParameters?
 
         for _ in 0 ..< Self.maxForwardPages {
-            let currentTarget = target(pagination)
-            let pageProvider = provider(for: currentTarget.baseURL)
-            let response: BlockscoutListResponse<Item> = try await pageProvider.request(currentTarget)
+            let response = try await page(pagination)
             items.append(contentsOf: response.items)
 
             guard let next = response.nextPageParams else {
@@ -221,31 +219,38 @@ private extension BlockscoutTransactionHistorySource {
         return apiBaseURLs[chain.chainId]
     }
 
-    /// Blockscout's chains are independently-operated servers — each gets
-    /// its own `RateGate` via `RateGateRegistry`'s per-origin keying,
-    /// rather than one shared across every chain this source supports.
-    func provider(for apiBaseURL: URL) -> MoyaProvider<BlockscoutAPI> {
-        RateGateRegistry.shared.makeProvider(
-            origin: Self.origin(of: apiBaseURL),
-            provider: .blockscout,
-            configuration: sessionConfiguration
+    func list<Item: Decodable>(
+        _ list: BlockscoutList,
+        of address: String,
+        at baseURL: URL,
+        pagination: BlockscoutPageParameters?
+    ) async throws -> BlockscoutListResponse<Item> {
+        try await RequestChannel.ambient.get(
+            baseURL.appending(path: "addresses/\(address)/\(list.path)"),
+            query: (pagination?.parameters ?? [:]).merging(list.filter) { page, _ in page },
+            from: ProviderEndpoints.blockscout(baseURL),
+            session: session
         )
     }
 }
 
-extension BlockscoutTransactionHistorySource {
-    static func origin(of url: URL) -> String {
-        var components = URLComponents()
-        components.scheme = url.scheme
-        components.host = url.host
-        components.port = url.port
-        return components.string ?? url.absoluteString
-    }
-}
+private enum BlockscoutList {
+    case tokenTransfers
+    case transactions
 
-private enum BlockscoutAPI {
-    case tokenTransfers(address: String, baseURL: URL, pagination: BlockscoutPageParameters?)
-    case transactions(address: String, baseURL: URL, pagination: BlockscoutPageParameters?)
+    var filter: [String: String] {
+        switch self {
+        case .tokenTransfers: ["type": "ERC-20"]
+        case .transactions: [:]
+        }
+    }
+
+    var path: String {
+        switch self {
+        case .tokenTransfers: "token-transfers"
+        case .transactions: "transactions"
+        }
+    }
 }
 
 private enum BlockscoutHistoryError: LocalizedError {
@@ -260,55 +265,6 @@ private enum BlockscoutHistoryError: LocalizedError {
 
 private protocol BlockscoutBlockNumbered {
     var blockNumber: UInt64 { get }
-}
-
-extension BlockscoutAPI: TargetType {
-    var baseURL: URL {
-        switch self {
-        case let .tokenTransfers(_, baseURL, _), let .transactions(_, baseURL, _):
-            baseURL
-        }
-    }
-
-    var headers: [String: String]? {
-        nil
-    }
-
-    var method: Moya.Method {
-        .get
-    }
-
-    var path: String {
-        switch self {
-        case let .tokenTransfers(address, _, _):
-            "addresses/\(address)/token-transfers"
-        case let .transactions(address, _, _):
-            "addresses/\(address)/transactions"
-        }
-    }
-
-    var sampleData: Data {
-        Data()
-    }
-
-    var task: Task {
-        switch self {
-        case let .tokenTransfers(_, _, pagination):
-            .requestParameters(
-                parameters: (pagination?.parameters ?? [:]).merging(["type": "ERC-20"]) { current, _ in current },
-                encoding: URLEncoding.queryString
-            )
-
-        case let .transactions(_, _, pagination):
-            pagination.map {
-                .requestParameters(parameters: $0.parameters, encoding: URLEncoding.queryString)
-            } ?? .requestPlain
-        }
-    }
-
-    var validationType: ValidationType {
-        .successCodes
-    }
 }
 
 private struct BlockscoutAddress: Codable {

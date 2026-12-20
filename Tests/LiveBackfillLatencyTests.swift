@@ -29,7 +29,6 @@ struct LiveBackfillLatencyTests {
     }
 
     static let subjects = [
-        Subject(name: "vitalik.eth", address: "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"),
         Subject(name: "test-junk-#1", address: "0x70997970C51812dc3A010C7d01b50e0d17dc79C8")
     ]
 
@@ -75,7 +74,6 @@ struct LiveBackfillLatencyTests {
         }
 
         let baseline = await refresh("baseline")
-        let statsBefore = await RateGateRegistry.shared.admissionStats()
 
         let service = TransactionSyncService(databaseService: databaseService)
         await service.start(watched)
@@ -97,7 +95,6 @@ struct LiveBackfillLatencyTests {
 
         let state = try await databaseService.transactionSyncState(accountId: accountId)
         let stored = try await databaseService.fetchTransactions(accountId: accountId).count
-        let statsAfter = await RateGateRegistry.shared.admissionStats()
 
         var report = "LIVE LATENCY \(subject.name) (approvals measured: \(hasApprovals))\n"
         report += "  baseline refresh (no backfill): balances \(describe(baseline.balances)), "
@@ -105,23 +102,6 @@ struct LiveBackfillLatencyTests {
         report += "  refresh during backfill (\(storedBeforeRefresh) txs stored): "
         report += "balances \(describe(contended.balances)), approvals \(describe(contended.approvals))\n"
         report += "  backfill: \(stored) txs stored, complete \(state.backfillComplete), last error \(state.lastError ?? "none")\n"
-
-        for key in statsAfter.keys.sorted() {
-            for lane in RequestLane.allCases {
-                let after = statsAfter[key]?[lane]
-                let before = statsBefore[key]?[lane] ?? LaneAdmissionStats()
-
-                guard let after, after.count > before.count else {
-                    continue
-                }
-
-                let count = after.count - before.count
-                let wait = after.totalWait - before.totalWait
-                let cooldown = after.totalCooldownWait - before.totalCooldownWait
-                report += "  \(key) [\(lane.rawValue)] admissions \(count), mean wait excl. cooldown "
-                report += "\((wait - cooldown) / count), max wait \(after.maxWait), cooldown wait \(cooldown)\n"
-            }
-        }
 
         Logger.tests.debug("\(report, privacy: .public)")
     }
