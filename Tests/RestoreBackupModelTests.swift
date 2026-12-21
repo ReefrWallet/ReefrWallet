@@ -266,13 +266,26 @@ struct RestoreBackupModelTests {
     @Test
     func bip39DoubleSubmitSavesOnce() async {
         let saved = Saved()
-        let model = makeModel(saved)
+        let model = RestoreBackupModel()
+        var release: CheckedContinuation<Void, Never>?
+        // Holds the first save open so the second submit lands while it is in flight.
+        model.save = { secret in
+            await withCheckedContinuation { release = $0 }
+            saved.secrets.append(secret)
+        }
+
         await model.next()
         model.field.load(phrase: Self.bip39)
 
-        async let first: Void = model.next()
-        async let second: Void = model.next()
-        _ = await (first, second)
+        let first = Task { await model.next() }
+
+        while release == nil {
+            await Task.yield()
+        }
+
+        await model.next()
+        release?.resume()
+        await first.value
 
         #expect(saved.secrets.count == 1)
     }
