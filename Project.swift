@@ -100,14 +100,14 @@ private let wallet: Target = .target(
             "CODE_SIGN_IDENTITY": "Apple Development",
             "CODE_SIGN_IDENTITY[sdk=iphoneos*]": "iPhone Developer",
             "CODE_SIGN_IDENTITY[sdk=macosx*]": "Mac Developer",
-            "PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]": "Reefr iOS Apple Development",
-            "PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]": "Reefr macOS App Development"
+            "PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]": "match Development xyz.reefr.wallet",
+            "PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]": "match Development xyz.reefr.wallet macos"
         ],
         release: [
             "CODE_SIGN_IDENTITY[sdk=iphoneos*]": "iPhone Distribution",
             "CODE_SIGN_IDENTITY[sdk=macosx*]": "Developer ID Application",
-            "PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]": "Reefr iOS AppStore Distribution",
-            "PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]": "Reefr macOS Developer ID Application"
+            "PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]": "match AppStore xyz.reefr.wallet",
+            "PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]": "match Direct xyz.reefr.wallet macos"
         ]
     )
 )

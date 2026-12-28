@@ -1,0 +1,58 @@
+# Code signing with match (ADR-091). Run through `make certs` and `make certs-renew`.
+# Secrets come from the ignored `fastlane/.env`, or the environment in CI.
+
+opt_out_usage
+skip_docs
+
+# Only GitHub's published host keys, so ssh never prompts; `-F none` skips ~/.ssh/config, which may
+# replace the agent holding MATCH_GIT_PRIVATE_KEY.
+known_hosts = File.expand_path("known_hosts", FastlaneCore::FastlaneFolder.path)
+ENV["GIT_SSH_COMMAND"] = "ssh -F none -o UserKnownHostsFile=#{known_hosts.shellescape} -o StrictHostKeyChecking=yes"
+
+# Platforms the app is signed for, by match type. Developer ID comes first: it needs an Apple ID
+# login, and match would reuse the API key of an earlier type.
+SIGNING = {
+  "developer_id" => ["macos"],
+  "appstore" => ["ios"],
+  "development" => ["ios", "macos"]
+}.freeze
+
+desc "Installs the stored certificate and profiles of `type` (default: development)"
+lane :certs do |options|
+  # A temporary keychain that never locks; does nothing outside CI.
+  setup_ci(timeout: 0)
+  sync_certs(options.fetch(:type, "development"), readonly: true)
+end
+
+desc "Creates missing or expired certificates and profiles of `type` (default: all) and adds new devices"
+lane :renew_certs do |options|
+  types = options[:type] ? [options[:type]] : SIGNING.keys
+  types.each { |type| sync_certs(type, readonly: false) }
+end
+
+# The App Store Connect API key from the environment, else nil: match then asks for an Apple ID.
+def api_key
+  id, issuer, path = ENV.values_at("APPSTORE_API_KEY_ID", "APPSTORE_ISSUER_ID", "APPSTORE_API_PRIVATE_KEY_PATH")
+  return if [id, issuer, path].any? { |value| value.to_s.empty? }
+
+  app_store_connect_api_key(issuer_id: issuer, key_filepath: path, key_id: id, set_spaceship_token: false)
+end
+
+def sync_certs(type, readonly:)
+  platforms = SIGNING[type] || UI.user_error!("Unknown type #{type}; use #{SIGNING.keys.join(', ')}")
+  development = type == "development"
+  # Apple creates Developer ID certificates only for the Account Holder's login.
+  key = api_key unless readonly || type == "developer_id"
+
+  platforms.each do |platform|
+    match(
+      api_key: key,
+      force_for_new_devices: development && !readonly,
+      include_mac_in_profiles: development && platform == "ios",
+      platform: platform,
+      readonly: readonly,
+      renew_expired_certs: !readonly,
+      type: type
+    )
+  end
+end
