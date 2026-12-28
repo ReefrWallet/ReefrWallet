@@ -90,5 +90,10 @@ Scripts/*/node_modules/
 *.mobileprovision
 *.password
 *.provisionprofile
+
+### fastlane ###
+.bundle/
+fastlane/report.xml
+
 # Release packages (make dist)
 dist/

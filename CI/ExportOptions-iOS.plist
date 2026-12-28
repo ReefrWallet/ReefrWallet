@@ -11,7 +11,7 @@
 	<key>provisioningProfiles</key>
 	<dict>
 		<key>xyz.reefr.wallet</key>
-		<string>Reefr iOS AppStore Distribution</string>
+		<string>match AppStore xyz.reefr.wallet</string>
 	</dict>
 	<key>signingCertificate</key>
 	<string>Apple Distribution</string>

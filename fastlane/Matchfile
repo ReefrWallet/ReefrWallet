@@ -1,0 +1,5 @@
+app_identifier "xyz.reefr.wallet"
+git_branch "main"
+git_url "git@github.com:ReefrWallet/Signing.git"
+storage_mode "git"
+team_id "5K3Q883WHX"

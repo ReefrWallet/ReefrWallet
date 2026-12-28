@@ -47,5 +47,8 @@ make workspace
 
 Then open `ReefrWallet.xcworkspace` in Xcode to build and run the app.
 
+Team members install the signing certificate and profiles with `make certs`, which needs Ruby 3 or later and
+the team's `fastlane/.env`.
+
 On macOS the app statically links libusb (LGPL-2.1) through WalletKit. See
 [WalletKit's libusb notes](https://github.com/ReefrWallet/WalletKit#libusb) and `Resources/Licenses/`.

@@ -104,10 +104,9 @@ jobs:
       with:
         api-key-id: ${{ secrets.APPSTORE_API_KEY_ID }}
         api-private-key: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
-        certificates-base64: ${{ secrets.APPSTORE_CERTIFICATES_FILE_BASE64 }}
-        certificates-password: ${{ secrets.APPSTORE_CERTIFICATES_PASSWORD }}
-        issuer-id: ${{ secrets.APPSTORE_ISSUER_ID }}
-        profiles: Reefr macOS Developer ID Application
+        certificates-deploy-key: ${{ secrets.MATCH_DEPLOY_KEY }}
+        certificates-password: ${{ secrets.MATCH_PASSWORD }}
+        type: developer_id
 
     - name: Generate project
       env:
@@ -156,10 +155,9 @@ jobs:
       with:
         api-key-id: ${{ secrets.APPSTORE_API_KEY_ID }}
         api-private-key: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
-        certificates-base64: ${{ secrets.APPSTORE_CERTIFICATES_FILE_BASE64 }}
-        certificates-password: ${{ secrets.APPSTORE_CERTIFICATES_PASSWORD }}
-        issuer-id: ${{ secrets.APPSTORE_ISSUER_ID }}
-        profiles: Reefr iOS AppStore Distribution
+        certificates-deploy-key: ${{ secrets.MATCH_DEPLOY_KEY }}
+        certificates-password: ${{ secrets.MATCH_PASSWORD }}
+        type: appstore
 
     - name: Generate project
       env:

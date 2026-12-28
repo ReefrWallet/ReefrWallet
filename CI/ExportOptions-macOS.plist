@@ -9,7 +9,7 @@
 	<key>provisioningProfiles</key>
 	<dict>
 		<key>xyz.reefr.wallet</key>
-		<string>Reefr macOS Developer ID Application</string>
+		<string>match Direct xyz.reefr.wallet macos</string>
 	</dict>
 	<key>signingCertificate</key>
 	<string>Developer ID Application</string>
